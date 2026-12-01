@@ -31,11 +31,10 @@ install_dependencies() {
   fi
 
   echo "Installing build dependencies for $project_root"
-  npm ci --prefix "$project_root" --include=dev
+  npm ci --prefix "$project_root" --include=dev --no-audit --no-fund
 }
 
 install_dependencies "$repository_root/server"
-install_dependencies "$repository_root/client"
 
 if [[ ! -f "$repository_root/server/generated/prisma/index.js" \
   || ! -f "$repository_root/server/generated/prisma/libquery_engine-debian-openssl-1.0.x.so.node" ]]; then
@@ -88,7 +87,7 @@ cp -f "$repository_root/server/package.json" "$application_root/server/package.j
 cp -f "$repository_root/server/package-lock.json" "$application_root/server/package-lock.json"
 cp -f "$repository_root/server/tsconfig.json" "$application_root/server/tsconfig.json"
 cp -f "$repository_root/server/prisma/schema.prisma" "$application_root/server/prisma/schema.prisma"
-npm install --omit=dev --prefix "$application_root/server"
+npm install --omit=dev --no-audit --no-fund --prefix "$application_root/server"
 seed_destination_tmp="$application_root/server/prisma/autocare.db.tmp.$$"
 cp "$seed_database" "$seed_destination_tmp"
 chmod 600 "$seed_destination_tmp"
