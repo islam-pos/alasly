@@ -334,6 +334,80 @@ const migrations: { id: string; apply: () => Promise<void> }[] = [
       `;
     },
   },
+  {
+    id: '0007-workshop-operations',
+    apply: async () => {
+      await ensureColumn('RepairLabor', 'servicePackageId', 'TEXT');
+      await prisma.$executeRaw`
+        CREATE TABLE IF NOT EXISTS "WorkshopServicePackage" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "name" TEXT NOT NULL,
+          "description" TEXT,
+          "standardHours" REAL NOT NULL DEFAULT 1,
+          "rate" REAL NOT NULL DEFAULT 0,
+          "active" BOOLEAN NOT NULL DEFAULT true,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+      `;
+      await prisma.$executeRaw`CREATE UNIQUE INDEX IF NOT EXISTS "WorkshopServicePackage_name_key" ON "WorkshopServicePackage"("name")`;
+      await prisma.$executeRaw`
+        CREATE TABLE IF NOT EXISTS "RepairTask" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "repairOrderId" TEXT NOT NULL,
+          "title" TEXT NOT NULL,
+          "description" TEXT,
+          "stage" TEXT NOT NULL DEFAULT 'DIAGNOSIS',
+          "status" TEXT NOT NULL DEFAULT 'PENDING',
+          "technicianId" TEXT,
+          "estimatedHours" REAL NOT NULL DEFAULT 0,
+          "actualHours" REAL NOT NULL DEFAULT 0,
+          "startedAt" DATETIME,
+          "completedAt" DATETIME,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "RepairTask_repairOrderId_fkey" FOREIGN KEY ("repairOrderId") REFERENCES "RepairOrder"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+          CONSTRAINT "RepairTask_technicianId_fkey" FOREIGN KEY ("technicianId") REFERENCES "Employee"("id") ON DELETE SET NULL ON UPDATE CASCADE
+        )
+      `;
+      await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "RepairTask_repairOrderId_stage_status_idx" ON "RepairTask"("repairOrderId", "stage", "status")`;
+      await prisma.$executeRaw`
+        CREATE TABLE IF NOT EXISTS "RepairSublet" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "repairOrderId" TEXT NOT NULL,
+          "supplierName" TEXT NOT NULL,
+          "description" TEXT NOT NULL,
+          "cost" REAL NOT NULL DEFAULT 0,
+          "charge" REAL NOT NULL DEFAULT 0,
+          "status" TEXT NOT NULL DEFAULT 'SENT',
+          "expectedReturnAt" DATETIME,
+          "returnedAt" DATETIME,
+          "notes" TEXT,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "RepairSublet_repairOrderId_fkey" FOREIGN KEY ("repairOrderId") REFERENCES "RepairOrder"("id") ON DELETE CASCADE ON UPDATE CASCADE
+        )
+      `;
+      await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "RepairSublet_repairOrderId_status_idx" ON "RepairSublet"("repairOrderId", "status")`;
+      await prisma.$executeRaw`
+        CREATE TABLE IF NOT EXISTS "RepairWarrantyClaim" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "claimNumber" TEXT NOT NULL,
+          "repairOrderId" TEXT NOT NULL,
+          "issue" TEXT NOT NULL,
+          "status" TEXT NOT NULL DEFAULT 'OPEN',
+          "resolution" TEXT,
+          "claimedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "resolvedAt" DATETIME,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "RepairWarrantyClaim_repairOrderId_fkey" FOREIGN KEY ("repairOrderId") REFERENCES "RepairOrder"("id") ON DELETE CASCADE ON UPDATE CASCADE
+        )
+      `;
+      await prisma.$executeRaw`CREATE UNIQUE INDEX IF NOT EXISTS "RepairWarrantyClaim_claimNumber_key" ON "RepairWarrantyClaim"("claimNumber")`;
+      await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "RepairWarrantyClaim_repairOrderId_status_idx" ON "RepairWarrantyClaim"("repairOrderId", "status")`;
+    },
+  },
 ];
 
 const runMigrations = async () => {

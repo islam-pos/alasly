@@ -954,6 +954,7 @@ exports.Prisma.RepairPartScalarFieldEnum = {
 exports.Prisma.RepairLaborScalarFieldEnum = {
   id: 'id',
   repairOrderId: 'repairOrderId',
+  servicePackageId: 'servicePackageId',
   serviceName: 'serviceName',
   technicianId: 'technicianId',
   hours: 'hours',
@@ -966,6 +967,61 @@ exports.Prisma.RepairLaborScalarFieldEnum = {
   trackedMinutes: 'trackedMinutes',
   timerStartedAt: 'timerStartedAt',
   createdAt: 'createdAt'
+};
+
+exports.Prisma.WorkshopServicePackageScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  standardHours: 'standardHours',
+  rate: 'rate',
+  active: 'active',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.RepairTaskScalarFieldEnum = {
+  id: 'id',
+  repairOrderId: 'repairOrderId',
+  title: 'title',
+  description: 'description',
+  stage: 'stage',
+  status: 'status',
+  technicianId: 'technicianId',
+  estimatedHours: 'estimatedHours',
+  actualHours: 'actualHours',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.RepairSubletScalarFieldEnum = {
+  id: 'id',
+  repairOrderId: 'repairOrderId',
+  supplierName: 'supplierName',
+  description: 'description',
+  cost: 'cost',
+  charge: 'charge',
+  status: 'status',
+  expectedReturnAt: 'expectedReturnAt',
+  returnedAt: 'returnedAt',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.RepairWarrantyClaimScalarFieldEnum = {
+  id: 'id',
+  claimNumber: 'claimNumber',
+  repairOrderId: 'repairOrderId',
+  issue: 'issue',
+  status: 'status',
+  resolution: 'resolution',
+  claimedAt: 'claimedAt',
+  resolvedAt: 'resolvedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 };
 
 exports.Prisma.WarehouseTransferScalarFieldEnum = {
@@ -1245,6 +1301,10 @@ exports.Prisma.ModelName = {
   RepairEstimateItem: 'RepairEstimateItem',
   RepairPart: 'RepairPart',
   RepairLabor: 'RepairLabor',
+  WorkshopServicePackage: 'WorkshopServicePackage',
+  RepairTask: 'RepairTask',
+  RepairSublet: 'RepairSublet',
+  RepairWarrantyClaim: 'RepairWarrantyClaim',
   WarehouseTransfer: 'WarehouseTransfer',
   WarehouseTransferItem: 'WarehouseTransferItem',
   InventoryCount: 'InventoryCount',

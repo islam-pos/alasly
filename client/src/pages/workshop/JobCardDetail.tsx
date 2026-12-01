@@ -107,6 +107,12 @@ export const JobCardDetail: React.FC = () => {
   const [activeTab, setActiveTab] = useState<number>(1);
   const [availableItems, setAvailableItems] = useState<any[]>([]);
   const [availableLaborServices, setAvailableLaborServices] = useState<{ name: string; rate: number }[]>([]);
+  const [servicePackages, setServicePackages] = useState<any[]>([]);
+  const [packageForm, setPackageForm] = useState({ name: '', description: '', standardHours: '1', rate: '0' });
+  const [taskForm, setTaskForm] = useState({ title: '', stage: 'DIAGNOSIS', estimatedHours: '0' });
+  const [subletForm, setSubletForm] = useState({ supplierName: '', description: '', cost: '0', charge: '0', expectedReturnAt: '' });
+  const [warrantyIssue, setWarrantyIssue] = useState('');
+  const [warrantyResolutions, setWarrantyResolutions] = useState<Record<string, string>>({});
   const [estimatePartSearch, setEstimatePartSearch] = useState<Record<number, string>>({});
 
   // Modals
@@ -171,6 +177,9 @@ export const JobCardDetail: React.FC = () => {
       api.getLaborServices()
         .then((res) => setAvailableLaborServices(res.services))
         .catch((err) => error(err.message || 'تعذر تحميل خدمات وأجور الورشة'));
+      api.getWorkshopServicePackages()
+        .then(setServicePackages)
+        .catch((err) => error(err.message || 'تعذر تحميل باقات الخدمات'));
     }
   }, [id]);
 
@@ -490,6 +499,69 @@ export const JobCardDetail: React.FC = () => {
     }
   };
 
+  const runWorkshopAction = async (action: () => Promise<unknown>, message: string) => {
+    try {
+      await action();
+      success(message);
+      await loadDetails();
+      return true;
+    } catch (err: any) {
+      error(err.message || 'تعذر حفظ بيانات الورشة');
+      return false;
+    }
+  };
+
+  const handleCreatePackage = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const created = await runWorkshopAction(
+      async () => {
+        const servicePackage = await api.createWorkshopServicePackage({
+          ...packageForm,
+          standardHours: Number(packageForm.standardHours),
+          rate: Number(packageForm.rate),
+        });
+        setServicePackages((current) => [...current, servicePackage].sort((a, b) => a.name.localeCompare(b.name, 'ar')));
+      },
+      'تم حفظ باقة الخدمة',
+    );
+    if (created) setPackageForm({ name: '', description: '', standardHours: '1', rate: '0' });
+  };
+
+  const handleCreateRepairTask = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const created = await runWorkshopAction(
+      () => api.createRepairTask(jobCard.id, {
+        ...taskForm,
+        estimatedHours: Number(taskForm.estimatedHours),
+      }),
+      'تمت إضافة مهمة العمل',
+    );
+    if (created) setTaskForm({ title: '', stage: 'DIAGNOSIS', estimatedHours: '0' });
+  };
+
+  const handleCreateSublet = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const created = await runWorkshopAction(
+      () => api.createRepairSublet(jobCard.id, {
+        ...subletForm,
+        cost: Number(subletForm.cost),
+        charge: Number(subletForm.charge),
+        expectedReturnAt: subletForm.expectedReturnAt || null,
+      }),
+      'تم تسجيل العمل الخارجي',
+    );
+    if (created) setSubletForm({ supplierName: '', description: '', cost: '0', charge: '0', expectedReturnAt: '' });
+  };
+
+  const handleCreateWarrantyClaim = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const created = await runWorkshopAction(
+      () => api.createRepairWarrantyClaim(jobCard.id, warrantyIssue),
+      'تم تسجيل مطالبة الضمان',
+    );
+    if (created) setWarrantyIssue('');
+  };
+
   const tabs = [
     { id: 1, label: 'بيانات الاستقبال' },
     { id: 2, label: 'شكوى العميل' },
@@ -501,6 +573,15 @@ export const JobCardDetail: React.FC = () => {
     { id: 8, label: 'الصور والمرفقات' },
     { id: 9, label: 'المدفوعات والفوترة' },
     { id: 10, label: 'سجل العمليات (Audit)' },
+    { id: 11, label: 'مهام الورشة والضمان' },
+  ];
+  const repairStages = [
+    ['INSPECTION', 'الفحص'],
+    ['DIAGNOSIS', 'التشخيص'],
+    ['APPROVAL', 'اعتماد العميل'],
+    ['REPAIR', 'الإصلاح'],
+    ['QUALITY_CHECK', 'فحص الجودة'],
+    ['DELIVERY', 'التسليم'],
   ];
 
   return (
@@ -1562,6 +1643,151 @@ export const JobCardDetail: React.FC = () => {
                   <div className="p-4 text-center text-slate-400">لا توجد سجلات تتبع إضافية.</div>
                 )}
               </div>
+            </div>
+          )}
+
+          {activeTab === 11 && (
+            <div className="space-y-8 text-xs">
+              <section className="space-y-3">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">باقات الخدمات والساعات القياسية</h3>
+                  <p className="mt-1 text-slate-500">تُضاف الباقة إلى أجور اليد مع ساعاتها القياسية وسعرها المحفوظ.</p>
+                </div>
+                <div className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-[1fr_auto]">
+                  <label className="font-bold text-slate-700">
+                    باقة الخدمة
+                    <select id="workshop-service-package" className="mt-1 w-full rounded-xl border bg-white px-3 py-2 font-normal">
+                      <option value="">اختر باقة</option>
+                      {servicePackages.map((servicePackage) => (
+                        <option key={servicePackage.id} value={servicePackage.id}>
+                          {servicePackage.name} · {servicePackage.standardHours} ساعة · {Number(servicePackage.rate).toLocaleString()} ج.م
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    disabled={['CLOSED', 'CANCELLED'].includes(jobCard.status) || !servicePackages.length}
+                    onClick={() => {
+                      const input = document.getElementById('workshop-service-package') as HTMLSelectElement | null;
+                      if (input?.value) void runWorkshopAction(
+                        () => api.applyWorkshopServicePackage(jobCard.id, input.value),
+                        'تمت إضافة الباقة إلى أجور اليد',
+                      );
+                    }}
+                    className="self-end rounded-xl bg-brand-600 px-4 py-2.5 font-bold text-white disabled:opacity-50"
+                  >إضافة للأمر</button>
+                </div>
+                <form onSubmit={handleCreatePackage} className="grid gap-2 rounded-2xl border border-slate-200 p-4 md:grid-cols-5">
+                  <input required maxLength={120} value={packageForm.name} onChange={(event) => setPackageForm((current) => ({ ...current, name: event.target.value }))} placeholder="اسم الباقة الجديدة" className="rounded-xl border px-3 py-2" />
+                  <input maxLength={1000} value={packageForm.description} onChange={(event) => setPackageForm((current) => ({ ...current, description: event.target.value }))} placeholder="وصف مختصر (اختياري)" className="rounded-xl border px-3 py-2" />
+                  <label className="text-slate-600">الساعات القياسية<input required type="number" min="0.1" max="1000" step="0.1" value={packageForm.standardHours} onChange={(event) => setPackageForm((current) => ({ ...current, standardHours: event.target.value }))} className="mt-1 w-full rounded-xl border px-3 py-2 text-slate-900" /></label>
+                  <label className="text-slate-600">السعر (ج.م)<input required type="number" min="0" step="0.01" value={packageForm.rate} onChange={(event) => setPackageForm((current) => ({ ...current, rate: event.target.value }))} className="mt-1 w-full rounded-xl border px-3 py-2 text-slate-900" /></label>
+                  <button className="rounded-xl bg-slate-900 px-4 py-2 font-bold text-white">حفظ الباقة</button>
+                </form>
+              </section>
+
+              <section className="space-y-3">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">مهام العمل ومسار الإنجاز (WIP)</h3>
+                  <p className="mt-1 text-slate-500">تابع المرحلة والفني والساعات المخططة والفعلية لكل مهمة.</p>
+                </div>
+                {!['CLOSED', 'CANCELLED'].includes(jobCard.status) && (
+                  <form onSubmit={handleCreateRepairTask} className="grid gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-4">
+                    <input required maxLength={160} value={taskForm.title} onChange={(event) => setTaskForm((current) => ({ ...current, title: event.target.value }))} placeholder="وصف المهمة" className="rounded-xl border px-3 py-2" />
+                    <select value={taskForm.stage} onChange={(event) => setTaskForm((current) => ({ ...current, stage: event.target.value }))} className="rounded-xl border bg-white px-3 py-2">
+                      {repairStages.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                    </select>
+                    <label className="text-slate-600">الساعات المتوقعة<input type="number" min="0" max="1000" step="0.1" value={taskForm.estimatedHours} onChange={(event) => setTaskForm((current) => ({ ...current, estimatedHours: event.target.value }))} className="mt-1 w-full rounded-xl border px-3 py-2 text-slate-900" /></label>
+                    <button className="rounded-xl bg-brand-600 px-4 py-2 font-bold text-white">إضافة مهمة</button>
+                  </form>
+                )}
+                <div className="space-y-2">
+                  {(jobCard.tasks || []).length ? jobCard.tasks.map((task: any) => (
+                    <div key={task.id} className="grid gap-3 rounded-xl border border-slate-200 bg-white p-3 md:grid-cols-[1fr_150px_130px_150px] md:items-center">
+                      <div>
+                        <div className="font-bold text-slate-900">{task.title}</div>
+                        {task.description && <div className="mt-1 text-slate-500">{task.description}</div>}
+                        <div className="mt-1 text-slate-500">الفني: {task.technician?.name || 'غير محدد'} · متوقع {task.estimatedHours} س · فعلي {task.actualHours} س</div>
+                      </div>
+                      <select disabled={['CLOSED', 'CANCELLED'].includes(jobCard.status)} value={task.stage} onChange={(event) => void runWorkshopAction(() => api.updateRepairTask(jobCard.id, task.id, { stage: event.target.value }), 'تم تحديث مرحلة المهمة')} className="rounded-lg border px-2 py-2">
+                        {repairStages.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                      </select>
+                      <select disabled={['CLOSED', 'CANCELLED'].includes(jobCard.status)} value={task.status} onChange={(event) => void runWorkshopAction(() => api.updateRepairTask(jobCard.id, task.id, { status: event.target.value }), 'تم تحديث حالة المهمة')} className="rounded-lg border px-2 py-2">
+                        <option value="PENDING">بانتظار البدء</option><option value="IN_PROGRESS">قيد التنفيذ</option><option value="BLOCKED">متوقفة</option><option value="COMPLETED">مكتملة</option>
+                      </select>
+                      <label className="text-slate-500">الساعات الفعلية<input type="number" min="0" max="1000" step="0.1" defaultValue={task.actualHours} disabled={['CLOSED', 'CANCELLED'].includes(jobCard.status)} onBlur={(event) => {
+                        const actualHours = Number(event.currentTarget.value);
+                        if (actualHours !== Number(task.actualHours)) void runWorkshopAction(() => api.updateRepairTask(jobCard.id, task.id, { actualHours }), 'تم حفظ الساعات الفعلية');
+                      }} className="mt-1 w-full rounded-lg border px-2 py-1 text-slate-900" /></label>
+                    </div>
+                  )) : <p className="rounded-xl bg-slate-50 p-4 text-center text-slate-500">لم تُسجل مهام عمل لهذا الأمر بعد.</p>}
+                </div>
+              </section>
+
+              <section className="space-y-3">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">الأعمال الخارجية (Sublet)</h3>
+                  <p className="mt-1 text-slate-500">سجل مزود الخدمة والتكلفة وسعر العميل وتاريخ الإرجاع المتوقع.</p>
+                </div>
+                {!['CLOSED', 'CANCELLED'].includes(jobCard.status) && (
+                  <form onSubmit={handleCreateSublet} className="grid gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-3">
+                    <input required maxLength={160} value={subletForm.supplierName} onChange={(event) => setSubletForm((current) => ({ ...current, supplierName: event.target.value }))} placeholder="المورد / الورشة الخارجية" className="rounded-xl border px-3 py-2" />
+                    <input required maxLength={500} value={subletForm.description} onChange={(event) => setSubletForm((current) => ({ ...current, description: event.target.value }))} placeholder="وصف العمل الخارجي" className="rounded-xl border px-3 py-2" />
+                    <input type="date" value={subletForm.expectedReturnAt} onChange={(event) => setSubletForm((current) => ({ ...current, expectedReturnAt: event.target.value }))} aria-label="موعد الإرجاع المتوقع" className="rounded-xl border px-3 py-2" />
+                    <label className="text-slate-600">التكلفة<input type="number" min="0" step="0.01" value={subletForm.cost} onChange={(event) => setSubletForm((current) => ({ ...current, cost: event.target.value }))} className="mt-1 w-full rounded-xl border px-3 py-2 text-slate-900" /></label>
+                    <label className="text-slate-600">المبلغ على العميل<input type="number" min="0" step="0.01" value={subletForm.charge} onChange={(event) => setSubletForm((current) => ({ ...current, charge: event.target.value }))} className="mt-1 w-full rounded-xl border px-3 py-2 text-slate-900" /></label>
+                    <button className="rounded-xl bg-brand-600 px-4 py-2 font-bold text-white">تسجيل عمل خارجي</button>
+                  </form>
+                )}
+                {(jobCard.subletWorks || []).length ? (
+                  <div className="space-y-2">
+                    {jobCard.subletWorks.map((sublet: any) => (
+                      <div key={sublet.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3">
+                        <div><b>{sublet.description}</b><div className="mt-1 text-slate-500">{sublet.supplierName} · تكلفة {Number(sublet.cost).toLocaleString()} ج.م · العميل {Number(sublet.charge).toLocaleString()} ج.م</div></div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-slate-600">{sublet.expectedReturnAt ? new Date(sublet.expectedReturnAt).toLocaleDateString('ar-EG') : 'بدون موعد محدد'}</span>
+                          <select disabled={['CLOSED', 'CANCELLED'].includes(jobCard.status)} value={sublet.status} onChange={(event) => void runWorkshopAction(() => api.updateRepairSublet(jobCard.id, sublet.id, { status: event.target.value }), 'تم تحديث حالة العمل الخارجي')} className="rounded-lg border px-2 py-2">
+                            <option value="SENT">أُرسل للمورد</option><option value="IN_PROGRESS">قيد التنفيذ</option><option value="RETURNED">عاد للورشة</option><option value="CANCELLED">ملغى</option>
+                          </select>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : <p className="rounded-xl bg-slate-50 p-4 text-center text-slate-500">لا توجد أعمال خارجية مسجلة.</p>}
+              </section>
+
+              <section className="space-y-3">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">مطالبات الضمان</h3>
+                  <p className="mt-1 text-slate-500">
+                    ضمان هذا الإصلاح: {jobCard.warrantyMonths} شهر · {jobCard.deliveredAt ? `تم التسليم ${new Date(jobCard.deliveredAt).toLocaleDateString('ar-EG')}` : 'لم يسجل التسليم بعد'}
+                    {jobCard.warrantyTerms ? ` · ${jobCard.warrantyTerms}` : ''}
+                  </p>
+                </div>
+                <form onSubmit={handleCreateWarrantyClaim} className="flex flex-col gap-2 sm:flex-row">
+                  <textarea required maxLength={1500} value={warrantyIssue} onChange={(event) => setWarrantyIssue(event.target.value)} placeholder="وصف العطل أو سبب المطالبة" className="min-h-12 flex-1 rounded-xl border px-3 py-2" />
+                  <button className="rounded-xl bg-brand-600 px-4 py-2 font-bold text-white">تسجيل مطالبة</button>
+                </form>
+                {(jobCard.warrantyClaims || []).length ? (
+                  <div className="space-y-3">
+                    {jobCard.warrantyClaims.map((claim: any) => (
+                      <div key={claim.id} className="space-y-2 rounded-xl border border-slate-200 p-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div><b className="font-mono">{claim.claimNumber}</b><span className="mx-2 text-slate-400">·</span><span>{claim.issue}</span><div className="mt-1 text-slate-500">تاريخ المطالبة: {new Date(claim.claimedAt).toLocaleDateString('ar-EG')}</div></div>
+                          <select value={claim.status} onChange={(event) => void runWorkshopAction(() => api.updateRepairWarrantyClaim(jobCard.id, claim.id, { status: event.target.value }), 'تم تحديث حالة مطالبة الضمان')} className="rounded-lg border px-2 py-2">
+                            <option value="OPEN">مفتوحة</option><option value="UNDER_REVIEW">قيد المراجعة</option><option value="APPROVED">معتمدة</option><option value="REJECTED">مرفوضة</option><option value="COMPLETED">مكتملة</option>
+                          </select>
+                        </div>
+                        <div className="flex gap-2">
+                          <input value={warrantyResolutions[claim.id] ?? claim.resolution ?? ''} onChange={(event) => setWarrantyResolutions((current) => ({ ...current, [claim.id]: event.target.value }))} maxLength={1500} placeholder="الإجراء أو القرار" className="min-w-0 flex-1 rounded-lg border px-3 py-2" />
+                          <button type="button" onClick={() => void runWorkshopAction(() => api.updateRepairWarrantyClaim(jobCard.id, claim.id, { resolution: warrantyResolutions[claim.id] ?? claim.resolution ?? '' }), 'تم حفظ قرار المطالبة')} className="rounded-lg bg-slate-800 px-3 py-2 font-bold text-white">حفظ القرار</button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : <p className="rounded-xl bg-slate-50 p-4 text-center text-slate-500">لا توجد مطالبات ضمان مسجلة لهذا الإصلاح.</p>}
+              </section>
             </div>
           )}
         </div>

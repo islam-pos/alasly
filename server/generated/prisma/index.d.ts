@@ -309,6 +309,26 @@ export type RepairPart = $Result.DefaultSelection<Prisma.$RepairPartPayload>
  */
 export type RepairLabor = $Result.DefaultSelection<Prisma.$RepairLaborPayload>
 /**
+ * Model WorkshopServicePackage
+ * 
+ */
+export type WorkshopServicePackage = $Result.DefaultSelection<Prisma.$WorkshopServicePackagePayload>
+/**
+ * Model RepairTask
+ * 
+ */
+export type RepairTask = $Result.DefaultSelection<Prisma.$RepairTaskPayload>
+/**
+ * Model RepairSublet
+ * 
+ */
+export type RepairSublet = $Result.DefaultSelection<Prisma.$RepairSubletPayload>
+/**
+ * Model RepairWarrantyClaim
+ * 
+ */
+export type RepairWarrantyClaim = $Result.DefaultSelection<Prisma.$RepairWarrantyClaimPayload>
+/**
  * Model WarehouseTransfer
  * 
  */
@@ -1098,6 +1118,46 @@ export class PrismaClient<
   get repairLabor(): Prisma.RepairLaborDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.workshopServicePackage`: Exposes CRUD operations for the **WorkshopServicePackage** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more WorkshopServicePackages
+    * const workshopServicePackages = await prisma.workshopServicePackage.findMany()
+    * ```
+    */
+  get workshopServicePackage(): Prisma.WorkshopServicePackageDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.repairTask`: Exposes CRUD operations for the **RepairTask** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more RepairTasks
+    * const repairTasks = await prisma.repairTask.findMany()
+    * ```
+    */
+  get repairTask(): Prisma.RepairTaskDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.repairSublet`: Exposes CRUD operations for the **RepairSublet** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more RepairSublets
+    * const repairSublets = await prisma.repairSublet.findMany()
+    * ```
+    */
+  get repairSublet(): Prisma.RepairSubletDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.repairWarrantyClaim`: Exposes CRUD operations for the **RepairWarrantyClaim** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more RepairWarrantyClaims
+    * const repairWarrantyClaims = await prisma.repairWarrantyClaim.findMany()
+    * ```
+    */
+  get repairWarrantyClaim(): Prisma.RepairWarrantyClaimDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.warehouseTransfer`: Exposes CRUD operations for the **WarehouseTransfer** model.
     * Example usage:
     * ```ts
@@ -1756,6 +1816,10 @@ export namespace Prisma {
     RepairEstimateItem: 'RepairEstimateItem',
     RepairPart: 'RepairPart',
     RepairLabor: 'RepairLabor',
+    WorkshopServicePackage: 'WorkshopServicePackage',
+    RepairTask: 'RepairTask',
+    RepairSublet: 'RepairSublet',
+    RepairWarrantyClaim: 'RepairWarrantyClaim',
     WarehouseTransfer: 'WarehouseTransfer',
     WarehouseTransferItem: 'WarehouseTransferItem',
     InventoryCount: 'InventoryCount',
@@ -1790,7 +1854,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "offlineMutationReceipt" | "companySetting" | "numberSequence" | "account" | "accountingJournal" | "journalEntry" | "journalEntryLine" | "notificationIntegration" | "whatsappAuthData" | "telegramAuthSession" | "notificationDelivery" | "branch" | "role" | "user" | "passwordResetRequest" | "auditLog" | "jobTitle" | "employee" | "hrSetting" | "attendance" | "commission" | "payroll" | "supplier" | "customer" | "vehicle" | "maintenanceReminder" | "appointment" | "lead" | "campaign" | "fixedAsset" | "taxSetting" | "etaDocument" | "customerPortalLink" | "itemCategory" | "unit" | "warehouse" | "warehouseLocation" | "item" | "stockBalance" | "stockTransaction" | "purchaseRequest" | "purchaseRequestItem" | "purchaseInvoice" | "purchaseInvoiceItem" | "purchaseReturn" | "purchaseReturnItem" | "salesInvoice" | "invoicePayment" | "salesInvoiceItem" | "posHeldInvoice" | "salesReturn" | "salesReturnItem" | "repairOrder" | "repairAttachment" | "repairInspection" | "repairEstimate" | "repairEstimateItem" | "repairPart" | "repairLabor" | "warehouseTransfer" | "warehouseTransferItem" | "inventoryCount" | "inventoryCountItem" | "inventoryAdjustment" | "cashbox" | "cashTransaction" | "cashShift" | "bank" | "bankTransaction" | "bankReconciliation" | "bankStatementLine" | "expenseCategory" | "expense" | "revenueCategory" | "revenue"
+      modelProps: "offlineMutationReceipt" | "companySetting" | "numberSequence" | "account" | "accountingJournal" | "journalEntry" | "journalEntryLine" | "notificationIntegration" | "whatsappAuthData" | "telegramAuthSession" | "notificationDelivery" | "branch" | "role" | "user" | "passwordResetRequest" | "auditLog" | "jobTitle" | "employee" | "hrSetting" | "attendance" | "commission" | "payroll" | "supplier" | "customer" | "vehicle" | "maintenanceReminder" | "appointment" | "lead" | "campaign" | "fixedAsset" | "taxSetting" | "etaDocument" | "customerPortalLink" | "itemCategory" | "unit" | "warehouse" | "warehouseLocation" | "item" | "stockBalance" | "stockTransaction" | "purchaseRequest" | "purchaseRequestItem" | "purchaseInvoice" | "purchaseInvoiceItem" | "purchaseReturn" | "purchaseReturnItem" | "salesInvoice" | "invoicePayment" | "salesInvoiceItem" | "posHeldInvoice" | "salesReturn" | "salesReturnItem" | "repairOrder" | "repairAttachment" | "repairInspection" | "repairEstimate" | "repairEstimateItem" | "repairPart" | "repairLabor" | "workshopServicePackage" | "repairTask" | "repairSublet" | "repairWarrantyClaim" | "warehouseTransfer" | "warehouseTransferItem" | "inventoryCount" | "inventoryCountItem" | "inventoryAdjustment" | "cashbox" | "cashTransaction" | "cashShift" | "bank" | "bankTransaction" | "bankReconciliation" | "bankStatementLine" | "expenseCategory" | "expense" | "revenueCategory" | "revenue"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -6160,6 +6224,302 @@ export namespace Prisma {
           }
         }
       }
+      WorkshopServicePackage: {
+        payload: Prisma.$WorkshopServicePackagePayload<ExtArgs>
+        fields: Prisma.WorkshopServicePackageFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.WorkshopServicePackageFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkshopServicePackagePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.WorkshopServicePackageFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkshopServicePackagePayload>
+          }
+          findFirst: {
+            args: Prisma.WorkshopServicePackageFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkshopServicePackagePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.WorkshopServicePackageFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkshopServicePackagePayload>
+          }
+          findMany: {
+            args: Prisma.WorkshopServicePackageFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkshopServicePackagePayload>[]
+          }
+          create: {
+            args: Prisma.WorkshopServicePackageCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkshopServicePackagePayload>
+          }
+          createMany: {
+            args: Prisma.WorkshopServicePackageCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.WorkshopServicePackageCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkshopServicePackagePayload>[]
+          }
+          delete: {
+            args: Prisma.WorkshopServicePackageDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkshopServicePackagePayload>
+          }
+          update: {
+            args: Prisma.WorkshopServicePackageUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkshopServicePackagePayload>
+          }
+          deleteMany: {
+            args: Prisma.WorkshopServicePackageDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.WorkshopServicePackageUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.WorkshopServicePackageUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkshopServicePackagePayload>[]
+          }
+          upsert: {
+            args: Prisma.WorkshopServicePackageUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkshopServicePackagePayload>
+          }
+          aggregate: {
+            args: Prisma.WorkshopServicePackageAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateWorkshopServicePackage>
+          }
+          groupBy: {
+            args: Prisma.WorkshopServicePackageGroupByArgs<ExtArgs>
+            result: $Utils.Optional<WorkshopServicePackageGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.WorkshopServicePackageCountArgs<ExtArgs>
+            result: $Utils.Optional<WorkshopServicePackageCountAggregateOutputType> | number
+          }
+        }
+      }
+      RepairTask: {
+        payload: Prisma.$RepairTaskPayload<ExtArgs>
+        fields: Prisma.RepairTaskFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.RepairTaskFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairTaskPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.RepairTaskFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairTaskPayload>
+          }
+          findFirst: {
+            args: Prisma.RepairTaskFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairTaskPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.RepairTaskFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairTaskPayload>
+          }
+          findMany: {
+            args: Prisma.RepairTaskFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairTaskPayload>[]
+          }
+          create: {
+            args: Prisma.RepairTaskCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairTaskPayload>
+          }
+          createMany: {
+            args: Prisma.RepairTaskCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.RepairTaskCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairTaskPayload>[]
+          }
+          delete: {
+            args: Prisma.RepairTaskDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairTaskPayload>
+          }
+          update: {
+            args: Prisma.RepairTaskUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairTaskPayload>
+          }
+          deleteMany: {
+            args: Prisma.RepairTaskDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.RepairTaskUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.RepairTaskUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairTaskPayload>[]
+          }
+          upsert: {
+            args: Prisma.RepairTaskUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairTaskPayload>
+          }
+          aggregate: {
+            args: Prisma.RepairTaskAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateRepairTask>
+          }
+          groupBy: {
+            args: Prisma.RepairTaskGroupByArgs<ExtArgs>
+            result: $Utils.Optional<RepairTaskGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.RepairTaskCountArgs<ExtArgs>
+            result: $Utils.Optional<RepairTaskCountAggregateOutputType> | number
+          }
+        }
+      }
+      RepairSublet: {
+        payload: Prisma.$RepairSubletPayload<ExtArgs>
+        fields: Prisma.RepairSubletFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.RepairSubletFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairSubletPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.RepairSubletFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairSubletPayload>
+          }
+          findFirst: {
+            args: Prisma.RepairSubletFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairSubletPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.RepairSubletFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairSubletPayload>
+          }
+          findMany: {
+            args: Prisma.RepairSubletFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairSubletPayload>[]
+          }
+          create: {
+            args: Prisma.RepairSubletCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairSubletPayload>
+          }
+          createMany: {
+            args: Prisma.RepairSubletCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.RepairSubletCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairSubletPayload>[]
+          }
+          delete: {
+            args: Prisma.RepairSubletDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairSubletPayload>
+          }
+          update: {
+            args: Prisma.RepairSubletUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairSubletPayload>
+          }
+          deleteMany: {
+            args: Prisma.RepairSubletDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.RepairSubletUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.RepairSubletUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairSubletPayload>[]
+          }
+          upsert: {
+            args: Prisma.RepairSubletUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairSubletPayload>
+          }
+          aggregate: {
+            args: Prisma.RepairSubletAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateRepairSublet>
+          }
+          groupBy: {
+            args: Prisma.RepairSubletGroupByArgs<ExtArgs>
+            result: $Utils.Optional<RepairSubletGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.RepairSubletCountArgs<ExtArgs>
+            result: $Utils.Optional<RepairSubletCountAggregateOutputType> | number
+          }
+        }
+      }
+      RepairWarrantyClaim: {
+        payload: Prisma.$RepairWarrantyClaimPayload<ExtArgs>
+        fields: Prisma.RepairWarrantyClaimFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.RepairWarrantyClaimFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairWarrantyClaimPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.RepairWarrantyClaimFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairWarrantyClaimPayload>
+          }
+          findFirst: {
+            args: Prisma.RepairWarrantyClaimFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairWarrantyClaimPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.RepairWarrantyClaimFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairWarrantyClaimPayload>
+          }
+          findMany: {
+            args: Prisma.RepairWarrantyClaimFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairWarrantyClaimPayload>[]
+          }
+          create: {
+            args: Prisma.RepairWarrantyClaimCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairWarrantyClaimPayload>
+          }
+          createMany: {
+            args: Prisma.RepairWarrantyClaimCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.RepairWarrantyClaimCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairWarrantyClaimPayload>[]
+          }
+          delete: {
+            args: Prisma.RepairWarrantyClaimDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairWarrantyClaimPayload>
+          }
+          update: {
+            args: Prisma.RepairWarrantyClaimUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairWarrantyClaimPayload>
+          }
+          deleteMany: {
+            args: Prisma.RepairWarrantyClaimDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.RepairWarrantyClaimUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.RepairWarrantyClaimUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairWarrantyClaimPayload>[]
+          }
+          upsert: {
+            args: Prisma.RepairWarrantyClaimUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RepairWarrantyClaimPayload>
+          }
+          aggregate: {
+            args: Prisma.RepairWarrantyClaimAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateRepairWarrantyClaim>
+          }
+          groupBy: {
+            args: Prisma.RepairWarrantyClaimGroupByArgs<ExtArgs>
+            result: $Utils.Optional<RepairWarrantyClaimGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.RepairWarrantyClaimCountArgs<ExtArgs>
+            result: $Utils.Optional<RepairWarrantyClaimCountAggregateOutputType> | number
+          }
+        }
+      }
       WarehouseTransfer: {
         payload: Prisma.$WarehouseTransferPayload<ExtArgs>
         fields: Prisma.WarehouseTransferFieldRefs
@@ -7499,6 +7859,10 @@ export namespace Prisma {
     repairEstimateItem?: RepairEstimateItemOmit
     repairPart?: RepairPartOmit
     repairLabor?: RepairLaborOmit
+    workshopServicePackage?: WorkshopServicePackageOmit
+    repairTask?: RepairTaskOmit
+    repairSublet?: RepairSubletOmit
+    repairWarrantyClaim?: RepairWarrantyClaimOmit
     warehouseTransfer?: WarehouseTransferOmit
     warehouseTransferItem?: WarehouseTransferItemOmit
     inventoryCount?: InventoryCountOmit
@@ -7890,6 +8254,7 @@ export namespace Prisma {
     assignedRepairs: number
     advisedRepairs: number
     performedLabor: number
+    assignedRepairTasks: number
   }
 
   export type EmployeeCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -7899,6 +8264,7 @@ export namespace Prisma {
     assignedRepairs?: boolean | EmployeeCountOutputTypeCountAssignedRepairsArgs
     advisedRepairs?: boolean | EmployeeCountOutputTypeCountAdvisedRepairsArgs
     performedLabor?: boolean | EmployeeCountOutputTypeCountPerformedLaborArgs
+    assignedRepairTasks?: boolean | EmployeeCountOutputTypeCountAssignedRepairTasksArgs
   }
 
   // Custom InputTypes
@@ -7952,6 +8318,13 @@ export namespace Prisma {
    */
   export type EmployeeCountOutputTypeCountPerformedLaborArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: RepairLaborWhereInput
+  }
+
+  /**
+   * EmployeeCountOutputType without action
+   */
+  export type EmployeeCountOutputTypeCountAssignedRepairTasksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RepairTaskWhereInput
   }
 
 
@@ -8671,6 +9044,9 @@ export namespace Prisma {
     labors: number
     commissions: number
     attachments: number
+    tasks: number
+    subletWorks: number
+    warrantyClaims: number
   }
 
   export type RepairOrderCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -8680,6 +9056,9 @@ export namespace Prisma {
     labors?: boolean | RepairOrderCountOutputTypeCountLaborsArgs
     commissions?: boolean | RepairOrderCountOutputTypeCountCommissionsArgs
     attachments?: boolean | RepairOrderCountOutputTypeCountAttachmentsArgs
+    tasks?: boolean | RepairOrderCountOutputTypeCountTasksArgs
+    subletWorks?: boolean | RepairOrderCountOutputTypeCountSubletWorksArgs
+    warrantyClaims?: boolean | RepairOrderCountOutputTypeCountWarrantyClaimsArgs
   }
 
   // Custom InputTypes
@@ -8735,6 +9114,27 @@ export namespace Prisma {
     where?: RepairAttachmentWhereInput
   }
 
+  /**
+   * RepairOrderCountOutputType without action
+   */
+  export type RepairOrderCountOutputTypeCountTasksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RepairTaskWhereInput
+  }
+
+  /**
+   * RepairOrderCountOutputType without action
+   */
+  export type RepairOrderCountOutputTypeCountSubletWorksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RepairSubletWhereInput
+  }
+
+  /**
+   * RepairOrderCountOutputType without action
+   */
+  export type RepairOrderCountOutputTypeCountWarrantyClaimsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RepairWarrantyClaimWhereInput
+  }
+
 
   /**
    * Count Type RepairEstimateCountOutputType
@@ -8764,6 +9164,37 @@ export namespace Prisma {
    */
   export type RepairEstimateCountOutputTypeCountItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: RepairEstimateItemWhereInput
+  }
+
+
+  /**
+   * Count Type WorkshopServicePackageCountOutputType
+   */
+
+  export type WorkshopServicePackageCountOutputType = {
+    labors: number
+  }
+
+  export type WorkshopServicePackageCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    labors?: boolean | WorkshopServicePackageCountOutputTypeCountLaborsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * WorkshopServicePackageCountOutputType without action
+   */
+  export type WorkshopServicePackageCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkshopServicePackageCountOutputType
+     */
+    select?: WorkshopServicePackageCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * WorkshopServicePackageCountOutputType without action
+   */
+  export type WorkshopServicePackageCountOutputTypeCountLaborsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RepairLaborWhereInput
   }
 
 
@@ -28439,6 +28870,7 @@ export namespace Prisma {
     assignedRepairs?: boolean | Employee$assignedRepairsArgs<ExtArgs>
     advisedRepairs?: boolean | Employee$advisedRepairsArgs<ExtArgs>
     performedLabor?: boolean | Employee$performedLaborArgs<ExtArgs>
+    assignedRepairTasks?: boolean | Employee$assignedRepairTasksArgs<ExtArgs>
     _count?: boolean | EmployeeCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["employee"]>
 
@@ -28511,6 +28943,7 @@ export namespace Prisma {
     assignedRepairs?: boolean | Employee$assignedRepairsArgs<ExtArgs>
     advisedRepairs?: boolean | Employee$advisedRepairsArgs<ExtArgs>
     performedLabor?: boolean | Employee$performedLaborArgs<ExtArgs>
+    assignedRepairTasks?: boolean | Employee$assignedRepairTasksArgs<ExtArgs>
     _count?: boolean | EmployeeCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type EmployeeIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -28534,6 +28967,7 @@ export namespace Prisma {
       assignedRepairs: Prisma.$RepairOrderPayload<ExtArgs>[]
       advisedRepairs: Prisma.$RepairOrderPayload<ExtArgs>[]
       performedLabor: Prisma.$RepairLaborPayload<ExtArgs>[]
+      assignedRepairTasks: Prisma.$RepairTaskPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -28954,6 +29388,7 @@ export namespace Prisma {
     assignedRepairs<T extends Employee$assignedRepairsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$assignedRepairsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RepairOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     advisedRepairs<T extends Employee$advisedRepairsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$advisedRepairsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RepairOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     performedLabor<T extends Employee$performedLaborArgs<ExtArgs> = {}>(args?: Subset<T, Employee$performedLaborArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RepairLaborPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    assignedRepairTasks<T extends Employee$assignedRepairTasksArgs<ExtArgs> = {}>(args?: Subset<T, Employee$assignedRepairTasksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RepairTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -29571,6 +30006,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: RepairLaborScalarFieldEnum | RepairLaborScalarFieldEnum[]
+  }
+
+  /**
+   * Employee.assignedRepairTasks
+   */
+  export type Employee$assignedRepairTasksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairTask
+     */
+    select?: RepairTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairTask
+     */
+    omit?: RepairTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairTaskInclude<ExtArgs> | null
+    where?: RepairTaskWhereInput
+    orderBy?: RepairTaskOrderByWithRelationInput | RepairTaskOrderByWithRelationInput[]
+    cursor?: RepairTaskWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: RepairTaskScalarFieldEnum | RepairTaskScalarFieldEnum[]
   }
 
   /**
@@ -71481,6 +71940,9 @@ export namespace Prisma {
     salesInvoice?: boolean | RepairOrder$salesInvoiceArgs<ExtArgs>
     commissions?: boolean | RepairOrder$commissionsArgs<ExtArgs>
     attachments?: boolean | RepairOrder$attachmentsArgs<ExtArgs>
+    tasks?: boolean | RepairOrder$tasksArgs<ExtArgs>
+    subletWorks?: boolean | RepairOrder$subletWorksArgs<ExtArgs>
+    warrantyClaims?: boolean | RepairOrder$warrantyClaimsArgs<ExtArgs>
     _count?: boolean | RepairOrderCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["repairOrder"]>
 
@@ -71613,6 +72075,9 @@ export namespace Prisma {
     salesInvoice?: boolean | RepairOrder$salesInvoiceArgs<ExtArgs>
     commissions?: boolean | RepairOrder$commissionsArgs<ExtArgs>
     attachments?: boolean | RepairOrder$attachmentsArgs<ExtArgs>
+    tasks?: boolean | RepairOrder$tasksArgs<ExtArgs>
+    subletWorks?: boolean | RepairOrder$subletWorksArgs<ExtArgs>
+    warrantyClaims?: boolean | RepairOrder$warrantyClaimsArgs<ExtArgs>
     _count?: boolean | RepairOrderCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type RepairOrderIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -71645,6 +72110,9 @@ export namespace Prisma {
       salesInvoice: Prisma.$SalesInvoicePayload<ExtArgs> | null
       commissions: Prisma.$CommissionPayload<ExtArgs>[]
       attachments: Prisma.$RepairAttachmentPayload<ExtArgs>[]
+      tasks: Prisma.$RepairTaskPayload<ExtArgs>[]
+      subletWorks: Prisma.$RepairSubletPayload<ExtArgs>[]
+      warrantyClaims: Prisma.$RepairWarrantyClaimPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -72085,6 +72553,9 @@ export namespace Prisma {
     salesInvoice<T extends RepairOrder$salesInvoiceArgs<ExtArgs> = {}>(args?: Subset<T, RepairOrder$salesInvoiceArgs<ExtArgs>>): Prisma__SalesInvoiceClient<$Result.GetResult<Prisma.$SalesInvoicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     commissions<T extends RepairOrder$commissionsArgs<ExtArgs> = {}>(args?: Subset<T, RepairOrder$commissionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CommissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     attachments<T extends RepairOrder$attachmentsArgs<ExtArgs> = {}>(args?: Subset<T, RepairOrder$attachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RepairAttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    tasks<T extends RepairOrder$tasksArgs<ExtArgs> = {}>(args?: Subset<T, RepairOrder$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RepairTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    subletWorks<T extends RepairOrder$subletWorksArgs<ExtArgs> = {}>(args?: Subset<T, RepairOrder$subletWorksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RepairSubletPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    warrantyClaims<T extends RepairOrder$warrantyClaimsArgs<ExtArgs> = {}>(args?: Subset<T, RepairOrder$warrantyClaimsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RepairWarrantyClaimPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -72757,6 +73228,78 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: RepairAttachmentScalarFieldEnum | RepairAttachmentScalarFieldEnum[]
+  }
+
+  /**
+   * RepairOrder.tasks
+   */
+  export type RepairOrder$tasksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairTask
+     */
+    select?: RepairTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairTask
+     */
+    omit?: RepairTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairTaskInclude<ExtArgs> | null
+    where?: RepairTaskWhereInput
+    orderBy?: RepairTaskOrderByWithRelationInput | RepairTaskOrderByWithRelationInput[]
+    cursor?: RepairTaskWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: RepairTaskScalarFieldEnum | RepairTaskScalarFieldEnum[]
+  }
+
+  /**
+   * RepairOrder.subletWorks
+   */
+  export type RepairOrder$subletWorksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairSublet
+     */
+    select?: RepairSubletSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairSublet
+     */
+    omit?: RepairSubletOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairSubletInclude<ExtArgs> | null
+    where?: RepairSubletWhereInput
+    orderBy?: RepairSubletOrderByWithRelationInput | RepairSubletOrderByWithRelationInput[]
+    cursor?: RepairSubletWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: RepairSubletScalarFieldEnum | RepairSubletScalarFieldEnum[]
+  }
+
+  /**
+   * RepairOrder.warrantyClaims
+   */
+  export type RepairOrder$warrantyClaimsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairWarrantyClaim
+     */
+    select?: RepairWarrantyClaimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairWarrantyClaim
+     */
+    omit?: RepairWarrantyClaimOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairWarrantyClaimInclude<ExtArgs> | null
+    where?: RepairWarrantyClaimWhereInput
+    orderBy?: RepairWarrantyClaimOrderByWithRelationInput | RepairWarrantyClaimOrderByWithRelationInput[]
+    cursor?: RepairWarrantyClaimWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: RepairWarrantyClaimScalarFieldEnum | RepairWarrantyClaimScalarFieldEnum[]
   }
 
   /**
@@ -78887,6 +79430,7 @@ export namespace Prisma {
   export type RepairLaborMinAggregateOutputType = {
     id: string | null
     repairOrderId: string | null
+    servicePackageId: string | null
     serviceName: string | null
     technicianId: string | null
     hours: number | null
@@ -78904,6 +79448,7 @@ export namespace Prisma {
   export type RepairLaborMaxAggregateOutputType = {
     id: string | null
     repairOrderId: string | null
+    servicePackageId: string | null
     serviceName: string | null
     technicianId: string | null
     hours: number | null
@@ -78921,6 +79466,7 @@ export namespace Prisma {
   export type RepairLaborCountAggregateOutputType = {
     id: number
     repairOrderId: number
+    servicePackageId: number
     serviceName: number
     technicianId: number
     hours: number
@@ -78958,6 +79504,7 @@ export namespace Prisma {
   export type RepairLaborMinAggregateInputType = {
     id?: true
     repairOrderId?: true
+    servicePackageId?: true
     serviceName?: true
     technicianId?: true
     hours?: true
@@ -78975,6 +79522,7 @@ export namespace Prisma {
   export type RepairLaborMaxAggregateInputType = {
     id?: true
     repairOrderId?: true
+    servicePackageId?: true
     serviceName?: true
     technicianId?: true
     hours?: true
@@ -78992,6 +79540,7 @@ export namespace Prisma {
   export type RepairLaborCountAggregateInputType = {
     id?: true
     repairOrderId?: true
+    servicePackageId?: true
     serviceName?: true
     technicianId?: true
     hours?: true
@@ -79096,6 +79645,7 @@ export namespace Prisma {
   export type RepairLaborGroupByOutputType = {
     id: string
     repairOrderId: string
+    servicePackageId: string | null
     serviceName: string
     technicianId: string | null
     hours: number
@@ -79132,6 +79682,7 @@ export namespace Prisma {
   export type RepairLaborSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     repairOrderId?: boolean
+    servicePackageId?: boolean
     serviceName?: boolean
     technicianId?: boolean
     hours?: boolean
@@ -79145,12 +79696,14 @@ export namespace Prisma {
     timerStartedAt?: boolean
     createdAt?: boolean
     repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+    servicePackage?: boolean | RepairLabor$servicePackageArgs<ExtArgs>
     technician?: boolean | RepairLabor$technicianArgs<ExtArgs>
   }, ExtArgs["result"]["repairLabor"]>
 
   export type RepairLaborSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     repairOrderId?: boolean
+    servicePackageId?: boolean
     serviceName?: boolean
     technicianId?: boolean
     hours?: boolean
@@ -79164,12 +79717,14 @@ export namespace Prisma {
     timerStartedAt?: boolean
     createdAt?: boolean
     repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+    servicePackage?: boolean | RepairLabor$servicePackageArgs<ExtArgs>
     technician?: boolean | RepairLabor$technicianArgs<ExtArgs>
   }, ExtArgs["result"]["repairLabor"]>
 
   export type RepairLaborSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     repairOrderId?: boolean
+    servicePackageId?: boolean
     serviceName?: boolean
     technicianId?: boolean
     hours?: boolean
@@ -79183,12 +79738,14 @@ export namespace Prisma {
     timerStartedAt?: boolean
     createdAt?: boolean
     repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+    servicePackage?: boolean | RepairLabor$servicePackageArgs<ExtArgs>
     technician?: boolean | RepairLabor$technicianArgs<ExtArgs>
   }, ExtArgs["result"]["repairLabor"]>
 
   export type RepairLaborSelectScalar = {
     id?: boolean
     repairOrderId?: boolean
+    servicePackageId?: boolean
     serviceName?: boolean
     technicianId?: boolean
     hours?: boolean
@@ -79203,17 +79760,20 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
-  export type RepairLaborOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "repairOrderId" | "serviceName" | "technicianId" | "hours" | "rate" | "total" | "commissionRate" | "commissionAmount" | "status" | "completedAt" | "trackedMinutes" | "timerStartedAt" | "createdAt", ExtArgs["result"]["repairLabor"]>
+  export type RepairLaborOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "repairOrderId" | "servicePackageId" | "serviceName" | "technicianId" | "hours" | "rate" | "total" | "commissionRate" | "commissionAmount" | "status" | "completedAt" | "trackedMinutes" | "timerStartedAt" | "createdAt", ExtArgs["result"]["repairLabor"]>
   export type RepairLaborInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+    servicePackage?: boolean | RepairLabor$servicePackageArgs<ExtArgs>
     technician?: boolean | RepairLabor$technicianArgs<ExtArgs>
   }
   export type RepairLaborIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+    servicePackage?: boolean | RepairLabor$servicePackageArgs<ExtArgs>
     technician?: boolean | RepairLabor$technicianArgs<ExtArgs>
   }
   export type RepairLaborIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+    servicePackage?: boolean | RepairLabor$servicePackageArgs<ExtArgs>
     technician?: boolean | RepairLabor$technicianArgs<ExtArgs>
   }
 
@@ -79221,11 +79781,13 @@ export namespace Prisma {
     name: "RepairLabor"
     objects: {
       repairOrder: Prisma.$RepairOrderPayload<ExtArgs>
+      servicePackage: Prisma.$WorkshopServicePackagePayload<ExtArgs> | null
       technician: Prisma.$EmployeePayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       repairOrderId: string
+      servicePackageId: string | null
       serviceName: string
       technicianId: string | null
       hours: number
@@ -79633,6 +80195,7 @@ export namespace Prisma {
   export interface Prisma__RepairLaborClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     repairOrder<T extends RepairOrderDefaultArgs<ExtArgs> = {}>(args?: Subset<T, RepairOrderDefaultArgs<ExtArgs>>): Prisma__RepairOrderClient<$Result.GetResult<Prisma.$RepairOrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    servicePackage<T extends RepairLabor$servicePackageArgs<ExtArgs> = {}>(args?: Subset<T, RepairLabor$servicePackageArgs<ExtArgs>>): Prisma__WorkshopServicePackageClient<$Result.GetResult<Prisma.$WorkshopServicePackagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     technician<T extends RepairLabor$technicianArgs<ExtArgs> = {}>(args?: Subset<T, RepairLabor$technicianArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -79665,6 +80228,7 @@ export namespace Prisma {
   interface RepairLaborFieldRefs {
     readonly id: FieldRef<"RepairLabor", 'String'>
     readonly repairOrderId: FieldRef<"RepairLabor", 'String'>
+    readonly servicePackageId: FieldRef<"RepairLabor", 'String'>
     readonly serviceName: FieldRef<"RepairLabor", 'String'>
     readonly technicianId: FieldRef<"RepairLabor", 'String'>
     readonly hours: FieldRef<"RepairLabor", 'Float'>
@@ -80071,6 +80635,25 @@ export namespace Prisma {
   }
 
   /**
+   * RepairLabor.servicePackage
+   */
+  export type RepairLabor$servicePackageArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkshopServicePackage
+     */
+    select?: WorkshopServicePackageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkshopServicePackage
+     */
+    omit?: WorkshopServicePackageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkshopServicePackageInclude<ExtArgs> | null
+    where?: WorkshopServicePackageWhereInput
+  }
+
+  /**
    * RepairLabor.technician
    */
   export type RepairLabor$technicianArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -80105,6 +80688,4682 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: RepairLaborInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model WorkshopServicePackage
+   */
+
+  export type AggregateWorkshopServicePackage = {
+    _count: WorkshopServicePackageCountAggregateOutputType | null
+    _avg: WorkshopServicePackageAvgAggregateOutputType | null
+    _sum: WorkshopServicePackageSumAggregateOutputType | null
+    _min: WorkshopServicePackageMinAggregateOutputType | null
+    _max: WorkshopServicePackageMaxAggregateOutputType | null
+  }
+
+  export type WorkshopServicePackageAvgAggregateOutputType = {
+    standardHours: number | null
+    rate: number | null
+  }
+
+  export type WorkshopServicePackageSumAggregateOutputType = {
+    standardHours: number | null
+    rate: number | null
+  }
+
+  export type WorkshopServicePackageMinAggregateOutputType = {
+    id: string | null
+    name: string | null
+    description: string | null
+    standardHours: number | null
+    rate: number | null
+    active: boolean | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type WorkshopServicePackageMaxAggregateOutputType = {
+    id: string | null
+    name: string | null
+    description: string | null
+    standardHours: number | null
+    rate: number | null
+    active: boolean | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type WorkshopServicePackageCountAggregateOutputType = {
+    id: number
+    name: number
+    description: number
+    standardHours: number
+    rate: number
+    active: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type WorkshopServicePackageAvgAggregateInputType = {
+    standardHours?: true
+    rate?: true
+  }
+
+  export type WorkshopServicePackageSumAggregateInputType = {
+    standardHours?: true
+    rate?: true
+  }
+
+  export type WorkshopServicePackageMinAggregateInputType = {
+    id?: true
+    name?: true
+    description?: true
+    standardHours?: true
+    rate?: true
+    active?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type WorkshopServicePackageMaxAggregateInputType = {
+    id?: true
+    name?: true
+    description?: true
+    standardHours?: true
+    rate?: true
+    active?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type WorkshopServicePackageCountAggregateInputType = {
+    id?: true
+    name?: true
+    description?: true
+    standardHours?: true
+    rate?: true
+    active?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type WorkshopServicePackageAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WorkshopServicePackage to aggregate.
+     */
+    where?: WorkshopServicePackageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WorkshopServicePackages to fetch.
+     */
+    orderBy?: WorkshopServicePackageOrderByWithRelationInput | WorkshopServicePackageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: WorkshopServicePackageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WorkshopServicePackages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WorkshopServicePackages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned WorkshopServicePackages
+    **/
+    _count?: true | WorkshopServicePackageCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: WorkshopServicePackageAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: WorkshopServicePackageSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: WorkshopServicePackageMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: WorkshopServicePackageMaxAggregateInputType
+  }
+
+  export type GetWorkshopServicePackageAggregateType<T extends WorkshopServicePackageAggregateArgs> = {
+        [P in keyof T & keyof AggregateWorkshopServicePackage]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateWorkshopServicePackage[P]>
+      : GetScalarType<T[P], AggregateWorkshopServicePackage[P]>
+  }
+
+
+
+
+  export type WorkshopServicePackageGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WorkshopServicePackageWhereInput
+    orderBy?: WorkshopServicePackageOrderByWithAggregationInput | WorkshopServicePackageOrderByWithAggregationInput[]
+    by: WorkshopServicePackageScalarFieldEnum[] | WorkshopServicePackageScalarFieldEnum
+    having?: WorkshopServicePackageScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: WorkshopServicePackageCountAggregateInputType | true
+    _avg?: WorkshopServicePackageAvgAggregateInputType
+    _sum?: WorkshopServicePackageSumAggregateInputType
+    _min?: WorkshopServicePackageMinAggregateInputType
+    _max?: WorkshopServicePackageMaxAggregateInputType
+  }
+
+  export type WorkshopServicePackageGroupByOutputType = {
+    id: string
+    name: string
+    description: string | null
+    standardHours: number
+    rate: number
+    active: boolean
+    createdAt: Date
+    updatedAt: Date
+    _count: WorkshopServicePackageCountAggregateOutputType | null
+    _avg: WorkshopServicePackageAvgAggregateOutputType | null
+    _sum: WorkshopServicePackageSumAggregateOutputType | null
+    _min: WorkshopServicePackageMinAggregateOutputType | null
+    _max: WorkshopServicePackageMaxAggregateOutputType | null
+  }
+
+  type GetWorkshopServicePackageGroupByPayload<T extends WorkshopServicePackageGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<WorkshopServicePackageGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof WorkshopServicePackageGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], WorkshopServicePackageGroupByOutputType[P]>
+            : GetScalarType<T[P], WorkshopServicePackageGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type WorkshopServicePackageSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    description?: boolean
+    standardHours?: boolean
+    rate?: boolean
+    active?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    labors?: boolean | WorkshopServicePackage$laborsArgs<ExtArgs>
+    _count?: boolean | WorkshopServicePackageCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["workshopServicePackage"]>
+
+  export type WorkshopServicePackageSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    description?: boolean
+    standardHours?: boolean
+    rate?: boolean
+    active?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["workshopServicePackage"]>
+
+  export type WorkshopServicePackageSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    description?: boolean
+    standardHours?: boolean
+    rate?: boolean
+    active?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["workshopServicePackage"]>
+
+  export type WorkshopServicePackageSelectScalar = {
+    id?: boolean
+    name?: boolean
+    description?: boolean
+    standardHours?: boolean
+    rate?: boolean
+    active?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type WorkshopServicePackageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "description" | "standardHours" | "rate" | "active" | "createdAt" | "updatedAt", ExtArgs["result"]["workshopServicePackage"]>
+  export type WorkshopServicePackageInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    labors?: boolean | WorkshopServicePackage$laborsArgs<ExtArgs>
+    _count?: boolean | WorkshopServicePackageCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type WorkshopServicePackageIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type WorkshopServicePackageIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $WorkshopServicePackagePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "WorkshopServicePackage"
+    objects: {
+      labors: Prisma.$RepairLaborPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      name: string
+      description: string | null
+      standardHours: number
+      rate: number
+      active: boolean
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["workshopServicePackage"]>
+    composites: {}
+  }
+
+  type WorkshopServicePackageGetPayload<S extends boolean | null | undefined | WorkshopServicePackageDefaultArgs> = $Result.GetResult<Prisma.$WorkshopServicePackagePayload, S>
+
+  type WorkshopServicePackageCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<WorkshopServicePackageFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: WorkshopServicePackageCountAggregateInputType | true
+    }
+
+  export interface WorkshopServicePackageDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['WorkshopServicePackage'], meta: { name: 'WorkshopServicePackage' } }
+    /**
+     * Find zero or one WorkshopServicePackage that matches the filter.
+     * @param {WorkshopServicePackageFindUniqueArgs} args - Arguments to find a WorkshopServicePackage
+     * @example
+     * // Get one WorkshopServicePackage
+     * const workshopServicePackage = await prisma.workshopServicePackage.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends WorkshopServicePackageFindUniqueArgs>(args: SelectSubset<T, WorkshopServicePackageFindUniqueArgs<ExtArgs>>): Prisma__WorkshopServicePackageClient<$Result.GetResult<Prisma.$WorkshopServicePackagePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one WorkshopServicePackage that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {WorkshopServicePackageFindUniqueOrThrowArgs} args - Arguments to find a WorkshopServicePackage
+     * @example
+     * // Get one WorkshopServicePackage
+     * const workshopServicePackage = await prisma.workshopServicePackage.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends WorkshopServicePackageFindUniqueOrThrowArgs>(args: SelectSubset<T, WorkshopServicePackageFindUniqueOrThrowArgs<ExtArgs>>): Prisma__WorkshopServicePackageClient<$Result.GetResult<Prisma.$WorkshopServicePackagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WorkshopServicePackage that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WorkshopServicePackageFindFirstArgs} args - Arguments to find a WorkshopServicePackage
+     * @example
+     * // Get one WorkshopServicePackage
+     * const workshopServicePackage = await prisma.workshopServicePackage.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends WorkshopServicePackageFindFirstArgs>(args?: SelectSubset<T, WorkshopServicePackageFindFirstArgs<ExtArgs>>): Prisma__WorkshopServicePackageClient<$Result.GetResult<Prisma.$WorkshopServicePackagePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WorkshopServicePackage that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WorkshopServicePackageFindFirstOrThrowArgs} args - Arguments to find a WorkshopServicePackage
+     * @example
+     * // Get one WorkshopServicePackage
+     * const workshopServicePackage = await prisma.workshopServicePackage.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends WorkshopServicePackageFindFirstOrThrowArgs>(args?: SelectSubset<T, WorkshopServicePackageFindFirstOrThrowArgs<ExtArgs>>): Prisma__WorkshopServicePackageClient<$Result.GetResult<Prisma.$WorkshopServicePackagePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more WorkshopServicePackages that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WorkshopServicePackageFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all WorkshopServicePackages
+     * const workshopServicePackages = await prisma.workshopServicePackage.findMany()
+     * 
+     * // Get first 10 WorkshopServicePackages
+     * const workshopServicePackages = await prisma.workshopServicePackage.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const workshopServicePackageWithIdOnly = await prisma.workshopServicePackage.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends WorkshopServicePackageFindManyArgs>(args?: SelectSubset<T, WorkshopServicePackageFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WorkshopServicePackagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a WorkshopServicePackage.
+     * @param {WorkshopServicePackageCreateArgs} args - Arguments to create a WorkshopServicePackage.
+     * @example
+     * // Create one WorkshopServicePackage
+     * const WorkshopServicePackage = await prisma.workshopServicePackage.create({
+     *   data: {
+     *     // ... data to create a WorkshopServicePackage
+     *   }
+     * })
+     * 
+     */
+    create<T extends WorkshopServicePackageCreateArgs>(args: SelectSubset<T, WorkshopServicePackageCreateArgs<ExtArgs>>): Prisma__WorkshopServicePackageClient<$Result.GetResult<Prisma.$WorkshopServicePackagePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many WorkshopServicePackages.
+     * @param {WorkshopServicePackageCreateManyArgs} args - Arguments to create many WorkshopServicePackages.
+     * @example
+     * // Create many WorkshopServicePackages
+     * const workshopServicePackage = await prisma.workshopServicePackage.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends WorkshopServicePackageCreateManyArgs>(args?: SelectSubset<T, WorkshopServicePackageCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many WorkshopServicePackages and returns the data saved in the database.
+     * @param {WorkshopServicePackageCreateManyAndReturnArgs} args - Arguments to create many WorkshopServicePackages.
+     * @example
+     * // Create many WorkshopServicePackages
+     * const workshopServicePackage = await prisma.workshopServicePackage.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many WorkshopServicePackages and only return the `id`
+     * const workshopServicePackageWithIdOnly = await prisma.workshopServicePackage.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends WorkshopServicePackageCreateManyAndReturnArgs>(args?: SelectSubset<T, WorkshopServicePackageCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WorkshopServicePackagePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a WorkshopServicePackage.
+     * @param {WorkshopServicePackageDeleteArgs} args - Arguments to delete one WorkshopServicePackage.
+     * @example
+     * // Delete one WorkshopServicePackage
+     * const WorkshopServicePackage = await prisma.workshopServicePackage.delete({
+     *   where: {
+     *     // ... filter to delete one WorkshopServicePackage
+     *   }
+     * })
+     * 
+     */
+    delete<T extends WorkshopServicePackageDeleteArgs>(args: SelectSubset<T, WorkshopServicePackageDeleteArgs<ExtArgs>>): Prisma__WorkshopServicePackageClient<$Result.GetResult<Prisma.$WorkshopServicePackagePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one WorkshopServicePackage.
+     * @param {WorkshopServicePackageUpdateArgs} args - Arguments to update one WorkshopServicePackage.
+     * @example
+     * // Update one WorkshopServicePackage
+     * const workshopServicePackage = await prisma.workshopServicePackage.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends WorkshopServicePackageUpdateArgs>(args: SelectSubset<T, WorkshopServicePackageUpdateArgs<ExtArgs>>): Prisma__WorkshopServicePackageClient<$Result.GetResult<Prisma.$WorkshopServicePackagePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more WorkshopServicePackages.
+     * @param {WorkshopServicePackageDeleteManyArgs} args - Arguments to filter WorkshopServicePackages to delete.
+     * @example
+     * // Delete a few WorkshopServicePackages
+     * const { count } = await prisma.workshopServicePackage.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends WorkshopServicePackageDeleteManyArgs>(args?: SelectSubset<T, WorkshopServicePackageDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WorkshopServicePackages.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WorkshopServicePackageUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many WorkshopServicePackages
+     * const workshopServicePackage = await prisma.workshopServicePackage.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends WorkshopServicePackageUpdateManyArgs>(args: SelectSubset<T, WorkshopServicePackageUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WorkshopServicePackages and returns the data updated in the database.
+     * @param {WorkshopServicePackageUpdateManyAndReturnArgs} args - Arguments to update many WorkshopServicePackages.
+     * @example
+     * // Update many WorkshopServicePackages
+     * const workshopServicePackage = await prisma.workshopServicePackage.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more WorkshopServicePackages and only return the `id`
+     * const workshopServicePackageWithIdOnly = await prisma.workshopServicePackage.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends WorkshopServicePackageUpdateManyAndReturnArgs>(args: SelectSubset<T, WorkshopServicePackageUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WorkshopServicePackagePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one WorkshopServicePackage.
+     * @param {WorkshopServicePackageUpsertArgs} args - Arguments to update or create a WorkshopServicePackage.
+     * @example
+     * // Update or create a WorkshopServicePackage
+     * const workshopServicePackage = await prisma.workshopServicePackage.upsert({
+     *   create: {
+     *     // ... data to create a WorkshopServicePackage
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the WorkshopServicePackage we want to update
+     *   }
+     * })
+     */
+    upsert<T extends WorkshopServicePackageUpsertArgs>(args: SelectSubset<T, WorkshopServicePackageUpsertArgs<ExtArgs>>): Prisma__WorkshopServicePackageClient<$Result.GetResult<Prisma.$WorkshopServicePackagePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of WorkshopServicePackages.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WorkshopServicePackageCountArgs} args - Arguments to filter WorkshopServicePackages to count.
+     * @example
+     * // Count the number of WorkshopServicePackages
+     * const count = await prisma.workshopServicePackage.count({
+     *   where: {
+     *     // ... the filter for the WorkshopServicePackages we want to count
+     *   }
+     * })
+    **/
+    count<T extends WorkshopServicePackageCountArgs>(
+      args?: Subset<T, WorkshopServicePackageCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], WorkshopServicePackageCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a WorkshopServicePackage.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WorkshopServicePackageAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends WorkshopServicePackageAggregateArgs>(args: Subset<T, WorkshopServicePackageAggregateArgs>): Prisma.PrismaPromise<GetWorkshopServicePackageAggregateType<T>>
+
+    /**
+     * Group by WorkshopServicePackage.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WorkshopServicePackageGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends WorkshopServicePackageGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: WorkshopServicePackageGroupByArgs['orderBy'] }
+        : { orderBy?: WorkshopServicePackageGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, WorkshopServicePackageGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetWorkshopServicePackageGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the WorkshopServicePackage model
+   */
+  readonly fields: WorkshopServicePackageFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for WorkshopServicePackage.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__WorkshopServicePackageClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    labors<T extends WorkshopServicePackage$laborsArgs<ExtArgs> = {}>(args?: Subset<T, WorkshopServicePackage$laborsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RepairLaborPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the WorkshopServicePackage model
+   */
+  interface WorkshopServicePackageFieldRefs {
+    readonly id: FieldRef<"WorkshopServicePackage", 'String'>
+    readonly name: FieldRef<"WorkshopServicePackage", 'String'>
+    readonly description: FieldRef<"WorkshopServicePackage", 'String'>
+    readonly standardHours: FieldRef<"WorkshopServicePackage", 'Float'>
+    readonly rate: FieldRef<"WorkshopServicePackage", 'Float'>
+    readonly active: FieldRef<"WorkshopServicePackage", 'Boolean'>
+    readonly createdAt: FieldRef<"WorkshopServicePackage", 'DateTime'>
+    readonly updatedAt: FieldRef<"WorkshopServicePackage", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * WorkshopServicePackage findUnique
+   */
+  export type WorkshopServicePackageFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkshopServicePackage
+     */
+    select?: WorkshopServicePackageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkshopServicePackage
+     */
+    omit?: WorkshopServicePackageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkshopServicePackageInclude<ExtArgs> | null
+    /**
+     * Filter, which WorkshopServicePackage to fetch.
+     */
+    where: WorkshopServicePackageWhereUniqueInput
+  }
+
+  /**
+   * WorkshopServicePackage findUniqueOrThrow
+   */
+  export type WorkshopServicePackageFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkshopServicePackage
+     */
+    select?: WorkshopServicePackageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkshopServicePackage
+     */
+    omit?: WorkshopServicePackageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkshopServicePackageInclude<ExtArgs> | null
+    /**
+     * Filter, which WorkshopServicePackage to fetch.
+     */
+    where: WorkshopServicePackageWhereUniqueInput
+  }
+
+  /**
+   * WorkshopServicePackage findFirst
+   */
+  export type WorkshopServicePackageFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkshopServicePackage
+     */
+    select?: WorkshopServicePackageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkshopServicePackage
+     */
+    omit?: WorkshopServicePackageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkshopServicePackageInclude<ExtArgs> | null
+    /**
+     * Filter, which WorkshopServicePackage to fetch.
+     */
+    where?: WorkshopServicePackageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WorkshopServicePackages to fetch.
+     */
+    orderBy?: WorkshopServicePackageOrderByWithRelationInput | WorkshopServicePackageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WorkshopServicePackages.
+     */
+    cursor?: WorkshopServicePackageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WorkshopServicePackages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WorkshopServicePackages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WorkshopServicePackages.
+     */
+    distinct?: WorkshopServicePackageScalarFieldEnum | WorkshopServicePackageScalarFieldEnum[]
+  }
+
+  /**
+   * WorkshopServicePackage findFirstOrThrow
+   */
+  export type WorkshopServicePackageFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkshopServicePackage
+     */
+    select?: WorkshopServicePackageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkshopServicePackage
+     */
+    omit?: WorkshopServicePackageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkshopServicePackageInclude<ExtArgs> | null
+    /**
+     * Filter, which WorkshopServicePackage to fetch.
+     */
+    where?: WorkshopServicePackageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WorkshopServicePackages to fetch.
+     */
+    orderBy?: WorkshopServicePackageOrderByWithRelationInput | WorkshopServicePackageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WorkshopServicePackages.
+     */
+    cursor?: WorkshopServicePackageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WorkshopServicePackages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WorkshopServicePackages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WorkshopServicePackages.
+     */
+    distinct?: WorkshopServicePackageScalarFieldEnum | WorkshopServicePackageScalarFieldEnum[]
+  }
+
+  /**
+   * WorkshopServicePackage findMany
+   */
+  export type WorkshopServicePackageFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkshopServicePackage
+     */
+    select?: WorkshopServicePackageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkshopServicePackage
+     */
+    omit?: WorkshopServicePackageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkshopServicePackageInclude<ExtArgs> | null
+    /**
+     * Filter, which WorkshopServicePackages to fetch.
+     */
+    where?: WorkshopServicePackageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WorkshopServicePackages to fetch.
+     */
+    orderBy?: WorkshopServicePackageOrderByWithRelationInput | WorkshopServicePackageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing WorkshopServicePackages.
+     */
+    cursor?: WorkshopServicePackageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WorkshopServicePackages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WorkshopServicePackages.
+     */
+    skip?: number
+    distinct?: WorkshopServicePackageScalarFieldEnum | WorkshopServicePackageScalarFieldEnum[]
+  }
+
+  /**
+   * WorkshopServicePackage create
+   */
+  export type WorkshopServicePackageCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkshopServicePackage
+     */
+    select?: WorkshopServicePackageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkshopServicePackage
+     */
+    omit?: WorkshopServicePackageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkshopServicePackageInclude<ExtArgs> | null
+    /**
+     * The data needed to create a WorkshopServicePackage.
+     */
+    data: XOR<WorkshopServicePackageCreateInput, WorkshopServicePackageUncheckedCreateInput>
+  }
+
+  /**
+   * WorkshopServicePackage createMany
+   */
+  export type WorkshopServicePackageCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many WorkshopServicePackages.
+     */
+    data: WorkshopServicePackageCreateManyInput | WorkshopServicePackageCreateManyInput[]
+  }
+
+  /**
+   * WorkshopServicePackage createManyAndReturn
+   */
+  export type WorkshopServicePackageCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkshopServicePackage
+     */
+    select?: WorkshopServicePackageSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkshopServicePackage
+     */
+    omit?: WorkshopServicePackageOmit<ExtArgs> | null
+    /**
+     * The data used to create many WorkshopServicePackages.
+     */
+    data: WorkshopServicePackageCreateManyInput | WorkshopServicePackageCreateManyInput[]
+  }
+
+  /**
+   * WorkshopServicePackage update
+   */
+  export type WorkshopServicePackageUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkshopServicePackage
+     */
+    select?: WorkshopServicePackageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkshopServicePackage
+     */
+    omit?: WorkshopServicePackageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkshopServicePackageInclude<ExtArgs> | null
+    /**
+     * The data needed to update a WorkshopServicePackage.
+     */
+    data: XOR<WorkshopServicePackageUpdateInput, WorkshopServicePackageUncheckedUpdateInput>
+    /**
+     * Choose, which WorkshopServicePackage to update.
+     */
+    where: WorkshopServicePackageWhereUniqueInput
+  }
+
+  /**
+   * WorkshopServicePackage updateMany
+   */
+  export type WorkshopServicePackageUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update WorkshopServicePackages.
+     */
+    data: XOR<WorkshopServicePackageUpdateManyMutationInput, WorkshopServicePackageUncheckedUpdateManyInput>
+    /**
+     * Filter which WorkshopServicePackages to update
+     */
+    where?: WorkshopServicePackageWhereInput
+    /**
+     * Limit how many WorkshopServicePackages to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * WorkshopServicePackage updateManyAndReturn
+   */
+  export type WorkshopServicePackageUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkshopServicePackage
+     */
+    select?: WorkshopServicePackageSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkshopServicePackage
+     */
+    omit?: WorkshopServicePackageOmit<ExtArgs> | null
+    /**
+     * The data used to update WorkshopServicePackages.
+     */
+    data: XOR<WorkshopServicePackageUpdateManyMutationInput, WorkshopServicePackageUncheckedUpdateManyInput>
+    /**
+     * Filter which WorkshopServicePackages to update
+     */
+    where?: WorkshopServicePackageWhereInput
+    /**
+     * Limit how many WorkshopServicePackages to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * WorkshopServicePackage upsert
+   */
+  export type WorkshopServicePackageUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkshopServicePackage
+     */
+    select?: WorkshopServicePackageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkshopServicePackage
+     */
+    omit?: WorkshopServicePackageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkshopServicePackageInclude<ExtArgs> | null
+    /**
+     * The filter to search for the WorkshopServicePackage to update in case it exists.
+     */
+    where: WorkshopServicePackageWhereUniqueInput
+    /**
+     * In case the WorkshopServicePackage found by the `where` argument doesn't exist, create a new WorkshopServicePackage with this data.
+     */
+    create: XOR<WorkshopServicePackageCreateInput, WorkshopServicePackageUncheckedCreateInput>
+    /**
+     * In case the WorkshopServicePackage was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<WorkshopServicePackageUpdateInput, WorkshopServicePackageUncheckedUpdateInput>
+  }
+
+  /**
+   * WorkshopServicePackage delete
+   */
+  export type WorkshopServicePackageDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkshopServicePackage
+     */
+    select?: WorkshopServicePackageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkshopServicePackage
+     */
+    omit?: WorkshopServicePackageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkshopServicePackageInclude<ExtArgs> | null
+    /**
+     * Filter which WorkshopServicePackage to delete.
+     */
+    where: WorkshopServicePackageWhereUniqueInput
+  }
+
+  /**
+   * WorkshopServicePackage deleteMany
+   */
+  export type WorkshopServicePackageDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WorkshopServicePackages to delete
+     */
+    where?: WorkshopServicePackageWhereInput
+    /**
+     * Limit how many WorkshopServicePackages to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * WorkshopServicePackage.labors
+   */
+  export type WorkshopServicePackage$laborsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairLabor
+     */
+    select?: RepairLaborSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairLabor
+     */
+    omit?: RepairLaborOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairLaborInclude<ExtArgs> | null
+    where?: RepairLaborWhereInput
+    orderBy?: RepairLaborOrderByWithRelationInput | RepairLaborOrderByWithRelationInput[]
+    cursor?: RepairLaborWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: RepairLaborScalarFieldEnum | RepairLaborScalarFieldEnum[]
+  }
+
+  /**
+   * WorkshopServicePackage without action
+   */
+  export type WorkshopServicePackageDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkshopServicePackage
+     */
+    select?: WorkshopServicePackageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WorkshopServicePackage
+     */
+    omit?: WorkshopServicePackageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WorkshopServicePackageInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model RepairTask
+   */
+
+  export type AggregateRepairTask = {
+    _count: RepairTaskCountAggregateOutputType | null
+    _avg: RepairTaskAvgAggregateOutputType | null
+    _sum: RepairTaskSumAggregateOutputType | null
+    _min: RepairTaskMinAggregateOutputType | null
+    _max: RepairTaskMaxAggregateOutputType | null
+  }
+
+  export type RepairTaskAvgAggregateOutputType = {
+    estimatedHours: number | null
+    actualHours: number | null
+  }
+
+  export type RepairTaskSumAggregateOutputType = {
+    estimatedHours: number | null
+    actualHours: number | null
+  }
+
+  export type RepairTaskMinAggregateOutputType = {
+    id: string | null
+    repairOrderId: string | null
+    title: string | null
+    description: string | null
+    stage: string | null
+    status: string | null
+    technicianId: string | null
+    estimatedHours: number | null
+    actualHours: number | null
+    startedAt: Date | null
+    completedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type RepairTaskMaxAggregateOutputType = {
+    id: string | null
+    repairOrderId: string | null
+    title: string | null
+    description: string | null
+    stage: string | null
+    status: string | null
+    technicianId: string | null
+    estimatedHours: number | null
+    actualHours: number | null
+    startedAt: Date | null
+    completedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type RepairTaskCountAggregateOutputType = {
+    id: number
+    repairOrderId: number
+    title: number
+    description: number
+    stage: number
+    status: number
+    technicianId: number
+    estimatedHours: number
+    actualHours: number
+    startedAt: number
+    completedAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type RepairTaskAvgAggregateInputType = {
+    estimatedHours?: true
+    actualHours?: true
+  }
+
+  export type RepairTaskSumAggregateInputType = {
+    estimatedHours?: true
+    actualHours?: true
+  }
+
+  export type RepairTaskMinAggregateInputType = {
+    id?: true
+    repairOrderId?: true
+    title?: true
+    description?: true
+    stage?: true
+    status?: true
+    technicianId?: true
+    estimatedHours?: true
+    actualHours?: true
+    startedAt?: true
+    completedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type RepairTaskMaxAggregateInputType = {
+    id?: true
+    repairOrderId?: true
+    title?: true
+    description?: true
+    stage?: true
+    status?: true
+    technicianId?: true
+    estimatedHours?: true
+    actualHours?: true
+    startedAt?: true
+    completedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type RepairTaskCountAggregateInputType = {
+    id?: true
+    repairOrderId?: true
+    title?: true
+    description?: true
+    stage?: true
+    status?: true
+    technicianId?: true
+    estimatedHours?: true
+    actualHours?: true
+    startedAt?: true
+    completedAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type RepairTaskAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which RepairTask to aggregate.
+     */
+    where?: RepairTaskWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RepairTasks to fetch.
+     */
+    orderBy?: RepairTaskOrderByWithRelationInput | RepairTaskOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: RepairTaskWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RepairTasks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RepairTasks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned RepairTasks
+    **/
+    _count?: true | RepairTaskCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: RepairTaskAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: RepairTaskSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: RepairTaskMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: RepairTaskMaxAggregateInputType
+  }
+
+  export type GetRepairTaskAggregateType<T extends RepairTaskAggregateArgs> = {
+        [P in keyof T & keyof AggregateRepairTask]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateRepairTask[P]>
+      : GetScalarType<T[P], AggregateRepairTask[P]>
+  }
+
+
+
+
+  export type RepairTaskGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RepairTaskWhereInput
+    orderBy?: RepairTaskOrderByWithAggregationInput | RepairTaskOrderByWithAggregationInput[]
+    by: RepairTaskScalarFieldEnum[] | RepairTaskScalarFieldEnum
+    having?: RepairTaskScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: RepairTaskCountAggregateInputType | true
+    _avg?: RepairTaskAvgAggregateInputType
+    _sum?: RepairTaskSumAggregateInputType
+    _min?: RepairTaskMinAggregateInputType
+    _max?: RepairTaskMaxAggregateInputType
+  }
+
+  export type RepairTaskGroupByOutputType = {
+    id: string
+    repairOrderId: string
+    title: string
+    description: string | null
+    stage: string
+    status: string
+    technicianId: string | null
+    estimatedHours: number
+    actualHours: number
+    startedAt: Date | null
+    completedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: RepairTaskCountAggregateOutputType | null
+    _avg: RepairTaskAvgAggregateOutputType | null
+    _sum: RepairTaskSumAggregateOutputType | null
+    _min: RepairTaskMinAggregateOutputType | null
+    _max: RepairTaskMaxAggregateOutputType | null
+  }
+
+  type GetRepairTaskGroupByPayload<T extends RepairTaskGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<RepairTaskGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof RepairTaskGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], RepairTaskGroupByOutputType[P]>
+            : GetScalarType<T[P], RepairTaskGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type RepairTaskSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    repairOrderId?: boolean
+    title?: boolean
+    description?: boolean
+    stage?: boolean
+    status?: boolean
+    technicianId?: boolean
+    estimatedHours?: boolean
+    actualHours?: boolean
+    startedAt?: boolean
+    completedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+    technician?: boolean | RepairTask$technicianArgs<ExtArgs>
+  }, ExtArgs["result"]["repairTask"]>
+
+  export type RepairTaskSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    repairOrderId?: boolean
+    title?: boolean
+    description?: boolean
+    stage?: boolean
+    status?: boolean
+    technicianId?: boolean
+    estimatedHours?: boolean
+    actualHours?: boolean
+    startedAt?: boolean
+    completedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+    technician?: boolean | RepairTask$technicianArgs<ExtArgs>
+  }, ExtArgs["result"]["repairTask"]>
+
+  export type RepairTaskSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    repairOrderId?: boolean
+    title?: boolean
+    description?: boolean
+    stage?: boolean
+    status?: boolean
+    technicianId?: boolean
+    estimatedHours?: boolean
+    actualHours?: boolean
+    startedAt?: boolean
+    completedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+    technician?: boolean | RepairTask$technicianArgs<ExtArgs>
+  }, ExtArgs["result"]["repairTask"]>
+
+  export type RepairTaskSelectScalar = {
+    id?: boolean
+    repairOrderId?: boolean
+    title?: boolean
+    description?: boolean
+    stage?: boolean
+    status?: boolean
+    technicianId?: boolean
+    estimatedHours?: boolean
+    actualHours?: boolean
+    startedAt?: boolean
+    completedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type RepairTaskOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "repairOrderId" | "title" | "description" | "stage" | "status" | "technicianId" | "estimatedHours" | "actualHours" | "startedAt" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["repairTask"]>
+  export type RepairTaskInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+    technician?: boolean | RepairTask$technicianArgs<ExtArgs>
+  }
+  export type RepairTaskIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+    technician?: boolean | RepairTask$technicianArgs<ExtArgs>
+  }
+  export type RepairTaskIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+    technician?: boolean | RepairTask$technicianArgs<ExtArgs>
+  }
+
+  export type $RepairTaskPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "RepairTask"
+    objects: {
+      repairOrder: Prisma.$RepairOrderPayload<ExtArgs>
+      technician: Prisma.$EmployeePayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      repairOrderId: string
+      title: string
+      description: string | null
+      stage: string
+      status: string
+      technicianId: string | null
+      estimatedHours: number
+      actualHours: number
+      startedAt: Date | null
+      completedAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["repairTask"]>
+    composites: {}
+  }
+
+  type RepairTaskGetPayload<S extends boolean | null | undefined | RepairTaskDefaultArgs> = $Result.GetResult<Prisma.$RepairTaskPayload, S>
+
+  type RepairTaskCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<RepairTaskFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: RepairTaskCountAggregateInputType | true
+    }
+
+  export interface RepairTaskDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['RepairTask'], meta: { name: 'RepairTask' } }
+    /**
+     * Find zero or one RepairTask that matches the filter.
+     * @param {RepairTaskFindUniqueArgs} args - Arguments to find a RepairTask
+     * @example
+     * // Get one RepairTask
+     * const repairTask = await prisma.repairTask.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends RepairTaskFindUniqueArgs>(args: SelectSubset<T, RepairTaskFindUniqueArgs<ExtArgs>>): Prisma__RepairTaskClient<$Result.GetResult<Prisma.$RepairTaskPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one RepairTask that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {RepairTaskFindUniqueOrThrowArgs} args - Arguments to find a RepairTask
+     * @example
+     * // Get one RepairTask
+     * const repairTask = await prisma.repairTask.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends RepairTaskFindUniqueOrThrowArgs>(args: SelectSubset<T, RepairTaskFindUniqueOrThrowArgs<ExtArgs>>): Prisma__RepairTaskClient<$Result.GetResult<Prisma.$RepairTaskPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first RepairTask that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RepairTaskFindFirstArgs} args - Arguments to find a RepairTask
+     * @example
+     * // Get one RepairTask
+     * const repairTask = await prisma.repairTask.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends RepairTaskFindFirstArgs>(args?: SelectSubset<T, RepairTaskFindFirstArgs<ExtArgs>>): Prisma__RepairTaskClient<$Result.GetResult<Prisma.$RepairTaskPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first RepairTask that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RepairTaskFindFirstOrThrowArgs} args - Arguments to find a RepairTask
+     * @example
+     * // Get one RepairTask
+     * const repairTask = await prisma.repairTask.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends RepairTaskFindFirstOrThrowArgs>(args?: SelectSubset<T, RepairTaskFindFirstOrThrowArgs<ExtArgs>>): Prisma__RepairTaskClient<$Result.GetResult<Prisma.$RepairTaskPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more RepairTasks that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RepairTaskFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all RepairTasks
+     * const repairTasks = await prisma.repairTask.findMany()
+     * 
+     * // Get first 10 RepairTasks
+     * const repairTasks = await prisma.repairTask.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const repairTaskWithIdOnly = await prisma.repairTask.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends RepairTaskFindManyArgs>(args?: SelectSubset<T, RepairTaskFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RepairTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a RepairTask.
+     * @param {RepairTaskCreateArgs} args - Arguments to create a RepairTask.
+     * @example
+     * // Create one RepairTask
+     * const RepairTask = await prisma.repairTask.create({
+     *   data: {
+     *     // ... data to create a RepairTask
+     *   }
+     * })
+     * 
+     */
+    create<T extends RepairTaskCreateArgs>(args: SelectSubset<T, RepairTaskCreateArgs<ExtArgs>>): Prisma__RepairTaskClient<$Result.GetResult<Prisma.$RepairTaskPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many RepairTasks.
+     * @param {RepairTaskCreateManyArgs} args - Arguments to create many RepairTasks.
+     * @example
+     * // Create many RepairTasks
+     * const repairTask = await prisma.repairTask.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends RepairTaskCreateManyArgs>(args?: SelectSubset<T, RepairTaskCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many RepairTasks and returns the data saved in the database.
+     * @param {RepairTaskCreateManyAndReturnArgs} args - Arguments to create many RepairTasks.
+     * @example
+     * // Create many RepairTasks
+     * const repairTask = await prisma.repairTask.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many RepairTasks and only return the `id`
+     * const repairTaskWithIdOnly = await prisma.repairTask.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends RepairTaskCreateManyAndReturnArgs>(args?: SelectSubset<T, RepairTaskCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RepairTaskPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a RepairTask.
+     * @param {RepairTaskDeleteArgs} args - Arguments to delete one RepairTask.
+     * @example
+     * // Delete one RepairTask
+     * const RepairTask = await prisma.repairTask.delete({
+     *   where: {
+     *     // ... filter to delete one RepairTask
+     *   }
+     * })
+     * 
+     */
+    delete<T extends RepairTaskDeleteArgs>(args: SelectSubset<T, RepairTaskDeleteArgs<ExtArgs>>): Prisma__RepairTaskClient<$Result.GetResult<Prisma.$RepairTaskPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one RepairTask.
+     * @param {RepairTaskUpdateArgs} args - Arguments to update one RepairTask.
+     * @example
+     * // Update one RepairTask
+     * const repairTask = await prisma.repairTask.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends RepairTaskUpdateArgs>(args: SelectSubset<T, RepairTaskUpdateArgs<ExtArgs>>): Prisma__RepairTaskClient<$Result.GetResult<Prisma.$RepairTaskPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more RepairTasks.
+     * @param {RepairTaskDeleteManyArgs} args - Arguments to filter RepairTasks to delete.
+     * @example
+     * // Delete a few RepairTasks
+     * const { count } = await prisma.repairTask.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends RepairTaskDeleteManyArgs>(args?: SelectSubset<T, RepairTaskDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more RepairTasks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RepairTaskUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many RepairTasks
+     * const repairTask = await prisma.repairTask.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends RepairTaskUpdateManyArgs>(args: SelectSubset<T, RepairTaskUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more RepairTasks and returns the data updated in the database.
+     * @param {RepairTaskUpdateManyAndReturnArgs} args - Arguments to update many RepairTasks.
+     * @example
+     * // Update many RepairTasks
+     * const repairTask = await prisma.repairTask.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more RepairTasks and only return the `id`
+     * const repairTaskWithIdOnly = await prisma.repairTask.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends RepairTaskUpdateManyAndReturnArgs>(args: SelectSubset<T, RepairTaskUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RepairTaskPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one RepairTask.
+     * @param {RepairTaskUpsertArgs} args - Arguments to update or create a RepairTask.
+     * @example
+     * // Update or create a RepairTask
+     * const repairTask = await prisma.repairTask.upsert({
+     *   create: {
+     *     // ... data to create a RepairTask
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the RepairTask we want to update
+     *   }
+     * })
+     */
+    upsert<T extends RepairTaskUpsertArgs>(args: SelectSubset<T, RepairTaskUpsertArgs<ExtArgs>>): Prisma__RepairTaskClient<$Result.GetResult<Prisma.$RepairTaskPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of RepairTasks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RepairTaskCountArgs} args - Arguments to filter RepairTasks to count.
+     * @example
+     * // Count the number of RepairTasks
+     * const count = await prisma.repairTask.count({
+     *   where: {
+     *     // ... the filter for the RepairTasks we want to count
+     *   }
+     * })
+    **/
+    count<T extends RepairTaskCountArgs>(
+      args?: Subset<T, RepairTaskCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], RepairTaskCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a RepairTask.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RepairTaskAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends RepairTaskAggregateArgs>(args: Subset<T, RepairTaskAggregateArgs>): Prisma.PrismaPromise<GetRepairTaskAggregateType<T>>
+
+    /**
+     * Group by RepairTask.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RepairTaskGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends RepairTaskGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: RepairTaskGroupByArgs['orderBy'] }
+        : { orderBy?: RepairTaskGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, RepairTaskGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetRepairTaskGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the RepairTask model
+   */
+  readonly fields: RepairTaskFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for RepairTask.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__RepairTaskClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    repairOrder<T extends RepairOrderDefaultArgs<ExtArgs> = {}>(args?: Subset<T, RepairOrderDefaultArgs<ExtArgs>>): Prisma__RepairOrderClient<$Result.GetResult<Prisma.$RepairOrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    technician<T extends RepairTask$technicianArgs<ExtArgs> = {}>(args?: Subset<T, RepairTask$technicianArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the RepairTask model
+   */
+  interface RepairTaskFieldRefs {
+    readonly id: FieldRef<"RepairTask", 'String'>
+    readonly repairOrderId: FieldRef<"RepairTask", 'String'>
+    readonly title: FieldRef<"RepairTask", 'String'>
+    readonly description: FieldRef<"RepairTask", 'String'>
+    readonly stage: FieldRef<"RepairTask", 'String'>
+    readonly status: FieldRef<"RepairTask", 'String'>
+    readonly technicianId: FieldRef<"RepairTask", 'String'>
+    readonly estimatedHours: FieldRef<"RepairTask", 'Float'>
+    readonly actualHours: FieldRef<"RepairTask", 'Float'>
+    readonly startedAt: FieldRef<"RepairTask", 'DateTime'>
+    readonly completedAt: FieldRef<"RepairTask", 'DateTime'>
+    readonly createdAt: FieldRef<"RepairTask", 'DateTime'>
+    readonly updatedAt: FieldRef<"RepairTask", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * RepairTask findUnique
+   */
+  export type RepairTaskFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairTask
+     */
+    select?: RepairTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairTask
+     */
+    omit?: RepairTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairTaskInclude<ExtArgs> | null
+    /**
+     * Filter, which RepairTask to fetch.
+     */
+    where: RepairTaskWhereUniqueInput
+  }
+
+  /**
+   * RepairTask findUniqueOrThrow
+   */
+  export type RepairTaskFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairTask
+     */
+    select?: RepairTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairTask
+     */
+    omit?: RepairTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairTaskInclude<ExtArgs> | null
+    /**
+     * Filter, which RepairTask to fetch.
+     */
+    where: RepairTaskWhereUniqueInput
+  }
+
+  /**
+   * RepairTask findFirst
+   */
+  export type RepairTaskFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairTask
+     */
+    select?: RepairTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairTask
+     */
+    omit?: RepairTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairTaskInclude<ExtArgs> | null
+    /**
+     * Filter, which RepairTask to fetch.
+     */
+    where?: RepairTaskWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RepairTasks to fetch.
+     */
+    orderBy?: RepairTaskOrderByWithRelationInput | RepairTaskOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for RepairTasks.
+     */
+    cursor?: RepairTaskWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RepairTasks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RepairTasks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RepairTasks.
+     */
+    distinct?: RepairTaskScalarFieldEnum | RepairTaskScalarFieldEnum[]
+  }
+
+  /**
+   * RepairTask findFirstOrThrow
+   */
+  export type RepairTaskFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairTask
+     */
+    select?: RepairTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairTask
+     */
+    omit?: RepairTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairTaskInclude<ExtArgs> | null
+    /**
+     * Filter, which RepairTask to fetch.
+     */
+    where?: RepairTaskWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RepairTasks to fetch.
+     */
+    orderBy?: RepairTaskOrderByWithRelationInput | RepairTaskOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for RepairTasks.
+     */
+    cursor?: RepairTaskWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RepairTasks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RepairTasks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RepairTasks.
+     */
+    distinct?: RepairTaskScalarFieldEnum | RepairTaskScalarFieldEnum[]
+  }
+
+  /**
+   * RepairTask findMany
+   */
+  export type RepairTaskFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairTask
+     */
+    select?: RepairTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairTask
+     */
+    omit?: RepairTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairTaskInclude<ExtArgs> | null
+    /**
+     * Filter, which RepairTasks to fetch.
+     */
+    where?: RepairTaskWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RepairTasks to fetch.
+     */
+    orderBy?: RepairTaskOrderByWithRelationInput | RepairTaskOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing RepairTasks.
+     */
+    cursor?: RepairTaskWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RepairTasks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RepairTasks.
+     */
+    skip?: number
+    distinct?: RepairTaskScalarFieldEnum | RepairTaskScalarFieldEnum[]
+  }
+
+  /**
+   * RepairTask create
+   */
+  export type RepairTaskCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairTask
+     */
+    select?: RepairTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairTask
+     */
+    omit?: RepairTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairTaskInclude<ExtArgs> | null
+    /**
+     * The data needed to create a RepairTask.
+     */
+    data: XOR<RepairTaskCreateInput, RepairTaskUncheckedCreateInput>
+  }
+
+  /**
+   * RepairTask createMany
+   */
+  export type RepairTaskCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many RepairTasks.
+     */
+    data: RepairTaskCreateManyInput | RepairTaskCreateManyInput[]
+  }
+
+  /**
+   * RepairTask createManyAndReturn
+   */
+  export type RepairTaskCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairTask
+     */
+    select?: RepairTaskSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairTask
+     */
+    omit?: RepairTaskOmit<ExtArgs> | null
+    /**
+     * The data used to create many RepairTasks.
+     */
+    data: RepairTaskCreateManyInput | RepairTaskCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairTaskIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * RepairTask update
+   */
+  export type RepairTaskUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairTask
+     */
+    select?: RepairTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairTask
+     */
+    omit?: RepairTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairTaskInclude<ExtArgs> | null
+    /**
+     * The data needed to update a RepairTask.
+     */
+    data: XOR<RepairTaskUpdateInput, RepairTaskUncheckedUpdateInput>
+    /**
+     * Choose, which RepairTask to update.
+     */
+    where: RepairTaskWhereUniqueInput
+  }
+
+  /**
+   * RepairTask updateMany
+   */
+  export type RepairTaskUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update RepairTasks.
+     */
+    data: XOR<RepairTaskUpdateManyMutationInput, RepairTaskUncheckedUpdateManyInput>
+    /**
+     * Filter which RepairTasks to update
+     */
+    where?: RepairTaskWhereInput
+    /**
+     * Limit how many RepairTasks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * RepairTask updateManyAndReturn
+   */
+  export type RepairTaskUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairTask
+     */
+    select?: RepairTaskSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairTask
+     */
+    omit?: RepairTaskOmit<ExtArgs> | null
+    /**
+     * The data used to update RepairTasks.
+     */
+    data: XOR<RepairTaskUpdateManyMutationInput, RepairTaskUncheckedUpdateManyInput>
+    /**
+     * Filter which RepairTasks to update
+     */
+    where?: RepairTaskWhereInput
+    /**
+     * Limit how many RepairTasks to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairTaskIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * RepairTask upsert
+   */
+  export type RepairTaskUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairTask
+     */
+    select?: RepairTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairTask
+     */
+    omit?: RepairTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairTaskInclude<ExtArgs> | null
+    /**
+     * The filter to search for the RepairTask to update in case it exists.
+     */
+    where: RepairTaskWhereUniqueInput
+    /**
+     * In case the RepairTask found by the `where` argument doesn't exist, create a new RepairTask with this data.
+     */
+    create: XOR<RepairTaskCreateInput, RepairTaskUncheckedCreateInput>
+    /**
+     * In case the RepairTask was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<RepairTaskUpdateInput, RepairTaskUncheckedUpdateInput>
+  }
+
+  /**
+   * RepairTask delete
+   */
+  export type RepairTaskDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairTask
+     */
+    select?: RepairTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairTask
+     */
+    omit?: RepairTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairTaskInclude<ExtArgs> | null
+    /**
+     * Filter which RepairTask to delete.
+     */
+    where: RepairTaskWhereUniqueInput
+  }
+
+  /**
+   * RepairTask deleteMany
+   */
+  export type RepairTaskDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which RepairTasks to delete
+     */
+    where?: RepairTaskWhereInput
+    /**
+     * Limit how many RepairTasks to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * RepairTask.technician
+   */
+  export type RepairTask$technicianArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Employee
+     */
+    select?: EmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Employee
+     */
+    omit?: EmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeInclude<ExtArgs> | null
+    where?: EmployeeWhereInput
+  }
+
+  /**
+   * RepairTask without action
+   */
+  export type RepairTaskDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairTask
+     */
+    select?: RepairTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairTask
+     */
+    omit?: RepairTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairTaskInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model RepairSublet
+   */
+
+  export type AggregateRepairSublet = {
+    _count: RepairSubletCountAggregateOutputType | null
+    _avg: RepairSubletAvgAggregateOutputType | null
+    _sum: RepairSubletSumAggregateOutputType | null
+    _min: RepairSubletMinAggregateOutputType | null
+    _max: RepairSubletMaxAggregateOutputType | null
+  }
+
+  export type RepairSubletAvgAggregateOutputType = {
+    cost: number | null
+    charge: number | null
+  }
+
+  export type RepairSubletSumAggregateOutputType = {
+    cost: number | null
+    charge: number | null
+  }
+
+  export type RepairSubletMinAggregateOutputType = {
+    id: string | null
+    repairOrderId: string | null
+    supplierName: string | null
+    description: string | null
+    cost: number | null
+    charge: number | null
+    status: string | null
+    expectedReturnAt: Date | null
+    returnedAt: Date | null
+    notes: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type RepairSubletMaxAggregateOutputType = {
+    id: string | null
+    repairOrderId: string | null
+    supplierName: string | null
+    description: string | null
+    cost: number | null
+    charge: number | null
+    status: string | null
+    expectedReturnAt: Date | null
+    returnedAt: Date | null
+    notes: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type RepairSubletCountAggregateOutputType = {
+    id: number
+    repairOrderId: number
+    supplierName: number
+    description: number
+    cost: number
+    charge: number
+    status: number
+    expectedReturnAt: number
+    returnedAt: number
+    notes: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type RepairSubletAvgAggregateInputType = {
+    cost?: true
+    charge?: true
+  }
+
+  export type RepairSubletSumAggregateInputType = {
+    cost?: true
+    charge?: true
+  }
+
+  export type RepairSubletMinAggregateInputType = {
+    id?: true
+    repairOrderId?: true
+    supplierName?: true
+    description?: true
+    cost?: true
+    charge?: true
+    status?: true
+    expectedReturnAt?: true
+    returnedAt?: true
+    notes?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type RepairSubletMaxAggregateInputType = {
+    id?: true
+    repairOrderId?: true
+    supplierName?: true
+    description?: true
+    cost?: true
+    charge?: true
+    status?: true
+    expectedReturnAt?: true
+    returnedAt?: true
+    notes?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type RepairSubletCountAggregateInputType = {
+    id?: true
+    repairOrderId?: true
+    supplierName?: true
+    description?: true
+    cost?: true
+    charge?: true
+    status?: true
+    expectedReturnAt?: true
+    returnedAt?: true
+    notes?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type RepairSubletAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which RepairSublet to aggregate.
+     */
+    where?: RepairSubletWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RepairSublets to fetch.
+     */
+    orderBy?: RepairSubletOrderByWithRelationInput | RepairSubletOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: RepairSubletWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RepairSublets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RepairSublets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned RepairSublets
+    **/
+    _count?: true | RepairSubletCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: RepairSubletAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: RepairSubletSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: RepairSubletMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: RepairSubletMaxAggregateInputType
+  }
+
+  export type GetRepairSubletAggregateType<T extends RepairSubletAggregateArgs> = {
+        [P in keyof T & keyof AggregateRepairSublet]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateRepairSublet[P]>
+      : GetScalarType<T[P], AggregateRepairSublet[P]>
+  }
+
+
+
+
+  export type RepairSubletGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RepairSubletWhereInput
+    orderBy?: RepairSubletOrderByWithAggregationInput | RepairSubletOrderByWithAggregationInput[]
+    by: RepairSubletScalarFieldEnum[] | RepairSubletScalarFieldEnum
+    having?: RepairSubletScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: RepairSubletCountAggregateInputType | true
+    _avg?: RepairSubletAvgAggregateInputType
+    _sum?: RepairSubletSumAggregateInputType
+    _min?: RepairSubletMinAggregateInputType
+    _max?: RepairSubletMaxAggregateInputType
+  }
+
+  export type RepairSubletGroupByOutputType = {
+    id: string
+    repairOrderId: string
+    supplierName: string
+    description: string
+    cost: number
+    charge: number
+    status: string
+    expectedReturnAt: Date | null
+    returnedAt: Date | null
+    notes: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: RepairSubletCountAggregateOutputType | null
+    _avg: RepairSubletAvgAggregateOutputType | null
+    _sum: RepairSubletSumAggregateOutputType | null
+    _min: RepairSubletMinAggregateOutputType | null
+    _max: RepairSubletMaxAggregateOutputType | null
+  }
+
+  type GetRepairSubletGroupByPayload<T extends RepairSubletGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<RepairSubletGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof RepairSubletGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], RepairSubletGroupByOutputType[P]>
+            : GetScalarType<T[P], RepairSubletGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type RepairSubletSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    repairOrderId?: boolean
+    supplierName?: boolean
+    description?: boolean
+    cost?: boolean
+    charge?: boolean
+    status?: boolean
+    expectedReturnAt?: boolean
+    returnedAt?: boolean
+    notes?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["repairSublet"]>
+
+  export type RepairSubletSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    repairOrderId?: boolean
+    supplierName?: boolean
+    description?: boolean
+    cost?: boolean
+    charge?: boolean
+    status?: boolean
+    expectedReturnAt?: boolean
+    returnedAt?: boolean
+    notes?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["repairSublet"]>
+
+  export type RepairSubletSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    repairOrderId?: boolean
+    supplierName?: boolean
+    description?: boolean
+    cost?: boolean
+    charge?: boolean
+    status?: boolean
+    expectedReturnAt?: boolean
+    returnedAt?: boolean
+    notes?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["repairSublet"]>
+
+  export type RepairSubletSelectScalar = {
+    id?: boolean
+    repairOrderId?: boolean
+    supplierName?: boolean
+    description?: boolean
+    cost?: boolean
+    charge?: boolean
+    status?: boolean
+    expectedReturnAt?: boolean
+    returnedAt?: boolean
+    notes?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type RepairSubletOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "repairOrderId" | "supplierName" | "description" | "cost" | "charge" | "status" | "expectedReturnAt" | "returnedAt" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["repairSublet"]>
+  export type RepairSubletInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+  }
+  export type RepairSubletIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+  }
+  export type RepairSubletIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+  }
+
+  export type $RepairSubletPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "RepairSublet"
+    objects: {
+      repairOrder: Prisma.$RepairOrderPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      repairOrderId: string
+      supplierName: string
+      description: string
+      cost: number
+      charge: number
+      status: string
+      expectedReturnAt: Date | null
+      returnedAt: Date | null
+      notes: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["repairSublet"]>
+    composites: {}
+  }
+
+  type RepairSubletGetPayload<S extends boolean | null | undefined | RepairSubletDefaultArgs> = $Result.GetResult<Prisma.$RepairSubletPayload, S>
+
+  type RepairSubletCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<RepairSubletFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: RepairSubletCountAggregateInputType | true
+    }
+
+  export interface RepairSubletDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['RepairSublet'], meta: { name: 'RepairSublet' } }
+    /**
+     * Find zero or one RepairSublet that matches the filter.
+     * @param {RepairSubletFindUniqueArgs} args - Arguments to find a RepairSublet
+     * @example
+     * // Get one RepairSublet
+     * const repairSublet = await prisma.repairSublet.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends RepairSubletFindUniqueArgs>(args: SelectSubset<T, RepairSubletFindUniqueArgs<ExtArgs>>): Prisma__RepairSubletClient<$Result.GetResult<Prisma.$RepairSubletPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one RepairSublet that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {RepairSubletFindUniqueOrThrowArgs} args - Arguments to find a RepairSublet
+     * @example
+     * // Get one RepairSublet
+     * const repairSublet = await prisma.repairSublet.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends RepairSubletFindUniqueOrThrowArgs>(args: SelectSubset<T, RepairSubletFindUniqueOrThrowArgs<ExtArgs>>): Prisma__RepairSubletClient<$Result.GetResult<Prisma.$RepairSubletPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first RepairSublet that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RepairSubletFindFirstArgs} args - Arguments to find a RepairSublet
+     * @example
+     * // Get one RepairSublet
+     * const repairSublet = await prisma.repairSublet.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends RepairSubletFindFirstArgs>(args?: SelectSubset<T, RepairSubletFindFirstArgs<ExtArgs>>): Prisma__RepairSubletClient<$Result.GetResult<Prisma.$RepairSubletPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first RepairSublet that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RepairSubletFindFirstOrThrowArgs} args - Arguments to find a RepairSublet
+     * @example
+     * // Get one RepairSublet
+     * const repairSublet = await prisma.repairSublet.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends RepairSubletFindFirstOrThrowArgs>(args?: SelectSubset<T, RepairSubletFindFirstOrThrowArgs<ExtArgs>>): Prisma__RepairSubletClient<$Result.GetResult<Prisma.$RepairSubletPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more RepairSublets that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RepairSubletFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all RepairSublets
+     * const repairSublets = await prisma.repairSublet.findMany()
+     * 
+     * // Get first 10 RepairSublets
+     * const repairSublets = await prisma.repairSublet.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const repairSubletWithIdOnly = await prisma.repairSublet.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends RepairSubletFindManyArgs>(args?: SelectSubset<T, RepairSubletFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RepairSubletPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a RepairSublet.
+     * @param {RepairSubletCreateArgs} args - Arguments to create a RepairSublet.
+     * @example
+     * // Create one RepairSublet
+     * const RepairSublet = await prisma.repairSublet.create({
+     *   data: {
+     *     // ... data to create a RepairSublet
+     *   }
+     * })
+     * 
+     */
+    create<T extends RepairSubletCreateArgs>(args: SelectSubset<T, RepairSubletCreateArgs<ExtArgs>>): Prisma__RepairSubletClient<$Result.GetResult<Prisma.$RepairSubletPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many RepairSublets.
+     * @param {RepairSubletCreateManyArgs} args - Arguments to create many RepairSublets.
+     * @example
+     * // Create many RepairSublets
+     * const repairSublet = await prisma.repairSublet.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends RepairSubletCreateManyArgs>(args?: SelectSubset<T, RepairSubletCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many RepairSublets and returns the data saved in the database.
+     * @param {RepairSubletCreateManyAndReturnArgs} args - Arguments to create many RepairSublets.
+     * @example
+     * // Create many RepairSublets
+     * const repairSublet = await prisma.repairSublet.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many RepairSublets and only return the `id`
+     * const repairSubletWithIdOnly = await prisma.repairSublet.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends RepairSubletCreateManyAndReturnArgs>(args?: SelectSubset<T, RepairSubletCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RepairSubletPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a RepairSublet.
+     * @param {RepairSubletDeleteArgs} args - Arguments to delete one RepairSublet.
+     * @example
+     * // Delete one RepairSublet
+     * const RepairSublet = await prisma.repairSublet.delete({
+     *   where: {
+     *     // ... filter to delete one RepairSublet
+     *   }
+     * })
+     * 
+     */
+    delete<T extends RepairSubletDeleteArgs>(args: SelectSubset<T, RepairSubletDeleteArgs<ExtArgs>>): Prisma__RepairSubletClient<$Result.GetResult<Prisma.$RepairSubletPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one RepairSublet.
+     * @param {RepairSubletUpdateArgs} args - Arguments to update one RepairSublet.
+     * @example
+     * // Update one RepairSublet
+     * const repairSublet = await prisma.repairSublet.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends RepairSubletUpdateArgs>(args: SelectSubset<T, RepairSubletUpdateArgs<ExtArgs>>): Prisma__RepairSubletClient<$Result.GetResult<Prisma.$RepairSubletPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more RepairSublets.
+     * @param {RepairSubletDeleteManyArgs} args - Arguments to filter RepairSublets to delete.
+     * @example
+     * // Delete a few RepairSublets
+     * const { count } = await prisma.repairSublet.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends RepairSubletDeleteManyArgs>(args?: SelectSubset<T, RepairSubletDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more RepairSublets.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RepairSubletUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many RepairSublets
+     * const repairSublet = await prisma.repairSublet.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends RepairSubletUpdateManyArgs>(args: SelectSubset<T, RepairSubletUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more RepairSublets and returns the data updated in the database.
+     * @param {RepairSubletUpdateManyAndReturnArgs} args - Arguments to update many RepairSublets.
+     * @example
+     * // Update many RepairSublets
+     * const repairSublet = await prisma.repairSublet.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more RepairSublets and only return the `id`
+     * const repairSubletWithIdOnly = await prisma.repairSublet.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends RepairSubletUpdateManyAndReturnArgs>(args: SelectSubset<T, RepairSubletUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RepairSubletPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one RepairSublet.
+     * @param {RepairSubletUpsertArgs} args - Arguments to update or create a RepairSublet.
+     * @example
+     * // Update or create a RepairSublet
+     * const repairSublet = await prisma.repairSublet.upsert({
+     *   create: {
+     *     // ... data to create a RepairSublet
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the RepairSublet we want to update
+     *   }
+     * })
+     */
+    upsert<T extends RepairSubletUpsertArgs>(args: SelectSubset<T, RepairSubletUpsertArgs<ExtArgs>>): Prisma__RepairSubletClient<$Result.GetResult<Prisma.$RepairSubletPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of RepairSublets.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RepairSubletCountArgs} args - Arguments to filter RepairSublets to count.
+     * @example
+     * // Count the number of RepairSublets
+     * const count = await prisma.repairSublet.count({
+     *   where: {
+     *     // ... the filter for the RepairSublets we want to count
+     *   }
+     * })
+    **/
+    count<T extends RepairSubletCountArgs>(
+      args?: Subset<T, RepairSubletCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], RepairSubletCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a RepairSublet.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RepairSubletAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends RepairSubletAggregateArgs>(args: Subset<T, RepairSubletAggregateArgs>): Prisma.PrismaPromise<GetRepairSubletAggregateType<T>>
+
+    /**
+     * Group by RepairSublet.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RepairSubletGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends RepairSubletGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: RepairSubletGroupByArgs['orderBy'] }
+        : { orderBy?: RepairSubletGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, RepairSubletGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetRepairSubletGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the RepairSublet model
+   */
+  readonly fields: RepairSubletFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for RepairSublet.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__RepairSubletClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    repairOrder<T extends RepairOrderDefaultArgs<ExtArgs> = {}>(args?: Subset<T, RepairOrderDefaultArgs<ExtArgs>>): Prisma__RepairOrderClient<$Result.GetResult<Prisma.$RepairOrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the RepairSublet model
+   */
+  interface RepairSubletFieldRefs {
+    readonly id: FieldRef<"RepairSublet", 'String'>
+    readonly repairOrderId: FieldRef<"RepairSublet", 'String'>
+    readonly supplierName: FieldRef<"RepairSublet", 'String'>
+    readonly description: FieldRef<"RepairSublet", 'String'>
+    readonly cost: FieldRef<"RepairSublet", 'Float'>
+    readonly charge: FieldRef<"RepairSublet", 'Float'>
+    readonly status: FieldRef<"RepairSublet", 'String'>
+    readonly expectedReturnAt: FieldRef<"RepairSublet", 'DateTime'>
+    readonly returnedAt: FieldRef<"RepairSublet", 'DateTime'>
+    readonly notes: FieldRef<"RepairSublet", 'String'>
+    readonly createdAt: FieldRef<"RepairSublet", 'DateTime'>
+    readonly updatedAt: FieldRef<"RepairSublet", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * RepairSublet findUnique
+   */
+  export type RepairSubletFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairSublet
+     */
+    select?: RepairSubletSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairSublet
+     */
+    omit?: RepairSubletOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairSubletInclude<ExtArgs> | null
+    /**
+     * Filter, which RepairSublet to fetch.
+     */
+    where: RepairSubletWhereUniqueInput
+  }
+
+  /**
+   * RepairSublet findUniqueOrThrow
+   */
+  export type RepairSubletFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairSublet
+     */
+    select?: RepairSubletSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairSublet
+     */
+    omit?: RepairSubletOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairSubletInclude<ExtArgs> | null
+    /**
+     * Filter, which RepairSublet to fetch.
+     */
+    where: RepairSubletWhereUniqueInput
+  }
+
+  /**
+   * RepairSublet findFirst
+   */
+  export type RepairSubletFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairSublet
+     */
+    select?: RepairSubletSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairSublet
+     */
+    omit?: RepairSubletOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairSubletInclude<ExtArgs> | null
+    /**
+     * Filter, which RepairSublet to fetch.
+     */
+    where?: RepairSubletWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RepairSublets to fetch.
+     */
+    orderBy?: RepairSubletOrderByWithRelationInput | RepairSubletOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for RepairSublets.
+     */
+    cursor?: RepairSubletWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RepairSublets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RepairSublets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RepairSublets.
+     */
+    distinct?: RepairSubletScalarFieldEnum | RepairSubletScalarFieldEnum[]
+  }
+
+  /**
+   * RepairSublet findFirstOrThrow
+   */
+  export type RepairSubletFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairSublet
+     */
+    select?: RepairSubletSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairSublet
+     */
+    omit?: RepairSubletOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairSubletInclude<ExtArgs> | null
+    /**
+     * Filter, which RepairSublet to fetch.
+     */
+    where?: RepairSubletWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RepairSublets to fetch.
+     */
+    orderBy?: RepairSubletOrderByWithRelationInput | RepairSubletOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for RepairSublets.
+     */
+    cursor?: RepairSubletWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RepairSublets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RepairSublets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RepairSublets.
+     */
+    distinct?: RepairSubletScalarFieldEnum | RepairSubletScalarFieldEnum[]
+  }
+
+  /**
+   * RepairSublet findMany
+   */
+  export type RepairSubletFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairSublet
+     */
+    select?: RepairSubletSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairSublet
+     */
+    omit?: RepairSubletOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairSubletInclude<ExtArgs> | null
+    /**
+     * Filter, which RepairSublets to fetch.
+     */
+    where?: RepairSubletWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RepairSublets to fetch.
+     */
+    orderBy?: RepairSubletOrderByWithRelationInput | RepairSubletOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing RepairSublets.
+     */
+    cursor?: RepairSubletWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RepairSublets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RepairSublets.
+     */
+    skip?: number
+    distinct?: RepairSubletScalarFieldEnum | RepairSubletScalarFieldEnum[]
+  }
+
+  /**
+   * RepairSublet create
+   */
+  export type RepairSubletCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairSublet
+     */
+    select?: RepairSubletSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairSublet
+     */
+    omit?: RepairSubletOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairSubletInclude<ExtArgs> | null
+    /**
+     * The data needed to create a RepairSublet.
+     */
+    data: XOR<RepairSubletCreateInput, RepairSubletUncheckedCreateInput>
+  }
+
+  /**
+   * RepairSublet createMany
+   */
+  export type RepairSubletCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many RepairSublets.
+     */
+    data: RepairSubletCreateManyInput | RepairSubletCreateManyInput[]
+  }
+
+  /**
+   * RepairSublet createManyAndReturn
+   */
+  export type RepairSubletCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairSublet
+     */
+    select?: RepairSubletSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairSublet
+     */
+    omit?: RepairSubletOmit<ExtArgs> | null
+    /**
+     * The data used to create many RepairSublets.
+     */
+    data: RepairSubletCreateManyInput | RepairSubletCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairSubletIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * RepairSublet update
+   */
+  export type RepairSubletUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairSublet
+     */
+    select?: RepairSubletSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairSublet
+     */
+    omit?: RepairSubletOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairSubletInclude<ExtArgs> | null
+    /**
+     * The data needed to update a RepairSublet.
+     */
+    data: XOR<RepairSubletUpdateInput, RepairSubletUncheckedUpdateInput>
+    /**
+     * Choose, which RepairSublet to update.
+     */
+    where: RepairSubletWhereUniqueInput
+  }
+
+  /**
+   * RepairSublet updateMany
+   */
+  export type RepairSubletUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update RepairSublets.
+     */
+    data: XOR<RepairSubletUpdateManyMutationInput, RepairSubletUncheckedUpdateManyInput>
+    /**
+     * Filter which RepairSublets to update
+     */
+    where?: RepairSubletWhereInput
+    /**
+     * Limit how many RepairSublets to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * RepairSublet updateManyAndReturn
+   */
+  export type RepairSubletUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairSublet
+     */
+    select?: RepairSubletSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairSublet
+     */
+    omit?: RepairSubletOmit<ExtArgs> | null
+    /**
+     * The data used to update RepairSublets.
+     */
+    data: XOR<RepairSubletUpdateManyMutationInput, RepairSubletUncheckedUpdateManyInput>
+    /**
+     * Filter which RepairSublets to update
+     */
+    where?: RepairSubletWhereInput
+    /**
+     * Limit how many RepairSublets to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairSubletIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * RepairSublet upsert
+   */
+  export type RepairSubletUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairSublet
+     */
+    select?: RepairSubletSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairSublet
+     */
+    omit?: RepairSubletOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairSubletInclude<ExtArgs> | null
+    /**
+     * The filter to search for the RepairSublet to update in case it exists.
+     */
+    where: RepairSubletWhereUniqueInput
+    /**
+     * In case the RepairSublet found by the `where` argument doesn't exist, create a new RepairSublet with this data.
+     */
+    create: XOR<RepairSubletCreateInput, RepairSubletUncheckedCreateInput>
+    /**
+     * In case the RepairSublet was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<RepairSubletUpdateInput, RepairSubletUncheckedUpdateInput>
+  }
+
+  /**
+   * RepairSublet delete
+   */
+  export type RepairSubletDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairSublet
+     */
+    select?: RepairSubletSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairSublet
+     */
+    omit?: RepairSubletOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairSubletInclude<ExtArgs> | null
+    /**
+     * Filter which RepairSublet to delete.
+     */
+    where: RepairSubletWhereUniqueInput
+  }
+
+  /**
+   * RepairSublet deleteMany
+   */
+  export type RepairSubletDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which RepairSublets to delete
+     */
+    where?: RepairSubletWhereInput
+    /**
+     * Limit how many RepairSublets to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * RepairSublet without action
+   */
+  export type RepairSubletDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairSublet
+     */
+    select?: RepairSubletSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairSublet
+     */
+    omit?: RepairSubletOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairSubletInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model RepairWarrantyClaim
+   */
+
+  export type AggregateRepairWarrantyClaim = {
+    _count: RepairWarrantyClaimCountAggregateOutputType | null
+    _min: RepairWarrantyClaimMinAggregateOutputType | null
+    _max: RepairWarrantyClaimMaxAggregateOutputType | null
+  }
+
+  export type RepairWarrantyClaimMinAggregateOutputType = {
+    id: string | null
+    claimNumber: string | null
+    repairOrderId: string | null
+    issue: string | null
+    status: string | null
+    resolution: string | null
+    claimedAt: Date | null
+    resolvedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type RepairWarrantyClaimMaxAggregateOutputType = {
+    id: string | null
+    claimNumber: string | null
+    repairOrderId: string | null
+    issue: string | null
+    status: string | null
+    resolution: string | null
+    claimedAt: Date | null
+    resolvedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type RepairWarrantyClaimCountAggregateOutputType = {
+    id: number
+    claimNumber: number
+    repairOrderId: number
+    issue: number
+    status: number
+    resolution: number
+    claimedAt: number
+    resolvedAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type RepairWarrantyClaimMinAggregateInputType = {
+    id?: true
+    claimNumber?: true
+    repairOrderId?: true
+    issue?: true
+    status?: true
+    resolution?: true
+    claimedAt?: true
+    resolvedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type RepairWarrantyClaimMaxAggregateInputType = {
+    id?: true
+    claimNumber?: true
+    repairOrderId?: true
+    issue?: true
+    status?: true
+    resolution?: true
+    claimedAt?: true
+    resolvedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type RepairWarrantyClaimCountAggregateInputType = {
+    id?: true
+    claimNumber?: true
+    repairOrderId?: true
+    issue?: true
+    status?: true
+    resolution?: true
+    claimedAt?: true
+    resolvedAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type RepairWarrantyClaimAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which RepairWarrantyClaim to aggregate.
+     */
+    where?: RepairWarrantyClaimWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RepairWarrantyClaims to fetch.
+     */
+    orderBy?: RepairWarrantyClaimOrderByWithRelationInput | RepairWarrantyClaimOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: RepairWarrantyClaimWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RepairWarrantyClaims from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RepairWarrantyClaims.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned RepairWarrantyClaims
+    **/
+    _count?: true | RepairWarrantyClaimCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: RepairWarrantyClaimMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: RepairWarrantyClaimMaxAggregateInputType
+  }
+
+  export type GetRepairWarrantyClaimAggregateType<T extends RepairWarrantyClaimAggregateArgs> = {
+        [P in keyof T & keyof AggregateRepairWarrantyClaim]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateRepairWarrantyClaim[P]>
+      : GetScalarType<T[P], AggregateRepairWarrantyClaim[P]>
+  }
+
+
+
+
+  export type RepairWarrantyClaimGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RepairWarrantyClaimWhereInput
+    orderBy?: RepairWarrantyClaimOrderByWithAggregationInput | RepairWarrantyClaimOrderByWithAggregationInput[]
+    by: RepairWarrantyClaimScalarFieldEnum[] | RepairWarrantyClaimScalarFieldEnum
+    having?: RepairWarrantyClaimScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: RepairWarrantyClaimCountAggregateInputType | true
+    _min?: RepairWarrantyClaimMinAggregateInputType
+    _max?: RepairWarrantyClaimMaxAggregateInputType
+  }
+
+  export type RepairWarrantyClaimGroupByOutputType = {
+    id: string
+    claimNumber: string
+    repairOrderId: string
+    issue: string
+    status: string
+    resolution: string | null
+    claimedAt: Date
+    resolvedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: RepairWarrantyClaimCountAggregateOutputType | null
+    _min: RepairWarrantyClaimMinAggregateOutputType | null
+    _max: RepairWarrantyClaimMaxAggregateOutputType | null
+  }
+
+  type GetRepairWarrantyClaimGroupByPayload<T extends RepairWarrantyClaimGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<RepairWarrantyClaimGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof RepairWarrantyClaimGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], RepairWarrantyClaimGroupByOutputType[P]>
+            : GetScalarType<T[P], RepairWarrantyClaimGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type RepairWarrantyClaimSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    claimNumber?: boolean
+    repairOrderId?: boolean
+    issue?: boolean
+    status?: boolean
+    resolution?: boolean
+    claimedAt?: boolean
+    resolvedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["repairWarrantyClaim"]>
+
+  export type RepairWarrantyClaimSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    claimNumber?: boolean
+    repairOrderId?: boolean
+    issue?: boolean
+    status?: boolean
+    resolution?: boolean
+    claimedAt?: boolean
+    resolvedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["repairWarrantyClaim"]>
+
+  export type RepairWarrantyClaimSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    claimNumber?: boolean
+    repairOrderId?: boolean
+    issue?: boolean
+    status?: boolean
+    resolution?: boolean
+    claimedAt?: boolean
+    resolvedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["repairWarrantyClaim"]>
+
+  export type RepairWarrantyClaimSelectScalar = {
+    id?: boolean
+    claimNumber?: boolean
+    repairOrderId?: boolean
+    issue?: boolean
+    status?: boolean
+    resolution?: boolean
+    claimedAt?: boolean
+    resolvedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type RepairWarrantyClaimOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "claimNumber" | "repairOrderId" | "issue" | "status" | "resolution" | "claimedAt" | "resolvedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["repairWarrantyClaim"]>
+  export type RepairWarrantyClaimInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+  }
+  export type RepairWarrantyClaimIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+  }
+  export type RepairWarrantyClaimIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+  }
+
+  export type $RepairWarrantyClaimPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "RepairWarrantyClaim"
+    objects: {
+      repairOrder: Prisma.$RepairOrderPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      claimNumber: string
+      repairOrderId: string
+      issue: string
+      status: string
+      resolution: string | null
+      claimedAt: Date
+      resolvedAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["repairWarrantyClaim"]>
+    composites: {}
+  }
+
+  type RepairWarrantyClaimGetPayload<S extends boolean | null | undefined | RepairWarrantyClaimDefaultArgs> = $Result.GetResult<Prisma.$RepairWarrantyClaimPayload, S>
+
+  type RepairWarrantyClaimCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<RepairWarrantyClaimFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: RepairWarrantyClaimCountAggregateInputType | true
+    }
+
+  export interface RepairWarrantyClaimDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['RepairWarrantyClaim'], meta: { name: 'RepairWarrantyClaim' } }
+    /**
+     * Find zero or one RepairWarrantyClaim that matches the filter.
+     * @param {RepairWarrantyClaimFindUniqueArgs} args - Arguments to find a RepairWarrantyClaim
+     * @example
+     * // Get one RepairWarrantyClaim
+     * const repairWarrantyClaim = await prisma.repairWarrantyClaim.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends RepairWarrantyClaimFindUniqueArgs>(args: SelectSubset<T, RepairWarrantyClaimFindUniqueArgs<ExtArgs>>): Prisma__RepairWarrantyClaimClient<$Result.GetResult<Prisma.$RepairWarrantyClaimPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one RepairWarrantyClaim that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {RepairWarrantyClaimFindUniqueOrThrowArgs} args - Arguments to find a RepairWarrantyClaim
+     * @example
+     * // Get one RepairWarrantyClaim
+     * const repairWarrantyClaim = await prisma.repairWarrantyClaim.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends RepairWarrantyClaimFindUniqueOrThrowArgs>(args: SelectSubset<T, RepairWarrantyClaimFindUniqueOrThrowArgs<ExtArgs>>): Prisma__RepairWarrantyClaimClient<$Result.GetResult<Prisma.$RepairWarrantyClaimPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first RepairWarrantyClaim that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RepairWarrantyClaimFindFirstArgs} args - Arguments to find a RepairWarrantyClaim
+     * @example
+     * // Get one RepairWarrantyClaim
+     * const repairWarrantyClaim = await prisma.repairWarrantyClaim.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends RepairWarrantyClaimFindFirstArgs>(args?: SelectSubset<T, RepairWarrantyClaimFindFirstArgs<ExtArgs>>): Prisma__RepairWarrantyClaimClient<$Result.GetResult<Prisma.$RepairWarrantyClaimPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first RepairWarrantyClaim that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RepairWarrantyClaimFindFirstOrThrowArgs} args - Arguments to find a RepairWarrantyClaim
+     * @example
+     * // Get one RepairWarrantyClaim
+     * const repairWarrantyClaim = await prisma.repairWarrantyClaim.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends RepairWarrantyClaimFindFirstOrThrowArgs>(args?: SelectSubset<T, RepairWarrantyClaimFindFirstOrThrowArgs<ExtArgs>>): Prisma__RepairWarrantyClaimClient<$Result.GetResult<Prisma.$RepairWarrantyClaimPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more RepairWarrantyClaims that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RepairWarrantyClaimFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all RepairWarrantyClaims
+     * const repairWarrantyClaims = await prisma.repairWarrantyClaim.findMany()
+     * 
+     * // Get first 10 RepairWarrantyClaims
+     * const repairWarrantyClaims = await prisma.repairWarrantyClaim.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const repairWarrantyClaimWithIdOnly = await prisma.repairWarrantyClaim.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends RepairWarrantyClaimFindManyArgs>(args?: SelectSubset<T, RepairWarrantyClaimFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RepairWarrantyClaimPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a RepairWarrantyClaim.
+     * @param {RepairWarrantyClaimCreateArgs} args - Arguments to create a RepairWarrantyClaim.
+     * @example
+     * // Create one RepairWarrantyClaim
+     * const RepairWarrantyClaim = await prisma.repairWarrantyClaim.create({
+     *   data: {
+     *     // ... data to create a RepairWarrantyClaim
+     *   }
+     * })
+     * 
+     */
+    create<T extends RepairWarrantyClaimCreateArgs>(args: SelectSubset<T, RepairWarrantyClaimCreateArgs<ExtArgs>>): Prisma__RepairWarrantyClaimClient<$Result.GetResult<Prisma.$RepairWarrantyClaimPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many RepairWarrantyClaims.
+     * @param {RepairWarrantyClaimCreateManyArgs} args - Arguments to create many RepairWarrantyClaims.
+     * @example
+     * // Create many RepairWarrantyClaims
+     * const repairWarrantyClaim = await prisma.repairWarrantyClaim.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends RepairWarrantyClaimCreateManyArgs>(args?: SelectSubset<T, RepairWarrantyClaimCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many RepairWarrantyClaims and returns the data saved in the database.
+     * @param {RepairWarrantyClaimCreateManyAndReturnArgs} args - Arguments to create many RepairWarrantyClaims.
+     * @example
+     * // Create many RepairWarrantyClaims
+     * const repairWarrantyClaim = await prisma.repairWarrantyClaim.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many RepairWarrantyClaims and only return the `id`
+     * const repairWarrantyClaimWithIdOnly = await prisma.repairWarrantyClaim.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends RepairWarrantyClaimCreateManyAndReturnArgs>(args?: SelectSubset<T, RepairWarrantyClaimCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RepairWarrantyClaimPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a RepairWarrantyClaim.
+     * @param {RepairWarrantyClaimDeleteArgs} args - Arguments to delete one RepairWarrantyClaim.
+     * @example
+     * // Delete one RepairWarrantyClaim
+     * const RepairWarrantyClaim = await prisma.repairWarrantyClaim.delete({
+     *   where: {
+     *     // ... filter to delete one RepairWarrantyClaim
+     *   }
+     * })
+     * 
+     */
+    delete<T extends RepairWarrantyClaimDeleteArgs>(args: SelectSubset<T, RepairWarrantyClaimDeleteArgs<ExtArgs>>): Prisma__RepairWarrantyClaimClient<$Result.GetResult<Prisma.$RepairWarrantyClaimPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one RepairWarrantyClaim.
+     * @param {RepairWarrantyClaimUpdateArgs} args - Arguments to update one RepairWarrantyClaim.
+     * @example
+     * // Update one RepairWarrantyClaim
+     * const repairWarrantyClaim = await prisma.repairWarrantyClaim.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends RepairWarrantyClaimUpdateArgs>(args: SelectSubset<T, RepairWarrantyClaimUpdateArgs<ExtArgs>>): Prisma__RepairWarrantyClaimClient<$Result.GetResult<Prisma.$RepairWarrantyClaimPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more RepairWarrantyClaims.
+     * @param {RepairWarrantyClaimDeleteManyArgs} args - Arguments to filter RepairWarrantyClaims to delete.
+     * @example
+     * // Delete a few RepairWarrantyClaims
+     * const { count } = await prisma.repairWarrantyClaim.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends RepairWarrantyClaimDeleteManyArgs>(args?: SelectSubset<T, RepairWarrantyClaimDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more RepairWarrantyClaims.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RepairWarrantyClaimUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many RepairWarrantyClaims
+     * const repairWarrantyClaim = await prisma.repairWarrantyClaim.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends RepairWarrantyClaimUpdateManyArgs>(args: SelectSubset<T, RepairWarrantyClaimUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more RepairWarrantyClaims and returns the data updated in the database.
+     * @param {RepairWarrantyClaimUpdateManyAndReturnArgs} args - Arguments to update many RepairWarrantyClaims.
+     * @example
+     * // Update many RepairWarrantyClaims
+     * const repairWarrantyClaim = await prisma.repairWarrantyClaim.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more RepairWarrantyClaims and only return the `id`
+     * const repairWarrantyClaimWithIdOnly = await prisma.repairWarrantyClaim.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends RepairWarrantyClaimUpdateManyAndReturnArgs>(args: SelectSubset<T, RepairWarrantyClaimUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RepairWarrantyClaimPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one RepairWarrantyClaim.
+     * @param {RepairWarrantyClaimUpsertArgs} args - Arguments to update or create a RepairWarrantyClaim.
+     * @example
+     * // Update or create a RepairWarrantyClaim
+     * const repairWarrantyClaim = await prisma.repairWarrantyClaim.upsert({
+     *   create: {
+     *     // ... data to create a RepairWarrantyClaim
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the RepairWarrantyClaim we want to update
+     *   }
+     * })
+     */
+    upsert<T extends RepairWarrantyClaimUpsertArgs>(args: SelectSubset<T, RepairWarrantyClaimUpsertArgs<ExtArgs>>): Prisma__RepairWarrantyClaimClient<$Result.GetResult<Prisma.$RepairWarrantyClaimPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of RepairWarrantyClaims.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RepairWarrantyClaimCountArgs} args - Arguments to filter RepairWarrantyClaims to count.
+     * @example
+     * // Count the number of RepairWarrantyClaims
+     * const count = await prisma.repairWarrantyClaim.count({
+     *   where: {
+     *     // ... the filter for the RepairWarrantyClaims we want to count
+     *   }
+     * })
+    **/
+    count<T extends RepairWarrantyClaimCountArgs>(
+      args?: Subset<T, RepairWarrantyClaimCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], RepairWarrantyClaimCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a RepairWarrantyClaim.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RepairWarrantyClaimAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends RepairWarrantyClaimAggregateArgs>(args: Subset<T, RepairWarrantyClaimAggregateArgs>): Prisma.PrismaPromise<GetRepairWarrantyClaimAggregateType<T>>
+
+    /**
+     * Group by RepairWarrantyClaim.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RepairWarrantyClaimGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends RepairWarrantyClaimGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: RepairWarrantyClaimGroupByArgs['orderBy'] }
+        : { orderBy?: RepairWarrantyClaimGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, RepairWarrantyClaimGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetRepairWarrantyClaimGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the RepairWarrantyClaim model
+   */
+  readonly fields: RepairWarrantyClaimFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for RepairWarrantyClaim.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__RepairWarrantyClaimClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    repairOrder<T extends RepairOrderDefaultArgs<ExtArgs> = {}>(args?: Subset<T, RepairOrderDefaultArgs<ExtArgs>>): Prisma__RepairOrderClient<$Result.GetResult<Prisma.$RepairOrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the RepairWarrantyClaim model
+   */
+  interface RepairWarrantyClaimFieldRefs {
+    readonly id: FieldRef<"RepairWarrantyClaim", 'String'>
+    readonly claimNumber: FieldRef<"RepairWarrantyClaim", 'String'>
+    readonly repairOrderId: FieldRef<"RepairWarrantyClaim", 'String'>
+    readonly issue: FieldRef<"RepairWarrantyClaim", 'String'>
+    readonly status: FieldRef<"RepairWarrantyClaim", 'String'>
+    readonly resolution: FieldRef<"RepairWarrantyClaim", 'String'>
+    readonly claimedAt: FieldRef<"RepairWarrantyClaim", 'DateTime'>
+    readonly resolvedAt: FieldRef<"RepairWarrantyClaim", 'DateTime'>
+    readonly createdAt: FieldRef<"RepairWarrantyClaim", 'DateTime'>
+    readonly updatedAt: FieldRef<"RepairWarrantyClaim", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * RepairWarrantyClaim findUnique
+   */
+  export type RepairWarrantyClaimFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairWarrantyClaim
+     */
+    select?: RepairWarrantyClaimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairWarrantyClaim
+     */
+    omit?: RepairWarrantyClaimOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairWarrantyClaimInclude<ExtArgs> | null
+    /**
+     * Filter, which RepairWarrantyClaim to fetch.
+     */
+    where: RepairWarrantyClaimWhereUniqueInput
+  }
+
+  /**
+   * RepairWarrantyClaim findUniqueOrThrow
+   */
+  export type RepairWarrantyClaimFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairWarrantyClaim
+     */
+    select?: RepairWarrantyClaimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairWarrantyClaim
+     */
+    omit?: RepairWarrantyClaimOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairWarrantyClaimInclude<ExtArgs> | null
+    /**
+     * Filter, which RepairWarrantyClaim to fetch.
+     */
+    where: RepairWarrantyClaimWhereUniqueInput
+  }
+
+  /**
+   * RepairWarrantyClaim findFirst
+   */
+  export type RepairWarrantyClaimFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairWarrantyClaim
+     */
+    select?: RepairWarrantyClaimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairWarrantyClaim
+     */
+    omit?: RepairWarrantyClaimOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairWarrantyClaimInclude<ExtArgs> | null
+    /**
+     * Filter, which RepairWarrantyClaim to fetch.
+     */
+    where?: RepairWarrantyClaimWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RepairWarrantyClaims to fetch.
+     */
+    orderBy?: RepairWarrantyClaimOrderByWithRelationInput | RepairWarrantyClaimOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for RepairWarrantyClaims.
+     */
+    cursor?: RepairWarrantyClaimWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RepairWarrantyClaims from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RepairWarrantyClaims.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RepairWarrantyClaims.
+     */
+    distinct?: RepairWarrantyClaimScalarFieldEnum | RepairWarrantyClaimScalarFieldEnum[]
+  }
+
+  /**
+   * RepairWarrantyClaim findFirstOrThrow
+   */
+  export type RepairWarrantyClaimFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairWarrantyClaim
+     */
+    select?: RepairWarrantyClaimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairWarrantyClaim
+     */
+    omit?: RepairWarrantyClaimOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairWarrantyClaimInclude<ExtArgs> | null
+    /**
+     * Filter, which RepairWarrantyClaim to fetch.
+     */
+    where?: RepairWarrantyClaimWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RepairWarrantyClaims to fetch.
+     */
+    orderBy?: RepairWarrantyClaimOrderByWithRelationInput | RepairWarrantyClaimOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for RepairWarrantyClaims.
+     */
+    cursor?: RepairWarrantyClaimWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RepairWarrantyClaims from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RepairWarrantyClaims.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RepairWarrantyClaims.
+     */
+    distinct?: RepairWarrantyClaimScalarFieldEnum | RepairWarrantyClaimScalarFieldEnum[]
+  }
+
+  /**
+   * RepairWarrantyClaim findMany
+   */
+  export type RepairWarrantyClaimFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairWarrantyClaim
+     */
+    select?: RepairWarrantyClaimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairWarrantyClaim
+     */
+    omit?: RepairWarrantyClaimOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairWarrantyClaimInclude<ExtArgs> | null
+    /**
+     * Filter, which RepairWarrantyClaims to fetch.
+     */
+    where?: RepairWarrantyClaimWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RepairWarrantyClaims to fetch.
+     */
+    orderBy?: RepairWarrantyClaimOrderByWithRelationInput | RepairWarrantyClaimOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing RepairWarrantyClaims.
+     */
+    cursor?: RepairWarrantyClaimWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RepairWarrantyClaims from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RepairWarrantyClaims.
+     */
+    skip?: number
+    distinct?: RepairWarrantyClaimScalarFieldEnum | RepairWarrantyClaimScalarFieldEnum[]
+  }
+
+  /**
+   * RepairWarrantyClaim create
+   */
+  export type RepairWarrantyClaimCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairWarrantyClaim
+     */
+    select?: RepairWarrantyClaimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairWarrantyClaim
+     */
+    omit?: RepairWarrantyClaimOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairWarrantyClaimInclude<ExtArgs> | null
+    /**
+     * The data needed to create a RepairWarrantyClaim.
+     */
+    data: XOR<RepairWarrantyClaimCreateInput, RepairWarrantyClaimUncheckedCreateInput>
+  }
+
+  /**
+   * RepairWarrantyClaim createMany
+   */
+  export type RepairWarrantyClaimCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many RepairWarrantyClaims.
+     */
+    data: RepairWarrantyClaimCreateManyInput | RepairWarrantyClaimCreateManyInput[]
+  }
+
+  /**
+   * RepairWarrantyClaim createManyAndReturn
+   */
+  export type RepairWarrantyClaimCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairWarrantyClaim
+     */
+    select?: RepairWarrantyClaimSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairWarrantyClaim
+     */
+    omit?: RepairWarrantyClaimOmit<ExtArgs> | null
+    /**
+     * The data used to create many RepairWarrantyClaims.
+     */
+    data: RepairWarrantyClaimCreateManyInput | RepairWarrantyClaimCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairWarrantyClaimIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * RepairWarrantyClaim update
+   */
+  export type RepairWarrantyClaimUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairWarrantyClaim
+     */
+    select?: RepairWarrantyClaimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairWarrantyClaim
+     */
+    omit?: RepairWarrantyClaimOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairWarrantyClaimInclude<ExtArgs> | null
+    /**
+     * The data needed to update a RepairWarrantyClaim.
+     */
+    data: XOR<RepairWarrantyClaimUpdateInput, RepairWarrantyClaimUncheckedUpdateInput>
+    /**
+     * Choose, which RepairWarrantyClaim to update.
+     */
+    where: RepairWarrantyClaimWhereUniqueInput
+  }
+
+  /**
+   * RepairWarrantyClaim updateMany
+   */
+  export type RepairWarrantyClaimUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update RepairWarrantyClaims.
+     */
+    data: XOR<RepairWarrantyClaimUpdateManyMutationInput, RepairWarrantyClaimUncheckedUpdateManyInput>
+    /**
+     * Filter which RepairWarrantyClaims to update
+     */
+    where?: RepairWarrantyClaimWhereInput
+    /**
+     * Limit how many RepairWarrantyClaims to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * RepairWarrantyClaim updateManyAndReturn
+   */
+  export type RepairWarrantyClaimUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairWarrantyClaim
+     */
+    select?: RepairWarrantyClaimSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairWarrantyClaim
+     */
+    omit?: RepairWarrantyClaimOmit<ExtArgs> | null
+    /**
+     * The data used to update RepairWarrantyClaims.
+     */
+    data: XOR<RepairWarrantyClaimUpdateManyMutationInput, RepairWarrantyClaimUncheckedUpdateManyInput>
+    /**
+     * Filter which RepairWarrantyClaims to update
+     */
+    where?: RepairWarrantyClaimWhereInput
+    /**
+     * Limit how many RepairWarrantyClaims to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairWarrantyClaimIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * RepairWarrantyClaim upsert
+   */
+  export type RepairWarrantyClaimUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairWarrantyClaim
+     */
+    select?: RepairWarrantyClaimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairWarrantyClaim
+     */
+    omit?: RepairWarrantyClaimOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairWarrantyClaimInclude<ExtArgs> | null
+    /**
+     * The filter to search for the RepairWarrantyClaim to update in case it exists.
+     */
+    where: RepairWarrantyClaimWhereUniqueInput
+    /**
+     * In case the RepairWarrantyClaim found by the `where` argument doesn't exist, create a new RepairWarrantyClaim with this data.
+     */
+    create: XOR<RepairWarrantyClaimCreateInput, RepairWarrantyClaimUncheckedCreateInput>
+    /**
+     * In case the RepairWarrantyClaim was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<RepairWarrantyClaimUpdateInput, RepairWarrantyClaimUncheckedUpdateInput>
+  }
+
+  /**
+   * RepairWarrantyClaim delete
+   */
+  export type RepairWarrantyClaimDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairWarrantyClaim
+     */
+    select?: RepairWarrantyClaimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairWarrantyClaim
+     */
+    omit?: RepairWarrantyClaimOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairWarrantyClaimInclude<ExtArgs> | null
+    /**
+     * Filter which RepairWarrantyClaim to delete.
+     */
+    where: RepairWarrantyClaimWhereUniqueInput
+  }
+
+  /**
+   * RepairWarrantyClaim deleteMany
+   */
+  export type RepairWarrantyClaimDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which RepairWarrantyClaims to delete
+     */
+    where?: RepairWarrantyClaimWhereInput
+    /**
+     * Limit how many RepairWarrantyClaims to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * RepairWarrantyClaim without action
+   */
+  export type RepairWarrantyClaimDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairWarrantyClaim
+     */
+    select?: RepairWarrantyClaimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairWarrantyClaim
+     */
+    omit?: RepairWarrantyClaimOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairWarrantyClaimInclude<ExtArgs> | null
   }
 
 
@@ -100157,6 +105416,7 @@ export namespace Prisma {
   export const RepairLaborScalarFieldEnum: {
     id: 'id',
     repairOrderId: 'repairOrderId',
+    servicePackageId: 'servicePackageId',
     serviceName: 'serviceName',
     technicianId: 'technicianId',
     hours: 'hours',
@@ -100172,6 +105432,73 @@ export namespace Prisma {
   };
 
   export type RepairLaborScalarFieldEnum = (typeof RepairLaborScalarFieldEnum)[keyof typeof RepairLaborScalarFieldEnum]
+
+
+  export const WorkshopServicePackageScalarFieldEnum: {
+    id: 'id',
+    name: 'name',
+    description: 'description',
+    standardHours: 'standardHours',
+    rate: 'rate',
+    active: 'active',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type WorkshopServicePackageScalarFieldEnum = (typeof WorkshopServicePackageScalarFieldEnum)[keyof typeof WorkshopServicePackageScalarFieldEnum]
+
+
+  export const RepairTaskScalarFieldEnum: {
+    id: 'id',
+    repairOrderId: 'repairOrderId',
+    title: 'title',
+    description: 'description',
+    stage: 'stage',
+    status: 'status',
+    technicianId: 'technicianId',
+    estimatedHours: 'estimatedHours',
+    actualHours: 'actualHours',
+    startedAt: 'startedAt',
+    completedAt: 'completedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type RepairTaskScalarFieldEnum = (typeof RepairTaskScalarFieldEnum)[keyof typeof RepairTaskScalarFieldEnum]
+
+
+  export const RepairSubletScalarFieldEnum: {
+    id: 'id',
+    repairOrderId: 'repairOrderId',
+    supplierName: 'supplierName',
+    description: 'description',
+    cost: 'cost',
+    charge: 'charge',
+    status: 'status',
+    expectedReturnAt: 'expectedReturnAt',
+    returnedAt: 'returnedAt',
+    notes: 'notes',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type RepairSubletScalarFieldEnum = (typeof RepairSubletScalarFieldEnum)[keyof typeof RepairSubletScalarFieldEnum]
+
+
+  export const RepairWarrantyClaimScalarFieldEnum: {
+    id: 'id',
+    claimNumber: 'claimNumber',
+    repairOrderId: 'repairOrderId',
+    issue: 'issue',
+    status: 'status',
+    resolution: 'resolution',
+    claimedAt: 'claimedAt',
+    resolvedAt: 'resolvedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type RepairWarrantyClaimScalarFieldEnum = (typeof RepairWarrantyClaimScalarFieldEnum)[keyof typeof RepairWarrantyClaimScalarFieldEnum]
 
 
   export const WarehouseTransferScalarFieldEnum: {
@@ -101812,6 +107139,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderListRelationFilter
     advisedRepairs?: RepairOrderListRelationFilter
     performedLabor?: RepairLaborListRelationFilter
+    assignedRepairTasks?: RepairTaskListRelationFilter
   }
 
   export type EmployeeOrderByWithRelationInput = {
@@ -101839,6 +107167,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderOrderByRelationAggregateInput
     advisedRepairs?: RepairOrderOrderByRelationAggregateInput
     performedLabor?: RepairLaborOrderByRelationAggregateInput
+    assignedRepairTasks?: RepairTaskOrderByRelationAggregateInput
   }
 
   export type EmployeeWhereUniqueInput = Prisma.AtLeast<{
@@ -101869,6 +107198,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderListRelationFilter
     advisedRepairs?: RepairOrderListRelationFilter
     performedLabor?: RepairLaborListRelationFilter
+    assignedRepairTasks?: RepairTaskListRelationFilter
   }, "id" | "code" | "nationalId">
 
   export type EmployeeOrderByWithAggregationInput = {
@@ -105216,6 +110546,9 @@ export namespace Prisma {
     salesInvoice?: XOR<SalesInvoiceNullableScalarRelationFilter, SalesInvoiceWhereInput> | null
     commissions?: CommissionListRelationFilter
     attachments?: RepairAttachmentListRelationFilter
+    tasks?: RepairTaskListRelationFilter
+    subletWorks?: RepairSubletListRelationFilter
+    warrantyClaims?: RepairWarrantyClaimListRelationFilter
   }
 
   export type RepairOrderOrderByWithRelationInput = {
@@ -105263,6 +110596,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceOrderByWithRelationInput
     commissions?: CommissionOrderByRelationAggregateInput
     attachments?: RepairAttachmentOrderByRelationAggregateInput
+    tasks?: RepairTaskOrderByRelationAggregateInput
+    subletWorks?: RepairSubletOrderByRelationAggregateInput
+    warrantyClaims?: RepairWarrantyClaimOrderByRelationAggregateInput
   }
 
   export type RepairOrderWhereUniqueInput = Prisma.AtLeast<{
@@ -105313,6 +110649,9 @@ export namespace Prisma {
     salesInvoice?: XOR<SalesInvoiceNullableScalarRelationFilter, SalesInvoiceWhereInput> | null
     commissions?: CommissionListRelationFilter
     attachments?: RepairAttachmentListRelationFilter
+    tasks?: RepairTaskListRelationFilter
+    subletWorks?: RepairSubletListRelationFilter
+    warrantyClaims?: RepairWarrantyClaimListRelationFilter
   }, "id" | "orderNumber">
 
   export type RepairOrderOrderByWithAggregationInput = {
@@ -105894,6 +111233,7 @@ export namespace Prisma {
     NOT?: RepairLaborWhereInput | RepairLaborWhereInput[]
     id?: StringFilter<"RepairLabor"> | string
     repairOrderId?: StringFilter<"RepairLabor"> | string
+    servicePackageId?: StringNullableFilter<"RepairLabor"> | string | null
     serviceName?: StringFilter<"RepairLabor"> | string
     technicianId?: StringNullableFilter<"RepairLabor"> | string | null
     hours?: FloatFilter<"RepairLabor"> | number
@@ -105907,12 +111247,14 @@ export namespace Prisma {
     timerStartedAt?: DateTimeNullableFilter<"RepairLabor"> | Date | string | null
     createdAt?: DateTimeFilter<"RepairLabor"> | Date | string
     repairOrder?: XOR<RepairOrderScalarRelationFilter, RepairOrderWhereInput>
+    servicePackage?: XOR<WorkshopServicePackageNullableScalarRelationFilter, WorkshopServicePackageWhereInput> | null
     technician?: XOR<EmployeeNullableScalarRelationFilter, EmployeeWhereInput> | null
   }
 
   export type RepairLaborOrderByWithRelationInput = {
     id?: SortOrder
     repairOrderId?: SortOrder
+    servicePackageId?: SortOrderInput | SortOrder
     serviceName?: SortOrder
     technicianId?: SortOrderInput | SortOrder
     hours?: SortOrder
@@ -105926,6 +111268,7 @@ export namespace Prisma {
     timerStartedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     repairOrder?: RepairOrderOrderByWithRelationInput
+    servicePackage?: WorkshopServicePackageOrderByWithRelationInput
     technician?: EmployeeOrderByWithRelationInput
   }
 
@@ -105935,6 +111278,7 @@ export namespace Prisma {
     OR?: RepairLaborWhereInput[]
     NOT?: RepairLaborWhereInput | RepairLaborWhereInput[]
     repairOrderId?: StringFilter<"RepairLabor"> | string
+    servicePackageId?: StringNullableFilter<"RepairLabor"> | string | null
     serviceName?: StringFilter<"RepairLabor"> | string
     technicianId?: StringNullableFilter<"RepairLabor"> | string | null
     hours?: FloatFilter<"RepairLabor"> | number
@@ -105948,12 +111292,14 @@ export namespace Prisma {
     timerStartedAt?: DateTimeNullableFilter<"RepairLabor"> | Date | string | null
     createdAt?: DateTimeFilter<"RepairLabor"> | Date | string
     repairOrder?: XOR<RepairOrderScalarRelationFilter, RepairOrderWhereInput>
+    servicePackage?: XOR<WorkshopServicePackageNullableScalarRelationFilter, WorkshopServicePackageWhereInput> | null
     technician?: XOR<EmployeeNullableScalarRelationFilter, EmployeeWhereInput> | null
   }, "id">
 
   export type RepairLaborOrderByWithAggregationInput = {
     id?: SortOrder
     repairOrderId?: SortOrder
+    servicePackageId?: SortOrderInput | SortOrder
     serviceName?: SortOrder
     technicianId?: SortOrderInput | SortOrder
     hours?: SortOrder
@@ -105979,6 +111325,7 @@ export namespace Prisma {
     NOT?: RepairLaborScalarWhereWithAggregatesInput | RepairLaborScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"RepairLabor"> | string
     repairOrderId?: StringWithAggregatesFilter<"RepairLabor"> | string
+    servicePackageId?: StringNullableWithAggregatesFilter<"RepairLabor"> | string | null
     serviceName?: StringWithAggregatesFilter<"RepairLabor"> | string
     technicianId?: StringNullableWithAggregatesFilter<"RepairLabor"> | string | null
     hours?: FloatWithAggregatesFilter<"RepairLabor"> | number
@@ -105991,6 +111338,350 @@ export namespace Prisma {
     trackedMinutes?: IntWithAggregatesFilter<"RepairLabor"> | number
     timerStartedAt?: DateTimeNullableWithAggregatesFilter<"RepairLabor"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"RepairLabor"> | Date | string
+  }
+
+  export type WorkshopServicePackageWhereInput = {
+    AND?: WorkshopServicePackageWhereInput | WorkshopServicePackageWhereInput[]
+    OR?: WorkshopServicePackageWhereInput[]
+    NOT?: WorkshopServicePackageWhereInput | WorkshopServicePackageWhereInput[]
+    id?: StringFilter<"WorkshopServicePackage"> | string
+    name?: StringFilter<"WorkshopServicePackage"> | string
+    description?: StringNullableFilter<"WorkshopServicePackage"> | string | null
+    standardHours?: FloatFilter<"WorkshopServicePackage"> | number
+    rate?: FloatFilter<"WorkshopServicePackage"> | number
+    active?: BoolFilter<"WorkshopServicePackage"> | boolean
+    createdAt?: DateTimeFilter<"WorkshopServicePackage"> | Date | string
+    updatedAt?: DateTimeFilter<"WorkshopServicePackage"> | Date | string
+    labors?: RepairLaborListRelationFilter
+  }
+
+  export type WorkshopServicePackageOrderByWithRelationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    description?: SortOrderInput | SortOrder
+    standardHours?: SortOrder
+    rate?: SortOrder
+    active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    labors?: RepairLaborOrderByRelationAggregateInput
+  }
+
+  export type WorkshopServicePackageWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    name?: string
+    AND?: WorkshopServicePackageWhereInput | WorkshopServicePackageWhereInput[]
+    OR?: WorkshopServicePackageWhereInput[]
+    NOT?: WorkshopServicePackageWhereInput | WorkshopServicePackageWhereInput[]
+    description?: StringNullableFilter<"WorkshopServicePackage"> | string | null
+    standardHours?: FloatFilter<"WorkshopServicePackage"> | number
+    rate?: FloatFilter<"WorkshopServicePackage"> | number
+    active?: BoolFilter<"WorkshopServicePackage"> | boolean
+    createdAt?: DateTimeFilter<"WorkshopServicePackage"> | Date | string
+    updatedAt?: DateTimeFilter<"WorkshopServicePackage"> | Date | string
+    labors?: RepairLaborListRelationFilter
+  }, "id" | "name">
+
+  export type WorkshopServicePackageOrderByWithAggregationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    description?: SortOrderInput | SortOrder
+    standardHours?: SortOrder
+    rate?: SortOrder
+    active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: WorkshopServicePackageCountOrderByAggregateInput
+    _avg?: WorkshopServicePackageAvgOrderByAggregateInput
+    _max?: WorkshopServicePackageMaxOrderByAggregateInput
+    _min?: WorkshopServicePackageMinOrderByAggregateInput
+    _sum?: WorkshopServicePackageSumOrderByAggregateInput
+  }
+
+  export type WorkshopServicePackageScalarWhereWithAggregatesInput = {
+    AND?: WorkshopServicePackageScalarWhereWithAggregatesInput | WorkshopServicePackageScalarWhereWithAggregatesInput[]
+    OR?: WorkshopServicePackageScalarWhereWithAggregatesInput[]
+    NOT?: WorkshopServicePackageScalarWhereWithAggregatesInput | WorkshopServicePackageScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"WorkshopServicePackage"> | string
+    name?: StringWithAggregatesFilter<"WorkshopServicePackage"> | string
+    description?: StringNullableWithAggregatesFilter<"WorkshopServicePackage"> | string | null
+    standardHours?: FloatWithAggregatesFilter<"WorkshopServicePackage"> | number
+    rate?: FloatWithAggregatesFilter<"WorkshopServicePackage"> | number
+    active?: BoolWithAggregatesFilter<"WorkshopServicePackage"> | boolean
+    createdAt?: DateTimeWithAggregatesFilter<"WorkshopServicePackage"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"WorkshopServicePackage"> | Date | string
+  }
+
+  export type RepairTaskWhereInput = {
+    AND?: RepairTaskWhereInput | RepairTaskWhereInput[]
+    OR?: RepairTaskWhereInput[]
+    NOT?: RepairTaskWhereInput | RepairTaskWhereInput[]
+    id?: StringFilter<"RepairTask"> | string
+    repairOrderId?: StringFilter<"RepairTask"> | string
+    title?: StringFilter<"RepairTask"> | string
+    description?: StringNullableFilter<"RepairTask"> | string | null
+    stage?: StringFilter<"RepairTask"> | string
+    status?: StringFilter<"RepairTask"> | string
+    technicianId?: StringNullableFilter<"RepairTask"> | string | null
+    estimatedHours?: FloatFilter<"RepairTask"> | number
+    actualHours?: FloatFilter<"RepairTask"> | number
+    startedAt?: DateTimeNullableFilter<"RepairTask"> | Date | string | null
+    completedAt?: DateTimeNullableFilter<"RepairTask"> | Date | string | null
+    createdAt?: DateTimeFilter<"RepairTask"> | Date | string
+    updatedAt?: DateTimeFilter<"RepairTask"> | Date | string
+    repairOrder?: XOR<RepairOrderScalarRelationFilter, RepairOrderWhereInput>
+    technician?: XOR<EmployeeNullableScalarRelationFilter, EmployeeWhereInput> | null
+  }
+
+  export type RepairTaskOrderByWithRelationInput = {
+    id?: SortOrder
+    repairOrderId?: SortOrder
+    title?: SortOrder
+    description?: SortOrderInput | SortOrder
+    stage?: SortOrder
+    status?: SortOrder
+    technicianId?: SortOrderInput | SortOrder
+    estimatedHours?: SortOrder
+    actualHours?: SortOrder
+    startedAt?: SortOrderInput | SortOrder
+    completedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    repairOrder?: RepairOrderOrderByWithRelationInput
+    technician?: EmployeeOrderByWithRelationInput
+  }
+
+  export type RepairTaskWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: RepairTaskWhereInput | RepairTaskWhereInput[]
+    OR?: RepairTaskWhereInput[]
+    NOT?: RepairTaskWhereInput | RepairTaskWhereInput[]
+    repairOrderId?: StringFilter<"RepairTask"> | string
+    title?: StringFilter<"RepairTask"> | string
+    description?: StringNullableFilter<"RepairTask"> | string | null
+    stage?: StringFilter<"RepairTask"> | string
+    status?: StringFilter<"RepairTask"> | string
+    technicianId?: StringNullableFilter<"RepairTask"> | string | null
+    estimatedHours?: FloatFilter<"RepairTask"> | number
+    actualHours?: FloatFilter<"RepairTask"> | number
+    startedAt?: DateTimeNullableFilter<"RepairTask"> | Date | string | null
+    completedAt?: DateTimeNullableFilter<"RepairTask"> | Date | string | null
+    createdAt?: DateTimeFilter<"RepairTask"> | Date | string
+    updatedAt?: DateTimeFilter<"RepairTask"> | Date | string
+    repairOrder?: XOR<RepairOrderScalarRelationFilter, RepairOrderWhereInput>
+    technician?: XOR<EmployeeNullableScalarRelationFilter, EmployeeWhereInput> | null
+  }, "id">
+
+  export type RepairTaskOrderByWithAggregationInput = {
+    id?: SortOrder
+    repairOrderId?: SortOrder
+    title?: SortOrder
+    description?: SortOrderInput | SortOrder
+    stage?: SortOrder
+    status?: SortOrder
+    technicianId?: SortOrderInput | SortOrder
+    estimatedHours?: SortOrder
+    actualHours?: SortOrder
+    startedAt?: SortOrderInput | SortOrder
+    completedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: RepairTaskCountOrderByAggregateInput
+    _avg?: RepairTaskAvgOrderByAggregateInput
+    _max?: RepairTaskMaxOrderByAggregateInput
+    _min?: RepairTaskMinOrderByAggregateInput
+    _sum?: RepairTaskSumOrderByAggregateInput
+  }
+
+  export type RepairTaskScalarWhereWithAggregatesInput = {
+    AND?: RepairTaskScalarWhereWithAggregatesInput | RepairTaskScalarWhereWithAggregatesInput[]
+    OR?: RepairTaskScalarWhereWithAggregatesInput[]
+    NOT?: RepairTaskScalarWhereWithAggregatesInput | RepairTaskScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"RepairTask"> | string
+    repairOrderId?: StringWithAggregatesFilter<"RepairTask"> | string
+    title?: StringWithAggregatesFilter<"RepairTask"> | string
+    description?: StringNullableWithAggregatesFilter<"RepairTask"> | string | null
+    stage?: StringWithAggregatesFilter<"RepairTask"> | string
+    status?: StringWithAggregatesFilter<"RepairTask"> | string
+    technicianId?: StringNullableWithAggregatesFilter<"RepairTask"> | string | null
+    estimatedHours?: FloatWithAggregatesFilter<"RepairTask"> | number
+    actualHours?: FloatWithAggregatesFilter<"RepairTask"> | number
+    startedAt?: DateTimeNullableWithAggregatesFilter<"RepairTask"> | Date | string | null
+    completedAt?: DateTimeNullableWithAggregatesFilter<"RepairTask"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"RepairTask"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"RepairTask"> | Date | string
+  }
+
+  export type RepairSubletWhereInput = {
+    AND?: RepairSubletWhereInput | RepairSubletWhereInput[]
+    OR?: RepairSubletWhereInput[]
+    NOT?: RepairSubletWhereInput | RepairSubletWhereInput[]
+    id?: StringFilter<"RepairSublet"> | string
+    repairOrderId?: StringFilter<"RepairSublet"> | string
+    supplierName?: StringFilter<"RepairSublet"> | string
+    description?: StringFilter<"RepairSublet"> | string
+    cost?: FloatFilter<"RepairSublet"> | number
+    charge?: FloatFilter<"RepairSublet"> | number
+    status?: StringFilter<"RepairSublet"> | string
+    expectedReturnAt?: DateTimeNullableFilter<"RepairSublet"> | Date | string | null
+    returnedAt?: DateTimeNullableFilter<"RepairSublet"> | Date | string | null
+    notes?: StringNullableFilter<"RepairSublet"> | string | null
+    createdAt?: DateTimeFilter<"RepairSublet"> | Date | string
+    updatedAt?: DateTimeFilter<"RepairSublet"> | Date | string
+    repairOrder?: XOR<RepairOrderScalarRelationFilter, RepairOrderWhereInput>
+  }
+
+  export type RepairSubletOrderByWithRelationInput = {
+    id?: SortOrder
+    repairOrderId?: SortOrder
+    supplierName?: SortOrder
+    description?: SortOrder
+    cost?: SortOrder
+    charge?: SortOrder
+    status?: SortOrder
+    expectedReturnAt?: SortOrderInput | SortOrder
+    returnedAt?: SortOrderInput | SortOrder
+    notes?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    repairOrder?: RepairOrderOrderByWithRelationInput
+  }
+
+  export type RepairSubletWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: RepairSubletWhereInput | RepairSubletWhereInput[]
+    OR?: RepairSubletWhereInput[]
+    NOT?: RepairSubletWhereInput | RepairSubletWhereInput[]
+    repairOrderId?: StringFilter<"RepairSublet"> | string
+    supplierName?: StringFilter<"RepairSublet"> | string
+    description?: StringFilter<"RepairSublet"> | string
+    cost?: FloatFilter<"RepairSublet"> | number
+    charge?: FloatFilter<"RepairSublet"> | number
+    status?: StringFilter<"RepairSublet"> | string
+    expectedReturnAt?: DateTimeNullableFilter<"RepairSublet"> | Date | string | null
+    returnedAt?: DateTimeNullableFilter<"RepairSublet"> | Date | string | null
+    notes?: StringNullableFilter<"RepairSublet"> | string | null
+    createdAt?: DateTimeFilter<"RepairSublet"> | Date | string
+    updatedAt?: DateTimeFilter<"RepairSublet"> | Date | string
+    repairOrder?: XOR<RepairOrderScalarRelationFilter, RepairOrderWhereInput>
+  }, "id">
+
+  export type RepairSubletOrderByWithAggregationInput = {
+    id?: SortOrder
+    repairOrderId?: SortOrder
+    supplierName?: SortOrder
+    description?: SortOrder
+    cost?: SortOrder
+    charge?: SortOrder
+    status?: SortOrder
+    expectedReturnAt?: SortOrderInput | SortOrder
+    returnedAt?: SortOrderInput | SortOrder
+    notes?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: RepairSubletCountOrderByAggregateInput
+    _avg?: RepairSubletAvgOrderByAggregateInput
+    _max?: RepairSubletMaxOrderByAggregateInput
+    _min?: RepairSubletMinOrderByAggregateInput
+    _sum?: RepairSubletSumOrderByAggregateInput
+  }
+
+  export type RepairSubletScalarWhereWithAggregatesInput = {
+    AND?: RepairSubletScalarWhereWithAggregatesInput | RepairSubletScalarWhereWithAggregatesInput[]
+    OR?: RepairSubletScalarWhereWithAggregatesInput[]
+    NOT?: RepairSubletScalarWhereWithAggregatesInput | RepairSubletScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"RepairSublet"> | string
+    repairOrderId?: StringWithAggregatesFilter<"RepairSublet"> | string
+    supplierName?: StringWithAggregatesFilter<"RepairSublet"> | string
+    description?: StringWithAggregatesFilter<"RepairSublet"> | string
+    cost?: FloatWithAggregatesFilter<"RepairSublet"> | number
+    charge?: FloatWithAggregatesFilter<"RepairSublet"> | number
+    status?: StringWithAggregatesFilter<"RepairSublet"> | string
+    expectedReturnAt?: DateTimeNullableWithAggregatesFilter<"RepairSublet"> | Date | string | null
+    returnedAt?: DateTimeNullableWithAggregatesFilter<"RepairSublet"> | Date | string | null
+    notes?: StringNullableWithAggregatesFilter<"RepairSublet"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"RepairSublet"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"RepairSublet"> | Date | string
+  }
+
+  export type RepairWarrantyClaimWhereInput = {
+    AND?: RepairWarrantyClaimWhereInput | RepairWarrantyClaimWhereInput[]
+    OR?: RepairWarrantyClaimWhereInput[]
+    NOT?: RepairWarrantyClaimWhereInput | RepairWarrantyClaimWhereInput[]
+    id?: StringFilter<"RepairWarrantyClaim"> | string
+    claimNumber?: StringFilter<"RepairWarrantyClaim"> | string
+    repairOrderId?: StringFilter<"RepairWarrantyClaim"> | string
+    issue?: StringFilter<"RepairWarrantyClaim"> | string
+    status?: StringFilter<"RepairWarrantyClaim"> | string
+    resolution?: StringNullableFilter<"RepairWarrantyClaim"> | string | null
+    claimedAt?: DateTimeFilter<"RepairWarrantyClaim"> | Date | string
+    resolvedAt?: DateTimeNullableFilter<"RepairWarrantyClaim"> | Date | string | null
+    createdAt?: DateTimeFilter<"RepairWarrantyClaim"> | Date | string
+    updatedAt?: DateTimeFilter<"RepairWarrantyClaim"> | Date | string
+    repairOrder?: XOR<RepairOrderScalarRelationFilter, RepairOrderWhereInput>
+  }
+
+  export type RepairWarrantyClaimOrderByWithRelationInput = {
+    id?: SortOrder
+    claimNumber?: SortOrder
+    repairOrderId?: SortOrder
+    issue?: SortOrder
+    status?: SortOrder
+    resolution?: SortOrderInput | SortOrder
+    claimedAt?: SortOrder
+    resolvedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    repairOrder?: RepairOrderOrderByWithRelationInput
+  }
+
+  export type RepairWarrantyClaimWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    claimNumber?: string
+    AND?: RepairWarrantyClaimWhereInput | RepairWarrantyClaimWhereInput[]
+    OR?: RepairWarrantyClaimWhereInput[]
+    NOT?: RepairWarrantyClaimWhereInput | RepairWarrantyClaimWhereInput[]
+    repairOrderId?: StringFilter<"RepairWarrantyClaim"> | string
+    issue?: StringFilter<"RepairWarrantyClaim"> | string
+    status?: StringFilter<"RepairWarrantyClaim"> | string
+    resolution?: StringNullableFilter<"RepairWarrantyClaim"> | string | null
+    claimedAt?: DateTimeFilter<"RepairWarrantyClaim"> | Date | string
+    resolvedAt?: DateTimeNullableFilter<"RepairWarrantyClaim"> | Date | string | null
+    createdAt?: DateTimeFilter<"RepairWarrantyClaim"> | Date | string
+    updatedAt?: DateTimeFilter<"RepairWarrantyClaim"> | Date | string
+    repairOrder?: XOR<RepairOrderScalarRelationFilter, RepairOrderWhereInput>
+  }, "id" | "claimNumber">
+
+  export type RepairWarrantyClaimOrderByWithAggregationInput = {
+    id?: SortOrder
+    claimNumber?: SortOrder
+    repairOrderId?: SortOrder
+    issue?: SortOrder
+    status?: SortOrder
+    resolution?: SortOrderInput | SortOrder
+    claimedAt?: SortOrder
+    resolvedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: RepairWarrantyClaimCountOrderByAggregateInput
+    _max?: RepairWarrantyClaimMaxOrderByAggregateInput
+    _min?: RepairWarrantyClaimMinOrderByAggregateInput
+  }
+
+  export type RepairWarrantyClaimScalarWhereWithAggregatesInput = {
+    AND?: RepairWarrantyClaimScalarWhereWithAggregatesInput | RepairWarrantyClaimScalarWhereWithAggregatesInput[]
+    OR?: RepairWarrantyClaimScalarWhereWithAggregatesInput[]
+    NOT?: RepairWarrantyClaimScalarWhereWithAggregatesInput | RepairWarrantyClaimScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"RepairWarrantyClaim"> | string
+    claimNumber?: StringWithAggregatesFilter<"RepairWarrantyClaim"> | string
+    repairOrderId?: StringWithAggregatesFilter<"RepairWarrantyClaim"> | string
+    issue?: StringWithAggregatesFilter<"RepairWarrantyClaim"> | string
+    status?: StringWithAggregatesFilter<"RepairWarrantyClaim"> | string
+    resolution?: StringNullableWithAggregatesFilter<"RepairWarrantyClaim"> | string | null
+    claimedAt?: DateTimeWithAggregatesFilter<"RepairWarrantyClaim"> | Date | string
+    resolvedAt?: DateTimeNullableWithAggregatesFilter<"RepairWarrantyClaim"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"RepairWarrantyClaim"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"RepairWarrantyClaim"> | Date | string
   }
 
   export type WarehouseTransferWhereInput = {
@@ -108843,6 +114534,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderCreateNestedManyWithoutTechnicianInput
     advisedRepairs?: RepairOrderCreateNestedManyWithoutServiceAdvisorInput
     performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
+    assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
   }
 
   export type EmployeeUncheckedCreateInput = {
@@ -108868,6 +114560,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutTechnicianInput
     advisedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutServiceAdvisorInput
     performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
+    assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
   }
 
   export type EmployeeUpdateInput = {
@@ -108893,6 +114586,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderUpdateManyWithoutTechnicianNestedInput
     advisedRepairs?: RepairOrderUpdateManyWithoutServiceAdvisorNestedInput
     performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
   }
 
   export type EmployeeUncheckedUpdateInput = {
@@ -108918,6 +114612,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderUncheckedUpdateManyWithoutTechnicianNestedInput
     advisedRepairs?: RepairOrderUncheckedUpdateManyWithoutServiceAdvisorNestedInput
     performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
   }
 
   export type EmployeeCreateManyInput = {
@@ -112660,6 +118355,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceCreateNestedOneWithoutRepairOrderInput
     commissions?: CommissionCreateNestedManyWithoutRepairOrderInput
     attachments?: RepairAttachmentCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderUncheckedCreateInput = {
@@ -112702,6 +118400,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUncheckedCreateNestedOneWithoutRepairOrderInput
     commissions?: CommissionUncheckedCreateNestedManyWithoutRepairOrderInput
     attachments?: RepairAttachmentUncheckedCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskUncheckedCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderUpdateInput = {
@@ -112744,6 +118445,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUpdateOneWithoutRepairOrderNestedInput
     commissions?: CommissionUpdateManyWithoutRepairOrderNestedInput
     attachments?: RepairAttachmentUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type RepairOrderUncheckedUpdateInput = {
@@ -112786,6 +118490,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUncheckedUpdateOneWithoutRepairOrderNestedInput
     commissions?: CommissionUncheckedUpdateManyWithoutRepairOrderNestedInput
     attachments?: RepairAttachmentUncheckedUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUncheckedUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUncheckedUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type RepairOrderCreateManyInput = {
@@ -113458,12 +119165,14 @@ export namespace Prisma {
     timerStartedAt?: Date | string | null
     createdAt?: Date | string
     repairOrder: RepairOrderCreateNestedOneWithoutLaborsInput
+    servicePackage?: WorkshopServicePackageCreateNestedOneWithoutLaborsInput
     technician?: EmployeeCreateNestedOneWithoutPerformedLaborInput
   }
 
   export type RepairLaborUncheckedCreateInput = {
     id?: string
     repairOrderId: string
+    servicePackageId?: string | null
     serviceName: string
     technicianId?: string | null
     hours?: number
@@ -113492,12 +119201,14 @@ export namespace Prisma {
     timerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     repairOrder?: RepairOrderUpdateOneRequiredWithoutLaborsNestedInput
+    servicePackage?: WorkshopServicePackageUpdateOneWithoutLaborsNestedInput
     technician?: EmployeeUpdateOneWithoutPerformedLaborNestedInput
   }
 
   export type RepairLaborUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     repairOrderId?: StringFieldUpdateOperationsInput | string
+    servicePackageId?: NullableStringFieldUpdateOperationsInput | string | null
     serviceName?: StringFieldUpdateOperationsInput | string
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
     hours?: FloatFieldUpdateOperationsInput | number
@@ -113515,6 +119226,7 @@ export namespace Prisma {
   export type RepairLaborCreateManyInput = {
     id?: string
     repairOrderId: string
+    servicePackageId?: string | null
     serviceName: string
     technicianId?: string | null
     hours?: number
@@ -113547,6 +119259,7 @@ export namespace Prisma {
   export type RepairLaborUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     repairOrderId?: StringFieldUpdateOperationsInput | string
+    servicePackageId?: NullableStringFieldUpdateOperationsInput | string | null
     serviceName?: StringFieldUpdateOperationsInput | string
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
     hours?: FloatFieldUpdateOperationsInput | number
@@ -113559,6 +119272,391 @@ export namespace Prisma {
     trackedMinutes?: IntFieldUpdateOperationsInput | number
     timerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WorkshopServicePackageCreateInput = {
+    id?: string
+    name: string
+    description?: string | null
+    standardHours?: number
+    rate?: number
+    active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    labors?: RepairLaborCreateNestedManyWithoutServicePackageInput
+  }
+
+  export type WorkshopServicePackageUncheckedCreateInput = {
+    id?: string
+    name: string
+    description?: string | null
+    standardHours?: number
+    rate?: number
+    active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    labors?: RepairLaborUncheckedCreateNestedManyWithoutServicePackageInput
+  }
+
+  export type WorkshopServicePackageUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    standardHours?: FloatFieldUpdateOperationsInput | number
+    rate?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    labors?: RepairLaborUpdateManyWithoutServicePackageNestedInput
+  }
+
+  export type WorkshopServicePackageUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    standardHours?: FloatFieldUpdateOperationsInput | number
+    rate?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    labors?: RepairLaborUncheckedUpdateManyWithoutServicePackageNestedInput
+  }
+
+  export type WorkshopServicePackageCreateManyInput = {
+    id?: string
+    name: string
+    description?: string | null
+    standardHours?: number
+    rate?: number
+    active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WorkshopServicePackageUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    standardHours?: FloatFieldUpdateOperationsInput | number
+    rate?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WorkshopServicePackageUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    standardHours?: FloatFieldUpdateOperationsInput | number
+    rate?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RepairTaskCreateInput = {
+    id?: string
+    title: string
+    description?: string | null
+    stage?: string
+    status?: string
+    estimatedHours?: number
+    actualHours?: number
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    repairOrder: RepairOrderCreateNestedOneWithoutTasksInput
+    technician?: EmployeeCreateNestedOneWithoutAssignedRepairTasksInput
+  }
+
+  export type RepairTaskUncheckedCreateInput = {
+    id?: string
+    repairOrderId: string
+    title: string
+    description?: string | null
+    stage?: string
+    status?: string
+    technicianId?: string | null
+    estimatedHours?: number
+    actualHours?: number
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RepairTaskUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    stage?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    estimatedHours?: FloatFieldUpdateOperationsInput | number
+    actualHours?: FloatFieldUpdateOperationsInput | number
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    repairOrder?: RepairOrderUpdateOneRequiredWithoutTasksNestedInput
+    technician?: EmployeeUpdateOneWithoutAssignedRepairTasksNestedInput
+  }
+
+  export type RepairTaskUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    repairOrderId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    stage?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    estimatedHours?: FloatFieldUpdateOperationsInput | number
+    actualHours?: FloatFieldUpdateOperationsInput | number
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RepairTaskCreateManyInput = {
+    id?: string
+    repairOrderId: string
+    title: string
+    description?: string | null
+    stage?: string
+    status?: string
+    technicianId?: string | null
+    estimatedHours?: number
+    actualHours?: number
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RepairTaskUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    stage?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    estimatedHours?: FloatFieldUpdateOperationsInput | number
+    actualHours?: FloatFieldUpdateOperationsInput | number
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RepairTaskUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    repairOrderId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    stage?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    estimatedHours?: FloatFieldUpdateOperationsInput | number
+    actualHours?: FloatFieldUpdateOperationsInput | number
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RepairSubletCreateInput = {
+    id?: string
+    supplierName: string
+    description: string
+    cost?: number
+    charge?: number
+    status?: string
+    expectedReturnAt?: Date | string | null
+    returnedAt?: Date | string | null
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    repairOrder: RepairOrderCreateNestedOneWithoutSubletWorksInput
+  }
+
+  export type RepairSubletUncheckedCreateInput = {
+    id?: string
+    repairOrderId: string
+    supplierName: string
+    description: string
+    cost?: number
+    charge?: number
+    status?: string
+    expectedReturnAt?: Date | string | null
+    returnedAt?: Date | string | null
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RepairSubletUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    supplierName?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    cost?: FloatFieldUpdateOperationsInput | number
+    charge?: FloatFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    expectedReturnAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    returnedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    repairOrder?: RepairOrderUpdateOneRequiredWithoutSubletWorksNestedInput
+  }
+
+  export type RepairSubletUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    repairOrderId?: StringFieldUpdateOperationsInput | string
+    supplierName?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    cost?: FloatFieldUpdateOperationsInput | number
+    charge?: FloatFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    expectedReturnAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    returnedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RepairSubletCreateManyInput = {
+    id?: string
+    repairOrderId: string
+    supplierName: string
+    description: string
+    cost?: number
+    charge?: number
+    status?: string
+    expectedReturnAt?: Date | string | null
+    returnedAt?: Date | string | null
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RepairSubletUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    supplierName?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    cost?: FloatFieldUpdateOperationsInput | number
+    charge?: FloatFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    expectedReturnAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    returnedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RepairSubletUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    repairOrderId?: StringFieldUpdateOperationsInput | string
+    supplierName?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    cost?: FloatFieldUpdateOperationsInput | number
+    charge?: FloatFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    expectedReturnAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    returnedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RepairWarrantyClaimCreateInput = {
+    id?: string
+    claimNumber: string
+    issue: string
+    status?: string
+    resolution?: string | null
+    claimedAt?: Date | string
+    resolvedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    repairOrder: RepairOrderCreateNestedOneWithoutWarrantyClaimsInput
+  }
+
+  export type RepairWarrantyClaimUncheckedCreateInput = {
+    id?: string
+    claimNumber: string
+    repairOrderId: string
+    issue: string
+    status?: string
+    resolution?: string | null
+    claimedAt?: Date | string
+    resolvedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RepairWarrantyClaimUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    claimNumber?: StringFieldUpdateOperationsInput | string
+    issue?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    resolution?: NullableStringFieldUpdateOperationsInput | string | null
+    claimedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    repairOrder?: RepairOrderUpdateOneRequiredWithoutWarrantyClaimsNestedInput
+  }
+
+  export type RepairWarrantyClaimUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    claimNumber?: StringFieldUpdateOperationsInput | string
+    repairOrderId?: StringFieldUpdateOperationsInput | string
+    issue?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    resolution?: NullableStringFieldUpdateOperationsInput | string | null
+    claimedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RepairWarrantyClaimCreateManyInput = {
+    id?: string
+    claimNumber: string
+    repairOrderId: string
+    issue: string
+    status?: string
+    resolution?: string | null
+    claimedAt?: Date | string
+    resolvedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RepairWarrantyClaimUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    claimNumber?: StringFieldUpdateOperationsInput | string
+    issue?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    resolution?: NullableStringFieldUpdateOperationsInput | string | null
+    claimedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RepairWarrantyClaimUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    claimNumber?: StringFieldUpdateOperationsInput | string
+    repairOrderId?: StringFieldUpdateOperationsInput | string
+    issue?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    resolution?: NullableStringFieldUpdateOperationsInput | string | null
+    claimedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type WarehouseTransferCreateInput = {
@@ -116131,6 +122229,12 @@ export namespace Prisma {
     none?: RepairLaborWhereInput
   }
 
+  export type RepairTaskListRelationFilter = {
+    every?: RepairTaskWhereInput
+    some?: RepairTaskWhereInput
+    none?: RepairTaskWhereInput
+  }
+
   export type AttendanceOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -116144,6 +122248,10 @@ export namespace Prisma {
   }
 
   export type RepairLaborOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type RepairTaskOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -118459,6 +124567,18 @@ export namespace Prisma {
     none?: RepairAttachmentWhereInput
   }
 
+  export type RepairSubletListRelationFilter = {
+    every?: RepairSubletWhereInput
+    some?: RepairSubletWhereInput
+    none?: RepairSubletWhereInput
+  }
+
+  export type RepairWarrantyClaimListRelationFilter = {
+    every?: RepairWarrantyClaimWhereInput
+    some?: RepairWarrantyClaimWhereInput
+    none?: RepairWarrantyClaimWhereInput
+  }
+
   export type RepairInspectionOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -118468,6 +124588,14 @@ export namespace Prisma {
   }
 
   export type RepairAttachmentOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type RepairSubletOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type RepairWarrantyClaimOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -118908,9 +125036,15 @@ export namespace Prisma {
     total?: SortOrder
   }
 
+  export type WorkshopServicePackageNullableScalarRelationFilter = {
+    is?: WorkshopServicePackageWhereInput | null
+    isNot?: WorkshopServicePackageWhereInput | null
+  }
+
   export type RepairLaborCountOrderByAggregateInput = {
     id?: SortOrder
     repairOrderId?: SortOrder
+    servicePackageId?: SortOrder
     serviceName?: SortOrder
     technicianId?: SortOrder
     hours?: SortOrder
@@ -118937,6 +125071,7 @@ export namespace Prisma {
   export type RepairLaborMaxOrderByAggregateInput = {
     id?: SortOrder
     repairOrderId?: SortOrder
+    servicePackageId?: SortOrder
     serviceName?: SortOrder
     technicianId?: SortOrder
     hours?: SortOrder
@@ -118954,6 +125089,7 @@ export namespace Prisma {
   export type RepairLaborMinOrderByAggregateInput = {
     id?: SortOrder
     repairOrderId?: SortOrder
+    servicePackageId?: SortOrder
     serviceName?: SortOrder
     technicianId?: SortOrder
     hours?: SortOrder
@@ -118975,6 +125111,201 @@ export namespace Prisma {
     commissionRate?: SortOrder
     commissionAmount?: SortOrder
     trackedMinutes?: SortOrder
+  }
+
+  export type WorkshopServicePackageCountOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    description?: SortOrder
+    standardHours?: SortOrder
+    rate?: SortOrder
+    active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WorkshopServicePackageAvgOrderByAggregateInput = {
+    standardHours?: SortOrder
+    rate?: SortOrder
+  }
+
+  export type WorkshopServicePackageMaxOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    description?: SortOrder
+    standardHours?: SortOrder
+    rate?: SortOrder
+    active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WorkshopServicePackageMinOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    description?: SortOrder
+    standardHours?: SortOrder
+    rate?: SortOrder
+    active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WorkshopServicePackageSumOrderByAggregateInput = {
+    standardHours?: SortOrder
+    rate?: SortOrder
+  }
+
+  export type RepairTaskCountOrderByAggregateInput = {
+    id?: SortOrder
+    repairOrderId?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    stage?: SortOrder
+    status?: SortOrder
+    technicianId?: SortOrder
+    estimatedHours?: SortOrder
+    actualHours?: SortOrder
+    startedAt?: SortOrder
+    completedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type RepairTaskAvgOrderByAggregateInput = {
+    estimatedHours?: SortOrder
+    actualHours?: SortOrder
+  }
+
+  export type RepairTaskMaxOrderByAggregateInput = {
+    id?: SortOrder
+    repairOrderId?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    stage?: SortOrder
+    status?: SortOrder
+    technicianId?: SortOrder
+    estimatedHours?: SortOrder
+    actualHours?: SortOrder
+    startedAt?: SortOrder
+    completedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type RepairTaskMinOrderByAggregateInput = {
+    id?: SortOrder
+    repairOrderId?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    stage?: SortOrder
+    status?: SortOrder
+    technicianId?: SortOrder
+    estimatedHours?: SortOrder
+    actualHours?: SortOrder
+    startedAt?: SortOrder
+    completedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type RepairTaskSumOrderByAggregateInput = {
+    estimatedHours?: SortOrder
+    actualHours?: SortOrder
+  }
+
+  export type RepairSubletCountOrderByAggregateInput = {
+    id?: SortOrder
+    repairOrderId?: SortOrder
+    supplierName?: SortOrder
+    description?: SortOrder
+    cost?: SortOrder
+    charge?: SortOrder
+    status?: SortOrder
+    expectedReturnAt?: SortOrder
+    returnedAt?: SortOrder
+    notes?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type RepairSubletAvgOrderByAggregateInput = {
+    cost?: SortOrder
+    charge?: SortOrder
+  }
+
+  export type RepairSubletMaxOrderByAggregateInput = {
+    id?: SortOrder
+    repairOrderId?: SortOrder
+    supplierName?: SortOrder
+    description?: SortOrder
+    cost?: SortOrder
+    charge?: SortOrder
+    status?: SortOrder
+    expectedReturnAt?: SortOrder
+    returnedAt?: SortOrder
+    notes?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type RepairSubletMinOrderByAggregateInput = {
+    id?: SortOrder
+    repairOrderId?: SortOrder
+    supplierName?: SortOrder
+    description?: SortOrder
+    cost?: SortOrder
+    charge?: SortOrder
+    status?: SortOrder
+    expectedReturnAt?: SortOrder
+    returnedAt?: SortOrder
+    notes?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type RepairSubletSumOrderByAggregateInput = {
+    cost?: SortOrder
+    charge?: SortOrder
+  }
+
+  export type RepairWarrantyClaimCountOrderByAggregateInput = {
+    id?: SortOrder
+    claimNumber?: SortOrder
+    repairOrderId?: SortOrder
+    issue?: SortOrder
+    status?: SortOrder
+    resolution?: SortOrder
+    claimedAt?: SortOrder
+    resolvedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type RepairWarrantyClaimMaxOrderByAggregateInput = {
+    id?: SortOrder
+    claimNumber?: SortOrder
+    repairOrderId?: SortOrder
+    issue?: SortOrder
+    status?: SortOrder
+    resolution?: SortOrder
+    claimedAt?: SortOrder
+    resolvedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type RepairWarrantyClaimMinOrderByAggregateInput = {
+    id?: SortOrder
+    claimNumber?: SortOrder
+    repairOrderId?: SortOrder
+    issue?: SortOrder
+    status?: SortOrder
+    resolution?: SortOrder
+    claimedAt?: SortOrder
+    resolvedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
   }
 
   export type WarehouseTransferCountOrderByAggregateInput = {
@@ -120681,6 +127012,13 @@ export namespace Prisma {
     connect?: RepairLaborWhereUniqueInput | RepairLaborWhereUniqueInput[]
   }
 
+  export type RepairTaskCreateNestedManyWithoutTechnicianInput = {
+    create?: XOR<RepairTaskCreateWithoutTechnicianInput, RepairTaskUncheckedCreateWithoutTechnicianInput> | RepairTaskCreateWithoutTechnicianInput[] | RepairTaskUncheckedCreateWithoutTechnicianInput[]
+    connectOrCreate?: RepairTaskCreateOrConnectWithoutTechnicianInput | RepairTaskCreateOrConnectWithoutTechnicianInput[]
+    createMany?: RepairTaskCreateManyTechnicianInputEnvelope
+    connect?: RepairTaskWhereUniqueInput | RepairTaskWhereUniqueInput[]
+  }
+
   export type UserUncheckedCreateNestedOneWithoutEmployeeInput = {
     create?: XOR<UserCreateWithoutEmployeeInput, UserUncheckedCreateWithoutEmployeeInput>
     connectOrCreate?: UserCreateOrConnectWithoutEmployeeInput
@@ -120727,6 +127065,13 @@ export namespace Prisma {
     connectOrCreate?: RepairLaborCreateOrConnectWithoutTechnicianInput | RepairLaborCreateOrConnectWithoutTechnicianInput[]
     createMany?: RepairLaborCreateManyTechnicianInputEnvelope
     connect?: RepairLaborWhereUniqueInput | RepairLaborWhereUniqueInput[]
+  }
+
+  export type RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput = {
+    create?: XOR<RepairTaskCreateWithoutTechnicianInput, RepairTaskUncheckedCreateWithoutTechnicianInput> | RepairTaskCreateWithoutTechnicianInput[] | RepairTaskUncheckedCreateWithoutTechnicianInput[]
+    connectOrCreate?: RepairTaskCreateOrConnectWithoutTechnicianInput | RepairTaskCreateOrConnectWithoutTechnicianInput[]
+    createMany?: RepairTaskCreateManyTechnicianInputEnvelope
+    connect?: RepairTaskWhereUniqueInput | RepairTaskWhereUniqueInput[]
   }
 
   export type JobTitleUpdateOneRequiredWithoutEmployeesNestedInput = {
@@ -120841,6 +127186,20 @@ export namespace Prisma {
     deleteMany?: RepairLaborScalarWhereInput | RepairLaborScalarWhereInput[]
   }
 
+  export type RepairTaskUpdateManyWithoutTechnicianNestedInput = {
+    create?: XOR<RepairTaskCreateWithoutTechnicianInput, RepairTaskUncheckedCreateWithoutTechnicianInput> | RepairTaskCreateWithoutTechnicianInput[] | RepairTaskUncheckedCreateWithoutTechnicianInput[]
+    connectOrCreate?: RepairTaskCreateOrConnectWithoutTechnicianInput | RepairTaskCreateOrConnectWithoutTechnicianInput[]
+    upsert?: RepairTaskUpsertWithWhereUniqueWithoutTechnicianInput | RepairTaskUpsertWithWhereUniqueWithoutTechnicianInput[]
+    createMany?: RepairTaskCreateManyTechnicianInputEnvelope
+    set?: RepairTaskWhereUniqueInput | RepairTaskWhereUniqueInput[]
+    disconnect?: RepairTaskWhereUniqueInput | RepairTaskWhereUniqueInput[]
+    delete?: RepairTaskWhereUniqueInput | RepairTaskWhereUniqueInput[]
+    connect?: RepairTaskWhereUniqueInput | RepairTaskWhereUniqueInput[]
+    update?: RepairTaskUpdateWithWhereUniqueWithoutTechnicianInput | RepairTaskUpdateWithWhereUniqueWithoutTechnicianInput[]
+    updateMany?: RepairTaskUpdateManyWithWhereWithoutTechnicianInput | RepairTaskUpdateManyWithWhereWithoutTechnicianInput[]
+    deleteMany?: RepairTaskScalarWhereInput | RepairTaskScalarWhereInput[]
+  }
+
   export type UserUncheckedUpdateOneWithoutEmployeeNestedInput = {
     create?: XOR<UserCreateWithoutEmployeeInput, UserUncheckedCreateWithoutEmployeeInput>
     connectOrCreate?: UserCreateOrConnectWithoutEmployeeInput
@@ -120933,6 +127292,20 @@ export namespace Prisma {
     update?: RepairLaborUpdateWithWhereUniqueWithoutTechnicianInput | RepairLaborUpdateWithWhereUniqueWithoutTechnicianInput[]
     updateMany?: RepairLaborUpdateManyWithWhereWithoutTechnicianInput | RepairLaborUpdateManyWithWhereWithoutTechnicianInput[]
     deleteMany?: RepairLaborScalarWhereInput | RepairLaborScalarWhereInput[]
+  }
+
+  export type RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput = {
+    create?: XOR<RepairTaskCreateWithoutTechnicianInput, RepairTaskUncheckedCreateWithoutTechnicianInput> | RepairTaskCreateWithoutTechnicianInput[] | RepairTaskUncheckedCreateWithoutTechnicianInput[]
+    connectOrCreate?: RepairTaskCreateOrConnectWithoutTechnicianInput | RepairTaskCreateOrConnectWithoutTechnicianInput[]
+    upsert?: RepairTaskUpsertWithWhereUniqueWithoutTechnicianInput | RepairTaskUpsertWithWhereUniqueWithoutTechnicianInput[]
+    createMany?: RepairTaskCreateManyTechnicianInputEnvelope
+    set?: RepairTaskWhereUniqueInput | RepairTaskWhereUniqueInput[]
+    disconnect?: RepairTaskWhereUniqueInput | RepairTaskWhereUniqueInput[]
+    delete?: RepairTaskWhereUniqueInput | RepairTaskWhereUniqueInput[]
+    connect?: RepairTaskWhereUniqueInput | RepairTaskWhereUniqueInput[]
+    update?: RepairTaskUpdateWithWhereUniqueWithoutTechnicianInput | RepairTaskUpdateWithWhereUniqueWithoutTechnicianInput[]
+    updateMany?: RepairTaskUpdateManyWithWhereWithoutTechnicianInput | RepairTaskUpdateManyWithWhereWithoutTechnicianInput[]
+    deleteMany?: RepairTaskScalarWhereInput | RepairTaskScalarWhereInput[]
   }
 
   export type EmployeeCreateNestedOneWithoutAttendancesInput = {
@@ -123863,6 +130236,27 @@ export namespace Prisma {
     connect?: RepairAttachmentWhereUniqueInput | RepairAttachmentWhereUniqueInput[]
   }
 
+  export type RepairTaskCreateNestedManyWithoutRepairOrderInput = {
+    create?: XOR<RepairTaskCreateWithoutRepairOrderInput, RepairTaskUncheckedCreateWithoutRepairOrderInput> | RepairTaskCreateWithoutRepairOrderInput[] | RepairTaskUncheckedCreateWithoutRepairOrderInput[]
+    connectOrCreate?: RepairTaskCreateOrConnectWithoutRepairOrderInput | RepairTaskCreateOrConnectWithoutRepairOrderInput[]
+    createMany?: RepairTaskCreateManyRepairOrderInputEnvelope
+    connect?: RepairTaskWhereUniqueInput | RepairTaskWhereUniqueInput[]
+  }
+
+  export type RepairSubletCreateNestedManyWithoutRepairOrderInput = {
+    create?: XOR<RepairSubletCreateWithoutRepairOrderInput, RepairSubletUncheckedCreateWithoutRepairOrderInput> | RepairSubletCreateWithoutRepairOrderInput[] | RepairSubletUncheckedCreateWithoutRepairOrderInput[]
+    connectOrCreate?: RepairSubletCreateOrConnectWithoutRepairOrderInput | RepairSubletCreateOrConnectWithoutRepairOrderInput[]
+    createMany?: RepairSubletCreateManyRepairOrderInputEnvelope
+    connect?: RepairSubletWhereUniqueInput | RepairSubletWhereUniqueInput[]
+  }
+
+  export type RepairWarrantyClaimCreateNestedManyWithoutRepairOrderInput = {
+    create?: XOR<RepairWarrantyClaimCreateWithoutRepairOrderInput, RepairWarrantyClaimUncheckedCreateWithoutRepairOrderInput> | RepairWarrantyClaimCreateWithoutRepairOrderInput[] | RepairWarrantyClaimUncheckedCreateWithoutRepairOrderInput[]
+    connectOrCreate?: RepairWarrantyClaimCreateOrConnectWithoutRepairOrderInput | RepairWarrantyClaimCreateOrConnectWithoutRepairOrderInput[]
+    createMany?: RepairWarrantyClaimCreateManyRepairOrderInputEnvelope
+    connect?: RepairWarrantyClaimWhereUniqueInput | RepairWarrantyClaimWhereUniqueInput[]
+  }
+
   export type RepairInspectionUncheckedCreateNestedManyWithoutRepairOrderInput = {
     create?: XOR<RepairInspectionCreateWithoutRepairOrderInput, RepairInspectionUncheckedCreateWithoutRepairOrderInput> | RepairInspectionCreateWithoutRepairOrderInput[] | RepairInspectionUncheckedCreateWithoutRepairOrderInput[]
     connectOrCreate?: RepairInspectionCreateOrConnectWithoutRepairOrderInput | RepairInspectionCreateOrConnectWithoutRepairOrderInput[]
@@ -123909,6 +130303,27 @@ export namespace Prisma {
     connectOrCreate?: RepairAttachmentCreateOrConnectWithoutRepairOrderInput | RepairAttachmentCreateOrConnectWithoutRepairOrderInput[]
     createMany?: RepairAttachmentCreateManyRepairOrderInputEnvelope
     connect?: RepairAttachmentWhereUniqueInput | RepairAttachmentWhereUniqueInput[]
+  }
+
+  export type RepairTaskUncheckedCreateNestedManyWithoutRepairOrderInput = {
+    create?: XOR<RepairTaskCreateWithoutRepairOrderInput, RepairTaskUncheckedCreateWithoutRepairOrderInput> | RepairTaskCreateWithoutRepairOrderInput[] | RepairTaskUncheckedCreateWithoutRepairOrderInput[]
+    connectOrCreate?: RepairTaskCreateOrConnectWithoutRepairOrderInput | RepairTaskCreateOrConnectWithoutRepairOrderInput[]
+    createMany?: RepairTaskCreateManyRepairOrderInputEnvelope
+    connect?: RepairTaskWhereUniqueInput | RepairTaskWhereUniqueInput[]
+  }
+
+  export type RepairSubletUncheckedCreateNestedManyWithoutRepairOrderInput = {
+    create?: XOR<RepairSubletCreateWithoutRepairOrderInput, RepairSubletUncheckedCreateWithoutRepairOrderInput> | RepairSubletCreateWithoutRepairOrderInput[] | RepairSubletUncheckedCreateWithoutRepairOrderInput[]
+    connectOrCreate?: RepairSubletCreateOrConnectWithoutRepairOrderInput | RepairSubletCreateOrConnectWithoutRepairOrderInput[]
+    createMany?: RepairSubletCreateManyRepairOrderInputEnvelope
+    connect?: RepairSubletWhereUniqueInput | RepairSubletWhereUniqueInput[]
+  }
+
+  export type RepairWarrantyClaimUncheckedCreateNestedManyWithoutRepairOrderInput = {
+    create?: XOR<RepairWarrantyClaimCreateWithoutRepairOrderInput, RepairWarrantyClaimUncheckedCreateWithoutRepairOrderInput> | RepairWarrantyClaimCreateWithoutRepairOrderInput[] | RepairWarrantyClaimUncheckedCreateWithoutRepairOrderInput[]
+    connectOrCreate?: RepairWarrantyClaimCreateOrConnectWithoutRepairOrderInput | RepairWarrantyClaimCreateOrConnectWithoutRepairOrderInput[]
+    createMany?: RepairWarrantyClaimCreateManyRepairOrderInputEnvelope
+    connect?: RepairWarrantyClaimWhereUniqueInput | RepairWarrantyClaimWhereUniqueInput[]
   }
 
   export type CustomerUpdateOneRequiredWithoutRepairOrdersNestedInput = {
@@ -124051,6 +130466,48 @@ export namespace Prisma {
     deleteMany?: RepairAttachmentScalarWhereInput | RepairAttachmentScalarWhereInput[]
   }
 
+  export type RepairTaskUpdateManyWithoutRepairOrderNestedInput = {
+    create?: XOR<RepairTaskCreateWithoutRepairOrderInput, RepairTaskUncheckedCreateWithoutRepairOrderInput> | RepairTaskCreateWithoutRepairOrderInput[] | RepairTaskUncheckedCreateWithoutRepairOrderInput[]
+    connectOrCreate?: RepairTaskCreateOrConnectWithoutRepairOrderInput | RepairTaskCreateOrConnectWithoutRepairOrderInput[]
+    upsert?: RepairTaskUpsertWithWhereUniqueWithoutRepairOrderInput | RepairTaskUpsertWithWhereUniqueWithoutRepairOrderInput[]
+    createMany?: RepairTaskCreateManyRepairOrderInputEnvelope
+    set?: RepairTaskWhereUniqueInput | RepairTaskWhereUniqueInput[]
+    disconnect?: RepairTaskWhereUniqueInput | RepairTaskWhereUniqueInput[]
+    delete?: RepairTaskWhereUniqueInput | RepairTaskWhereUniqueInput[]
+    connect?: RepairTaskWhereUniqueInput | RepairTaskWhereUniqueInput[]
+    update?: RepairTaskUpdateWithWhereUniqueWithoutRepairOrderInput | RepairTaskUpdateWithWhereUniqueWithoutRepairOrderInput[]
+    updateMany?: RepairTaskUpdateManyWithWhereWithoutRepairOrderInput | RepairTaskUpdateManyWithWhereWithoutRepairOrderInput[]
+    deleteMany?: RepairTaskScalarWhereInput | RepairTaskScalarWhereInput[]
+  }
+
+  export type RepairSubletUpdateManyWithoutRepairOrderNestedInput = {
+    create?: XOR<RepairSubletCreateWithoutRepairOrderInput, RepairSubletUncheckedCreateWithoutRepairOrderInput> | RepairSubletCreateWithoutRepairOrderInput[] | RepairSubletUncheckedCreateWithoutRepairOrderInput[]
+    connectOrCreate?: RepairSubletCreateOrConnectWithoutRepairOrderInput | RepairSubletCreateOrConnectWithoutRepairOrderInput[]
+    upsert?: RepairSubletUpsertWithWhereUniqueWithoutRepairOrderInput | RepairSubletUpsertWithWhereUniqueWithoutRepairOrderInput[]
+    createMany?: RepairSubletCreateManyRepairOrderInputEnvelope
+    set?: RepairSubletWhereUniqueInput | RepairSubletWhereUniqueInput[]
+    disconnect?: RepairSubletWhereUniqueInput | RepairSubletWhereUniqueInput[]
+    delete?: RepairSubletWhereUniqueInput | RepairSubletWhereUniqueInput[]
+    connect?: RepairSubletWhereUniqueInput | RepairSubletWhereUniqueInput[]
+    update?: RepairSubletUpdateWithWhereUniqueWithoutRepairOrderInput | RepairSubletUpdateWithWhereUniqueWithoutRepairOrderInput[]
+    updateMany?: RepairSubletUpdateManyWithWhereWithoutRepairOrderInput | RepairSubletUpdateManyWithWhereWithoutRepairOrderInput[]
+    deleteMany?: RepairSubletScalarWhereInput | RepairSubletScalarWhereInput[]
+  }
+
+  export type RepairWarrantyClaimUpdateManyWithoutRepairOrderNestedInput = {
+    create?: XOR<RepairWarrantyClaimCreateWithoutRepairOrderInput, RepairWarrantyClaimUncheckedCreateWithoutRepairOrderInput> | RepairWarrantyClaimCreateWithoutRepairOrderInput[] | RepairWarrantyClaimUncheckedCreateWithoutRepairOrderInput[]
+    connectOrCreate?: RepairWarrantyClaimCreateOrConnectWithoutRepairOrderInput | RepairWarrantyClaimCreateOrConnectWithoutRepairOrderInput[]
+    upsert?: RepairWarrantyClaimUpsertWithWhereUniqueWithoutRepairOrderInput | RepairWarrantyClaimUpsertWithWhereUniqueWithoutRepairOrderInput[]
+    createMany?: RepairWarrantyClaimCreateManyRepairOrderInputEnvelope
+    set?: RepairWarrantyClaimWhereUniqueInput | RepairWarrantyClaimWhereUniqueInput[]
+    disconnect?: RepairWarrantyClaimWhereUniqueInput | RepairWarrantyClaimWhereUniqueInput[]
+    delete?: RepairWarrantyClaimWhereUniqueInput | RepairWarrantyClaimWhereUniqueInput[]
+    connect?: RepairWarrantyClaimWhereUniqueInput | RepairWarrantyClaimWhereUniqueInput[]
+    update?: RepairWarrantyClaimUpdateWithWhereUniqueWithoutRepairOrderInput | RepairWarrantyClaimUpdateWithWhereUniqueWithoutRepairOrderInput[]
+    updateMany?: RepairWarrantyClaimUpdateManyWithWhereWithoutRepairOrderInput | RepairWarrantyClaimUpdateManyWithWhereWithoutRepairOrderInput[]
+    deleteMany?: RepairWarrantyClaimScalarWhereInput | RepairWarrantyClaimScalarWhereInput[]
+  }
+
   export type RepairInspectionUncheckedUpdateManyWithoutRepairOrderNestedInput = {
     create?: XOR<RepairInspectionCreateWithoutRepairOrderInput, RepairInspectionUncheckedCreateWithoutRepairOrderInput> | RepairInspectionCreateWithoutRepairOrderInput[] | RepairInspectionUncheckedCreateWithoutRepairOrderInput[]
     connectOrCreate?: RepairInspectionCreateOrConnectWithoutRepairOrderInput | RepairInspectionCreateOrConnectWithoutRepairOrderInput[]
@@ -124143,6 +130600,48 @@ export namespace Prisma {
     update?: RepairAttachmentUpdateWithWhereUniqueWithoutRepairOrderInput | RepairAttachmentUpdateWithWhereUniqueWithoutRepairOrderInput[]
     updateMany?: RepairAttachmentUpdateManyWithWhereWithoutRepairOrderInput | RepairAttachmentUpdateManyWithWhereWithoutRepairOrderInput[]
     deleteMany?: RepairAttachmentScalarWhereInput | RepairAttachmentScalarWhereInput[]
+  }
+
+  export type RepairTaskUncheckedUpdateManyWithoutRepairOrderNestedInput = {
+    create?: XOR<RepairTaskCreateWithoutRepairOrderInput, RepairTaskUncheckedCreateWithoutRepairOrderInput> | RepairTaskCreateWithoutRepairOrderInput[] | RepairTaskUncheckedCreateWithoutRepairOrderInput[]
+    connectOrCreate?: RepairTaskCreateOrConnectWithoutRepairOrderInput | RepairTaskCreateOrConnectWithoutRepairOrderInput[]
+    upsert?: RepairTaskUpsertWithWhereUniqueWithoutRepairOrderInput | RepairTaskUpsertWithWhereUniqueWithoutRepairOrderInput[]
+    createMany?: RepairTaskCreateManyRepairOrderInputEnvelope
+    set?: RepairTaskWhereUniqueInput | RepairTaskWhereUniqueInput[]
+    disconnect?: RepairTaskWhereUniqueInput | RepairTaskWhereUniqueInput[]
+    delete?: RepairTaskWhereUniqueInput | RepairTaskWhereUniqueInput[]
+    connect?: RepairTaskWhereUniqueInput | RepairTaskWhereUniqueInput[]
+    update?: RepairTaskUpdateWithWhereUniqueWithoutRepairOrderInput | RepairTaskUpdateWithWhereUniqueWithoutRepairOrderInput[]
+    updateMany?: RepairTaskUpdateManyWithWhereWithoutRepairOrderInput | RepairTaskUpdateManyWithWhereWithoutRepairOrderInput[]
+    deleteMany?: RepairTaskScalarWhereInput | RepairTaskScalarWhereInput[]
+  }
+
+  export type RepairSubletUncheckedUpdateManyWithoutRepairOrderNestedInput = {
+    create?: XOR<RepairSubletCreateWithoutRepairOrderInput, RepairSubletUncheckedCreateWithoutRepairOrderInput> | RepairSubletCreateWithoutRepairOrderInput[] | RepairSubletUncheckedCreateWithoutRepairOrderInput[]
+    connectOrCreate?: RepairSubletCreateOrConnectWithoutRepairOrderInput | RepairSubletCreateOrConnectWithoutRepairOrderInput[]
+    upsert?: RepairSubletUpsertWithWhereUniqueWithoutRepairOrderInput | RepairSubletUpsertWithWhereUniqueWithoutRepairOrderInput[]
+    createMany?: RepairSubletCreateManyRepairOrderInputEnvelope
+    set?: RepairSubletWhereUniqueInput | RepairSubletWhereUniqueInput[]
+    disconnect?: RepairSubletWhereUniqueInput | RepairSubletWhereUniqueInput[]
+    delete?: RepairSubletWhereUniqueInput | RepairSubletWhereUniqueInput[]
+    connect?: RepairSubletWhereUniqueInput | RepairSubletWhereUniqueInput[]
+    update?: RepairSubletUpdateWithWhereUniqueWithoutRepairOrderInput | RepairSubletUpdateWithWhereUniqueWithoutRepairOrderInput[]
+    updateMany?: RepairSubletUpdateManyWithWhereWithoutRepairOrderInput | RepairSubletUpdateManyWithWhereWithoutRepairOrderInput[]
+    deleteMany?: RepairSubletScalarWhereInput | RepairSubletScalarWhereInput[]
+  }
+
+  export type RepairWarrantyClaimUncheckedUpdateManyWithoutRepairOrderNestedInput = {
+    create?: XOR<RepairWarrantyClaimCreateWithoutRepairOrderInput, RepairWarrantyClaimUncheckedCreateWithoutRepairOrderInput> | RepairWarrantyClaimCreateWithoutRepairOrderInput[] | RepairWarrantyClaimUncheckedCreateWithoutRepairOrderInput[]
+    connectOrCreate?: RepairWarrantyClaimCreateOrConnectWithoutRepairOrderInput | RepairWarrantyClaimCreateOrConnectWithoutRepairOrderInput[]
+    upsert?: RepairWarrantyClaimUpsertWithWhereUniqueWithoutRepairOrderInput | RepairWarrantyClaimUpsertWithWhereUniqueWithoutRepairOrderInput[]
+    createMany?: RepairWarrantyClaimCreateManyRepairOrderInputEnvelope
+    set?: RepairWarrantyClaimWhereUniqueInput | RepairWarrantyClaimWhereUniqueInput[]
+    disconnect?: RepairWarrantyClaimWhereUniqueInput | RepairWarrantyClaimWhereUniqueInput[]
+    delete?: RepairWarrantyClaimWhereUniqueInput | RepairWarrantyClaimWhereUniqueInput[]
+    connect?: RepairWarrantyClaimWhereUniqueInput | RepairWarrantyClaimWhereUniqueInput[]
+    update?: RepairWarrantyClaimUpdateWithWhereUniqueWithoutRepairOrderInput | RepairWarrantyClaimUpdateWithWhereUniqueWithoutRepairOrderInput[]
+    updateMany?: RepairWarrantyClaimUpdateManyWithWhereWithoutRepairOrderInput | RepairWarrantyClaimUpdateManyWithWhereWithoutRepairOrderInput[]
+    deleteMany?: RepairWarrantyClaimScalarWhereInput | RepairWarrantyClaimScalarWhereInput[]
   }
 
   export type RepairOrderCreateNestedOneWithoutAttachmentsInput = {
@@ -124309,6 +130808,12 @@ export namespace Prisma {
     connect?: RepairOrderWhereUniqueInput
   }
 
+  export type WorkshopServicePackageCreateNestedOneWithoutLaborsInput = {
+    create?: XOR<WorkshopServicePackageCreateWithoutLaborsInput, WorkshopServicePackageUncheckedCreateWithoutLaborsInput>
+    connectOrCreate?: WorkshopServicePackageCreateOrConnectWithoutLaborsInput
+    connect?: WorkshopServicePackageWhereUniqueInput
+  }
+
   export type EmployeeCreateNestedOneWithoutPerformedLaborInput = {
     create?: XOR<EmployeeCreateWithoutPerformedLaborInput, EmployeeUncheckedCreateWithoutPerformedLaborInput>
     connectOrCreate?: EmployeeCreateOrConnectWithoutPerformedLaborInput
@@ -124323,6 +130828,16 @@ export namespace Prisma {
     update?: XOR<XOR<RepairOrderUpdateToOneWithWhereWithoutLaborsInput, RepairOrderUpdateWithoutLaborsInput>, RepairOrderUncheckedUpdateWithoutLaborsInput>
   }
 
+  export type WorkshopServicePackageUpdateOneWithoutLaborsNestedInput = {
+    create?: XOR<WorkshopServicePackageCreateWithoutLaborsInput, WorkshopServicePackageUncheckedCreateWithoutLaborsInput>
+    connectOrCreate?: WorkshopServicePackageCreateOrConnectWithoutLaborsInput
+    upsert?: WorkshopServicePackageUpsertWithoutLaborsInput
+    disconnect?: WorkshopServicePackageWhereInput | boolean
+    delete?: WorkshopServicePackageWhereInput | boolean
+    connect?: WorkshopServicePackageWhereUniqueInput
+    update?: XOR<XOR<WorkshopServicePackageUpdateToOneWithWhereWithoutLaborsInput, WorkshopServicePackageUpdateWithoutLaborsInput>, WorkshopServicePackageUncheckedUpdateWithoutLaborsInput>
+  }
+
   export type EmployeeUpdateOneWithoutPerformedLaborNestedInput = {
     create?: XOR<EmployeeCreateWithoutPerformedLaborInput, EmployeeUncheckedCreateWithoutPerformedLaborInput>
     connectOrCreate?: EmployeeCreateOrConnectWithoutPerformedLaborInput
@@ -124331,6 +130846,106 @@ export namespace Prisma {
     delete?: EmployeeWhereInput | boolean
     connect?: EmployeeWhereUniqueInput
     update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutPerformedLaborInput, EmployeeUpdateWithoutPerformedLaborInput>, EmployeeUncheckedUpdateWithoutPerformedLaborInput>
+  }
+
+  export type RepairLaborCreateNestedManyWithoutServicePackageInput = {
+    create?: XOR<RepairLaborCreateWithoutServicePackageInput, RepairLaborUncheckedCreateWithoutServicePackageInput> | RepairLaborCreateWithoutServicePackageInput[] | RepairLaborUncheckedCreateWithoutServicePackageInput[]
+    connectOrCreate?: RepairLaborCreateOrConnectWithoutServicePackageInput | RepairLaborCreateOrConnectWithoutServicePackageInput[]
+    createMany?: RepairLaborCreateManyServicePackageInputEnvelope
+    connect?: RepairLaborWhereUniqueInput | RepairLaborWhereUniqueInput[]
+  }
+
+  export type RepairLaborUncheckedCreateNestedManyWithoutServicePackageInput = {
+    create?: XOR<RepairLaborCreateWithoutServicePackageInput, RepairLaborUncheckedCreateWithoutServicePackageInput> | RepairLaborCreateWithoutServicePackageInput[] | RepairLaborUncheckedCreateWithoutServicePackageInput[]
+    connectOrCreate?: RepairLaborCreateOrConnectWithoutServicePackageInput | RepairLaborCreateOrConnectWithoutServicePackageInput[]
+    createMany?: RepairLaborCreateManyServicePackageInputEnvelope
+    connect?: RepairLaborWhereUniqueInput | RepairLaborWhereUniqueInput[]
+  }
+
+  export type RepairLaborUpdateManyWithoutServicePackageNestedInput = {
+    create?: XOR<RepairLaborCreateWithoutServicePackageInput, RepairLaborUncheckedCreateWithoutServicePackageInput> | RepairLaborCreateWithoutServicePackageInput[] | RepairLaborUncheckedCreateWithoutServicePackageInput[]
+    connectOrCreate?: RepairLaborCreateOrConnectWithoutServicePackageInput | RepairLaborCreateOrConnectWithoutServicePackageInput[]
+    upsert?: RepairLaborUpsertWithWhereUniqueWithoutServicePackageInput | RepairLaborUpsertWithWhereUniqueWithoutServicePackageInput[]
+    createMany?: RepairLaborCreateManyServicePackageInputEnvelope
+    set?: RepairLaborWhereUniqueInput | RepairLaborWhereUniqueInput[]
+    disconnect?: RepairLaborWhereUniqueInput | RepairLaborWhereUniqueInput[]
+    delete?: RepairLaborWhereUniqueInput | RepairLaborWhereUniqueInput[]
+    connect?: RepairLaborWhereUniqueInput | RepairLaborWhereUniqueInput[]
+    update?: RepairLaborUpdateWithWhereUniqueWithoutServicePackageInput | RepairLaborUpdateWithWhereUniqueWithoutServicePackageInput[]
+    updateMany?: RepairLaborUpdateManyWithWhereWithoutServicePackageInput | RepairLaborUpdateManyWithWhereWithoutServicePackageInput[]
+    deleteMany?: RepairLaborScalarWhereInput | RepairLaborScalarWhereInput[]
+  }
+
+  export type RepairLaborUncheckedUpdateManyWithoutServicePackageNestedInput = {
+    create?: XOR<RepairLaborCreateWithoutServicePackageInput, RepairLaborUncheckedCreateWithoutServicePackageInput> | RepairLaborCreateWithoutServicePackageInput[] | RepairLaborUncheckedCreateWithoutServicePackageInput[]
+    connectOrCreate?: RepairLaborCreateOrConnectWithoutServicePackageInput | RepairLaborCreateOrConnectWithoutServicePackageInput[]
+    upsert?: RepairLaborUpsertWithWhereUniqueWithoutServicePackageInput | RepairLaborUpsertWithWhereUniqueWithoutServicePackageInput[]
+    createMany?: RepairLaborCreateManyServicePackageInputEnvelope
+    set?: RepairLaborWhereUniqueInput | RepairLaborWhereUniqueInput[]
+    disconnect?: RepairLaborWhereUniqueInput | RepairLaborWhereUniqueInput[]
+    delete?: RepairLaborWhereUniqueInput | RepairLaborWhereUniqueInput[]
+    connect?: RepairLaborWhereUniqueInput | RepairLaborWhereUniqueInput[]
+    update?: RepairLaborUpdateWithWhereUniqueWithoutServicePackageInput | RepairLaborUpdateWithWhereUniqueWithoutServicePackageInput[]
+    updateMany?: RepairLaborUpdateManyWithWhereWithoutServicePackageInput | RepairLaborUpdateManyWithWhereWithoutServicePackageInput[]
+    deleteMany?: RepairLaborScalarWhereInput | RepairLaborScalarWhereInput[]
+  }
+
+  export type RepairOrderCreateNestedOneWithoutTasksInput = {
+    create?: XOR<RepairOrderCreateWithoutTasksInput, RepairOrderUncheckedCreateWithoutTasksInput>
+    connectOrCreate?: RepairOrderCreateOrConnectWithoutTasksInput
+    connect?: RepairOrderWhereUniqueInput
+  }
+
+  export type EmployeeCreateNestedOneWithoutAssignedRepairTasksInput = {
+    create?: XOR<EmployeeCreateWithoutAssignedRepairTasksInput, EmployeeUncheckedCreateWithoutAssignedRepairTasksInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutAssignedRepairTasksInput
+    connect?: EmployeeWhereUniqueInput
+  }
+
+  export type RepairOrderUpdateOneRequiredWithoutTasksNestedInput = {
+    create?: XOR<RepairOrderCreateWithoutTasksInput, RepairOrderUncheckedCreateWithoutTasksInput>
+    connectOrCreate?: RepairOrderCreateOrConnectWithoutTasksInput
+    upsert?: RepairOrderUpsertWithoutTasksInput
+    connect?: RepairOrderWhereUniqueInput
+    update?: XOR<XOR<RepairOrderUpdateToOneWithWhereWithoutTasksInput, RepairOrderUpdateWithoutTasksInput>, RepairOrderUncheckedUpdateWithoutTasksInput>
+  }
+
+  export type EmployeeUpdateOneWithoutAssignedRepairTasksNestedInput = {
+    create?: XOR<EmployeeCreateWithoutAssignedRepairTasksInput, EmployeeUncheckedCreateWithoutAssignedRepairTasksInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutAssignedRepairTasksInput
+    upsert?: EmployeeUpsertWithoutAssignedRepairTasksInput
+    disconnect?: EmployeeWhereInput | boolean
+    delete?: EmployeeWhereInput | boolean
+    connect?: EmployeeWhereUniqueInput
+    update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutAssignedRepairTasksInput, EmployeeUpdateWithoutAssignedRepairTasksInput>, EmployeeUncheckedUpdateWithoutAssignedRepairTasksInput>
+  }
+
+  export type RepairOrderCreateNestedOneWithoutSubletWorksInput = {
+    create?: XOR<RepairOrderCreateWithoutSubletWorksInput, RepairOrderUncheckedCreateWithoutSubletWorksInput>
+    connectOrCreate?: RepairOrderCreateOrConnectWithoutSubletWorksInput
+    connect?: RepairOrderWhereUniqueInput
+  }
+
+  export type RepairOrderUpdateOneRequiredWithoutSubletWorksNestedInput = {
+    create?: XOR<RepairOrderCreateWithoutSubletWorksInput, RepairOrderUncheckedCreateWithoutSubletWorksInput>
+    connectOrCreate?: RepairOrderCreateOrConnectWithoutSubletWorksInput
+    upsert?: RepairOrderUpsertWithoutSubletWorksInput
+    connect?: RepairOrderWhereUniqueInput
+    update?: XOR<XOR<RepairOrderUpdateToOneWithWhereWithoutSubletWorksInput, RepairOrderUpdateWithoutSubletWorksInput>, RepairOrderUncheckedUpdateWithoutSubletWorksInput>
+  }
+
+  export type RepairOrderCreateNestedOneWithoutWarrantyClaimsInput = {
+    create?: XOR<RepairOrderCreateWithoutWarrantyClaimsInput, RepairOrderUncheckedCreateWithoutWarrantyClaimsInput>
+    connectOrCreate?: RepairOrderCreateOrConnectWithoutWarrantyClaimsInput
+    connect?: RepairOrderWhereUniqueInput
+  }
+
+  export type RepairOrderUpdateOneRequiredWithoutWarrantyClaimsNestedInput = {
+    create?: XOR<RepairOrderCreateWithoutWarrantyClaimsInput, RepairOrderUncheckedCreateWithoutWarrantyClaimsInput>
+    connectOrCreate?: RepairOrderCreateOrConnectWithoutWarrantyClaimsInput
+    upsert?: RepairOrderUpsertWithoutWarrantyClaimsInput
+    connect?: RepairOrderWhereUniqueInput
+    update?: XOR<XOR<RepairOrderUpdateToOneWithWhereWithoutWarrantyClaimsInput, RepairOrderUpdateWithoutWarrantyClaimsInput>, RepairOrderUncheckedUpdateWithoutWarrantyClaimsInput>
   }
 
   export type WarehouseCreateNestedOneWithoutTransfersFromInput = {
@@ -126099,6 +132714,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderCreateNestedManyWithoutTechnicianInput
     advisedRepairs?: RepairOrderCreateNestedManyWithoutServiceAdvisorInput
     performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
+    assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
   }
 
   export type EmployeeUncheckedCreateWithoutBranchInput = {
@@ -126123,6 +132739,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutTechnicianInput
     advisedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutServiceAdvisorInput
     performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
+    assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
   }
 
   export type EmployeeCreateOrConnectWithoutBranchInput = {
@@ -126230,6 +132847,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceCreateNestedOneWithoutRepairOrderInput
     commissions?: CommissionCreateNestedManyWithoutRepairOrderInput
     attachments?: RepairAttachmentCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderUncheckedCreateWithoutBranchInput = {
@@ -126271,6 +132891,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUncheckedCreateNestedOneWithoutRepairOrderInput
     commissions?: CommissionUncheckedCreateNestedManyWithoutRepairOrderInput
     attachments?: RepairAttachmentUncheckedCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskUncheckedCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderCreateOrConnectWithoutBranchInput = {
@@ -126919,6 +133542,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderCreateNestedManyWithoutTechnicianInput
     advisedRepairs?: RepairOrderCreateNestedManyWithoutServiceAdvisorInput
     performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
+    assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
   }
 
   export type EmployeeUncheckedCreateWithoutUserInput = {
@@ -126943,6 +133567,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutTechnicianInput
     advisedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutServiceAdvisorInput
     performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
+    assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
   }
 
   export type EmployeeCreateOrConnectWithoutUserInput = {
@@ -127121,6 +133746,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderUpdateManyWithoutTechnicianNestedInput
     advisedRepairs?: RepairOrderUpdateManyWithoutServiceAdvisorNestedInput
     performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutUserInput = {
@@ -127145,6 +133771,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderUncheckedUpdateManyWithoutTechnicianNestedInput
     advisedRepairs?: RepairOrderUncheckedUpdateManyWithoutServiceAdvisorNestedInput
     performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
   }
 
   export type AuditLogUpsertWithWhereUniqueWithoutUserInput = {
@@ -127455,6 +134082,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderCreateNestedManyWithoutTechnicianInput
     advisedRepairs?: RepairOrderCreateNestedManyWithoutServiceAdvisorInput
     performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
+    assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
   }
 
   export type EmployeeUncheckedCreateWithoutJobInput = {
@@ -127479,6 +134107,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutTechnicianInput
     advisedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutServiceAdvisorInput
     performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
+    assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
   }
 
   export type EmployeeCreateOrConnectWithoutJobInput = {
@@ -127783,6 +134412,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceCreateNestedOneWithoutRepairOrderInput
     commissions?: CommissionCreateNestedManyWithoutRepairOrderInput
     attachments?: RepairAttachmentCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderUncheckedCreateWithoutTechnicianInput = {
@@ -127824,6 +134456,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUncheckedCreateNestedOneWithoutRepairOrderInput
     commissions?: CommissionUncheckedCreateNestedManyWithoutRepairOrderInput
     attachments?: RepairAttachmentUncheckedCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskUncheckedCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderCreateOrConnectWithoutTechnicianInput = {
@@ -127874,6 +134509,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceCreateNestedOneWithoutRepairOrderInput
     commissions?: CommissionCreateNestedManyWithoutRepairOrderInput
     attachments?: RepairAttachmentCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderUncheckedCreateWithoutServiceAdvisorInput = {
@@ -127915,6 +134553,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUncheckedCreateNestedOneWithoutRepairOrderInput
     commissions?: CommissionUncheckedCreateNestedManyWithoutRepairOrderInput
     attachments?: RepairAttachmentUncheckedCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskUncheckedCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderCreateOrConnectWithoutServiceAdvisorInput = {
@@ -127940,11 +134581,13 @@ export namespace Prisma {
     timerStartedAt?: Date | string | null
     createdAt?: Date | string
     repairOrder: RepairOrderCreateNestedOneWithoutLaborsInput
+    servicePackage?: WorkshopServicePackageCreateNestedOneWithoutLaborsInput
   }
 
   export type RepairLaborUncheckedCreateWithoutTechnicianInput = {
     id?: string
     repairOrderId: string
+    servicePackageId?: string | null
     serviceName: string
     hours?: number
     rate?: number
@@ -127965,6 +134608,45 @@ export namespace Prisma {
 
   export type RepairLaborCreateManyTechnicianInputEnvelope = {
     data: RepairLaborCreateManyTechnicianInput | RepairLaborCreateManyTechnicianInput[]
+  }
+
+  export type RepairTaskCreateWithoutTechnicianInput = {
+    id?: string
+    title: string
+    description?: string | null
+    stage?: string
+    status?: string
+    estimatedHours?: number
+    actualHours?: number
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    repairOrder: RepairOrderCreateNestedOneWithoutTasksInput
+  }
+
+  export type RepairTaskUncheckedCreateWithoutTechnicianInput = {
+    id?: string
+    repairOrderId: string
+    title: string
+    description?: string | null
+    stage?: string
+    status?: string
+    estimatedHours?: number
+    actualHours?: number
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RepairTaskCreateOrConnectWithoutTechnicianInput = {
+    where: RepairTaskWhereUniqueInput
+    create: XOR<RepairTaskCreateWithoutTechnicianInput, RepairTaskUncheckedCreateWithoutTechnicianInput>
+  }
+
+  export type RepairTaskCreateManyTechnicianInputEnvelope = {
+    data: RepairTaskCreateManyTechnicianInput | RepairTaskCreateManyTechnicianInput[]
   }
 
   export type JobTitleUpsertWithoutEmployeesInput = {
@@ -128261,6 +134943,7 @@ export namespace Prisma {
     NOT?: RepairLaborScalarWhereInput | RepairLaborScalarWhereInput[]
     id?: StringFilter<"RepairLabor"> | string
     repairOrderId?: StringFilter<"RepairLabor"> | string
+    servicePackageId?: StringNullableFilter<"RepairLabor"> | string | null
     serviceName?: StringFilter<"RepairLabor"> | string
     technicianId?: StringNullableFilter<"RepairLabor"> | string | null
     hours?: FloatFilter<"RepairLabor"> | number
@@ -128273,6 +134956,41 @@ export namespace Prisma {
     trackedMinutes?: IntFilter<"RepairLabor"> | number
     timerStartedAt?: DateTimeNullableFilter<"RepairLabor"> | Date | string | null
     createdAt?: DateTimeFilter<"RepairLabor"> | Date | string
+  }
+
+  export type RepairTaskUpsertWithWhereUniqueWithoutTechnicianInput = {
+    where: RepairTaskWhereUniqueInput
+    update: XOR<RepairTaskUpdateWithoutTechnicianInput, RepairTaskUncheckedUpdateWithoutTechnicianInput>
+    create: XOR<RepairTaskCreateWithoutTechnicianInput, RepairTaskUncheckedCreateWithoutTechnicianInput>
+  }
+
+  export type RepairTaskUpdateWithWhereUniqueWithoutTechnicianInput = {
+    where: RepairTaskWhereUniqueInput
+    data: XOR<RepairTaskUpdateWithoutTechnicianInput, RepairTaskUncheckedUpdateWithoutTechnicianInput>
+  }
+
+  export type RepairTaskUpdateManyWithWhereWithoutTechnicianInput = {
+    where: RepairTaskScalarWhereInput
+    data: XOR<RepairTaskUpdateManyMutationInput, RepairTaskUncheckedUpdateManyWithoutTechnicianInput>
+  }
+
+  export type RepairTaskScalarWhereInput = {
+    AND?: RepairTaskScalarWhereInput | RepairTaskScalarWhereInput[]
+    OR?: RepairTaskScalarWhereInput[]
+    NOT?: RepairTaskScalarWhereInput | RepairTaskScalarWhereInput[]
+    id?: StringFilter<"RepairTask"> | string
+    repairOrderId?: StringFilter<"RepairTask"> | string
+    title?: StringFilter<"RepairTask"> | string
+    description?: StringNullableFilter<"RepairTask"> | string | null
+    stage?: StringFilter<"RepairTask"> | string
+    status?: StringFilter<"RepairTask"> | string
+    technicianId?: StringNullableFilter<"RepairTask"> | string | null
+    estimatedHours?: FloatFilter<"RepairTask"> | number
+    actualHours?: FloatFilter<"RepairTask"> | number
+    startedAt?: DateTimeNullableFilter<"RepairTask"> | Date | string | null
+    completedAt?: DateTimeNullableFilter<"RepairTask"> | Date | string | null
+    createdAt?: DateTimeFilter<"RepairTask"> | Date | string
+    updatedAt?: DateTimeFilter<"RepairTask"> | Date | string
   }
 
   export type EmployeeCreateWithoutAttendancesInput = {
@@ -128297,6 +135015,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderCreateNestedManyWithoutTechnicianInput
     advisedRepairs?: RepairOrderCreateNestedManyWithoutServiceAdvisorInput
     performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
+    assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
   }
 
   export type EmployeeUncheckedCreateWithoutAttendancesInput = {
@@ -128321,6 +135040,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutTechnicianInput
     advisedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutServiceAdvisorInput
     performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
+    assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
   }
 
   export type EmployeeCreateOrConnectWithoutAttendancesInput = {
@@ -128361,6 +135081,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderUpdateManyWithoutTechnicianNestedInput
     advisedRepairs?: RepairOrderUpdateManyWithoutServiceAdvisorNestedInput
     performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAttendancesInput = {
@@ -128385,6 +135106,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderUncheckedUpdateManyWithoutTechnicianNestedInput
     advisedRepairs?: RepairOrderUncheckedUpdateManyWithoutServiceAdvisorNestedInput
     performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
   }
 
   export type EmployeeCreateWithoutCommissionsInput = {
@@ -128409,6 +135131,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderCreateNestedManyWithoutTechnicianInput
     advisedRepairs?: RepairOrderCreateNestedManyWithoutServiceAdvisorInput
     performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
+    assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
   }
 
   export type EmployeeUncheckedCreateWithoutCommissionsInput = {
@@ -128433,6 +135156,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutTechnicianInput
     advisedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutServiceAdvisorInput
     performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
+    assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
   }
 
   export type EmployeeCreateOrConnectWithoutCommissionsInput = {
@@ -128479,6 +135203,9 @@ export namespace Prisma {
     labors?: RepairLaborCreateNestedManyWithoutRepairOrderInput
     salesInvoice?: SalesInvoiceCreateNestedOneWithoutRepairOrderInput
     attachments?: RepairAttachmentCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderUncheckedCreateWithoutCommissionsInput = {
@@ -128520,6 +135247,9 @@ export namespace Prisma {
     labors?: RepairLaborUncheckedCreateNestedManyWithoutRepairOrderInput
     salesInvoice?: SalesInvoiceUncheckedCreateNestedOneWithoutRepairOrderInput
     attachments?: RepairAttachmentUncheckedCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskUncheckedCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderCreateOrConnectWithoutCommissionsInput = {
@@ -128560,6 +135290,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderUpdateManyWithoutTechnicianNestedInput
     advisedRepairs?: RepairOrderUpdateManyWithoutServiceAdvisorNestedInput
     performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutCommissionsInput = {
@@ -128584,6 +135315,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderUncheckedUpdateManyWithoutTechnicianNestedInput
     advisedRepairs?: RepairOrderUncheckedUpdateManyWithoutServiceAdvisorNestedInput
     performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
   }
 
   export type RepairOrderUpsertWithoutCommissionsInput = {
@@ -128636,6 +135368,9 @@ export namespace Prisma {
     labors?: RepairLaborUpdateManyWithoutRepairOrderNestedInput
     salesInvoice?: SalesInvoiceUpdateOneWithoutRepairOrderNestedInput
     attachments?: RepairAttachmentUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type RepairOrderUncheckedUpdateWithoutCommissionsInput = {
@@ -128677,6 +135412,9 @@ export namespace Prisma {
     labors?: RepairLaborUncheckedUpdateManyWithoutRepairOrderNestedInput
     salesInvoice?: SalesInvoiceUncheckedUpdateOneWithoutRepairOrderNestedInput
     attachments?: RepairAttachmentUncheckedUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUncheckedUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUncheckedUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type EmployeeCreateWithoutPayrollsInput = {
@@ -128701,6 +135439,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderCreateNestedManyWithoutTechnicianInput
     advisedRepairs?: RepairOrderCreateNestedManyWithoutServiceAdvisorInput
     performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
+    assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
   }
 
   export type EmployeeUncheckedCreateWithoutPayrollsInput = {
@@ -128725,6 +135464,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutTechnicianInput
     advisedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutServiceAdvisorInput
     performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
+    assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
   }
 
   export type EmployeeCreateOrConnectWithoutPayrollsInput = {
@@ -128765,6 +135505,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderUpdateManyWithoutTechnicianNestedInput
     advisedRepairs?: RepairOrderUpdateManyWithoutServiceAdvisorNestedInput
     performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutPayrollsInput = {
@@ -128789,6 +135530,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderUncheckedUpdateManyWithoutTechnicianNestedInput
     advisedRepairs?: RepairOrderUncheckedUpdateManyWithoutServiceAdvisorNestedInput
     performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
   }
 
   export type CustomerCreateWithoutSupplierInput = {
@@ -129367,6 +136109,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceCreateNestedOneWithoutRepairOrderInput
     commissions?: CommissionCreateNestedManyWithoutRepairOrderInput
     attachments?: RepairAttachmentCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderUncheckedCreateWithoutCustomerInput = {
@@ -129408,6 +136153,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUncheckedCreateNestedOneWithoutRepairOrderInput
     commissions?: CommissionUncheckedCreateNestedManyWithoutRepairOrderInput
     attachments?: RepairAttachmentUncheckedCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskUncheckedCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderCreateOrConnectWithoutCustomerInput = {
@@ -129962,6 +136710,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceCreateNestedOneWithoutRepairOrderInput
     commissions?: CommissionCreateNestedManyWithoutRepairOrderInput
     attachments?: RepairAttachmentCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderUncheckedCreateWithoutVehicleInput = {
@@ -130003,6 +136754,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUncheckedCreateNestedOneWithoutRepairOrderInput
     commissions?: CommissionUncheckedCreateNestedManyWithoutRepairOrderInput
     attachments?: RepairAttachmentUncheckedCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskUncheckedCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderCreateOrConnectWithoutVehicleInput = {
@@ -135349,6 +142103,9 @@ export namespace Prisma {
     labors?: RepairLaborCreateNestedManyWithoutRepairOrderInput
     commissions?: CommissionCreateNestedManyWithoutRepairOrderInput
     attachments?: RepairAttachmentCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderUncheckedCreateWithoutSalesInvoiceInput = {
@@ -135390,6 +142147,9 @@ export namespace Prisma {
     labors?: RepairLaborUncheckedCreateNestedManyWithoutRepairOrderInput
     commissions?: CommissionUncheckedCreateNestedManyWithoutRepairOrderInput
     attachments?: RepairAttachmentUncheckedCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskUncheckedCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderCreateOrConnectWithoutSalesInvoiceInput = {
@@ -135892,6 +142652,9 @@ export namespace Prisma {
     labors?: RepairLaborUpdateManyWithoutRepairOrderNestedInput
     commissions?: CommissionUpdateManyWithoutRepairOrderNestedInput
     attachments?: RepairAttachmentUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type RepairOrderUncheckedUpdateWithoutSalesInvoiceInput = {
@@ -135933,6 +142696,9 @@ export namespace Prisma {
     labors?: RepairLaborUncheckedUpdateManyWithoutRepairOrderNestedInput
     commissions?: CommissionUncheckedUpdateManyWithoutRepairOrderNestedInput
     attachments?: RepairAttachmentUncheckedUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUncheckedUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUncheckedUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type WarehouseUpsertWithoutSalesInvoicesInput = {
@@ -137492,6 +144258,7 @@ export namespace Prisma {
     payrolls?: PayrollCreateNestedManyWithoutEmployeeInput
     advisedRepairs?: RepairOrderCreateNestedManyWithoutServiceAdvisorInput
     performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
+    assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
   }
 
   export type EmployeeUncheckedCreateWithoutAssignedRepairsInput = {
@@ -137516,6 +144283,7 @@ export namespace Prisma {
     payrolls?: PayrollUncheckedCreateNestedManyWithoutEmployeeInput
     advisedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutServiceAdvisorInput
     performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
+    assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
   }
 
   export type EmployeeCreateOrConnectWithoutAssignedRepairsInput = {
@@ -137545,6 +144313,7 @@ export namespace Prisma {
     payrolls?: PayrollCreateNestedManyWithoutEmployeeInput
     assignedRepairs?: RepairOrderCreateNestedManyWithoutTechnicianInput
     performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
+    assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
   }
 
   export type EmployeeUncheckedCreateWithoutAdvisedRepairsInput = {
@@ -137569,6 +144338,7 @@ export namespace Prisma {
     payrolls?: PayrollUncheckedCreateNestedManyWithoutEmployeeInput
     assignedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutTechnicianInput
     performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
+    assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
   }
 
   export type EmployeeCreateOrConnectWithoutAdvisedRepairsInput = {
@@ -137771,11 +144541,13 @@ export namespace Prisma {
     trackedMinutes?: number
     timerStartedAt?: Date | string | null
     createdAt?: Date | string
+    servicePackage?: WorkshopServicePackageCreateNestedOneWithoutLaborsInput
     technician?: EmployeeCreateNestedOneWithoutPerformedLaborInput
   }
 
   export type RepairLaborUncheckedCreateWithoutRepairOrderInput = {
     id?: string
+    servicePackageId?: string | null
     serviceName: string
     technicianId?: string | null
     hours?: number
@@ -137920,6 +144692,115 @@ export namespace Prisma {
 
   export type RepairAttachmentCreateManyRepairOrderInputEnvelope = {
     data: RepairAttachmentCreateManyRepairOrderInput | RepairAttachmentCreateManyRepairOrderInput[]
+  }
+
+  export type RepairTaskCreateWithoutRepairOrderInput = {
+    id?: string
+    title: string
+    description?: string | null
+    stage?: string
+    status?: string
+    estimatedHours?: number
+    actualHours?: number
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    technician?: EmployeeCreateNestedOneWithoutAssignedRepairTasksInput
+  }
+
+  export type RepairTaskUncheckedCreateWithoutRepairOrderInput = {
+    id?: string
+    title: string
+    description?: string | null
+    stage?: string
+    status?: string
+    technicianId?: string | null
+    estimatedHours?: number
+    actualHours?: number
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RepairTaskCreateOrConnectWithoutRepairOrderInput = {
+    where: RepairTaskWhereUniqueInput
+    create: XOR<RepairTaskCreateWithoutRepairOrderInput, RepairTaskUncheckedCreateWithoutRepairOrderInput>
+  }
+
+  export type RepairTaskCreateManyRepairOrderInputEnvelope = {
+    data: RepairTaskCreateManyRepairOrderInput | RepairTaskCreateManyRepairOrderInput[]
+  }
+
+  export type RepairSubletCreateWithoutRepairOrderInput = {
+    id?: string
+    supplierName: string
+    description: string
+    cost?: number
+    charge?: number
+    status?: string
+    expectedReturnAt?: Date | string | null
+    returnedAt?: Date | string | null
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RepairSubletUncheckedCreateWithoutRepairOrderInput = {
+    id?: string
+    supplierName: string
+    description: string
+    cost?: number
+    charge?: number
+    status?: string
+    expectedReturnAt?: Date | string | null
+    returnedAt?: Date | string | null
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RepairSubletCreateOrConnectWithoutRepairOrderInput = {
+    where: RepairSubletWhereUniqueInput
+    create: XOR<RepairSubletCreateWithoutRepairOrderInput, RepairSubletUncheckedCreateWithoutRepairOrderInput>
+  }
+
+  export type RepairSubletCreateManyRepairOrderInputEnvelope = {
+    data: RepairSubletCreateManyRepairOrderInput | RepairSubletCreateManyRepairOrderInput[]
+  }
+
+  export type RepairWarrantyClaimCreateWithoutRepairOrderInput = {
+    id?: string
+    claimNumber: string
+    issue: string
+    status?: string
+    resolution?: string | null
+    claimedAt?: Date | string
+    resolvedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RepairWarrantyClaimUncheckedCreateWithoutRepairOrderInput = {
+    id?: string
+    claimNumber: string
+    issue: string
+    status?: string
+    resolution?: string | null
+    claimedAt?: Date | string
+    resolvedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RepairWarrantyClaimCreateOrConnectWithoutRepairOrderInput = {
+    where: RepairWarrantyClaimWhereUniqueInput
+    create: XOR<RepairWarrantyClaimCreateWithoutRepairOrderInput, RepairWarrantyClaimUncheckedCreateWithoutRepairOrderInput>
+  }
+
+  export type RepairWarrantyClaimCreateManyRepairOrderInputEnvelope = {
+    data: RepairWarrantyClaimCreateManyRepairOrderInput | RepairWarrantyClaimCreateManyRepairOrderInput[]
   }
 
   export type CustomerUpsertWithoutRepairOrdersInput = {
@@ -138073,6 +144954,7 @@ export namespace Prisma {
     payrolls?: PayrollUpdateManyWithoutEmployeeNestedInput
     advisedRepairs?: RepairOrderUpdateManyWithoutServiceAdvisorNestedInput
     performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAssignedRepairsInput = {
@@ -138097,6 +144979,7 @@ export namespace Prisma {
     payrolls?: PayrollUncheckedUpdateManyWithoutEmployeeNestedInput
     advisedRepairs?: RepairOrderUncheckedUpdateManyWithoutServiceAdvisorNestedInput
     performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
   }
 
   export type EmployeeUpsertWithoutAdvisedRepairsInput = {
@@ -138132,6 +145015,7 @@ export namespace Prisma {
     payrolls?: PayrollUpdateManyWithoutEmployeeNestedInput
     assignedRepairs?: RepairOrderUpdateManyWithoutTechnicianNestedInput
     performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAdvisedRepairsInput = {
@@ -138156,6 +145040,7 @@ export namespace Prisma {
     payrolls?: PayrollUncheckedUpdateManyWithoutEmployeeNestedInput
     assignedRepairs?: RepairOrderUncheckedUpdateManyWithoutTechnicianNestedInput
     performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
   }
 
   export type BranchUpsertWithoutRepairOrdersInput = {
@@ -138430,6 +145315,88 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"RepairAttachment"> | Date | string
   }
 
+  export type RepairTaskUpsertWithWhereUniqueWithoutRepairOrderInput = {
+    where: RepairTaskWhereUniqueInput
+    update: XOR<RepairTaskUpdateWithoutRepairOrderInput, RepairTaskUncheckedUpdateWithoutRepairOrderInput>
+    create: XOR<RepairTaskCreateWithoutRepairOrderInput, RepairTaskUncheckedCreateWithoutRepairOrderInput>
+  }
+
+  export type RepairTaskUpdateWithWhereUniqueWithoutRepairOrderInput = {
+    where: RepairTaskWhereUniqueInput
+    data: XOR<RepairTaskUpdateWithoutRepairOrderInput, RepairTaskUncheckedUpdateWithoutRepairOrderInput>
+  }
+
+  export type RepairTaskUpdateManyWithWhereWithoutRepairOrderInput = {
+    where: RepairTaskScalarWhereInput
+    data: XOR<RepairTaskUpdateManyMutationInput, RepairTaskUncheckedUpdateManyWithoutRepairOrderInput>
+  }
+
+  export type RepairSubletUpsertWithWhereUniqueWithoutRepairOrderInput = {
+    where: RepairSubletWhereUniqueInput
+    update: XOR<RepairSubletUpdateWithoutRepairOrderInput, RepairSubletUncheckedUpdateWithoutRepairOrderInput>
+    create: XOR<RepairSubletCreateWithoutRepairOrderInput, RepairSubletUncheckedCreateWithoutRepairOrderInput>
+  }
+
+  export type RepairSubletUpdateWithWhereUniqueWithoutRepairOrderInput = {
+    where: RepairSubletWhereUniqueInput
+    data: XOR<RepairSubletUpdateWithoutRepairOrderInput, RepairSubletUncheckedUpdateWithoutRepairOrderInput>
+  }
+
+  export type RepairSubletUpdateManyWithWhereWithoutRepairOrderInput = {
+    where: RepairSubletScalarWhereInput
+    data: XOR<RepairSubletUpdateManyMutationInput, RepairSubletUncheckedUpdateManyWithoutRepairOrderInput>
+  }
+
+  export type RepairSubletScalarWhereInput = {
+    AND?: RepairSubletScalarWhereInput | RepairSubletScalarWhereInput[]
+    OR?: RepairSubletScalarWhereInput[]
+    NOT?: RepairSubletScalarWhereInput | RepairSubletScalarWhereInput[]
+    id?: StringFilter<"RepairSublet"> | string
+    repairOrderId?: StringFilter<"RepairSublet"> | string
+    supplierName?: StringFilter<"RepairSublet"> | string
+    description?: StringFilter<"RepairSublet"> | string
+    cost?: FloatFilter<"RepairSublet"> | number
+    charge?: FloatFilter<"RepairSublet"> | number
+    status?: StringFilter<"RepairSublet"> | string
+    expectedReturnAt?: DateTimeNullableFilter<"RepairSublet"> | Date | string | null
+    returnedAt?: DateTimeNullableFilter<"RepairSublet"> | Date | string | null
+    notes?: StringNullableFilter<"RepairSublet"> | string | null
+    createdAt?: DateTimeFilter<"RepairSublet"> | Date | string
+    updatedAt?: DateTimeFilter<"RepairSublet"> | Date | string
+  }
+
+  export type RepairWarrantyClaimUpsertWithWhereUniqueWithoutRepairOrderInput = {
+    where: RepairWarrantyClaimWhereUniqueInput
+    update: XOR<RepairWarrantyClaimUpdateWithoutRepairOrderInput, RepairWarrantyClaimUncheckedUpdateWithoutRepairOrderInput>
+    create: XOR<RepairWarrantyClaimCreateWithoutRepairOrderInput, RepairWarrantyClaimUncheckedCreateWithoutRepairOrderInput>
+  }
+
+  export type RepairWarrantyClaimUpdateWithWhereUniqueWithoutRepairOrderInput = {
+    where: RepairWarrantyClaimWhereUniqueInput
+    data: XOR<RepairWarrantyClaimUpdateWithoutRepairOrderInput, RepairWarrantyClaimUncheckedUpdateWithoutRepairOrderInput>
+  }
+
+  export type RepairWarrantyClaimUpdateManyWithWhereWithoutRepairOrderInput = {
+    where: RepairWarrantyClaimScalarWhereInput
+    data: XOR<RepairWarrantyClaimUpdateManyMutationInput, RepairWarrantyClaimUncheckedUpdateManyWithoutRepairOrderInput>
+  }
+
+  export type RepairWarrantyClaimScalarWhereInput = {
+    AND?: RepairWarrantyClaimScalarWhereInput | RepairWarrantyClaimScalarWhereInput[]
+    OR?: RepairWarrantyClaimScalarWhereInput[]
+    NOT?: RepairWarrantyClaimScalarWhereInput | RepairWarrantyClaimScalarWhereInput[]
+    id?: StringFilter<"RepairWarrantyClaim"> | string
+    claimNumber?: StringFilter<"RepairWarrantyClaim"> | string
+    repairOrderId?: StringFilter<"RepairWarrantyClaim"> | string
+    issue?: StringFilter<"RepairWarrantyClaim"> | string
+    status?: StringFilter<"RepairWarrantyClaim"> | string
+    resolution?: StringNullableFilter<"RepairWarrantyClaim"> | string | null
+    claimedAt?: DateTimeFilter<"RepairWarrantyClaim"> | Date | string
+    resolvedAt?: DateTimeNullableFilter<"RepairWarrantyClaim"> | Date | string | null
+    createdAt?: DateTimeFilter<"RepairWarrantyClaim"> | Date | string
+    updatedAt?: DateTimeFilter<"RepairWarrantyClaim"> | Date | string
+  }
+
   export type RepairOrderCreateWithoutAttachmentsInput = {
     id?: string
     orderNumber: string
@@ -138469,6 +145436,9 @@ export namespace Prisma {
     labors?: RepairLaborCreateNestedManyWithoutRepairOrderInput
     salesInvoice?: SalesInvoiceCreateNestedOneWithoutRepairOrderInput
     commissions?: CommissionCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderUncheckedCreateWithoutAttachmentsInput = {
@@ -138510,6 +145480,9 @@ export namespace Prisma {
     labors?: RepairLaborUncheckedCreateNestedManyWithoutRepairOrderInput
     salesInvoice?: SalesInvoiceUncheckedCreateNestedOneWithoutRepairOrderInput
     commissions?: CommissionUncheckedCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskUncheckedCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderCreateOrConnectWithoutAttachmentsInput = {
@@ -138567,6 +145540,9 @@ export namespace Prisma {
     labors?: RepairLaborUpdateManyWithoutRepairOrderNestedInput
     salesInvoice?: SalesInvoiceUpdateOneWithoutRepairOrderNestedInput
     commissions?: CommissionUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type RepairOrderUncheckedUpdateWithoutAttachmentsInput = {
@@ -138608,6 +145584,9 @@ export namespace Prisma {
     labors?: RepairLaborUncheckedUpdateManyWithoutRepairOrderNestedInput
     salesInvoice?: SalesInvoiceUncheckedUpdateOneWithoutRepairOrderNestedInput
     commissions?: CommissionUncheckedUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUncheckedUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUncheckedUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type RepairOrderCreateWithoutInspectionsInput = {
@@ -138649,6 +145628,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceCreateNestedOneWithoutRepairOrderInput
     commissions?: CommissionCreateNestedManyWithoutRepairOrderInput
     attachments?: RepairAttachmentCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderUncheckedCreateWithoutInspectionsInput = {
@@ -138690,6 +145672,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUncheckedCreateNestedOneWithoutRepairOrderInput
     commissions?: CommissionUncheckedCreateNestedManyWithoutRepairOrderInput
     attachments?: RepairAttachmentUncheckedCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskUncheckedCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderCreateOrConnectWithoutInspectionsInput = {
@@ -138747,6 +145732,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUpdateOneWithoutRepairOrderNestedInput
     commissions?: CommissionUpdateManyWithoutRepairOrderNestedInput
     attachments?: RepairAttachmentUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type RepairOrderUncheckedUpdateWithoutInspectionsInput = {
@@ -138788,6 +145776,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUncheckedUpdateOneWithoutRepairOrderNestedInput
     commissions?: CommissionUncheckedUpdateManyWithoutRepairOrderNestedInput
     attachments?: RepairAttachmentUncheckedUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUncheckedUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUncheckedUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type RepairOrderCreateWithoutEstimatesInput = {
@@ -138829,6 +145820,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceCreateNestedOneWithoutRepairOrderInput
     commissions?: CommissionCreateNestedManyWithoutRepairOrderInput
     attachments?: RepairAttachmentCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderUncheckedCreateWithoutEstimatesInput = {
@@ -138870,6 +145864,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUncheckedCreateNestedOneWithoutRepairOrderInput
     commissions?: CommissionUncheckedCreateNestedManyWithoutRepairOrderInput
     attachments?: RepairAttachmentUncheckedCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskUncheckedCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderCreateOrConnectWithoutEstimatesInput = {
@@ -138956,6 +145953,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUpdateOneWithoutRepairOrderNestedInput
     commissions?: CommissionUpdateManyWithoutRepairOrderNestedInput
     attachments?: RepairAttachmentUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type RepairOrderUncheckedUpdateWithoutEstimatesInput = {
@@ -138997,6 +145997,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUncheckedUpdateOneWithoutRepairOrderNestedInput
     commissions?: CommissionUncheckedUpdateManyWithoutRepairOrderNestedInput
     attachments?: RepairAttachmentUncheckedUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUncheckedUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUncheckedUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type RepairEstimateItemUpsertWithWhereUniqueWithoutEstimateInput = {
@@ -139322,6 +146325,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceCreateNestedOneWithoutRepairOrderInput
     commissions?: CommissionCreateNestedManyWithoutRepairOrderInput
     attachments?: RepairAttachmentCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderUncheckedCreateWithoutPartsInput = {
@@ -139363,6 +146369,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUncheckedCreateNestedOneWithoutRepairOrderInput
     commissions?: CommissionUncheckedCreateNestedManyWithoutRepairOrderInput
     attachments?: RepairAttachmentUncheckedCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskUncheckedCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderCreateOrConnectWithoutPartsInput = {
@@ -139546,6 +146555,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUpdateOneWithoutRepairOrderNestedInput
     commissions?: CommissionUpdateManyWithoutRepairOrderNestedInput
     attachments?: RepairAttachmentUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type RepairOrderUncheckedUpdateWithoutPartsInput = {
@@ -139587,6 +146599,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUncheckedUpdateOneWithoutRepairOrderNestedInput
     commissions?: CommissionUncheckedUpdateManyWithoutRepairOrderNestedInput
     attachments?: RepairAttachmentUncheckedUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUncheckedUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUncheckedUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type ItemUpsertWithoutRepairPartsInput = {
@@ -139766,6 +146781,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceCreateNestedOneWithoutRepairOrderInput
     commissions?: CommissionCreateNestedManyWithoutRepairOrderInput
     attachments?: RepairAttachmentCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderUncheckedCreateWithoutLaborsInput = {
@@ -139807,11 +146825,41 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUncheckedCreateNestedOneWithoutRepairOrderInput
     commissions?: CommissionUncheckedCreateNestedManyWithoutRepairOrderInput
     attachments?: RepairAttachmentUncheckedCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskUncheckedCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedCreateNestedManyWithoutRepairOrderInput
   }
 
   export type RepairOrderCreateOrConnectWithoutLaborsInput = {
     where: RepairOrderWhereUniqueInput
     create: XOR<RepairOrderCreateWithoutLaborsInput, RepairOrderUncheckedCreateWithoutLaborsInput>
+  }
+
+  export type WorkshopServicePackageCreateWithoutLaborsInput = {
+    id?: string
+    name: string
+    description?: string | null
+    standardHours?: number
+    rate?: number
+    active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WorkshopServicePackageUncheckedCreateWithoutLaborsInput = {
+    id?: string
+    name: string
+    description?: string | null
+    standardHours?: number
+    rate?: number
+    active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WorkshopServicePackageCreateOrConnectWithoutLaborsInput = {
+    where: WorkshopServicePackageWhereUniqueInput
+    create: XOR<WorkshopServicePackageCreateWithoutLaborsInput, WorkshopServicePackageUncheckedCreateWithoutLaborsInput>
   }
 
   export type EmployeeCreateWithoutPerformedLaborInput = {
@@ -139836,6 +146884,7 @@ export namespace Prisma {
     payrolls?: PayrollCreateNestedManyWithoutEmployeeInput
     assignedRepairs?: RepairOrderCreateNestedManyWithoutTechnicianInput
     advisedRepairs?: RepairOrderCreateNestedManyWithoutServiceAdvisorInput
+    assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
   }
 
   export type EmployeeUncheckedCreateWithoutPerformedLaborInput = {
@@ -139860,6 +146909,7 @@ export namespace Prisma {
     payrolls?: PayrollUncheckedCreateNestedManyWithoutEmployeeInput
     assignedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutTechnicianInput
     advisedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutServiceAdvisorInput
+    assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
   }
 
   export type EmployeeCreateOrConnectWithoutPerformedLaborInput = {
@@ -139917,6 +146967,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUpdateOneWithoutRepairOrderNestedInput
     commissions?: CommissionUpdateManyWithoutRepairOrderNestedInput
     attachments?: RepairAttachmentUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type RepairOrderUncheckedUpdateWithoutLaborsInput = {
@@ -139958,6 +147011,42 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUncheckedUpdateOneWithoutRepairOrderNestedInput
     commissions?: CommissionUncheckedUpdateManyWithoutRepairOrderNestedInput
     attachments?: RepairAttachmentUncheckedUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUncheckedUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUncheckedUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedUpdateManyWithoutRepairOrderNestedInput
+  }
+
+  export type WorkshopServicePackageUpsertWithoutLaborsInput = {
+    update: XOR<WorkshopServicePackageUpdateWithoutLaborsInput, WorkshopServicePackageUncheckedUpdateWithoutLaborsInput>
+    create: XOR<WorkshopServicePackageCreateWithoutLaborsInput, WorkshopServicePackageUncheckedCreateWithoutLaborsInput>
+    where?: WorkshopServicePackageWhereInput
+  }
+
+  export type WorkshopServicePackageUpdateToOneWithWhereWithoutLaborsInput = {
+    where?: WorkshopServicePackageWhereInput
+    data: XOR<WorkshopServicePackageUpdateWithoutLaborsInput, WorkshopServicePackageUncheckedUpdateWithoutLaborsInput>
+  }
+
+  export type WorkshopServicePackageUpdateWithoutLaborsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    standardHours?: FloatFieldUpdateOperationsInput | number
+    rate?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WorkshopServicePackageUncheckedUpdateWithoutLaborsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    standardHours?: FloatFieldUpdateOperationsInput | number
+    rate?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type EmployeeUpsertWithoutPerformedLaborInput = {
@@ -139993,6 +147082,7 @@ export namespace Prisma {
     payrolls?: PayrollUpdateManyWithoutEmployeeNestedInput
     assignedRepairs?: RepairOrderUpdateManyWithoutTechnicianNestedInput
     advisedRepairs?: RepairOrderUpdateManyWithoutServiceAdvisorNestedInput
+    assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutPerformedLaborInput = {
@@ -140017,6 +147107,758 @@ export namespace Prisma {
     payrolls?: PayrollUncheckedUpdateManyWithoutEmployeeNestedInput
     assignedRepairs?: RepairOrderUncheckedUpdateManyWithoutTechnicianNestedInput
     advisedRepairs?: RepairOrderUncheckedUpdateManyWithoutServiceAdvisorNestedInput
+    assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
+  }
+
+  export type RepairLaborCreateWithoutServicePackageInput = {
+    id?: string
+    serviceName: string
+    hours?: number
+    rate?: number
+    total?: number
+    commissionRate?: number
+    commissionAmount?: number
+    status?: string
+    completedAt?: Date | string | null
+    trackedMinutes?: number
+    timerStartedAt?: Date | string | null
+    createdAt?: Date | string
+    repairOrder: RepairOrderCreateNestedOneWithoutLaborsInput
+    technician?: EmployeeCreateNestedOneWithoutPerformedLaborInput
+  }
+
+  export type RepairLaborUncheckedCreateWithoutServicePackageInput = {
+    id?: string
+    repairOrderId: string
+    serviceName: string
+    technicianId?: string | null
+    hours?: number
+    rate?: number
+    total?: number
+    commissionRate?: number
+    commissionAmount?: number
+    status?: string
+    completedAt?: Date | string | null
+    trackedMinutes?: number
+    timerStartedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type RepairLaborCreateOrConnectWithoutServicePackageInput = {
+    where: RepairLaborWhereUniqueInput
+    create: XOR<RepairLaborCreateWithoutServicePackageInput, RepairLaborUncheckedCreateWithoutServicePackageInput>
+  }
+
+  export type RepairLaborCreateManyServicePackageInputEnvelope = {
+    data: RepairLaborCreateManyServicePackageInput | RepairLaborCreateManyServicePackageInput[]
+  }
+
+  export type RepairLaborUpsertWithWhereUniqueWithoutServicePackageInput = {
+    where: RepairLaborWhereUniqueInput
+    update: XOR<RepairLaborUpdateWithoutServicePackageInput, RepairLaborUncheckedUpdateWithoutServicePackageInput>
+    create: XOR<RepairLaborCreateWithoutServicePackageInput, RepairLaborUncheckedCreateWithoutServicePackageInput>
+  }
+
+  export type RepairLaborUpdateWithWhereUniqueWithoutServicePackageInput = {
+    where: RepairLaborWhereUniqueInput
+    data: XOR<RepairLaborUpdateWithoutServicePackageInput, RepairLaborUncheckedUpdateWithoutServicePackageInput>
+  }
+
+  export type RepairLaborUpdateManyWithWhereWithoutServicePackageInput = {
+    where: RepairLaborScalarWhereInput
+    data: XOR<RepairLaborUpdateManyMutationInput, RepairLaborUncheckedUpdateManyWithoutServicePackageInput>
+  }
+
+  export type RepairOrderCreateWithoutTasksInput = {
+    id?: string
+    orderNumber: string
+    currentOdometer: number
+    fuelLevel?: string | null
+    customerComplaint: string
+    intakeNotes?: string | null
+    estimatedCompletion?: Date | string | null
+    actualCompletion?: Date | string | null
+    status?: string
+    totalParts?: number
+    totalLabor?: number
+    discount?: number
+    taxAmount?: number
+    grandTotal?: number
+    paidAmount?: number
+    remainingAmount?: number
+    notes?: string | null
+    deliveryOdometer?: number | null
+    deliveredAt?: Date | string | null
+    handoverCustomerName?: string | null
+    handoverSignatureData?: string | null
+    handoverChecklist?: string | null
+    warrantyMonths?: number
+    warrantyTerms?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    customer: CustomerCreateNestedOneWithoutRepairOrdersInput
+    vehicle: VehicleCreateNestedOneWithoutRepairOrdersInput
+    technician?: EmployeeCreateNestedOneWithoutAssignedRepairsInput
+    serviceAdvisor?: EmployeeCreateNestedOneWithoutAdvisedRepairsInput
+    branch?: BranchCreateNestedOneWithoutRepairOrdersInput
+    inspections?: RepairInspectionCreateNestedManyWithoutRepairOrderInput
+    estimates?: RepairEstimateCreateNestedManyWithoutRepairOrderInput
+    parts?: RepairPartCreateNestedManyWithoutRepairOrderInput
+    labors?: RepairLaborCreateNestedManyWithoutRepairOrderInput
+    salesInvoice?: SalesInvoiceCreateNestedOneWithoutRepairOrderInput
+    commissions?: CommissionCreateNestedManyWithoutRepairOrderInput
+    attachments?: RepairAttachmentCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimCreateNestedManyWithoutRepairOrderInput
+  }
+
+  export type RepairOrderUncheckedCreateWithoutTasksInput = {
+    id?: string
+    orderNumber: string
+    customerId: string
+    vehicleId: string
+    currentOdometer: number
+    fuelLevel?: string | null
+    technicianId?: string | null
+    serviceAdvisorId?: string | null
+    branchId?: string | null
+    customerComplaint: string
+    intakeNotes?: string | null
+    estimatedCompletion?: Date | string | null
+    actualCompletion?: Date | string | null
+    status?: string
+    totalParts?: number
+    totalLabor?: number
+    discount?: number
+    taxAmount?: number
+    grandTotal?: number
+    paidAmount?: number
+    remainingAmount?: number
+    notes?: string | null
+    deliveryOdometer?: number | null
+    deliveredAt?: Date | string | null
+    handoverCustomerName?: string | null
+    handoverSignatureData?: string | null
+    handoverChecklist?: string | null
+    warrantyMonths?: number
+    warrantyTerms?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    inspections?: RepairInspectionUncheckedCreateNestedManyWithoutRepairOrderInput
+    estimates?: RepairEstimateUncheckedCreateNestedManyWithoutRepairOrderInput
+    parts?: RepairPartUncheckedCreateNestedManyWithoutRepairOrderInput
+    labors?: RepairLaborUncheckedCreateNestedManyWithoutRepairOrderInput
+    salesInvoice?: SalesInvoiceUncheckedCreateNestedOneWithoutRepairOrderInput
+    commissions?: CommissionUncheckedCreateNestedManyWithoutRepairOrderInput
+    attachments?: RepairAttachmentUncheckedCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedCreateNestedManyWithoutRepairOrderInput
+  }
+
+  export type RepairOrderCreateOrConnectWithoutTasksInput = {
+    where: RepairOrderWhereUniqueInput
+    create: XOR<RepairOrderCreateWithoutTasksInput, RepairOrderUncheckedCreateWithoutTasksInput>
+  }
+
+  export type EmployeeCreateWithoutAssignedRepairTasksInput = {
+    id?: string
+    code: string
+    name: string
+    phone: string
+    email?: string | null
+    nationalId?: string | null
+    department?: string
+    hireDate?: Date | string
+    salary?: number
+    commissionType?: string
+    commissionRate?: number
+    active?: boolean
+    createdAt?: Date | string
+    job: JobTitleCreateNestedOneWithoutEmployeesInput
+    branch?: BranchCreateNestedOneWithoutEmployeesInput
+    user?: UserCreateNestedOneWithoutEmployeeInput
+    attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
+    commissions?: CommissionCreateNestedManyWithoutEmployeeInput
+    payrolls?: PayrollCreateNestedManyWithoutEmployeeInput
+    assignedRepairs?: RepairOrderCreateNestedManyWithoutTechnicianInput
+    advisedRepairs?: RepairOrderCreateNestedManyWithoutServiceAdvisorInput
+    performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
+  }
+
+  export type EmployeeUncheckedCreateWithoutAssignedRepairTasksInput = {
+    id?: string
+    code: string
+    name: string
+    phone: string
+    email?: string | null
+    nationalId?: string | null
+    jobId: string
+    department?: string
+    hireDate?: Date | string
+    salary?: number
+    commissionType?: string
+    commissionRate?: number
+    active?: boolean
+    branchId?: string | null
+    createdAt?: Date | string
+    user?: UserUncheckedCreateNestedOneWithoutEmployeeInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
+    commissions?: CommissionUncheckedCreateNestedManyWithoutEmployeeInput
+    payrolls?: PayrollUncheckedCreateNestedManyWithoutEmployeeInput
+    assignedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutTechnicianInput
+    advisedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutServiceAdvisorInput
+    performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
+  }
+
+  export type EmployeeCreateOrConnectWithoutAssignedRepairTasksInput = {
+    where: EmployeeWhereUniqueInput
+    create: XOR<EmployeeCreateWithoutAssignedRepairTasksInput, EmployeeUncheckedCreateWithoutAssignedRepairTasksInput>
+  }
+
+  export type RepairOrderUpsertWithoutTasksInput = {
+    update: XOR<RepairOrderUpdateWithoutTasksInput, RepairOrderUncheckedUpdateWithoutTasksInput>
+    create: XOR<RepairOrderCreateWithoutTasksInput, RepairOrderUncheckedCreateWithoutTasksInput>
+    where?: RepairOrderWhereInput
+  }
+
+  export type RepairOrderUpdateToOneWithWhereWithoutTasksInput = {
+    where?: RepairOrderWhereInput
+    data: XOR<RepairOrderUpdateWithoutTasksInput, RepairOrderUncheckedUpdateWithoutTasksInput>
+  }
+
+  export type RepairOrderUpdateWithoutTasksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    orderNumber?: StringFieldUpdateOperationsInput | string
+    currentOdometer?: IntFieldUpdateOperationsInput | number
+    fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    customerComplaint?: StringFieldUpdateOperationsInput | string
+    intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    actualCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    totalParts?: FloatFieldUpdateOperationsInput | number
+    totalLabor?: FloatFieldUpdateOperationsInput | number
+    discount?: FloatFieldUpdateOperationsInput | number
+    taxAmount?: FloatFieldUpdateOperationsInput | number
+    grandTotal?: FloatFieldUpdateOperationsInput | number
+    paidAmount?: FloatFieldUpdateOperationsInput | number
+    remainingAmount?: FloatFieldUpdateOperationsInput | number
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryOdometer?: NullableIntFieldUpdateOperationsInput | number | null
+    deliveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    handoverCustomerName?: NullableStringFieldUpdateOperationsInput | string | null
+    handoverSignatureData?: NullableStringFieldUpdateOperationsInput | string | null
+    handoverChecklist?: NullableStringFieldUpdateOperationsInput | string | null
+    warrantyMonths?: IntFieldUpdateOperationsInput | number
+    warrantyTerms?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneRequiredWithoutRepairOrdersNestedInput
+    vehicle?: VehicleUpdateOneRequiredWithoutRepairOrdersNestedInput
+    technician?: EmployeeUpdateOneWithoutAssignedRepairsNestedInput
+    serviceAdvisor?: EmployeeUpdateOneWithoutAdvisedRepairsNestedInput
+    branch?: BranchUpdateOneWithoutRepairOrdersNestedInput
+    inspections?: RepairInspectionUpdateManyWithoutRepairOrderNestedInput
+    estimates?: RepairEstimateUpdateManyWithoutRepairOrderNestedInput
+    parts?: RepairPartUpdateManyWithoutRepairOrderNestedInput
+    labors?: RepairLaborUpdateManyWithoutRepairOrderNestedInput
+    salesInvoice?: SalesInvoiceUpdateOneWithoutRepairOrderNestedInput
+    commissions?: CommissionUpdateManyWithoutRepairOrderNestedInput
+    attachments?: RepairAttachmentUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUpdateManyWithoutRepairOrderNestedInput
+  }
+
+  export type RepairOrderUncheckedUpdateWithoutTasksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    orderNumber?: StringFieldUpdateOperationsInput | string
+    customerId?: StringFieldUpdateOperationsInput | string
+    vehicleId?: StringFieldUpdateOperationsInput | string
+    currentOdometer?: IntFieldUpdateOperationsInput | number
+    fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorId?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    customerComplaint?: StringFieldUpdateOperationsInput | string
+    intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    actualCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    totalParts?: FloatFieldUpdateOperationsInput | number
+    totalLabor?: FloatFieldUpdateOperationsInput | number
+    discount?: FloatFieldUpdateOperationsInput | number
+    taxAmount?: FloatFieldUpdateOperationsInput | number
+    grandTotal?: FloatFieldUpdateOperationsInput | number
+    paidAmount?: FloatFieldUpdateOperationsInput | number
+    remainingAmount?: FloatFieldUpdateOperationsInput | number
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryOdometer?: NullableIntFieldUpdateOperationsInput | number | null
+    deliveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    handoverCustomerName?: NullableStringFieldUpdateOperationsInput | string | null
+    handoverSignatureData?: NullableStringFieldUpdateOperationsInput | string | null
+    handoverChecklist?: NullableStringFieldUpdateOperationsInput | string | null
+    warrantyMonths?: IntFieldUpdateOperationsInput | number
+    warrantyTerms?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    inspections?: RepairInspectionUncheckedUpdateManyWithoutRepairOrderNestedInput
+    estimates?: RepairEstimateUncheckedUpdateManyWithoutRepairOrderNestedInput
+    parts?: RepairPartUncheckedUpdateManyWithoutRepairOrderNestedInput
+    labors?: RepairLaborUncheckedUpdateManyWithoutRepairOrderNestedInput
+    salesInvoice?: SalesInvoiceUncheckedUpdateOneWithoutRepairOrderNestedInput
+    commissions?: CommissionUncheckedUpdateManyWithoutRepairOrderNestedInput
+    attachments?: RepairAttachmentUncheckedUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUncheckedUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedUpdateManyWithoutRepairOrderNestedInput
+  }
+
+  export type EmployeeUpsertWithoutAssignedRepairTasksInput = {
+    update: XOR<EmployeeUpdateWithoutAssignedRepairTasksInput, EmployeeUncheckedUpdateWithoutAssignedRepairTasksInput>
+    create: XOR<EmployeeCreateWithoutAssignedRepairTasksInput, EmployeeUncheckedCreateWithoutAssignedRepairTasksInput>
+    where?: EmployeeWhereInput
+  }
+
+  export type EmployeeUpdateToOneWithWhereWithoutAssignedRepairTasksInput = {
+    where?: EmployeeWhereInput
+    data: XOR<EmployeeUpdateWithoutAssignedRepairTasksInput, EmployeeUncheckedUpdateWithoutAssignedRepairTasksInput>
+  }
+
+  export type EmployeeUpdateWithoutAssignedRepairTasksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    nationalId?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: StringFieldUpdateOperationsInput | string
+    hireDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    salary?: FloatFieldUpdateOperationsInput | number
+    commissionType?: StringFieldUpdateOperationsInput | string
+    commissionRate?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    job?: JobTitleUpdateOneRequiredWithoutEmployeesNestedInput
+    branch?: BranchUpdateOneWithoutEmployeesNestedInput
+    user?: UserUpdateOneWithoutEmployeeNestedInput
+    attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
+    commissions?: CommissionUpdateManyWithoutEmployeeNestedInput
+    payrolls?: PayrollUpdateManyWithoutEmployeeNestedInput
+    assignedRepairs?: RepairOrderUpdateManyWithoutTechnicianNestedInput
+    advisedRepairs?: RepairOrderUpdateManyWithoutServiceAdvisorNestedInput
+    performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateWithoutAssignedRepairTasksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    nationalId?: NullableStringFieldUpdateOperationsInput | string | null
+    jobId?: StringFieldUpdateOperationsInput | string
+    department?: StringFieldUpdateOperationsInput | string
+    hireDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    salary?: FloatFieldUpdateOperationsInput | number
+    commissionType?: StringFieldUpdateOperationsInput | string
+    commissionRate?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUncheckedUpdateOneWithoutEmployeeNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    commissions?: CommissionUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrolls?: PayrollUncheckedUpdateManyWithoutEmployeeNestedInput
+    assignedRepairs?: RepairOrderUncheckedUpdateManyWithoutTechnicianNestedInput
+    advisedRepairs?: RepairOrderUncheckedUpdateManyWithoutServiceAdvisorNestedInput
+    performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
+  }
+
+  export type RepairOrderCreateWithoutSubletWorksInput = {
+    id?: string
+    orderNumber: string
+    currentOdometer: number
+    fuelLevel?: string | null
+    customerComplaint: string
+    intakeNotes?: string | null
+    estimatedCompletion?: Date | string | null
+    actualCompletion?: Date | string | null
+    status?: string
+    totalParts?: number
+    totalLabor?: number
+    discount?: number
+    taxAmount?: number
+    grandTotal?: number
+    paidAmount?: number
+    remainingAmount?: number
+    notes?: string | null
+    deliveryOdometer?: number | null
+    deliveredAt?: Date | string | null
+    handoverCustomerName?: string | null
+    handoverSignatureData?: string | null
+    handoverChecklist?: string | null
+    warrantyMonths?: number
+    warrantyTerms?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    customer: CustomerCreateNestedOneWithoutRepairOrdersInput
+    vehicle: VehicleCreateNestedOneWithoutRepairOrdersInput
+    technician?: EmployeeCreateNestedOneWithoutAssignedRepairsInput
+    serviceAdvisor?: EmployeeCreateNestedOneWithoutAdvisedRepairsInput
+    branch?: BranchCreateNestedOneWithoutRepairOrdersInput
+    inspections?: RepairInspectionCreateNestedManyWithoutRepairOrderInput
+    estimates?: RepairEstimateCreateNestedManyWithoutRepairOrderInput
+    parts?: RepairPartCreateNestedManyWithoutRepairOrderInput
+    labors?: RepairLaborCreateNestedManyWithoutRepairOrderInput
+    salesInvoice?: SalesInvoiceCreateNestedOneWithoutRepairOrderInput
+    commissions?: CommissionCreateNestedManyWithoutRepairOrderInput
+    attachments?: RepairAttachmentCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimCreateNestedManyWithoutRepairOrderInput
+  }
+
+  export type RepairOrderUncheckedCreateWithoutSubletWorksInput = {
+    id?: string
+    orderNumber: string
+    customerId: string
+    vehicleId: string
+    currentOdometer: number
+    fuelLevel?: string | null
+    technicianId?: string | null
+    serviceAdvisorId?: string | null
+    branchId?: string | null
+    customerComplaint: string
+    intakeNotes?: string | null
+    estimatedCompletion?: Date | string | null
+    actualCompletion?: Date | string | null
+    status?: string
+    totalParts?: number
+    totalLabor?: number
+    discount?: number
+    taxAmount?: number
+    grandTotal?: number
+    paidAmount?: number
+    remainingAmount?: number
+    notes?: string | null
+    deliveryOdometer?: number | null
+    deliveredAt?: Date | string | null
+    handoverCustomerName?: string | null
+    handoverSignatureData?: string | null
+    handoverChecklist?: string | null
+    warrantyMonths?: number
+    warrantyTerms?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    inspections?: RepairInspectionUncheckedCreateNestedManyWithoutRepairOrderInput
+    estimates?: RepairEstimateUncheckedCreateNestedManyWithoutRepairOrderInput
+    parts?: RepairPartUncheckedCreateNestedManyWithoutRepairOrderInput
+    labors?: RepairLaborUncheckedCreateNestedManyWithoutRepairOrderInput
+    salesInvoice?: SalesInvoiceUncheckedCreateNestedOneWithoutRepairOrderInput
+    commissions?: CommissionUncheckedCreateNestedManyWithoutRepairOrderInput
+    attachments?: RepairAttachmentUncheckedCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskUncheckedCreateNestedManyWithoutRepairOrderInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedCreateNestedManyWithoutRepairOrderInput
+  }
+
+  export type RepairOrderCreateOrConnectWithoutSubletWorksInput = {
+    where: RepairOrderWhereUniqueInput
+    create: XOR<RepairOrderCreateWithoutSubletWorksInput, RepairOrderUncheckedCreateWithoutSubletWorksInput>
+  }
+
+  export type RepairOrderUpsertWithoutSubletWorksInput = {
+    update: XOR<RepairOrderUpdateWithoutSubletWorksInput, RepairOrderUncheckedUpdateWithoutSubletWorksInput>
+    create: XOR<RepairOrderCreateWithoutSubletWorksInput, RepairOrderUncheckedCreateWithoutSubletWorksInput>
+    where?: RepairOrderWhereInput
+  }
+
+  export type RepairOrderUpdateToOneWithWhereWithoutSubletWorksInput = {
+    where?: RepairOrderWhereInput
+    data: XOR<RepairOrderUpdateWithoutSubletWorksInput, RepairOrderUncheckedUpdateWithoutSubletWorksInput>
+  }
+
+  export type RepairOrderUpdateWithoutSubletWorksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    orderNumber?: StringFieldUpdateOperationsInput | string
+    currentOdometer?: IntFieldUpdateOperationsInput | number
+    fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    customerComplaint?: StringFieldUpdateOperationsInput | string
+    intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    actualCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    totalParts?: FloatFieldUpdateOperationsInput | number
+    totalLabor?: FloatFieldUpdateOperationsInput | number
+    discount?: FloatFieldUpdateOperationsInput | number
+    taxAmount?: FloatFieldUpdateOperationsInput | number
+    grandTotal?: FloatFieldUpdateOperationsInput | number
+    paidAmount?: FloatFieldUpdateOperationsInput | number
+    remainingAmount?: FloatFieldUpdateOperationsInput | number
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryOdometer?: NullableIntFieldUpdateOperationsInput | number | null
+    deliveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    handoverCustomerName?: NullableStringFieldUpdateOperationsInput | string | null
+    handoverSignatureData?: NullableStringFieldUpdateOperationsInput | string | null
+    handoverChecklist?: NullableStringFieldUpdateOperationsInput | string | null
+    warrantyMonths?: IntFieldUpdateOperationsInput | number
+    warrantyTerms?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneRequiredWithoutRepairOrdersNestedInput
+    vehicle?: VehicleUpdateOneRequiredWithoutRepairOrdersNestedInput
+    technician?: EmployeeUpdateOneWithoutAssignedRepairsNestedInput
+    serviceAdvisor?: EmployeeUpdateOneWithoutAdvisedRepairsNestedInput
+    branch?: BranchUpdateOneWithoutRepairOrdersNestedInput
+    inspections?: RepairInspectionUpdateManyWithoutRepairOrderNestedInput
+    estimates?: RepairEstimateUpdateManyWithoutRepairOrderNestedInput
+    parts?: RepairPartUpdateManyWithoutRepairOrderNestedInput
+    labors?: RepairLaborUpdateManyWithoutRepairOrderNestedInput
+    salesInvoice?: SalesInvoiceUpdateOneWithoutRepairOrderNestedInput
+    commissions?: CommissionUpdateManyWithoutRepairOrderNestedInput
+    attachments?: RepairAttachmentUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUpdateManyWithoutRepairOrderNestedInput
+  }
+
+  export type RepairOrderUncheckedUpdateWithoutSubletWorksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    orderNumber?: StringFieldUpdateOperationsInput | string
+    customerId?: StringFieldUpdateOperationsInput | string
+    vehicleId?: StringFieldUpdateOperationsInput | string
+    currentOdometer?: IntFieldUpdateOperationsInput | number
+    fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorId?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    customerComplaint?: StringFieldUpdateOperationsInput | string
+    intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    actualCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    totalParts?: FloatFieldUpdateOperationsInput | number
+    totalLabor?: FloatFieldUpdateOperationsInput | number
+    discount?: FloatFieldUpdateOperationsInput | number
+    taxAmount?: FloatFieldUpdateOperationsInput | number
+    grandTotal?: FloatFieldUpdateOperationsInput | number
+    paidAmount?: FloatFieldUpdateOperationsInput | number
+    remainingAmount?: FloatFieldUpdateOperationsInput | number
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryOdometer?: NullableIntFieldUpdateOperationsInput | number | null
+    deliveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    handoverCustomerName?: NullableStringFieldUpdateOperationsInput | string | null
+    handoverSignatureData?: NullableStringFieldUpdateOperationsInput | string | null
+    handoverChecklist?: NullableStringFieldUpdateOperationsInput | string | null
+    warrantyMonths?: IntFieldUpdateOperationsInput | number
+    warrantyTerms?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    inspections?: RepairInspectionUncheckedUpdateManyWithoutRepairOrderNestedInput
+    estimates?: RepairEstimateUncheckedUpdateManyWithoutRepairOrderNestedInput
+    parts?: RepairPartUncheckedUpdateManyWithoutRepairOrderNestedInput
+    labors?: RepairLaborUncheckedUpdateManyWithoutRepairOrderNestedInput
+    salesInvoice?: SalesInvoiceUncheckedUpdateOneWithoutRepairOrderNestedInput
+    commissions?: CommissionUncheckedUpdateManyWithoutRepairOrderNestedInput
+    attachments?: RepairAttachmentUncheckedUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUncheckedUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedUpdateManyWithoutRepairOrderNestedInput
+  }
+
+  export type RepairOrderCreateWithoutWarrantyClaimsInput = {
+    id?: string
+    orderNumber: string
+    currentOdometer: number
+    fuelLevel?: string | null
+    customerComplaint: string
+    intakeNotes?: string | null
+    estimatedCompletion?: Date | string | null
+    actualCompletion?: Date | string | null
+    status?: string
+    totalParts?: number
+    totalLabor?: number
+    discount?: number
+    taxAmount?: number
+    grandTotal?: number
+    paidAmount?: number
+    remainingAmount?: number
+    notes?: string | null
+    deliveryOdometer?: number | null
+    deliveredAt?: Date | string | null
+    handoverCustomerName?: string | null
+    handoverSignatureData?: string | null
+    handoverChecklist?: string | null
+    warrantyMonths?: number
+    warrantyTerms?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    customer: CustomerCreateNestedOneWithoutRepairOrdersInput
+    vehicle: VehicleCreateNestedOneWithoutRepairOrdersInput
+    technician?: EmployeeCreateNestedOneWithoutAssignedRepairsInput
+    serviceAdvisor?: EmployeeCreateNestedOneWithoutAdvisedRepairsInput
+    branch?: BranchCreateNestedOneWithoutRepairOrdersInput
+    inspections?: RepairInspectionCreateNestedManyWithoutRepairOrderInput
+    estimates?: RepairEstimateCreateNestedManyWithoutRepairOrderInput
+    parts?: RepairPartCreateNestedManyWithoutRepairOrderInput
+    labors?: RepairLaborCreateNestedManyWithoutRepairOrderInput
+    salesInvoice?: SalesInvoiceCreateNestedOneWithoutRepairOrderInput
+    commissions?: CommissionCreateNestedManyWithoutRepairOrderInput
+    attachments?: RepairAttachmentCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletCreateNestedManyWithoutRepairOrderInput
+  }
+
+  export type RepairOrderUncheckedCreateWithoutWarrantyClaimsInput = {
+    id?: string
+    orderNumber: string
+    customerId: string
+    vehicleId: string
+    currentOdometer: number
+    fuelLevel?: string | null
+    technicianId?: string | null
+    serviceAdvisorId?: string | null
+    branchId?: string | null
+    customerComplaint: string
+    intakeNotes?: string | null
+    estimatedCompletion?: Date | string | null
+    actualCompletion?: Date | string | null
+    status?: string
+    totalParts?: number
+    totalLabor?: number
+    discount?: number
+    taxAmount?: number
+    grandTotal?: number
+    paidAmount?: number
+    remainingAmount?: number
+    notes?: string | null
+    deliveryOdometer?: number | null
+    deliveredAt?: Date | string | null
+    handoverCustomerName?: string | null
+    handoverSignatureData?: string | null
+    handoverChecklist?: string | null
+    warrantyMonths?: number
+    warrantyTerms?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    inspections?: RepairInspectionUncheckedCreateNestedManyWithoutRepairOrderInput
+    estimates?: RepairEstimateUncheckedCreateNestedManyWithoutRepairOrderInput
+    parts?: RepairPartUncheckedCreateNestedManyWithoutRepairOrderInput
+    labors?: RepairLaborUncheckedCreateNestedManyWithoutRepairOrderInput
+    salesInvoice?: SalesInvoiceUncheckedCreateNestedOneWithoutRepairOrderInput
+    commissions?: CommissionUncheckedCreateNestedManyWithoutRepairOrderInput
+    attachments?: RepairAttachmentUncheckedCreateNestedManyWithoutRepairOrderInput
+    tasks?: RepairTaskUncheckedCreateNestedManyWithoutRepairOrderInput
+    subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutRepairOrderInput
+  }
+
+  export type RepairOrderCreateOrConnectWithoutWarrantyClaimsInput = {
+    where: RepairOrderWhereUniqueInput
+    create: XOR<RepairOrderCreateWithoutWarrantyClaimsInput, RepairOrderUncheckedCreateWithoutWarrantyClaimsInput>
+  }
+
+  export type RepairOrderUpsertWithoutWarrantyClaimsInput = {
+    update: XOR<RepairOrderUpdateWithoutWarrantyClaimsInput, RepairOrderUncheckedUpdateWithoutWarrantyClaimsInput>
+    create: XOR<RepairOrderCreateWithoutWarrantyClaimsInput, RepairOrderUncheckedCreateWithoutWarrantyClaimsInput>
+    where?: RepairOrderWhereInput
+  }
+
+  export type RepairOrderUpdateToOneWithWhereWithoutWarrantyClaimsInput = {
+    where?: RepairOrderWhereInput
+    data: XOR<RepairOrderUpdateWithoutWarrantyClaimsInput, RepairOrderUncheckedUpdateWithoutWarrantyClaimsInput>
+  }
+
+  export type RepairOrderUpdateWithoutWarrantyClaimsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    orderNumber?: StringFieldUpdateOperationsInput | string
+    currentOdometer?: IntFieldUpdateOperationsInput | number
+    fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    customerComplaint?: StringFieldUpdateOperationsInput | string
+    intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    actualCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    totalParts?: FloatFieldUpdateOperationsInput | number
+    totalLabor?: FloatFieldUpdateOperationsInput | number
+    discount?: FloatFieldUpdateOperationsInput | number
+    taxAmount?: FloatFieldUpdateOperationsInput | number
+    grandTotal?: FloatFieldUpdateOperationsInput | number
+    paidAmount?: FloatFieldUpdateOperationsInput | number
+    remainingAmount?: FloatFieldUpdateOperationsInput | number
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryOdometer?: NullableIntFieldUpdateOperationsInput | number | null
+    deliveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    handoverCustomerName?: NullableStringFieldUpdateOperationsInput | string | null
+    handoverSignatureData?: NullableStringFieldUpdateOperationsInput | string | null
+    handoverChecklist?: NullableStringFieldUpdateOperationsInput | string | null
+    warrantyMonths?: IntFieldUpdateOperationsInput | number
+    warrantyTerms?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneRequiredWithoutRepairOrdersNestedInput
+    vehicle?: VehicleUpdateOneRequiredWithoutRepairOrdersNestedInput
+    technician?: EmployeeUpdateOneWithoutAssignedRepairsNestedInput
+    serviceAdvisor?: EmployeeUpdateOneWithoutAdvisedRepairsNestedInput
+    branch?: BranchUpdateOneWithoutRepairOrdersNestedInput
+    inspections?: RepairInspectionUpdateManyWithoutRepairOrderNestedInput
+    estimates?: RepairEstimateUpdateManyWithoutRepairOrderNestedInput
+    parts?: RepairPartUpdateManyWithoutRepairOrderNestedInput
+    labors?: RepairLaborUpdateManyWithoutRepairOrderNestedInput
+    salesInvoice?: SalesInvoiceUpdateOneWithoutRepairOrderNestedInput
+    commissions?: CommissionUpdateManyWithoutRepairOrderNestedInput
+    attachments?: RepairAttachmentUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUpdateManyWithoutRepairOrderNestedInput
+  }
+
+  export type RepairOrderUncheckedUpdateWithoutWarrantyClaimsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    orderNumber?: StringFieldUpdateOperationsInput | string
+    customerId?: StringFieldUpdateOperationsInput | string
+    vehicleId?: StringFieldUpdateOperationsInput | string
+    currentOdometer?: IntFieldUpdateOperationsInput | number
+    fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorId?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    customerComplaint?: StringFieldUpdateOperationsInput | string
+    intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    actualCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    totalParts?: FloatFieldUpdateOperationsInput | number
+    totalLabor?: FloatFieldUpdateOperationsInput | number
+    discount?: FloatFieldUpdateOperationsInput | number
+    taxAmount?: FloatFieldUpdateOperationsInput | number
+    grandTotal?: FloatFieldUpdateOperationsInput | number
+    paidAmount?: FloatFieldUpdateOperationsInput | number
+    remainingAmount?: FloatFieldUpdateOperationsInput | number
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryOdometer?: NullableIntFieldUpdateOperationsInput | number | null
+    deliveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    handoverCustomerName?: NullableStringFieldUpdateOperationsInput | string | null
+    handoverSignatureData?: NullableStringFieldUpdateOperationsInput | string | null
+    handoverChecklist?: NullableStringFieldUpdateOperationsInput | string | null
+    warrantyMonths?: IntFieldUpdateOperationsInput | number
+    warrantyTerms?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    inspections?: RepairInspectionUncheckedUpdateManyWithoutRepairOrderNestedInput
+    estimates?: RepairEstimateUncheckedUpdateManyWithoutRepairOrderNestedInput
+    parts?: RepairPartUncheckedUpdateManyWithoutRepairOrderNestedInput
+    labors?: RepairLaborUncheckedUpdateManyWithoutRepairOrderNestedInput
+    salesInvoice?: SalesInvoiceUncheckedUpdateOneWithoutRepairOrderNestedInput
+    commissions?: CommissionUncheckedUpdateManyWithoutRepairOrderNestedInput
+    attachments?: RepairAttachmentUncheckedUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUncheckedUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUncheckedUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type WarehouseCreateWithoutTransfersFromInput = {
@@ -143518,6 +151360,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderUpdateManyWithoutTechnicianNestedInput
     advisedRepairs?: RepairOrderUpdateManyWithoutServiceAdvisorNestedInput
     performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutBranchInput = {
@@ -143542,6 +151385,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderUncheckedUpdateManyWithoutTechnicianNestedInput
     advisedRepairs?: RepairOrderUncheckedUpdateManyWithoutServiceAdvisorNestedInput
     performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutBranchInput = {
@@ -143670,6 +151514,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUpdateOneWithoutRepairOrderNestedInput
     commissions?: CommissionUpdateManyWithoutRepairOrderNestedInput
     attachments?: RepairAttachmentUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type RepairOrderUncheckedUpdateWithoutBranchInput = {
@@ -143711,6 +151558,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUncheckedUpdateOneWithoutRepairOrderNestedInput
     commissions?: CommissionUncheckedUpdateManyWithoutRepairOrderNestedInput
     attachments?: RepairAttachmentUncheckedUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUncheckedUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUncheckedUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type RepairOrderUncheckedUpdateManyWithoutBranchInput = {
@@ -144167,6 +152017,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderUpdateManyWithoutTechnicianNestedInput
     advisedRepairs?: RepairOrderUpdateManyWithoutServiceAdvisorNestedInput
     performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutJobInput = {
@@ -144191,6 +152042,7 @@ export namespace Prisma {
     assignedRepairs?: RepairOrderUncheckedUpdateManyWithoutTechnicianNestedInput
     advisedRepairs?: RepairOrderUncheckedUpdateManyWithoutServiceAdvisorNestedInput
     performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutJobInput = {
@@ -144330,6 +152182,7 @@ export namespace Prisma {
   export type RepairLaborCreateManyTechnicianInput = {
     id?: string
     repairOrderId: string
+    servicePackageId?: string | null
     serviceName: string
     hours?: number
     rate?: number
@@ -144341,6 +152194,21 @@ export namespace Prisma {
     trackedMinutes?: number
     timerStartedAt?: Date | string | null
     createdAt?: Date | string
+  }
+
+  export type RepairTaskCreateManyTechnicianInput = {
+    id?: string
+    repairOrderId: string
+    title: string
+    description?: string | null
+    stage?: string
+    status?: string
+    estimatedHours?: number
+    actualHours?: number
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type AttendanceUpdateWithoutEmployeeInput = {
@@ -144529,6 +152397,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUpdateOneWithoutRepairOrderNestedInput
     commissions?: CommissionUpdateManyWithoutRepairOrderNestedInput
     attachments?: RepairAttachmentUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type RepairOrderUncheckedUpdateWithoutTechnicianInput = {
@@ -144570,6 +152441,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUncheckedUpdateOneWithoutRepairOrderNestedInput
     commissions?: CommissionUncheckedUpdateManyWithoutRepairOrderNestedInput
     attachments?: RepairAttachmentUncheckedUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUncheckedUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUncheckedUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type RepairOrderUncheckedUpdateManyWithoutTechnicianInput = {
@@ -144645,6 +152519,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUpdateOneWithoutRepairOrderNestedInput
     commissions?: CommissionUpdateManyWithoutRepairOrderNestedInput
     attachments?: RepairAttachmentUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type RepairOrderUncheckedUpdateWithoutServiceAdvisorInput = {
@@ -144686,6 +152563,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUncheckedUpdateOneWithoutRepairOrderNestedInput
     commissions?: CommissionUncheckedUpdateManyWithoutRepairOrderNestedInput
     attachments?: RepairAttachmentUncheckedUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUncheckedUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUncheckedUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type RepairOrderUncheckedUpdateManyWithoutServiceAdvisorInput = {
@@ -144736,11 +152616,13 @@ export namespace Prisma {
     timerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     repairOrder?: RepairOrderUpdateOneRequiredWithoutLaborsNestedInput
+    servicePackage?: WorkshopServicePackageUpdateOneWithoutLaborsNestedInput
   }
 
   export type RepairLaborUncheckedUpdateWithoutTechnicianInput = {
     id?: StringFieldUpdateOperationsInput | string
     repairOrderId?: StringFieldUpdateOperationsInput | string
+    servicePackageId?: NullableStringFieldUpdateOperationsInput | string | null
     serviceName?: StringFieldUpdateOperationsInput | string
     hours?: FloatFieldUpdateOperationsInput | number
     rate?: FloatFieldUpdateOperationsInput | number
@@ -144757,6 +152639,7 @@ export namespace Prisma {
   export type RepairLaborUncheckedUpdateManyWithoutTechnicianInput = {
     id?: StringFieldUpdateOperationsInput | string
     repairOrderId?: StringFieldUpdateOperationsInput | string
+    servicePackageId?: NullableStringFieldUpdateOperationsInput | string | null
     serviceName?: StringFieldUpdateOperationsInput | string
     hours?: FloatFieldUpdateOperationsInput | number
     rate?: FloatFieldUpdateOperationsInput | number
@@ -144768,6 +152651,51 @@ export namespace Prisma {
     trackedMinutes?: IntFieldUpdateOperationsInput | number
     timerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RepairTaskUpdateWithoutTechnicianInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    stage?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    estimatedHours?: FloatFieldUpdateOperationsInput | number
+    actualHours?: FloatFieldUpdateOperationsInput | number
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    repairOrder?: RepairOrderUpdateOneRequiredWithoutTasksNestedInput
+  }
+
+  export type RepairTaskUncheckedUpdateWithoutTechnicianInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    repairOrderId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    stage?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    estimatedHours?: FloatFieldUpdateOperationsInput | number
+    actualHours?: FloatFieldUpdateOperationsInput | number
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RepairTaskUncheckedUpdateManyWithoutTechnicianInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    repairOrderId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    stage?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    estimatedHours?: FloatFieldUpdateOperationsInput | number
+    actualHours?: FloatFieldUpdateOperationsInput | number
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type PurchaseRequestCreateManySupplierInput = {
@@ -145286,6 +153214,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUpdateOneWithoutRepairOrderNestedInput
     commissions?: CommissionUpdateManyWithoutRepairOrderNestedInput
     attachments?: RepairAttachmentUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type RepairOrderUncheckedUpdateWithoutCustomerInput = {
@@ -145327,6 +153258,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUncheckedUpdateOneWithoutRepairOrderNestedInput
     commissions?: CommissionUncheckedUpdateManyWithoutRepairOrderNestedInput
     attachments?: RepairAttachmentUncheckedUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUncheckedUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUncheckedUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type RepairOrderUncheckedUpdateManyWithoutCustomerInput = {
@@ -145745,6 +153679,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUpdateOneWithoutRepairOrderNestedInput
     commissions?: CommissionUpdateManyWithoutRepairOrderNestedInput
     attachments?: RepairAttachmentUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type RepairOrderUncheckedUpdateWithoutVehicleInput = {
@@ -145786,6 +153723,9 @@ export namespace Prisma {
     salesInvoice?: SalesInvoiceUncheckedUpdateOneWithoutRepairOrderNestedInput
     commissions?: CommissionUncheckedUpdateManyWithoutRepairOrderNestedInput
     attachments?: RepairAttachmentUncheckedUpdateManyWithoutRepairOrderNestedInput
+    tasks?: RepairTaskUncheckedUpdateManyWithoutRepairOrderNestedInput
+    subletWorks?: RepairSubletUncheckedUpdateManyWithoutRepairOrderNestedInput
+    warrantyClaims?: RepairWarrantyClaimUncheckedUpdateManyWithoutRepairOrderNestedInput
   }
 
   export type RepairOrderUncheckedUpdateManyWithoutVehicleInput = {
@@ -147910,6 +155850,7 @@ export namespace Prisma {
 
   export type RepairLaborCreateManyRepairOrderInput = {
     id?: string
+    servicePackageId?: string | null
     serviceName: string
     technicianId?: string | null
     hours?: number
@@ -147943,6 +155884,47 @@ export namespace Prisma {
     mimeType: string
     byteSize: number
     createdAt?: Date | string
+  }
+
+  export type RepairTaskCreateManyRepairOrderInput = {
+    id?: string
+    title: string
+    description?: string | null
+    stage?: string
+    status?: string
+    technicianId?: string | null
+    estimatedHours?: number
+    actualHours?: number
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RepairSubletCreateManyRepairOrderInput = {
+    id?: string
+    supplierName: string
+    description: string
+    cost?: number
+    charge?: number
+    status?: string
+    expectedReturnAt?: Date | string | null
+    returnedAt?: Date | string | null
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RepairWarrantyClaimCreateManyRepairOrderInput = {
+    id?: string
+    claimNumber: string
+    issue: string
+    status?: string
+    resolution?: string | null
+    claimedAt?: Date | string
+    resolvedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type RepairInspectionUpdateWithoutRepairOrderInput = {
@@ -148128,11 +156110,13 @@ export namespace Prisma {
     trackedMinutes?: IntFieldUpdateOperationsInput | number
     timerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    servicePackage?: WorkshopServicePackageUpdateOneWithoutLaborsNestedInput
     technician?: EmployeeUpdateOneWithoutPerformedLaborNestedInput
   }
 
   export type RepairLaborUncheckedUpdateWithoutRepairOrderInput = {
     id?: StringFieldUpdateOperationsInput | string
+    servicePackageId?: NullableStringFieldUpdateOperationsInput | string | null
     serviceName?: StringFieldUpdateOperationsInput | string
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
     hours?: FloatFieldUpdateOperationsInput | number
@@ -148149,6 +156133,7 @@ export namespace Prisma {
 
   export type RepairLaborUncheckedUpdateManyWithoutRepairOrderInput = {
     id?: StringFieldUpdateOperationsInput | string
+    servicePackageId?: NullableStringFieldUpdateOperationsInput | string | null
     serviceName?: StringFieldUpdateOperationsInput | string
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
     hours?: FloatFieldUpdateOperationsInput | number
@@ -148226,6 +156211,129 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type RepairTaskUpdateWithoutRepairOrderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    stage?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    estimatedHours?: FloatFieldUpdateOperationsInput | number
+    actualHours?: FloatFieldUpdateOperationsInput | number
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    technician?: EmployeeUpdateOneWithoutAssignedRepairTasksNestedInput
+  }
+
+  export type RepairTaskUncheckedUpdateWithoutRepairOrderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    stage?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    estimatedHours?: FloatFieldUpdateOperationsInput | number
+    actualHours?: FloatFieldUpdateOperationsInput | number
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RepairTaskUncheckedUpdateManyWithoutRepairOrderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    stage?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    estimatedHours?: FloatFieldUpdateOperationsInput | number
+    actualHours?: FloatFieldUpdateOperationsInput | number
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RepairSubletUpdateWithoutRepairOrderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    supplierName?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    cost?: FloatFieldUpdateOperationsInput | number
+    charge?: FloatFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    expectedReturnAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    returnedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RepairSubletUncheckedUpdateWithoutRepairOrderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    supplierName?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    cost?: FloatFieldUpdateOperationsInput | number
+    charge?: FloatFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    expectedReturnAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    returnedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RepairSubletUncheckedUpdateManyWithoutRepairOrderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    supplierName?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    cost?: FloatFieldUpdateOperationsInput | number
+    charge?: FloatFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    expectedReturnAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    returnedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RepairWarrantyClaimUpdateWithoutRepairOrderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    claimNumber?: StringFieldUpdateOperationsInput | string
+    issue?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    resolution?: NullableStringFieldUpdateOperationsInput | string | null
+    claimedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RepairWarrantyClaimUncheckedUpdateWithoutRepairOrderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    claimNumber?: StringFieldUpdateOperationsInput | string
+    issue?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    resolution?: NullableStringFieldUpdateOperationsInput | string | null
+    claimedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RepairWarrantyClaimUncheckedUpdateManyWithoutRepairOrderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    claimNumber?: StringFieldUpdateOperationsInput | string
+    issue?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    resolution?: NullableStringFieldUpdateOperationsInput | string | null
+    claimedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type RepairEstimateItemCreateManyEstimateInput = {
     id?: string
     type?: string
@@ -148264,6 +156372,74 @@ export namespace Prisma {
     quantity?: IntFieldUpdateOperationsInput | number
     unitPrice?: FloatFieldUpdateOperationsInput | number
     total?: FloatFieldUpdateOperationsInput | number
+  }
+
+  export type RepairLaborCreateManyServicePackageInput = {
+    id?: string
+    repairOrderId: string
+    serviceName: string
+    technicianId?: string | null
+    hours?: number
+    rate?: number
+    total?: number
+    commissionRate?: number
+    commissionAmount?: number
+    status?: string
+    completedAt?: Date | string | null
+    trackedMinutes?: number
+    timerStartedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type RepairLaborUpdateWithoutServicePackageInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    serviceName?: StringFieldUpdateOperationsInput | string
+    hours?: FloatFieldUpdateOperationsInput | number
+    rate?: FloatFieldUpdateOperationsInput | number
+    total?: FloatFieldUpdateOperationsInput | number
+    commissionRate?: FloatFieldUpdateOperationsInput | number
+    commissionAmount?: FloatFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trackedMinutes?: IntFieldUpdateOperationsInput | number
+    timerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    repairOrder?: RepairOrderUpdateOneRequiredWithoutLaborsNestedInput
+    technician?: EmployeeUpdateOneWithoutPerformedLaborNestedInput
+  }
+
+  export type RepairLaborUncheckedUpdateWithoutServicePackageInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    repairOrderId?: StringFieldUpdateOperationsInput | string
+    serviceName?: StringFieldUpdateOperationsInput | string
+    technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    hours?: FloatFieldUpdateOperationsInput | number
+    rate?: FloatFieldUpdateOperationsInput | number
+    total?: FloatFieldUpdateOperationsInput | number
+    commissionRate?: FloatFieldUpdateOperationsInput | number
+    commissionAmount?: FloatFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trackedMinutes?: IntFieldUpdateOperationsInput | number
+    timerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RepairLaborUncheckedUpdateManyWithoutServicePackageInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    repairOrderId?: StringFieldUpdateOperationsInput | string
+    serviceName?: StringFieldUpdateOperationsInput | string
+    technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    hours?: FloatFieldUpdateOperationsInput | number
+    rate?: FloatFieldUpdateOperationsInput | number
+    total?: FloatFieldUpdateOperationsInput | number
+    commissionRate?: FloatFieldUpdateOperationsInput | number
+    commissionAmount?: FloatFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trackedMinutes?: IntFieldUpdateOperationsInput | number
+    timerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type WarehouseTransferItemCreateManyTransferInput = {

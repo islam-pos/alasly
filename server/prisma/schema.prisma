@@ -274,6 +274,7 @@ model Employee {
   assignedRepairs RepairOrder[] @relation("TechnicianRepairs")
   advisedRepairs  RepairOrder[] @relation("ServiceAdvisorRepairs")
   performedLabor  RepairLabor[]
+  assignedRepairTasks RepairTask[]
 }
 
 model HrSetting {
@@ -946,6 +947,9 @@ model RepairOrder {
   salesInvoice        SalesInvoice?
   commissions         Commission[]
   attachments         RepairAttachment[]
+  tasks               RepairTask[]
+  subletWorks         RepairSublet[]
+  warrantyClaims      RepairWarrantyClaim[]
 }
 
 model RepairAttachment {
@@ -1043,6 +1047,8 @@ model RepairLabor {
   id               String      @id @default(uuid())
   repairOrderId    String
   repairOrder      RepairOrder @relation(fields: [repairOrderId], references: [id], onDelete: Cascade)
+  servicePackageId String?
+  servicePackage   WorkshopServicePackage? @relation(fields: [servicePackageId], references: [id], onDelete: SetNull)
   serviceName      String
   technicianId     String?
   technician       Employee?   @relation(fields: [technicianId], references: [id])
@@ -1056,6 +1062,72 @@ model RepairLabor {
   trackedMinutes   Int         @default(0)
   timerStartedAt   DateTime?
   createdAt        DateTime    @default(now())
+}
+
+model WorkshopServicePackage {
+  id            String        @id @default(uuid())
+  name          String        @unique
+  description   String?
+  standardHours Float         @default(1)
+  rate          Float         @default(0)
+  active        Boolean       @default(true)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  labors        RepairLabor[]
+}
+
+model RepairTask {
+  id               String      @id @default(uuid())
+  repairOrderId    String
+  repairOrder      RepairOrder @relation(fields: [repairOrderId], references: [id], onDelete: Cascade)
+  title            String
+  description      String?
+  stage            String      @default("DIAGNOSIS")
+  status           String      @default("PENDING")
+  technicianId     String?
+  technician       Employee?   @relation(fields: [technicianId], references: [id], onDelete: SetNull)
+  estimatedHours   Float       @default(0)
+  actualHours      Float       @default(0)
+  startedAt        DateTime?
+  completedAt      DateTime?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  @@index([repairOrderId, stage, status])
+}
+
+model RepairSublet {
+  id               String      @id @default(uuid())
+  repairOrderId    String
+  repairOrder      RepairOrder @relation(fields: [repairOrderId], references: [id], onDelete: Cascade)
+  supplierName     String
+  description      String
+  cost             Float       @default(0)
+  charge           Float       @default(0)
+  status           String      @default("SENT")
+  expectedReturnAt DateTime?
+  returnedAt       DateTime?
+  notes            String?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  @@index([repairOrderId, status])
+}
+
+model RepairWarrantyClaim {
+  id            String      @id @default(uuid())
+  claimNumber   String      @unique
+  repairOrderId String
+  repairOrder   RepairOrder @relation(fields: [repairOrderId], references: [id], onDelete: Cascade)
+  issue         String
+  status        String      @default("OPEN")
+  resolution    String?
+  claimedAt     DateTime    @default(now())
+  resolvedAt    DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([repairOrderId, status])
 }
 
 model WarehouseTransfer {

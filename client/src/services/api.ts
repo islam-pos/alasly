@@ -535,6 +535,66 @@ const apiClient = {
     fetch(`${BASE_URL}/workshop/labor-services`, { headers: getHeaders() })
       .then((res) => handleResponse<{ services: { name: string; rate: number }[] }>(res)),
 
+  getWorkshopServicePackages: () =>
+    fetch(`${BASE_URL}/workshop/service-packages`, { headers: getHeaders() })
+      .then((res) => handleResponse<any>(res))
+      .then((res) => res.data ?? res),
+
+  createWorkshopServicePackage: (data: { name: string; description?: string; standardHours: number; rate: number }) =>
+    fetch(`${BASE_URL}/workshop/service-packages`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  applyWorkshopServicePackage: (jobCardId: string, packageId: string) =>
+    fetch(`${BASE_URL}/workshop/job-cards/${jobCardId}/service-packages/${packageId}/apply`, {
+      method: 'POST',
+      headers: getHeaders(),
+    }).then((res) => handleResponse<any>(res)),
+
+  createRepairTask: (jobCardId: string, data: any) =>
+    fetch(`${BASE_URL}/workshop/job-cards/${jobCardId}/tasks`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  updateRepairTask: (jobCardId: string, taskId: string, data: any) =>
+    fetch(`${BASE_URL}/workshop/job-cards/${jobCardId}/tasks/${taskId}`, {
+      method: 'PATCH',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  createRepairSublet: (jobCardId: string, data: any) =>
+    fetch(`${BASE_URL}/workshop/job-cards/${jobCardId}/sublets`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  updateRepairSublet: (jobCardId: string, subletId: string, data: any) =>
+    fetch(`${BASE_URL}/workshop/job-cards/${jobCardId}/sublets/${subletId}`, {
+      method: 'PATCH',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  createRepairWarrantyClaim: (jobCardId: string, issue: string) =>
+    fetch(`${BASE_URL}/workshop/job-cards/${jobCardId}/warranty-claims`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ issue }),
+    }).then((res) => handleResponse<any>(res)),
+
+  updateRepairWarrantyClaim: (jobCardId: string, claimId: string, data: any) =>
+    fetch(`${BASE_URL}/workshop/job-cards/${jobCardId}/warranty-claims/${claimId}`, {
+      method: 'PATCH',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
   getWorkshopPartRequests: () =>
     fetch(`${BASE_URL}/workshop/parts/requests`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
 

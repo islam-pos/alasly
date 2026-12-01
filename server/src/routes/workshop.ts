@@ -42,6 +42,70 @@ router.get('/labor-services', async (req: AuthenticatedRequest, res) => {
   }
 });
 
+router.get('/service-packages', async (_req, res) => {
+  try {
+    const packages = await prisma.workshopServicePackage.findMany({
+      where: { active: true },
+      orderBy: { name: 'asc' },
+    });
+    res.json(packages);
+  } catch (error) {
+    console.error('Workshop service packages load failed:', error);
+    res.status(500).json({ error: 'تعذر تحميل باقات الخدمات' });
+  }
+});
+
+router.post('/service-packages', async (req, res) => {
+  const { name, description, standardHours, rate } = req.body || {};
+  const hours = Number(standardHours);
+  const price = Number(rate);
+  if (typeof name !== 'string' || !name.trim() || name.trim().length > 120
+    || !Number.isFinite(hours) || hours <= 0 || hours > 1000
+    || !Number.isFinite(price) || price < 0) {
+    return res.status(400).json({ error: 'اسم الباقة والساعات القياسية والسعر بيانات مطلوبة وصحيحة' });
+  }
+  try {
+    const servicePackage = await prisma.workshopServicePackage.create({
+      data: {
+        name: name.trim(),
+        description: typeof description === 'string' ? description.trim().slice(0, 1000) || null : null,
+        standardHours: hours,
+        rate: price,
+      },
+    });
+    res.status(201).json(servicePackage);
+  } catch (error: any) {
+    res.status(400).json({ error: error.code === 'P2002' ? 'اسم الباقة مستخدم بالفعل' : 'تعذر حفظ باقة الخدمة' });
+  }
+});
+
+router.patch('/service-packages/:id', async (req, res) => {
+  const { name, description, standardHours, rate, active } = req.body || {};
+  const hours = standardHours === undefined ? undefined : Number(standardHours);
+  const price = rate === undefined ? undefined : Number(rate);
+  if ((name !== undefined && (typeof name !== 'string' || !name.trim() || name.trim().length > 120))
+    || (hours !== undefined && (!Number.isFinite(hours) || hours <= 0 || hours > 1000))
+    || (price !== undefined && (!Number.isFinite(price) || price < 0))
+    || (active !== undefined && typeof active !== 'boolean')) {
+    return res.status(400).json({ error: 'بيانات الباقة غير صحيحة' });
+  }
+  try {
+    const servicePackage = await prisma.workshopServicePackage.update({
+      where: { id: req.params.id },
+      data: {
+        ...(name !== undefined ? { name: name.trim() } : {}),
+        ...(description !== undefined ? { description: typeof description === 'string' ? description.trim().slice(0, 1000) || null : null } : {}),
+        ...(hours !== undefined ? { standardHours: hours } : {}),
+        ...(price !== undefined ? { rate: price } : {}),
+        ...(active !== undefined ? { active } : {}),
+      },
+    });
+    res.json(servicePackage);
+  } catch (error: any) {
+    res.status(error.code === 'P2025' ? 404 : 400).json({ error: error.code === 'P2025' ? 'الباقة غير موجودة' : 'تعذر تحديث باقة الخدمة' });
+  }
+});
+
 router.get('/parts/requests', async (req: AuthenticatedRequest, res) => {
   try {
     const parts = await prisma.repairPart.findMany({
@@ -249,6 +313,9 @@ router.get('/job-cards/:id', async (req, res) => {
         commissions: {
           include: { employee: true },
         },
+        tasks: { include: { technician: true }, orderBy: { createdAt: 'asc' } },
+        subletWorks: { orderBy: { createdAt: 'desc' } },
+        warrantyClaims: { orderBy: { claimedAt: 'desc' } },
         salesInvoice: {
           include: {
             items: true,
@@ -466,6 +533,212 @@ router.post('/job-cards', async (req, res) => {
     res.status(400).json({ error: err.message });
   }
 });
+
+    router.post('/job-cards/:id/service-packages/:packageId/apply', async (req, res) => {
+      try {
+        const [jobCard, servicePackage] = await Promise.all([
+          prisma.repairOrder.findUnique({ where: { id: req.params.id }, select: { id: true, technicianId: true, status: true } }),
+          prisma.workshopServicePackage.findUnique({ where: { id: req.params.packageId } }),
+        ]);
+        if (!jobCard) return res.status(404).json({ error: 'أمر الإصلاح غير موجود' });
+        if (jobCard.status === 'CLOSED' || jobCard.status === 'CANCELLED') return res.status(409).json({ error: 'لا يمكن إضافة خدمات إلى أمر مغلق' });
+        if (!servicePackage || !servicePackage.active) return res.status(404).json({ error: 'باقة الخدمة غير موجودة أو غير نشطة' });
+        const labor = await prisma.repairLabor.create({
+          data: {
+            repairOrderId: jobCard.id,
+            servicePackageId: servicePackage.id,
+            serviceName: servicePackage.name,
+            technicianId: jobCard.technicianId,
+            hours: servicePackage.standardHours,
+            rate: servicePackage.rate,
+            total: servicePackage.rate,
+          },
+          include: { technician: true },
+        });
+        res.status(201).json(labor);
+      } catch (error) {
+        console.error('Applying workshop service package failed:', error);
+        res.status(400).json({ error: 'تعذر إضافة باقة الخدمة إلى أمر الإصلاح' });
+      }
+    });
+
+    router.post('/job-cards/:id/tasks', async (req, res) => {
+      const { title, description, stage = 'DIAGNOSIS', technicianId, estimatedHours = 0 } = req.body || {};
+      const hours = Number(estimatedHours);
+      const allowedStages = ['INSPECTION', 'DIAGNOSIS', 'APPROVAL', 'REPAIR', 'QUALITY_CHECK', 'DELIVERY'];
+      if (typeof title !== 'string' || !title.trim() || title.trim().length > 160
+        || !allowedStages.includes(stage) || !Number.isFinite(hours) || hours < 0 || hours > 1000) {
+        return res.status(400).json({ error: 'بيانات مهمة العمل أو المرحلة غير صحيحة' });
+      }
+      try {
+        const order = await prisma.repairOrder.findUnique({ where: { id: req.params.id }, select: { id: true, status: true, technicianId: true } });
+        if (!order) return res.status(404).json({ error: 'أمر الإصلاح غير موجود' });
+        if (order.status === 'CLOSED' || order.status === 'CANCELLED') return res.status(409).json({ error: 'لا يمكن إضافة مهام إلى أمر مغلق' });
+        const assignedTechnician = technicianId || order.technicianId;
+        if (assignedTechnician) {
+          const employee = await prisma.employee.findUnique({ where: { id: assignedTechnician }, select: { id: true, active: true } });
+          if (!employee?.active) return res.status(400).json({ error: 'الفني غير موجود أو غير نشط' });
+        }
+        const task = await prisma.repairTask.create({
+          data: {
+            repairOrderId: order.id,
+            title: title.trim(),
+            description: typeof description === 'string' ? description.trim().slice(0, 1000) || null : null,
+            stage,
+            technicianId: assignedTechnician || null,
+            estimatedHours: hours,
+          },
+          include: { technician: true },
+        });
+        res.status(201).json(task);
+      } catch (error) {
+        console.error('Creating repair task failed:', error);
+        res.status(400).json({ error: 'تعذر إضافة مهمة العمل' });
+      }
+    });
+
+    router.patch('/job-cards/:id/tasks/:taskId', async (req, res) => {
+      const { stage, status, technicianId, actualHours } = req.body || {};
+      const allowedStages = ['INSPECTION', 'DIAGNOSIS', 'APPROVAL', 'REPAIR', 'QUALITY_CHECK', 'DELIVERY'];
+      const allowedStatuses = ['PENDING', 'IN_PROGRESS', 'BLOCKED', 'COMPLETED'];
+      const hours = actualHours === undefined ? undefined : Number(actualHours);
+      if ((stage !== undefined && !allowedStages.includes(stage))
+        || (status !== undefined && !allowedStatuses.includes(status))
+        || (technicianId !== undefined && technicianId !== null && typeof technicianId !== 'string')
+        || (hours !== undefined && (!Number.isFinite(hours) || hours < 0 || hours > 1000))) {
+        return res.status(400).json({ error: 'تحديث المهمة غير صحيح' });
+      }
+      try {
+        const task = await prisma.repairTask.findFirst({ where: { id: req.params.taskId, repairOrderId: req.params.id } });
+        if (!task) return res.status(404).json({ error: 'مهمة العمل غير موجودة' });
+        if (technicianId) {
+          const employee = await prisma.employee.findUnique({ where: { id: technicianId }, select: { id: true, active: true } });
+          if (!employee?.active) return res.status(400).json({ error: 'الفني غير موجود أو غير نشط' });
+        }
+        const updatedTask = await prisma.repairTask.update({
+          where: { id: task.id },
+          data: {
+            ...(stage !== undefined ? { stage } : {}),
+            ...(status !== undefined ? {
+              status,
+              ...(status === 'IN_PROGRESS' && !task.startedAt ? { startedAt: new Date() } : {}),
+              ...(status === 'COMPLETED' ? { completedAt: new Date() } : {}),
+              ...(status !== 'COMPLETED' ? { completedAt: null } : {}),
+            } : {}),
+            ...(technicianId !== undefined ? { technicianId: technicianId || null } : {}),
+            ...(hours !== undefined ? { actualHours: hours } : {}),
+          },
+          include: { technician: true },
+        });
+        res.json(updatedTask);
+      } catch (error) {
+        console.error('Updating repair task failed:', error);
+        res.status(400).json({ error: 'تعذر تحديث مهمة العمل' });
+      }
+    });
+
+    router.post('/job-cards/:id/sublets', async (req, res) => {
+      const { supplierName, description, cost = 0, charge = 0, expectedReturnAt, notes } = req.body || {};
+      const subletCost = Number(cost);
+      const customerCharge = Number(charge);
+      if (typeof supplierName !== 'string' || !supplierName.trim() || supplierName.trim().length > 160
+        || typeof description !== 'string' || !description.trim() || description.trim().length > 500
+        || !Number.isFinite(subletCost) || subletCost < 0 || !Number.isFinite(customerCharge) || customerCharge < 0
+        || (expectedReturnAt && !Number.isFinite(new Date(expectedReturnAt).getTime()))) {
+        return res.status(400).json({ error: 'بيانات العمل الخارجي غير صحيحة' });
+      }
+      try {
+        const order = await prisma.repairOrder.findUnique({ where: { id: req.params.id }, select: { id: true, status: true } });
+        if (!order) return res.status(404).json({ error: 'أمر الإصلاح غير موجود' });
+        if (order.status === 'CLOSED' || order.status === 'CANCELLED') return res.status(409).json({ error: 'لا يمكن إضافة عمل خارجي إلى أمر مغلق' });
+        const sublet = await prisma.repairSublet.create({
+          data: {
+            repairOrderId: order.id,
+            supplierName: supplierName.trim(),
+            description: description.trim(),
+            cost: subletCost,
+            charge: customerCharge,
+            expectedReturnAt: expectedReturnAt ? new Date(expectedReturnAt) : null,
+            notes: typeof notes === 'string' ? notes.trim().slice(0, 1000) || null : null,
+          },
+        });
+        res.status(201).json(sublet);
+      } catch (error) {
+        console.error('Creating sublet work failed:', error);
+        res.status(400).json({ error: 'تعذر تسجيل العمل الخارجي' });
+      }
+    });
+
+    router.patch('/job-cards/:id/sublets/:subletId', async (req, res) => {
+      const { status, notes } = req.body || {};
+      const allowedStatuses = ['SENT', 'IN_PROGRESS', 'RETURNED', 'CANCELLED'];
+      if ((status !== undefined && !allowedStatuses.includes(status))
+        || (notes !== undefined && typeof notes !== 'string')) {
+        return res.status(400).json({ error: 'تحديث العمل الخارجي غير صحيح' });
+      }
+      try {
+        const sublet = await prisma.repairSublet.findFirst({ where: { id: req.params.subletId, repairOrderId: req.params.id } });
+        if (!sublet) return res.status(404).json({ error: 'العمل الخارجي غير موجود' });
+        const updated = await prisma.repairSublet.update({
+          where: { id: sublet.id },
+          data: {
+            ...(status !== undefined ? { status, ...(status === 'RETURNED' ? { returnedAt: new Date() } : {}) } : {}),
+            ...(notes !== undefined ? { notes: notes.trim().slice(0, 1000) || null } : {}),
+          },
+        });
+        res.json(updated);
+      } catch (error) {
+        console.error('Updating sublet work failed:', error);
+        res.status(400).json({ error: 'تعذر تحديث العمل الخارجي' });
+      }
+    });
+
+    router.post('/job-cards/:id/warranty-claims', async (req, res) => {
+      const { issue } = req.body || {};
+      if (typeof issue !== 'string' || !issue.trim() || issue.trim().length > 1500) {
+        return res.status(400).json({ error: 'وصف مطالبة الضمان مطلوب' });
+      }
+      try {
+        const order = await prisma.repairOrder.findUnique({ where: { id: req.params.id }, select: { id: true, orderNumber: true, deliveredAt: true } });
+        if (!order) return res.status(404).json({ error: 'أمر الإصلاح غير موجود' });
+        const count = await prisma.repairWarrantyClaim.count();
+        const claim = await prisma.repairWarrantyClaim.create({
+          data: {
+            repairOrderId: order.id,
+            claimNumber: `WC-${new Date().getFullYear()}-${String(count + 1).padStart(4, '0')}`,
+            issue: issue.trim(),
+          },
+        });
+        res.status(201).json(claim);
+      } catch (error) {
+        console.error('Creating warranty claim failed:', error);
+        res.status(400).json({ error: 'تعذر تسجيل مطالبة الضمان' });
+      }
+    });
+
+    router.patch('/job-cards/:id/warranty-claims/:claimId', async (req, res) => {
+      const { status, resolution } = req.body || {};
+      const allowedStatuses = ['OPEN', 'UNDER_REVIEW', 'APPROVED', 'REJECTED', 'COMPLETED'];
+      if ((status !== undefined && !allowedStatuses.includes(status))
+        || (resolution !== undefined && typeof resolution !== 'string')) {
+        return res.status(400).json({ error: 'تحديث مطالبة الضمان غير صحيح' });
+      }
+      try {
+        const claim = await prisma.repairWarrantyClaim.findFirst({ where: { id: req.params.claimId, repairOrderId: req.params.id } });
+        if (!claim) return res.status(404).json({ error: 'مطالبة الضمان غير موجودة' });
+        const updated = await prisma.repairWarrantyClaim.update({
+          where: { id: claim.id },
+          data: {
+            ...(status !== undefined ? { status, ...(['COMPLETED', 'REJECTED'].includes(status) ? { resolvedAt: new Date() } : { resolvedAt: null }) } : {}),
+            ...(resolution !== undefined ? { resolution: resolution.trim().slice(0, 1500) || null } : {}),
+          },
+        });
+        res.json(updated);
+      } catch (error) {
+        console.error('Updating warranty claim failed:', error);
+        res.status(400).json({ error: 'تعذر تحديث مطالبة الضمان' });
+      }
+    });
 
 // --- Update Job Card Status ---
 router.patch('/job-cards/:id/status', async (req, res) => {
