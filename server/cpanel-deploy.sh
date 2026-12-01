@@ -5,6 +5,7 @@ repository_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 home_directory="${HOME:?cPanel HOME is not set}"
 application_root="$home_directory/autocare-erp"
 node_environment="$home_directory/nodevenv/autocare-erp/server/22/bin/activate"
+client_dist="${CLIENT_DIST_DIR:-$repository_root/client/dist}"
 
 if [[ ! -f "$node_environment" ]]; then
   echo "The cPanel Node.js 22 environment could not be found: $node_environment" >&2
@@ -64,11 +65,11 @@ unset seed_admin_password
 
 echo "Building server with the committed Prisma client"
 npm --prefix "$repository_root/server" run build
-if [[ ! -f "$repository_root/client/dist/index.html" ]]; then
-  echo "The prebuilt client is missing; build it locally and commit client/dist before deploying." >&2
+if [[ ! -f "$client_dist/index.html" ]]; then
+  echo "The prebuilt client is missing or invalid: $client_dist/index.html" >&2
   exit 1
 fi
-echo "Using the prebuilt client from $repository_root/client/dist"
+echo "Using the prebuilt client from $client_dist"
 
 mkdir -p \
   "$application_root/server/src" \
@@ -80,17 +81,20 @@ mkdir -p \
 cp -a "$repository_root/server/src/." "$application_root/server/src/"
 cp -a "$repository_root/server/dist/." "$application_root/server/dist/"
 cp -a "$repository_root/server/generated/prisma/." "$application_root/server/generated/prisma/"
-cp -a "$repository_root/client/dist/." "$application_root/client/dist/"
+cp -a "$client_dist/." "$application_root/client/dist/"
 cp -f "$repository_root/server/cpanel-start.cjs" "$application_root/server/cpanel-start.cjs"
 cp -f "$repository_root/server/cpanel-start.mjs" "$application_root/server/cpanel-start.mjs"
 cp -f "$repository_root/server/package.json" "$application_root/server/package.json"
 cp -f "$repository_root/server/package-lock.json" "$application_root/server/package-lock.json"
 cp -f "$repository_root/server/tsconfig.json" "$application_root/server/tsconfig.json"
 cp -f "$repository_root/server/prisma/schema.prisma" "$application_root/server/prisma/schema.prisma"
+npm install --omit=dev --prefix "$application_root/server"
 seed_destination_tmp="$application_root/server/prisma/autocare.db.tmp.$$"
 cp "$seed_database" "$seed_destination_tmp"
 chmod 600 "$seed_destination_tmp"
 mv -f "$seed_destination_tmp" "$application_root/server/prisma/autocare.db"
 seed_destination_tmp=""
 
+mkdir -p "$application_root/server/tmp"
+touch "$application_root/server/tmp/restart.txt"
 echo "Built application files deployed from $repository_root to $application_root"
