@@ -92,7 +92,7 @@ export const WorkshopWaitingRoom: React.FC = () => {
               <p className="mt-3 line-clamp-2 text-sm text-slate-600">{job.customerComplaint}</p>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
                 <span className="flex items-center gap-1"><Clock className="h-4 w-4" />وقت الانتظار: {elapsedTime(job.createdAt, now)}</span>
-                <span>الفني: {job.technician?.name || 'غير محدد'}</span>
+                <span>الفني: {job.technician?.name || job.technicianName || 'غير محدد'}</span>
               </div>
             </Link>
           ))}

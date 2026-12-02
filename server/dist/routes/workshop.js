@@ -444,9 +444,20 @@ router.post('/job-cards/:id/estimate/:estimateId/approval-link', async (req, res
 // --- Open New Job Card ---
 router.post('/job-cards', async (req, res) => {
     try {
-        const { customerId, vehicleId, currentOdometer, fuelLevel = '50%', technicianId, serviceAdvisorId, branchId, customerComplaint, intakeNotes, estimatedCompletion, } = req.body;
+        const { customerId, vehicleId, currentOdometer, fuelLevel = '50%', technicianId, technicianName, serviceAdvisorId, serviceAdvisorName, branchId, customerComplaint, intakeNotes, estimatedCompletion, } = req.body;
         if (!customerId || !vehicleId || !customerComplaint) {
             return res.status(400).json({ error: 'العميل والسيارة وشكوى العميل حقول إلزامية' });
+        }
+        if ((technicianName !== undefined && technicianName !== null && typeof technicianName !== 'string')
+            || (serviceAdvisorName !== undefined && serviceAdvisorName !== null && typeof serviceAdvisorName !== 'string')) {
+            return res.status(400).json({ error: 'اسم الفني أو مهندس الاستقبال غير صحيح' });
+        }
+        const normalizedTechnicianName = typeof technicianName === 'string' ? technicianName.trim() : '';
+        const normalizedAdvisorName = typeof serviceAdvisorName === 'string' ? serviceAdvisorName.trim() : '';
+        if (normalizedTechnicianName.length > 120 || normalizedAdvisorName.length > 120
+            || (technicianId && normalizedTechnicianName)
+            || (serviceAdvisorId && normalizedAdvisorName)) {
+            return res.status(400).json({ error: 'اختر موظفًا من القائمة أو اكتب اسمًا مخصصًا بطول لا يتجاوز 120 حرفًا' });
         }
         const vehicle = await prisma_1.prisma.vehicle.findUnique({
             where: { id: vehicleId },
@@ -485,7 +496,9 @@ router.post('/job-cards', async (req, res) => {
                 currentOdometer: odometer,
                 fuelLevel,
                 technicianId: technicianId || null,
+                technicianName: normalizedTechnicianName || null,
                 serviceAdvisorId: serviceAdvisorId || null,
+                serviceAdvisorName: normalizedAdvisorName || null,
                 branchId: branchId || null,
                 customerComplaint,
                 intakeNotes: intakeNotes || null,
@@ -752,7 +765,7 @@ router.patch('/job-cards/:id/status', async (req, res) => {
         });
         if (!currentOrder)
             return res.status(404).json({ error: 'أمر الإصلاح غير موجود' });
-        if (status === 'IN_PROGRESS' && !currentOrder.technicianId) {
+        if (status === 'IN_PROGRESS' && !currentOrder.technicianId && !currentOrder.technicianName) {
             return res.status(400).json({ error: 'يجب تعيين فني قبل بدء الإصلاح' });
         }
         // Business Rule Section 19: Cannot approve job card without customer approval on estimate!

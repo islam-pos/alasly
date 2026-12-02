@@ -18,10 +18,11 @@ const assistant_1 = require("./assistant");
     strict_1.default.equal((0, assistant_1.parseAssistantMessages)([{ role: 'user', content: 'x'.repeat(2_001) }]), null);
     strict_1.default.equal((0, assistant_1.parseAssistantMessages)(Array.from({ length: 13 }, () => ({ role: 'user', content: 'سؤال' }))), null);
 });
-(0, node_test_1.default)('local help gives workflow guidance without needing an external provider', () => {
+(0, node_test_1.default)('local help gives workflow and navigation guidance without needing an external provider', () => {
     strict_1.default.match((0, assistant_1.answerLocalHelp)('كيف أسجل بيع POS؟'), /شاشة POS/);
     strict_1.default.match((0, assistant_1.answerLocalHelp)('كيف أعلق فاتورة لخدمة عميل آخر؟'), /الفاتورة الحالية مؤقتًا/);
     strict_1.default.match((0, assistant_1.answerLocalHelp)('كيف أضيف بند حر؟'), /الرصيد الافتتاحي الفعلي/);
+    strict_1.default.match((0, assistant_1.answerLocalHelp)('فين أجد شاشة المشتريات؟'), /\/purchases/);
     strict_1.default.match((0, assistant_1.answerLocalHelp)('عايز أفتح أمر إصلاح'), /أوامر الإصلاح/);
     strict_1.default.match((0, assistant_1.answerLocalHelp)('كيف أضيف صيانة دورية للسيارة؟'), /أمر إصلاح/);
     strict_1.default.match((0, assistant_1.answerLocalHelp)('ازاي اعمل نسخة احتياطية'), /النسخ الاحتياطي/);

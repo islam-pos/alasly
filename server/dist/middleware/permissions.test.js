@@ -10,8 +10,11 @@ const permissions_1 = require("./permissions");
     strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/master/workshop-employees', 'GET'), ['manage_workshop']);
     strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/master/employees', 'GET'), ['manage_employees']);
 });
-(0, node_test_1.default)('assistant has no business-data permission requirement beyond global authentication', () => {
+(0, node_test_1.default)('assistant chat needs no data permission while inventory search requires inventory access', () => {
     strict_1.default.equal((0, permissions_1.getRequiredPermissions)('/assistant/chat', 'POST'), null);
+    strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/assistant/inventory-search', 'POST'), ['manage_inventory']);
+    strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/assistant/repair-customers', 'GET'), ['manage_workshop']);
+    strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/assistant/repair-vehicles', 'GET'), ['manage_workshop']);
 });
 (0, node_test_1.default)('mechanic trial issues are limited to point-of-sale access', () => {
     strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/sales/pos/trial-issues', 'POST'), ['pos_access', 'manage_sales']);

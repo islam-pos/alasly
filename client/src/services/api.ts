@@ -12,6 +12,32 @@ import { queueOfflineMutation } from './offlineSync';
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
 
+export type AssistantInventorySearchResponse = {
+  query: string;
+  items: {
+    sku: string;
+    nameAr: string;
+    nameEn: string | null;
+    partNumber: string | null;
+    defaultLocation: string | null;
+    unit: { name: string; symbol: string | null };
+    totalQuantity: number;
+    availableQuantity: number;
+    warehouses: { name: string; quantity: number; availableQuantity: number }[];
+  }[];
+};
+
+export type AssistantRepairCustomer = { id: string; name: string; phone: string; mobile: string | null };
+export type AssistantRepairVehicle = {
+  id: string;
+  customerId: string;
+  plateNumber: string;
+  make: string;
+  model: string;
+  year: number;
+  currentOdometer: number;
+};
+
 class ApiError extends Error {
   response: { data: { error: string } };
   offline: boolean;
@@ -732,6 +758,28 @@ const apiClient = {
       body: JSON.stringify({ messages }),
       cache: 'no-store',
     }).then((res) => handleResponse<any>(res)),
+
+  assistantInventorySearch: (query: string) =>
+    globalThis.fetch(`${BASE_URL}/assistant/inventory-search`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ query }),
+      cache: 'no-store',
+    }).then((res) => handleResponse<AssistantInventorySearchResponse>(res)),
+
+  assistantSearchRepairCustomers: (query: string) =>
+    globalThis.fetch(`${BASE_URL}/assistant/repair-customers?q=${encodeURIComponent(query)}`, {
+      headers: getHeaders(),
+      cache: 'no-store',
+    }).then((res) => handleResponse<{ customers: AssistantRepairCustomer[] }>(res)),
+
+  assistantSearchRepairVehicles: (customerId: string, query: string) => {
+    const params = new URLSearchParams({ customerId, q: query });
+    return globalThis.fetch(`${BASE_URL}/assistant/repair-vehicles?${params}`, {
+      headers: getHeaders(),
+      cache: 'no-store',
+    }).then((res) => handleResponse<{ vehicles: AssistantRepairVehicle[] }>(res));
+  },
 
   updateJobCardStatus: (id: string, status: string, notes?: string) =>
     fetch(`${BASE_URL}/workshop/job-cards/${id}/status`, {

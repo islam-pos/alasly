@@ -81,6 +81,10 @@ const getRequiredPermissions = (path, method) => {
         return ['view_audit_logs'];
     if (path.startsWith('/settings'))
         return ['manage_settings'];
+    if (path.startsWith('/assistant/inventory-search'))
+        return ['manage_inventory'];
+    if (path.startsWith('/assistant/repair-customers') || path.startsWith('/assistant/repair-vehicles'))
+        return ['manage_workshop'];
     return null;
 };
 exports.getRequiredPermissions = getRequiredPermissions;

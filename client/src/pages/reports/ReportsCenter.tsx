@@ -107,7 +107,7 @@ export const ReportsCenter: React.FC = () => {
     return {
       title: 'تقرير أداء الورشة وأوامر الإصلاح',
       headers: ['رقم الأمر', 'التاريخ', 'العميل', 'السيارة', 'اللوحة', 'الفني', 'قطع الغيار', 'أجور اليد', 'الإجمالي', 'الحالة'],
-      rows: workshopReport.jobCards.map((j: any) => [j.orderNumber, formatExportDate(j.createdAt), j.customer?.name, `${j.vehicle?.make || ''} ${j.vehicle?.model || ''}`, j.vehicle?.plateNumber, j.technician?.name || '-', j.totalParts, j.totalLabor, j.grandTotal, j.status]),
+      rows: workshopReport.jobCards.map((j: any) => [j.orderNumber, formatExportDate(j.createdAt), j.customer?.name, `${j.vehicle?.make || ''} ${j.vehicle?.model || ''}`, j.vehicle?.plateNumber, j.technician?.name || j.technicianName || '-', j.totalParts, j.totalLabor, j.grandTotal, j.status]),
     };
   };
 
@@ -414,7 +414,7 @@ export const ReportsCenter: React.FC = () => {
                       <div className="font-bold text-slate-800">{j.vehicle?.make} {j.vehicle?.model} ({j.vehicle?.plateNumber})</div>
                       <div className="text-slate-400">{j.customer?.name}</div>
                     </td>
-                    <td className="py-3 px-4 text-xs font-semibold text-slate-700">{j.technician?.name || '-'}</td>
+                    <td className="py-3 px-4 text-xs font-semibold text-slate-700">{j.technician?.name || j.technicianName || '-'}</td>
                     <td className="py-3 px-4 text-left font-mono">{j.totalParts?.toLocaleString()} ج.م</td>
                     <td className="py-3 px-4 text-left font-mono text-emerald-700 font-semibold">{j.totalLabor?.toLocaleString()} ج.م</td>
                     <td className="py-3 px-4 text-left font-mono font-black text-slate-900">{j.grandTotal?.toLocaleString()} ج.م</td>

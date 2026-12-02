@@ -16,6 +16,7 @@ describe('SearchableSelect', () => {
         value=""
         onChange={onChange}
         placeholder="ابحث عن الفني"
+        allowCustom
       />,
     );
 

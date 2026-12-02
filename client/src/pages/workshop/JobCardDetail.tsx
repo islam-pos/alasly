@@ -774,14 +774,14 @@ export const JobCardDetail: React.FC = () => {
           <div>
             <span className="text-slate-400 block font-medium">الفني المسؤول:</span>
             <span className="font-bold text-slate-900 text-sm">
-              {jobCard.technician?.name || 'غير محدد'}
+              {jobCard.technician?.name || jobCard.technicianName || 'غير محدد'}
             </span>
           </div>
 
           <div>
             <span className="text-slate-400 block font-medium">مهندس الاستقبال:</span>
             <span className="font-bold text-slate-900 text-sm">
-              {jobCard.serviceAdvisor?.name || 'غير محدد'}
+              {jobCard.serviceAdvisor?.name || jobCard.serviceAdvisorName || 'غير محدد'}
             </span>
           </div>
         </div>

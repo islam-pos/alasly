@@ -756,6 +756,13 @@ const migrations = [
             await ensureColumn('Attendance', 'checkOutDevice', 'TEXT');
         },
     },
+    {
+        id: '0018-repair-order-assignee-names',
+        apply: async () => {
+            await ensureColumn('RepairOrder', 'technicianName', 'TEXT');
+            await ensureColumn('RepairOrder', 'serviceAdvisorName', 'TEXT');
+        },
+    },
 ];
 const runMigrations = async () => {
     await prisma_1.prisma.$executeRaw `

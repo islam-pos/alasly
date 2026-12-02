@@ -40,8 +40,8 @@ export const JobCardsList: React.FC = () => {
   const [manualVehicle, setManualVehicle] = useState({ plateNumber: '', make: '', model: '', year: String(new Date().getFullYear()), vin: '', currentOdometer: '0', color: '' });
   const [odometer, setOdometer] = useState<number>(0);
   const [fuelLevel, setFuelLevel] = useState('50%');
-  const [technicianId, setTechnicianId] = useState('');
-  const [serviceAdvisorId, setServiceAdvisorId] = useState('');
+  const [technicianAssignment, setTechnicianAssignment] = useState('');
+  const [serviceAdvisorAssignment, setServiceAdvisorAssignment] = useState('');
   const [complaint, setComplaint] = useState('');
   const [intakeNotes, setIntakeNotes] = useState('');
   const [intakePhotos, setIntakePhotos] = useState<File[]>([]);
@@ -186,13 +186,17 @@ export const JobCardsList: React.FC = () => {
 
     setSubmitting(true);
     try {
+      const selectedTechnician = employees.find((employee) => employee.id === technicianAssignment);
+      const selectedAdvisor = employees.find((employee) => employee.id === serviceAdvisorAssignment);
       const payload = {
         customerId: selectedCustomerId,
         vehicleId: selectedVehicleId,
         currentOdometer: odometer,
         fuelLevel,
-        technicianId: technicianId || null,
-        serviceAdvisorId: serviceAdvisorId || null,
+        technicianId: selectedTechnician?.id || null,
+        technicianName: selectedTechnician ? null : technicianAssignment.trim() || null,
+        serviceAdvisorId: selectedAdvisor?.id || null,
+        serviceAdvisorName: selectedAdvisor ? null : serviceAdvisorAssignment.trim() || null,
         customerComplaint: complaint,
         intakeNotes,
       };
@@ -230,6 +234,8 @@ export const JobCardsList: React.FC = () => {
       setComplaint('');
       setIntakeNotes('');
       setIntakePhotos([]);
+      setTechnicianAssignment('');
+      setServiceAdvisorAssignment('');
       loadJobCards();
     } catch (err: any) {
       error(err.message || 'فشل فتح أمر الإصلاح');
@@ -269,8 +275,8 @@ export const JobCardsList: React.FC = () => {
       jc.customer?.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       jc.vehicle?.plateNumber.includes(searchQuery) ||
       jc.vehicle?.vin?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      jc.technician?.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      jc.serviceAdvisor?.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (jc.technician?.name || jc.technicianName || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (jc.serviceAdvisor?.name || jc.serviceAdvisorName || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
       `${jc.vehicle?.make || ''} ${jc.vehicle?.model || ''}`.toLowerCase().includes(searchQuery.toLowerCase()) ||
       jc.customerComplaint.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesStatus && matchesQuery;
@@ -418,7 +424,7 @@ export const JobCardsList: React.FC = () => {
                       <div className="truncate text-slate-600">{jc.customerComplaint}</div>
                     </td>
                     <td className="p-3.5 text-slate-600">
-                      {jc.technician ? jc.technician.name : <span className="text-slate-400">غير محدد</span>}
+                      {jc.technician?.name || jc.technicianName || <span className="text-slate-400">غير محدد</span>}
                     </td>
                     <td className="p-3.5">{statusBadge(jc.status)}</td>
                     <td className="p-3.5 font-bold text-slate-900">
@@ -558,10 +564,11 @@ export const JobCardsList: React.FC = () => {
                   <label className="block font-bold text-slate-700 mb-1">الفني المكلف بالعمل</label>
                   <SearchableSelect
                     options={technicianOptions}
-                    value={technicianId}
-                    onChange={setTechnicianId}
-                    placeholder={technicianOptions.length ? 'ابحث واختر الفني أو عيّنه لاحقاً' : 'لا يوجد موظفون نشطون للاختيار'}
+                    value={technicianAssignment}
+                    onChange={setTechnicianAssignment}
+                    placeholder={technicianOptions.length ? 'ابحث واختر الفني أو اكتب اسمًا' : 'اكتب اسم الفني'}
                     allowClear
+                    allowCustom
                   />
                   {technicianRoster.usedFallback && <p className="mt-1 text-[10px] leading-4 text-amber-700">لم يُعثر على مسمى فني واضح؛ تظهر كل الأسماء النشطة كحل بديل. يُفضّل تحديث المسمى أو القسم في ملف الموظف.</p>}
                 </div>
@@ -571,16 +578,17 @@ export const JobCardsList: React.FC = () => {
                   <label className="block font-bold text-slate-700 mb-1">مهندس الاستقبال</label>
                   <SearchableSelect
                     options={advisorOptions}
-                    value={serviceAdvisorId}
-                    onChange={setServiceAdvisorId}
-                    placeholder={advisorOptions.length ? 'ابحث واختر مهندس الاستقبال' : 'لا يوجد موظفون نشطون للاختيار'}
+                    value={serviceAdvisorAssignment}
+                    onChange={setServiceAdvisorAssignment}
+                    placeholder={advisorOptions.length ? 'ابحث واختر مهندس الاستقبال أو اكتب اسمًا' : 'اكتب اسم مهندس الاستقبال'}
                     allowClear
+                    allowCustom
                   />
                   {advisorRoster.usedFallback && <p className="mt-1 text-[10px] leading-4 text-amber-700">لم يُعثر على مسمى استقبال واضح؛ تظهر كل الأسماء النشطة كحل بديل. يُفضّل تحديث المسمى أو القسم في ملف الموظف.</p>}
                 </div>
               </div>
               {employeeLoadError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs leading-5 text-rose-700">{employeeLoadError}</p>}
-              {!employeeLoadError && technicianRoster.employees.length === 0 && advisorRoster.employees.length === 0 && <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">لا توجد سجلات موظفين نشطة. يمكنك إسناد الفني ومهندس الاستقبال بعد إنشاء أمر الإصلاح.</p>}
+              {!employeeLoadError && technicianRoster.employees.length === 0 && advisorRoster.employees.length === 0 && <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">لا توجد سجلات موظفين نشطة. يمكنك كتابة اسم الفني ومهندس الاستقبال مباشرةً، أو إسنادهما بعد إنشاء أمر الإصلاح.</p>}
 
               {/* Customer Complaint */}
               <div>
