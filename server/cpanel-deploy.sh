@@ -42,25 +42,20 @@ if [[ ! -f "$repository_root/server/generated/prisma/index.js" \
   exit 1
 fi
 
-seed_database=""
 seed_destination_tmp=""
 cleanup_seed_database() {
-  if [[ -n "$seed_database" ]]; then
-    rm -f -- "$seed_database" "$seed_database-journal" "$seed_database-wal" "$seed_database-shm"
-  fi
   if [[ -n "$seed_destination_tmp" ]]; then
     rm -f -- "$seed_destination_tmp"
   fi
 }
 trap cleanup_seed_database EXIT
 
-seed_database="$(mktemp "${TMPDIR:-/tmp}/alasly-cpanel-seed.XXXXXX")"
-seed_admin_password="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(8).toString("hex").slice(0, 15))')"
-echo "Creating a clean starter database"
-DATABASE_URL="file:$seed_database" npm --prefix "$repository_root/server" run prisma:push -- --skip-generate
-DATABASE_URL="file:$seed_database" INITIAL_ADMIN_PASSWORD="$seed_admin_password" \
-  npm --prefix "$repository_root/server" run prisma:seed:production
-unset seed_admin_password
+seed_database="$repository_root/server/prisma/autocare.db"
+if [[ ! -s "$seed_database" ]]; then
+  echo "The committed cPanel starter database is missing or empty: $seed_database" >&2
+  exit 1
+fi
+echo "Using the committed starter database"
 
 echo "Building server with the committed Prisma client"
 npm --prefix "$repository_root/server" run build
