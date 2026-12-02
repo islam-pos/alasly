@@ -1067,6 +1067,7 @@ exports.Prisma.RepairTaskScalarFieldEnum = {
 exports.Prisma.RepairSubletScalarFieldEnum = {
   id: 'id',
   repairOrderId: 'repairOrderId',
+  workType: 'workType',
   supplierName: 'supplierName',
   description: 'description',
   cost: 'cost',

@@ -5,6 +5,7 @@ import { logAudit } from '../middleware/audit';
 import { AuthenticatedRequest, authenticate, loadUserPermissions, requirePermission } from '../middleware/auth';
 import { isPermissionKey } from '../lib/permissions';
 import { parseOdometerReading } from '../services/vehicleValidation';
+import QRCode from 'qrcode';
 
 const router = Router();
 
@@ -519,6 +520,79 @@ router.post('/vehicles/:id/reminders', async (req, res) => {
     res.status(201).json(reminder);
   } catch (err: any) {
     res.status(400).json({ error: err.message });
+  }
+});
+
+router.post('/vehicles/:id/oil-change-sticker', async (req: AuthenticatedRequest, res) => {
+  try {
+    const vehicle = await prisma.vehicle.findUnique({
+      where: { id: req.params.id },
+      include: { customer: { select: { name: true } } },
+    });
+    if (!vehicle) return res.status(404).json({ error: 'السيارة غير موجودة' });
+
+    const settings = await prisma.notificationIntegration.findUnique({
+      where: { id: 1 },
+      select: { whatsappPhone: true },
+    });
+    const rawBusinessPhone = (settings?.whatsappPhone || '').replace(/\D/g, '');
+    const businessPhone = rawBusinessPhone.startsWith('00')
+      ? rawBusinessPhone.slice(2)
+      : rawBusinessPhone.startsWith('0')
+        ? `20${rawBusinessPhone.slice(1)}`
+        : rawBusinessPhone;
+    if (businessPhone.length < 10 || businessPhone.length > 15) {
+      return res.status(409).json({ error: 'سجل رقم WhatsApp المركز من إعدادات الإشعارات أولاً' });
+    }
+
+    const dueDate = req.body?.dueDate ? new Date(req.body.dueDate) : null;
+    if (dueDate && !Number.isFinite(dueDate.getTime())) {
+      return res.status(400).json({ error: 'تاريخ الاستحقاق غير صالح' });
+    }
+    const dueOdometer = parseOdometerReading(req.body?.dueOdometer);
+    if (!dueDate && dueOdometer === null) {
+      return res.status(400).json({ error: 'حدد تاريخ تغيير الزيت القادم أو قراءة العداد المستهدفة' });
+    }
+    if (dueOdometer !== null && dueOdometer < vehicle.currentOdometer) {
+      return res.status(400).json({ error: 'قراءة الاستحقاق أقل من العداد الحالي للسيارة' });
+    }
+
+    const message = `مرحباً، أريد حجز موعد تغيير زيت للسيارة ${vehicle.plateNumber}.`;
+    const whatsappUrl = `https://wa.me/${businessPhone}?text=${encodeURIComponent(message)}`;
+    const qrCodeDataUrl = await QRCode.toDataURL(whatsappUrl, { errorCorrectionLevel: 'M', margin: 2, width: 320 });
+    const reminder = await prisma.maintenanceReminder.create({
+      data: {
+        vehicleId: vehicle.id,
+        serviceName: 'تغيير زيت المحرك',
+        dueDate,
+        dueOdometer,
+        notes: typeof req.body?.notes === 'string' ? req.body.notes.trim().slice(0, 500) || null : null,
+      },
+    });
+
+    await logAudit({
+      userId: req.user?.id,
+      action: 'CREATE',
+      entity: 'MaintenanceReminder',
+      entityId: reminder.id,
+      details: `إنشاء تذكير وملصق تغيير زيت للسيارة ${vehicle.plateNumber}`,
+      ipAddress: req.ip,
+    });
+    res.status(201).json({
+      reminder,
+      qrCodeDataUrl,
+      whatsappUrl,
+      vehicle: {
+        plateNumber: vehicle.plateNumber,
+        make: vehicle.make,
+        model: vehicle.model,
+        customerName: vehicle.customer.name,
+        currentOdometer: vehicle.currentOdometer,
+      },
+    });
+  } catch (error) {
+    console.error('Creating oil change sticker failed:', error);
+    res.status(500).json({ error: 'تعذر إنشاء ملصق تغيير الزيت' });
   }
 });
 

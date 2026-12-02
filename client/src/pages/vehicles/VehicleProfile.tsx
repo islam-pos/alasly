@@ -14,6 +14,7 @@ import {
   Plus,
   Bell,
   Check,
+  Printer,
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -26,6 +27,8 @@ export const VehicleProfile: React.FC = () => {
   const [reminders, setReminders] = useState<any[]>([]);
   const [reminderForm, setReminderForm] = useState({ serviceName: '', dueDate: '', dueOdometer: '', notes: '' });
   const [savingReminder, setSavingReminder] = useState(false);
+  const [oilSticker, setOilSticker] = useState<any>(null);
+  const [savingOilSticker, setSavingOilSticker] = useState(false);
   const { error, success } = useToast();
 
   useEffect(() => {
@@ -88,6 +91,29 @@ export const VehicleProfile: React.FC = () => {
       error(err.response?.data?.error || err.message || 'فشل حفظ التذكير');
     } finally {
       setSavingReminder(false);
+    }
+  };
+
+  const handleCreateOilSticker = async () => {
+    if (!reminderForm.dueDate && !reminderForm.dueOdometer) {
+      error('حدد تاريخ تغيير الزيت القادم أو قراءة العداد المستهدفة');
+      return;
+    }
+    setSavingOilSticker(true);
+    try {
+      const sticker = await api.createOilChangeSticker(id!, {
+        ...(reminderForm.dueDate ? { dueDate: reminderForm.dueDate } : {}),
+        ...(reminderForm.dueOdometer ? { dueOdometer: Number(reminderForm.dueOdometer) } : {}),
+        notes: reminderForm.notes,
+      });
+      setOilSticker(sticker);
+      setReminders((current) => [sticker.reminder, ...current]);
+      setReminderForm({ serviceName: 'تغيير زيت المحرك', dueDate: '', dueOdometer: '', notes: '' });
+      success('تم إنشاء تذكير تغيير الزيت وملصق QR للواتساب');
+    } catch (err: any) {
+      error(err.response?.data?.error || err.message || 'تعذر إنشاء ملصق تغيير الزيت');
+    } finally {
+      setSavingOilSticker(false);
     }
   };
 
@@ -420,12 +446,41 @@ export const VehicleProfile: React.FC = () => {
                 >
                   <Plus className="h-4 w-4" /> {savingReminder ? 'جارٍ الحفظ...' : 'حفظ التذكير'}
                 </button>
+                <button
+                  type="button"
+                  disabled={savingOilSticker}
+                  onClick={() => void handleCreateOilSticker()}
+                  className="mr-2 inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+                >
+                  {savingOilSticker ? 'جارٍ تجهيز الملصق...' : 'إنشاء تذكير وملصق تغيير الزيت QR'}
+                </button>
                 {!vehicle.customer?.whatsappOptIn && (
-                  <p className="text-[11px] text-amber-700">لن يُرسل WhatsApp قبل تسجيل موافقة العميل ورقم صالح في ملفه.</p>
+                  <p className="text-[11px] text-slate-500">الملصق يفتح رسالة WhatsApp للمركز عند مسح الرمز؛ لا تُرسل أي رسالة تلقائيًا.</p>
                 )}
               </form>
 
               <div className="space-y-3">
+                {oilSticker && (
+                  <div className="oil-sticker-print rounded-xl border-2 border-dashed border-slate-300 bg-white p-4 text-center">
+                    <style>{'@media print { body * { visibility: hidden !important; } .oil-sticker-print, .oil-sticker-print * { visibility: visible !important; } .oil-sticker-print { position: fixed !important; inset: 0 !important; margin: auto !important; width: 75mm !important; height: 45mm !important; border: 1px solid #111 !important; border-radius: 0 !important; display: flex !important; align-items: center !important; justify-content: center !important; gap: 5mm !important; color: #111 !important; } .oil-sticker-print img { width: 30mm !important; height: 30mm !important; } .oil-sticker-print button { display: none !important; } }'}</style>
+                    <div className="flex items-center justify-center gap-4">
+                      <div className="text-right">
+                        <p className="text-sm font-black text-slate-900">موعد تغيير الزيت</p>
+                        <p className="mt-1 text-xs font-bold text-slate-700">{oilSticker.vehicle.make} {oilSticker.vehicle.model}</p>
+                        <p className="text-xs font-mono font-bold text-slate-700">{oilSticker.vehicle.plateNumber}</p>
+                        <p className="mt-1 text-[10px] text-slate-600">
+                          {oilSticker.reminder.dueOdometer !== null ? `عند ${Number(oilSticker.reminder.dueOdometer).toLocaleString('ar-EG')} كم` : ''}
+                          {oilSticker.reminder.dueDate ? ` · ${new Date(oilSticker.reminder.dueDate).toLocaleDateString('ar-EG')}` : ''}
+                        </p>
+                        <p className="mt-1 text-[10px] text-emerald-800">امسح الرمز لحجز موعد عبر WhatsApp</p>
+                      </div>
+                      <img src={oilSticker.qrCodeDataUrl} alt="رمز QR لحجز تغيير الزيت عبر واتساب" className="h-36 w-36" />
+                    </div>
+                    <button type="button" onClick={() => window.print()} className="mt-3 inline-flex items-center gap-2 rounded-lg bg-slate-800 px-3 py-2 text-xs font-bold text-white">
+                      <Printer className="h-4 w-4" />طباعة الملصق
+                    </button>
+                  </div>
+                )}
                 <h3 className="text-sm font-bold text-slate-900">المواعيد المسجلة</h3>
                 {reminders.length ? reminders.map((reminder) => (
                   <div key={reminder.id} className="rounded-xl border border-slate-200 p-4">

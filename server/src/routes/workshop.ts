@@ -10,6 +10,7 @@ import { AuthenticatedRequest } from '../middleware/auth';
 import { branchWhere } from '../services/branchScope';
 import { parseOdometerReading } from '../services/vehicleValidation';
 import { approveRepairEstimate } from '../services/repairEstimates';
+import { isRepairTaskStage } from '../services/workshopStages';
 
 const router = Router();
 const attachmentDirectory = path.join(
@@ -565,9 +566,8 @@ router.post('/job-cards', async (req, res) => {
     router.post('/job-cards/:id/tasks', async (req, res) => {
       const { title, description, stage = 'DIAGNOSIS', technicianId, estimatedHours = 0 } = req.body || {};
       const hours = Number(estimatedHours);
-      const allowedStages = ['INSPECTION', 'DIAGNOSIS', 'APPROVAL', 'REPAIR', 'QUALITY_CHECK', 'DELIVERY'];
       if (typeof title !== 'string' || !title.trim() || title.trim().length > 160
-        || !allowedStages.includes(stage) || !Number.isFinite(hours) || hours < 0 || hours > 1000) {
+        || !isRepairTaskStage(stage) || !Number.isFinite(hours) || hours < 0 || hours > 1000) {
         return res.status(400).json({ error: 'بيانات مهمة العمل أو المرحلة غير صحيحة' });
       }
       try {
@@ -599,10 +599,9 @@ router.post('/job-cards', async (req, res) => {
 
     router.patch('/job-cards/:id/tasks/:taskId', async (req, res) => {
       const { stage, status, technicianId, actualHours } = req.body || {};
-      const allowedStages = ['INSPECTION', 'DIAGNOSIS', 'APPROVAL', 'REPAIR', 'QUALITY_CHECK', 'DELIVERY'];
       const allowedStatuses = ['PENDING', 'IN_PROGRESS', 'BLOCKED', 'COMPLETED'];
       const hours = actualHours === undefined ? undefined : Number(actualHours);
-      if ((stage !== undefined && !allowedStages.includes(stage))
+      if ((stage !== undefined && !isRepairTaskStage(stage))
         || (status !== undefined && !allowedStatuses.includes(status))
         || (technicianId !== undefined && technicianId !== null && typeof technicianId !== 'string')
         || (hours !== undefined && (!Number.isFinite(hours) || hours < 0 || hours > 1000))) {
@@ -638,12 +637,13 @@ router.post('/job-cards', async (req, res) => {
     });
 
     router.post('/job-cards/:id/sublets', async (req, res) => {
-      const { supplierName, description, cost = 0, charge = 0, expectedReturnAt, notes } = req.body || {};
+      const { supplierName, description, cost = 0, charge = 0, expectedReturnAt, notes, workType = 'OTHER' } = req.body || {};
       const subletCost = Number(cost);
       const customerCharge = Number(charge);
       if (typeof supplierName !== 'string' || !supplierName.trim() || supplierName.trim().length > 160
         || typeof description !== 'string' || !description.trim() || description.trim().length > 500
         || !Number.isFinite(subletCost) || subletCost < 0 || !Number.isFinite(customerCharge) || customerCharge < 0
+        || !['LATHE', 'OTHER'].includes(workType)
         || (expectedReturnAt && !Number.isFinite(new Date(expectedReturnAt).getTime()))) {
         return res.status(400).json({ error: 'بيانات العمل الخارجي غير صحيحة' });
       }
@@ -654,6 +654,7 @@ router.post('/job-cards', async (req, res) => {
         const sublet = await prisma.repairSublet.create({
           data: {
             repairOrderId: order.id,
+            workType,
             supplierName: supplierName.trim(),
             description: description.trim(),
             cost: subletCost,

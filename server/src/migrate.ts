@@ -754,6 +754,12 @@ const migrations: { id: string; apply: () => Promise<void> }[] = [
       }
     },
   },
+  {
+    id: '0016-lathe-work-type',
+    apply: async () => {
+      await ensureColumn('RepairSublet', 'workType', "TEXT NOT NULL DEFAULT 'OTHER'");
+    },
+  },
 ];
 
 const runMigrations = async () => {

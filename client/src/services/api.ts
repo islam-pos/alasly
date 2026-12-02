@@ -306,6 +306,13 @@ const apiClient = {
       body: JSON.stringify(data),
     }).then((res) => handleResponse<any>(res)),
 
+  createOilChangeSticker: (vehicleId: string, data: { dueDate?: string; dueOdometer?: number; notes?: string }) =>
+    fetch(`${BASE_URL}/master/vehicles/${encodeURIComponent(vehicleId)}/oil-change-sticker`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
   updateMaintenanceReminder: (vehicleId: string, reminderId: string, status: 'PENDING' | 'COMPLETED' | 'CANCELLED') =>
     fetch(`${BASE_URL}/master/vehicles/${encodeURIComponent(vehicleId)}/reminders/${encodeURIComponent(reminderId)}`, {
       method: 'PATCH',

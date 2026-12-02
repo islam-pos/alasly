@@ -1194,6 +1194,7 @@ model RepairSublet {
   id               String      @id @default(uuid())
   repairOrderId    String
   repairOrder      RepairOrder @relation(fields: [repairOrderId], references: [id], onDelete: Cascade)
+  workType         String      @default("OTHER") // LATHE, OTHER
   supplierName     String
   description      String
   cost             Float       @default(0)

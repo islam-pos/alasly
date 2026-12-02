@@ -26,6 +26,7 @@ import { ProfitsDashboard } from './pages/profits/ProfitsDashboard';
 import { JobCardDetail } from './pages/workshop/JobCardDetail';
 import { JobCardsList } from './pages/workshop/JobCardsList';
 import { WorkshopParts } from './pages/workshop/WorkshopParts';
+import { WorkshopWaitingRoom } from './pages/workshop/WorkshopWaitingRoom';
 import { VehicleProfile } from './pages/vehicles/VehicleProfile';
 import { SmartSearchSuggestions } from './components/layout/SmartSearchSuggestions';
 import { AccountingScreen } from './pages/accounting/AccountingScreen';
@@ -114,6 +115,7 @@ const AppRoutes: React.FC = () => {
         <Route path="profits" element={<PermissionGate permission="view_profits"><ProfitsDashboard /></PermissionGate>} />
         <Route path="settings" element={<PermissionGate permission={['manage_settings', 'view_audit_logs']}><SettingsScreen /></PermissionGate>} />
         <Route path="workshop/parts" element={<PermissionGate permission={['manage_workshop', 'manage_jobcards', 'issue_parts', 'manage_inventory']}><WorkshopParts /></PermissionGate>} />
+        <Route path="workshop/waiting-room" element={<PermissionGate permission="manage_workshop"><WorkshopWaitingRoom /></PermissionGate>} />
         <Route path="workshop/job-cards" element={<PermissionGate permission="manage_workshop"><JobCardsList /></PermissionGate>} />
         <Route path="workshop/job-cards/:id" element={<PermissionGate permission="manage_workshop"><JobCardDetail /></PermissionGate>} />
         <Route path="operations" element={<PermissionGate permission={['manage_settings', 'manage_workshop', 'manage_sales']}><OperationalHub /></PermissionGate>} />

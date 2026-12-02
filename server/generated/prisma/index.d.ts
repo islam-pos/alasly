@@ -89378,6 +89378,7 @@ export namespace Prisma {
   export type RepairSubletMinAggregateOutputType = {
     id: string | null
     repairOrderId: string | null
+    workType: string | null
     supplierName: string | null
     description: string | null
     cost: number | null
@@ -89393,6 +89394,7 @@ export namespace Prisma {
   export type RepairSubletMaxAggregateOutputType = {
     id: string | null
     repairOrderId: string | null
+    workType: string | null
     supplierName: string | null
     description: string | null
     cost: number | null
@@ -89408,6 +89410,7 @@ export namespace Prisma {
   export type RepairSubletCountAggregateOutputType = {
     id: number
     repairOrderId: number
+    workType: number
     supplierName: number
     description: number
     cost: number
@@ -89435,6 +89438,7 @@ export namespace Prisma {
   export type RepairSubletMinAggregateInputType = {
     id?: true
     repairOrderId?: true
+    workType?: true
     supplierName?: true
     description?: true
     cost?: true
@@ -89450,6 +89454,7 @@ export namespace Prisma {
   export type RepairSubletMaxAggregateInputType = {
     id?: true
     repairOrderId?: true
+    workType?: true
     supplierName?: true
     description?: true
     cost?: true
@@ -89465,6 +89470,7 @@ export namespace Prisma {
   export type RepairSubletCountAggregateInputType = {
     id?: true
     repairOrderId?: true
+    workType?: true
     supplierName?: true
     description?: true
     cost?: true
@@ -89567,6 +89573,7 @@ export namespace Prisma {
   export type RepairSubletGroupByOutputType = {
     id: string
     repairOrderId: string
+    workType: string
     supplierName: string
     description: string
     cost: number
@@ -89601,6 +89608,7 @@ export namespace Prisma {
   export type RepairSubletSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     repairOrderId?: boolean
+    workType?: boolean
     supplierName?: boolean
     description?: boolean
     cost?: boolean
@@ -89617,6 +89625,7 @@ export namespace Prisma {
   export type RepairSubletSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     repairOrderId?: boolean
+    workType?: boolean
     supplierName?: boolean
     description?: boolean
     cost?: boolean
@@ -89633,6 +89642,7 @@ export namespace Prisma {
   export type RepairSubletSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     repairOrderId?: boolean
+    workType?: boolean
     supplierName?: boolean
     description?: boolean
     cost?: boolean
@@ -89649,6 +89659,7 @@ export namespace Prisma {
   export type RepairSubletSelectScalar = {
     id?: boolean
     repairOrderId?: boolean
+    workType?: boolean
     supplierName?: boolean
     description?: boolean
     cost?: boolean
@@ -89661,7 +89672,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type RepairSubletOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "repairOrderId" | "supplierName" | "description" | "cost" | "charge" | "status" | "expectedReturnAt" | "returnedAt" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["repairSublet"]>
+  export type RepairSubletOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "repairOrderId" | "workType" | "supplierName" | "description" | "cost" | "charge" | "status" | "expectedReturnAt" | "returnedAt" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["repairSublet"]>
   export type RepairSubletInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
   }
@@ -89680,6 +89691,7 @@ export namespace Prisma {
     scalars: $Extensions.GetPayloadResult<{
       id: string
       repairOrderId: string
+      workType: string
       supplierName: string
       description: string
       cost: number
@@ -90116,6 +90128,7 @@ export namespace Prisma {
   interface RepairSubletFieldRefs {
     readonly id: FieldRef<"RepairSublet", 'String'>
     readonly repairOrderId: FieldRef<"RepairSublet", 'String'>
+    readonly workType: FieldRef<"RepairSublet", 'String'>
     readonly supplierName: FieldRef<"RepairSublet", 'String'>
     readonly description: FieldRef<"RepairSublet", 'String'>
     readonly cost: FieldRef<"RepairSublet", 'Float'>
@@ -119396,6 +119409,7 @@ export namespace Prisma {
   export const RepairSubletScalarFieldEnum: {
     id: 'id',
     repairOrderId: 'repairOrderId',
+    workType: 'workType',
     supplierName: 'supplierName',
     description: 'description',
     cost: 'cost',
@@ -125996,6 +126010,7 @@ export namespace Prisma {
     NOT?: RepairSubletWhereInput | RepairSubletWhereInput[]
     id?: StringFilter<"RepairSublet"> | string
     repairOrderId?: StringFilter<"RepairSublet"> | string
+    workType?: StringFilter<"RepairSublet"> | string
     supplierName?: StringFilter<"RepairSublet"> | string
     description?: StringFilter<"RepairSublet"> | string
     cost?: FloatFilter<"RepairSublet"> | number
@@ -126012,6 +126027,7 @@ export namespace Prisma {
   export type RepairSubletOrderByWithRelationInput = {
     id?: SortOrder
     repairOrderId?: SortOrder
+    workType?: SortOrder
     supplierName?: SortOrder
     description?: SortOrder
     cost?: SortOrder
@@ -126031,6 +126047,7 @@ export namespace Prisma {
     OR?: RepairSubletWhereInput[]
     NOT?: RepairSubletWhereInput | RepairSubletWhereInput[]
     repairOrderId?: StringFilter<"RepairSublet"> | string
+    workType?: StringFilter<"RepairSublet"> | string
     supplierName?: StringFilter<"RepairSublet"> | string
     description?: StringFilter<"RepairSublet"> | string
     cost?: FloatFilter<"RepairSublet"> | number
@@ -126047,6 +126064,7 @@ export namespace Prisma {
   export type RepairSubletOrderByWithAggregationInput = {
     id?: SortOrder
     repairOrderId?: SortOrder
+    workType?: SortOrder
     supplierName?: SortOrder
     description?: SortOrder
     cost?: SortOrder
@@ -126070,6 +126088,7 @@ export namespace Prisma {
     NOT?: RepairSubletScalarWhereWithAggregatesInput | RepairSubletScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"RepairSublet"> | string
     repairOrderId?: StringWithAggregatesFilter<"RepairSublet"> | string
+    workType?: StringWithAggregatesFilter<"RepairSublet"> | string
     supplierName?: StringWithAggregatesFilter<"RepairSublet"> | string
     description?: StringWithAggregatesFilter<"RepairSublet"> | string
     cost?: FloatWithAggregatesFilter<"RepairSublet"> | number
@@ -135048,6 +135067,7 @@ export namespace Prisma {
 
   export type RepairSubletCreateInput = {
     id?: string
+    workType?: string
     supplierName: string
     description: string
     cost?: number
@@ -135064,6 +135084,7 @@ export namespace Prisma {
   export type RepairSubletUncheckedCreateInput = {
     id?: string
     repairOrderId: string
+    workType?: string
     supplierName: string
     description: string
     cost?: number
@@ -135078,6 +135099,7 @@ export namespace Prisma {
 
   export type RepairSubletUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
+    workType?: StringFieldUpdateOperationsInput | string
     supplierName?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
     cost?: FloatFieldUpdateOperationsInput | number
@@ -135094,6 +135116,7 @@ export namespace Prisma {
   export type RepairSubletUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     repairOrderId?: StringFieldUpdateOperationsInput | string
+    workType?: StringFieldUpdateOperationsInput | string
     supplierName?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
     cost?: FloatFieldUpdateOperationsInput | number
@@ -135109,6 +135132,7 @@ export namespace Prisma {
   export type RepairSubletCreateManyInput = {
     id?: string
     repairOrderId: string
+    workType?: string
     supplierName: string
     description: string
     cost?: number
@@ -135123,6 +135147,7 @@ export namespace Prisma {
 
   export type RepairSubletUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
+    workType?: StringFieldUpdateOperationsInput | string
     supplierName?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
     cost?: FloatFieldUpdateOperationsInput | number
@@ -135138,6 +135163,7 @@ export namespace Prisma {
   export type RepairSubletUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     repairOrderId?: StringFieldUpdateOperationsInput | string
+    workType?: StringFieldUpdateOperationsInput | string
     supplierName?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
     cost?: FloatFieldUpdateOperationsInput | number
@@ -141766,6 +141792,7 @@ export namespace Prisma {
   export type RepairSubletCountOrderByAggregateInput = {
     id?: SortOrder
     repairOrderId?: SortOrder
+    workType?: SortOrder
     supplierName?: SortOrder
     description?: SortOrder
     cost?: SortOrder
@@ -141786,6 +141813,7 @@ export namespace Prisma {
   export type RepairSubletMaxOrderByAggregateInput = {
     id?: SortOrder
     repairOrderId?: SortOrder
+    workType?: SortOrder
     supplierName?: SortOrder
     description?: SortOrder
     cost?: SortOrder
@@ -141801,6 +141829,7 @@ export namespace Prisma {
   export type RepairSubletMinOrderByAggregateInput = {
     id?: SortOrder
     repairOrderId?: SortOrder
+    workType?: SortOrder
     supplierName?: SortOrder
     description?: SortOrder
     cost?: SortOrder
@@ -164803,6 +164832,7 @@ export namespace Prisma {
 
   export type RepairSubletCreateWithoutRepairOrderInput = {
     id?: string
+    workType?: string
     supplierName: string
     description: string
     cost?: number
@@ -164817,6 +164847,7 @@ export namespace Prisma {
 
   export type RepairSubletUncheckedCreateWithoutRepairOrderInput = {
     id?: string
+    workType?: string
     supplierName: string
     description: string
     cost?: number
@@ -165427,6 +165458,7 @@ export namespace Prisma {
     NOT?: RepairSubletScalarWhereInput | RepairSubletScalarWhereInput[]
     id?: StringFilter<"RepairSublet"> | string
     repairOrderId?: StringFilter<"RepairSublet"> | string
+    workType?: StringFilter<"RepairSublet"> | string
     supplierName?: StringFilter<"RepairSublet"> | string
     description?: StringFilter<"RepairSublet"> | string
     cost?: FloatFilter<"RepairSublet"> | number
@@ -178241,6 +178273,7 @@ export namespace Prisma {
 
   export type RepairSubletCreateManyRepairOrderInput = {
     id?: string
+    workType?: string
     supplierName: string
     description: string
     cost?: number
@@ -178596,6 +178629,7 @@ export namespace Prisma {
 
   export type RepairSubletUpdateWithoutRepairOrderInput = {
     id?: StringFieldUpdateOperationsInput | string
+    workType?: StringFieldUpdateOperationsInput | string
     supplierName?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
     cost?: FloatFieldUpdateOperationsInput | number
@@ -178610,6 +178644,7 @@ export namespace Prisma {
 
   export type RepairSubletUncheckedUpdateWithoutRepairOrderInput = {
     id?: StringFieldUpdateOperationsInput | string
+    workType?: StringFieldUpdateOperationsInput | string
     supplierName?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
     cost?: FloatFieldUpdateOperationsInput | number
@@ -178624,6 +178659,7 @@ export namespace Prisma {
 
   export type RepairSubletUncheckedUpdateManyWithoutRepairOrderInput = {
     id?: StringFieldUpdateOperationsInput | string
+    workType?: StringFieldUpdateOperationsInput | string
     supplierName?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
     cost?: FloatFieldUpdateOperationsInput | number

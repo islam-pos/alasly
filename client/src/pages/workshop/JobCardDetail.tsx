@@ -25,6 +25,64 @@ import { api } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import { exportToExcel, exportToPdf } from '../../utils/exports';
 
+const bodyPanels = [
+  { id: 'frontBumper', label: 'الإكصدام الأمامي', x: 98, y: 22, width: 104, height: 28 },
+  { id: 'hood', label: 'الكبوت', x: 98, y: 52, width: 104, height: 82 },
+  { id: 'leftFrontFender', label: 'الرفرف الأمامي الأيسر', x: 65, y: 55, width: 31, height: 82 },
+  { id: 'rightFrontFender', label: 'الرفرف الأمامي الأيمن', x: 204, y: 55, width: 31, height: 82 },
+  { id: 'leftFrontDoor', label: 'الباب الأمامي الأيسر', x: 65, y: 140, width: 31, height: 84 },
+  { id: 'rightFrontDoor', label: 'الباب الأمامي الأيمن', x: 204, y: 140, width: 31, height: 84 },
+  { id: 'roof', label: 'السقف', x: 98, y: 138, width: 104, height: 126 },
+  { id: 'leftRearDoor', label: 'الباب الخلفي الأيسر', x: 65, y: 227, width: 31, height: 78 },
+  { id: 'rightRearDoor', label: 'الباب الخلفي الأيمن', x: 204, y: 227, width: 31, height: 78 },
+  { id: 'trunk', label: 'الشنطة', x: 98, y: 268, width: 104, height: 68 },
+  { id: 'leftRearFender', label: 'الرفرف الخلفي الأيسر', x: 65, y: 308, width: 31, height: 62 },
+  { id: 'rightRearFender', label: 'الرفرف الخلفي الأيمن', x: 204, y: 308, width: 31, height: 62 },
+  { id: 'rearBumper', label: 'الإكصدام الخلفي', x: 98, y: 338, width: 104, height: 28 },
+] as const;
+
+const bodyConditions = [
+  { value: 'GOOD', label: 'سليم', color: '#a7f3d0' },
+  { value: 'SCRATCH', label: 'خدش', color: '#fde68a' },
+  { value: 'DENT', label: 'خبطة', color: '#fdba74' },
+  { value: 'PAINT', label: 'رش / دهان', color: '#c4b5fd' },
+  { value: 'BROKEN', label: 'كسر', color: '#fda4af' },
+] as const;
+
+type BodyCondition = typeof bodyConditions[number]['value'];
+type BodyPanelState = { condition: BodyCondition; notes: string };
+type BodyDamageState = Record<typeof bodyPanels[number]['id'], BodyPanelState>;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const parseInspectionResults = (value: unknown): Record<string, unknown> => {
+  if (typeof value !== 'string') return isRecord(value) ? value : {};
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return isRecord(parsed) ? parsed : {};
+  } catch (parseError) {
+    console.error('Failed to parse stored vehicle inspection results:', parseError);
+    return {};
+  }
+};
+
+const parseBodyDamage = (value: unknown): BodyDamageState => {
+  const saved = parseInspectionResults(value).bodyDamage;
+  const savedPanels = isRecord(saved) ? saved : {};
+  return Object.fromEntries(bodyPanels.map((panel) => {
+    const entry = savedPanels[panel.id];
+    const condition = isRecord(entry) && bodyConditions.some((item) => item.value === entry.condition)
+      ? entry.condition as BodyCondition
+      : 'GOOD';
+    const notes = isRecord(entry) && typeof entry.notes === 'string' ? entry.notes : '';
+    return [panel.id, { condition, notes }];
+  })) as BodyDamageState;
+};
+
+const defaultBodyDamage = (): BodyDamageState =>
+  Object.fromEntries(bodyPanels.map((panel) => [panel.id, { condition: 'GOOD', notes: '' }])) as BodyDamageState;
+
 const SignaturePad: React.FC<{ onChange: (value: string) => void }> = ({ onChange }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawingRef = useRef(false);
@@ -110,7 +168,7 @@ export const JobCardDetail: React.FC = () => {
   const [servicePackages, setServicePackages] = useState<any[]>([]);
   const [packageForm, setPackageForm] = useState({ name: '', description: '', standardHours: '1', rate: '0' });
   const [taskForm, setTaskForm] = useState({ title: '', stage: 'DIAGNOSIS', estimatedHours: '0' });
-  const [subletForm, setSubletForm] = useState({ supplierName: '', description: '', cost: '0', charge: '0', expectedReturnAt: '' });
+  const [subletForm, setSubletForm] = useState({ workType: 'OTHER', supplierName: '', description: '', cost: '0', charge: '0', expectedReturnAt: '' });
   const [warrantyIssue, setWarrantyIssue] = useState('');
   const [warrantyResolutions, setWarrantyResolutions] = useState<Record<string, string>>({});
   const [estimatePartSearch, setEstimatePartSearch] = useState<Record<number, string>>({});
@@ -166,6 +224,8 @@ export const JobCardDetail: React.FC = () => {
     computerScanCheck: 'GOOD',
     inspectorNotes: '',
   });
+  const [bodyDamage, setBodyDamage] = useState<BodyDamageState>(defaultBodyDamage);
+  const [selectedBodyPanel, setSelectedBodyPanel] = useState<typeof bodyPanels[number]['id']>('hood');
   const [savingInspection, setSavingInspection] = useState(false);
 
   const { success, error } = useToast();
@@ -223,7 +283,14 @@ export const JobCardDetail: React.FC = () => {
       const res = await api.getJobCardById(id!);
       setData(res);
       if (res.jobCard.inspections && res.jobCard.inspections.length > 0) {
-        setInspectionData(res.jobCard.inspections[0]);
+        const latestInspection = res.jobCard.inspections[0];
+        setInspectionData({
+          ...latestInspection,
+          inspectionResults: parseInspectionResults(latestInspection.inspectionResults),
+        });
+        setBodyDamage(parseBodyDamage(latestInspection.inspectionResults));
+      } else {
+        setBodyDamage(defaultBodyDamage());
       }
     } catch (err: any) {
       error(err.message || 'فشل تحميل بيانات أمر الإصلاح');
@@ -259,6 +326,9 @@ export const JobCardDetail: React.FC = () => {
   );
   const invoiceLaborTotal = (jobCard.labors || []).reduce((total: number, labor: any) => total + Number(labor.total || 0), 0);
   const invoiceSubtotal = invoicePartsTotal + invoiceLaborTotal;
+  const latheCosts = (jobCard.subletWorks || []).filter((work: any) => work.workType === 'LATHE' && work.status !== 'CANCELLED');
+  const latheCostTotal = latheCosts.reduce((total: number, work: any) => total + Number(work.cost || 0), 0);
+  const latheChargeTotal = latheCosts.reduce((total: number, work: any) => total + Number(work.charge || 0), 0);
 
   // Workflow progress steps (Section 23)
   const steps = [
@@ -286,6 +356,9 @@ export const JobCardDetail: React.FC = () => {
   };
 
   const currentStepIdx = getStepIndex(jobCard.status);
+  const activeBodyPanel = bodyPanels.find((panel) => panel.id === selectedBodyPanel) || bodyPanels[0];
+  const activeBodyCondition = bodyConditions.find((condition) => condition.value === bodyDamage[activeBodyPanel.id].condition)
+    || bodyConditions[0];
 
   const exportEstimate = (estimate: any, format: 'excel' | 'pdf') => {
     const headers = ['النوع', 'البيان', 'الكمية', 'سعر الوحدة', 'الإجمالي'];
@@ -319,7 +392,13 @@ export const JobCardDetail: React.FC = () => {
     e.preventDefault();
     setSavingInspection(true);
     try {
-      await api.saveInspection(jobCard.id, inspectionData);
+      await api.saveInspection(jobCard.id, {
+        ...inspectionData,
+        inspectionResults: {
+          ...parseInspectionResults(inspectionData.inspectionResults),
+          bodyDamage,
+        },
+      });
       success('تم حفظ وتحديث تقرير الفحص الفني بنجاح');
       loadDetails();
     } catch (err: any) {
@@ -550,7 +629,7 @@ export const JobCardDetail: React.FC = () => {
       }),
       'تم تسجيل العمل الخارجي',
     );
-    if (created) setSubletForm({ supplierName: '', description: '', cost: '0', charge: '0', expectedReturnAt: '' });
+    if (created) setSubletForm({ workType: 'OTHER', supplierName: '', description: '', cost: '0', charge: '0', expectedReturnAt: '' });
   };
 
   const handleCreateWarrantyClaim = async (event: React.FormEvent) => {
@@ -579,6 +658,7 @@ export const JobCardDetail: React.FC = () => {
     ['INSPECTION', 'الفحص'],
     ['DIAGNOSIS', 'التشخيص'],
     ['APPROVAL', 'اعتماد العميل'],
+    ['WAITING_PARTS', 'انتظار قطع الغيار'],
     ['REPAIR', 'الإصلاح'],
     ['QUALITY_CHECK', 'فحص الجودة'],
     ['DELIVERY', 'التسليم'],
@@ -872,6 +952,160 @@ export const JobCardDetail: React.FC = () => {
                   </div>
                 ))}
               </div>
+
+              <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4">
+                <div>
+                  <h4 className="font-bold text-slate-900">فحص صاج وهيكل السيارة</h4>
+                  <p className="mt-1 text-slate-500">اختر الجزء من الرسم وسجّل حالته وملاحظته، ثم أرفق صور الضرر من الكاميرا.</p>
+                  <div className="mt-3 flex flex-wrap gap-3">
+                    {bodyConditions.map((condition) => (
+                      <span key={condition.value} className="flex items-center gap-1.5 text-[11px] text-slate-600">
+                        <span className="h-3 w-3 rounded-sm border border-slate-400" style={{ backgroundColor: condition.color }} />
+                        {condition.label}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
+                  <div className="flex justify-center rounded-xl bg-slate-50 p-3">
+                    <svg viewBox="0 0 300 400" className="h-[390px] max-w-full" role="img" aria-label="رسم تخطيطي لأجزاء هيكل السيارة">
+                      <path
+                        d="M105 8 Q150 -1 195 8 Q228 20 238 65 L238 345 Q232 385 150 392 Q68 385 62 345 L62 65 Q72 20 105 8Z"
+                        fill="#e2e8f0"
+                        stroke="#64748b"
+                        strokeWidth="2"
+                      />
+                      <text x="150" y="17" textAnchor="middle" fontSize="8" fill="#334155">الأمام</text>
+                      <text x="150" y="399" textAnchor="middle" fontSize="8" fill="#334155">الخلف</text>
+                      {bodyPanels.map((panel, index) => {
+                        const condition = bodyConditions.find((item) => item.value === bodyDamage[panel.id].condition)
+                          || bodyConditions[0];
+                        const selected = panel.id === selectedBodyPanel;
+                        return (
+                          <g
+                            key={panel.id}
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`${panel.label}: ${condition.label}`}
+                            aria-pressed={selected}
+                            onClick={() => setSelectedBodyPanel(panel.id)}
+                            onKeyDown={(event) => {
+                              if (event.key === 'Enter' || event.key === ' ') {
+                                event.preventDefault();
+                                setSelectedBodyPanel(panel.id);
+                              }
+                            }}
+                            className="cursor-pointer outline-none"
+                          >
+                            <title>{panel.label}: {condition.label}</title>
+                            <rect
+                              x={panel.x}
+                              y={panel.y}
+                              width={panel.width}
+                              height={panel.height}
+                              rx="5"
+                              fill={condition.color}
+                              stroke={selected ? '#0f172a' : '#64748b'}
+                              strokeWidth={selected ? '3' : '1'}
+                            />
+                            <text
+                              x={panel.x + panel.width / 2}
+                              y={panel.y + panel.height / 2 + 3}
+                              textAnchor="middle"
+                              fontSize="10"
+                              fontWeight="bold"
+                              fill="#1e293b"
+                              pointerEvents="none"
+                            >
+                              {index + 1}
+                            </text>
+                          </g>
+                        );
+                      })}
+                    </svg>
+                  </div>
+
+                  <div className="space-y-3">
+                    <label className="block font-bold text-slate-700">
+                      الجزء المحدد
+                      <select
+                        value={selectedBodyPanel}
+                        onChange={(event) => setSelectedBodyPanel(event.target.value as typeof selectedBodyPanel)}
+                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal"
+                      >
+                        {bodyPanels.map((panel) => <option key={panel.id} value={panel.id}>{panel.label}</option>)}
+                      </select>
+                    </label>
+                    <label className="block font-bold text-slate-700">
+                      الحالة
+                      <select
+                        value={bodyDamage[activeBodyPanel.id].condition}
+                        onChange={(event) => setBodyDamage((current) => ({
+                          ...current,
+                          [activeBodyPanel.id]: { ...current[activeBodyPanel.id], condition: event.target.value as BodyCondition },
+                        }))}
+                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal"
+                        style={{ backgroundColor: activeBodyCondition.color }}
+                      >
+                        {bodyConditions.map((condition) => <option key={condition.value} value={condition.value}>{condition.label}</option>)}
+                      </select>
+                    </label>
+                    <label className="block font-bold text-slate-700">
+                      ملاحظة الجزء
+                      <textarea
+                        rows={3}
+                        maxLength={500}
+                        value={bodyDamage[activeBodyPanel.id].notes}
+                        onChange={(event) => setBodyDamage((current) => ({
+                          ...current,
+                          [activeBodyPanel.id]: { ...current[activeBodyPanel.id], notes: event.target.value },
+                        }))}
+                        placeholder="مثال: خدش بجانب الباب أو أثر إصلاح سابق"
+                        className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-normal"
+                      />
+                    </label>
+                    <input
+                      ref={attachmentInputRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      capture="environment"
+                      multiple
+                      onChange={handleUploadAttachments}
+                      className="hidden"
+                      aria-label="إرفاق صور فحص الصاج"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => attachmentInputRef.current?.click()}
+                      disabled={uploadingAttachments || (jobCard.attachments?.length || 0) >= 20}
+                      className="w-full rounded-xl bg-slate-800 px-3 py-2 font-bold text-white disabled:opacity-50"
+                    >
+                      {uploadingAttachments ? 'جارٍ رفع الصور...' : 'التقاط / إرفاق صورة للضرر'}
+                    </button>
+                    <p className="text-[11px] text-slate-500">
+                      {(jobCard.attachments?.length || 0)} / 20 صورة مرفقة بأمر الإصلاح
+                    </p>
+                  </div>
+                </div>
+                {jobCard.attachments?.length ? (
+                  <div className="flex gap-2 overflow-x-auto">
+                    {jobCard.attachments.slice(0, 6).map((attachment: any) => (
+                      <button
+                        type="button"
+                        key={attachment.id}
+                        onClick={() => setActiveTab(8)}
+                        className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100"
+                        title={`عرض الصور: ${attachment.fileName}`}
+                      >
+                        {attachmentPreviews[attachment.id]
+                          ? <img src={attachmentPreviews[attachment.id]} alt={attachment.fileName} className="h-full w-full object-cover" />
+                          : <span className="flex h-full items-center justify-center text-[10px] text-slate-500">تحميل</span>}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </section>
 
               <div>
                 <label className="block font-bold text-slate-700 mb-1">ملاحظات وتقرير الفني الفاحص:</label>
@@ -1734,11 +1968,22 @@ export const JobCardDetail: React.FC = () => {
 
               <section className="space-y-3">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">الأعمال الخارجية (Sublet)</h3>
-                  <p className="mt-1 text-slate-500">سجل مزود الخدمة والتكلفة وسعر العميل وتاريخ الإرجاع المتوقع.</p>
+                  <h3 className="text-sm font-bold text-slate-900">أعمال المخرطة والخدمات الخارجية</h3>
+                  <p className="mt-1 text-slate-500">ميّز تكلفة المخرطة عن باقي الأعمال الخارجية وتابع ما يُحمّل على العميل.</p>
                 </div>
+                {latheCosts.length > 0 && (
+                  <div className="grid gap-2 rounded-xl bg-amber-50 p-3 text-xs sm:grid-cols-3">
+                    <span>عمليات المخرطة: <b>{latheCosts.length}</b></span>
+                    <span>إجمالي التكلفة: <b>{latheCostTotal.toLocaleString('ar-EG')} ج.م</b></span>
+                    <span>المحمّل على العميل: <b>{latheChargeTotal.toLocaleString('ar-EG')} ج.م</b></span>
+                  </div>
+                )}
                 {!['CLOSED', 'CANCELLED'].includes(jobCard.status) && (
                   <form onSubmit={handleCreateSublet} className="grid gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-3">
+                    <select value={subletForm.workType} onChange={(event) => setSubletForm((current) => ({ ...current, workType: event.target.value }))} className="rounded-xl border bg-white px-3 py-2">
+                      <option value="OTHER">عمل خارجي عام</option>
+                      <option value="LATHE">مخرطة</option>
+                    </select>
                     <input required maxLength={160} value={subletForm.supplierName} onChange={(event) => setSubletForm((current) => ({ ...current, supplierName: event.target.value }))} placeholder="المورد / الورشة الخارجية" className="rounded-xl border px-3 py-2" />
                     <input required maxLength={500} value={subletForm.description} onChange={(event) => setSubletForm((current) => ({ ...current, description: event.target.value }))} placeholder="وصف العمل الخارجي" className="rounded-xl border px-3 py-2" />
                     <input type="date" value={subletForm.expectedReturnAt} onChange={(event) => setSubletForm((current) => ({ ...current, expectedReturnAt: event.target.value }))} aria-label="موعد الإرجاع المتوقع" className="rounded-xl border px-3 py-2" />
@@ -1751,7 +1996,7 @@ export const JobCardDetail: React.FC = () => {
                   <div className="space-y-2">
                     {jobCard.subletWorks.map((sublet: any) => (
                       <div key={sublet.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3">
-                        <div><b>{sublet.description}</b><div className="mt-1 text-slate-500">{sublet.supplierName} · تكلفة {Number(sublet.cost).toLocaleString()} ج.م · العميل {Number(sublet.charge).toLocaleString()} ج.م</div></div>
+                        <div><b>{sublet.workType === 'LATHE' ? 'مخرطة · ' : ''}{sublet.description}</b><div className="mt-1 text-slate-500">{sublet.supplierName} · تكلفة {Number(sublet.cost).toLocaleString()} ج.م · العميل {Number(sublet.charge).toLocaleString()} ج.م</div></div>
                         <div className="flex items-center gap-2">
                           <span className="text-slate-600">{sublet.expectedReturnAt ? new Date(sublet.expectedReturnAt).toLocaleDateString('ar-EG') : 'بدون موعد محدد'}</span>
                           <select disabled={['CLOSED', 'CANCELLED'].includes(jobCard.status)} value={sublet.status} onChange={(event) => void runWorkshopAction(() => api.updateRepairSublet(jobCard.id, sublet.id, { status: event.target.value }), 'تم تحديث حالة العمل الخارجي')} className="rounded-lg border px-2 py-2">
