@@ -760,6 +760,15 @@ const migrations: { id: string; apply: () => Promise<void> }[] = [
       await ensureColumn('RepairSublet', 'workType', "TEXT NOT NULL DEFAULT 'OTHER'");
     },
   },
+  {
+    id: '0017-attendance-photo-columns',
+    apply: async () => {
+      await ensureColumn('Attendance', 'checkInPhotoUrl', 'TEXT');
+      await ensureColumn('Attendance', 'checkOutPhotoUrl', 'TEXT');
+      await ensureColumn('Attendance', 'checkInDevice', 'TEXT');
+      await ensureColumn('Attendance', 'checkOutDevice', 'TEXT');
+    },
+  },
 ];
 
 const runMigrations = async () => {
