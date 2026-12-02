@@ -618,6 +618,12 @@ exports.Prisma.ItemScalarFieldEnum = {
   manufacturer: 'manufacturer',
   countryOfOrigin: 'countryOfOrigin',
   partNumber: 'partNumber',
+  oemPartNumber: 'oemPartNumber',
+  qualityGrade: 'qualityGrade',
+  sizeSpec: 'sizeSpec',
+  amperage: 'amperage',
+  viscosity: 'viscosity',
+  pinCount: 'pinCount',
   fitment: 'fitment',
   minStock: 'minStock',
   leadTimeDays: 'leadTimeDays',
@@ -804,6 +810,64 @@ exports.Prisma.PosHeldInvoiceScalarFieldEnum = {
   branchId: 'branchId',
   createdById: 'createdById',
   payload: 'payload',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.TrialIssueScalarFieldEnum = {
+  id: 'id',
+  issueNumber: 'issueNumber',
+  mechanicName: 'mechanicName',
+  customerId: 'customerId',
+  vehicleId: 'vehicleId',
+  warehouseId: 'warehouseId',
+  branchId: 'branchId',
+  status: 'status',
+  notes: 'notes',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  completedAt: 'completedAt',
+  salesInvoiceId: 'salesInvoiceId'
+};
+
+exports.Prisma.TrialIssueItemScalarFieldEnum = {
+  id: 'id',
+  trialIssueId: 'trialIssueId',
+  itemId: 'itemId',
+  quantity: 'quantity',
+  returnedQty: 'returnedQty',
+  unitPrice: 'unitPrice'
+};
+
+exports.Prisma.SupplierPriceComparisonScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  sourceFiles: 'sourceFiles',
+  offerCount: 'offerCount',
+  offers: 'offers',
+  comparison: 'comparison',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.CustomerShortageRequestScalarFieldEnum = {
+  id: 'id',
+  customerId: 'customerId',
+  customerName: 'customerName',
+  customerPhone: 'customerPhone',
+  itemId: 'itemId',
+  itemName: 'itemName',
+  partNumber: 'partNumber',
+  requestedQuantity: 'requestedQuantity',
+  warehouseId: 'warehouseId',
+  branchId: 'branchId',
+  status: 'status',
+  readyAt: 'readyAt',
+  contactedAt: 'contactedAt',
+  contactedById: 'contactedById',
+  stockArrivalInvoiceId: 'stockArrivalInvoiceId',
+  notes: 'notes',
+  createdById: 'createdById',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -1292,6 +1356,10 @@ exports.Prisma.ModelName = {
   InvoicePayment: 'InvoicePayment',
   SalesInvoiceItem: 'SalesInvoiceItem',
   PosHeldInvoice: 'PosHeldInvoice',
+  TrialIssue: 'TrialIssue',
+  TrialIssueItem: 'TrialIssueItem',
+  SupplierPriceComparison: 'SupplierPriceComparison',
+  CustomerShortageRequest: 'CustomerShortageRequest',
   SalesReturn: 'SalesReturn',
   SalesReturnItem: 'SalesReturnItem',
   RepairOrder: 'RepairOrder',

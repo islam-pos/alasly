@@ -7,8 +7,89 @@ import { nextInvoiceNumber, withInvoiceTransaction } from '../services/documentN
 import { postJournalEntry } from '../services/accounting';
 import { AuthenticatedRequest } from '../middleware/auth';
 import { branchWhere } from '../services/branchScope';
+import {
+  compareSupplierPriceOffers,
+  normalizeSupplierPriceOffers,
+} from '../services/supplierPriceComparison';
+import { markCustomerShortageRequestsReady } from '../services/customerShortageRequests';
 
 const router = Router();
+
+router.get('/supplier-price-comparisons', async (_req: AuthenticatedRequest, res) => {
+  try {
+    const comparisons = await prisma.supplierPriceComparison.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+    });
+    res.json(comparisons.map((comparison) => ({
+      ...comparison,
+      sourceFiles: JSON.parse(comparison.sourceFiles),
+      offers: JSON.parse(comparison.offers),
+      comparison: JSON.parse(comparison.comparison),
+    })));
+  } catch (error) {
+    console.error('Failed to load supplier price comparisons:', error);
+    res.status(500).json({ error: 'تعذر تحميل سجل مقارنات الموردين' });
+  }
+});
+
+router.get('/supplier-price-comparisons/:id', async (req: AuthenticatedRequest, res) => {
+  try {
+    const comparison = await prisma.supplierPriceComparison.findUnique({ where: { id: req.params.id } });
+    if (!comparison) return res.status(404).json({ error: 'مقارنة الأسعار غير موجودة' });
+    res.json({
+      ...comparison,
+      sourceFiles: JSON.parse(comparison.sourceFiles),
+      offers: JSON.parse(comparison.offers),
+      comparison: JSON.parse(comparison.comparison),
+    });
+  } catch (error) {
+    console.error('Failed to load supplier price comparison:', error);
+    res.status(500).json({ error: 'تعذر تحميل مقارنة الأسعار' });
+  }
+});
+
+router.post('/supplier-price-comparisons', async (req: AuthenticatedRequest, res) => {
+  const title = typeof req.body?.title === 'string' ? req.body.title.trim() : '';
+  const sourceFiles = req.body?.sourceFiles;
+  if (!title || title.length > 120 || !Array.isArray(sourceFiles)
+    || sourceFiles.length < 1 || sourceFiles.length > 20
+    || sourceFiles.some((file: unknown) => typeof file !== 'string' || file.length > 255)) {
+    return res.status(400).json({ error: 'اسم المقارنة وملفات الموردين غير صالحة' });
+  }
+
+  try {
+    const offers = normalizeSupplierPriceOffers(req.body?.offers);
+    const comparison = compareSupplierPriceOffers(offers);
+    const created = await prisma.supplierPriceComparison.create({
+      data: {
+        title,
+        sourceFiles: JSON.stringify(sourceFiles),
+        offerCount: offers.length,
+        offers: JSON.stringify(offers),
+        comparison: JSON.stringify(comparison),
+        createdById: req.user?.id || null,
+      },
+    });
+    await logAudit({
+      userId: req.user?.id,
+      action: 'CREATE',
+      entity: 'SupplierPriceComparison',
+      entityId: created.id,
+      details: `حفظ مقارنة أسعار الموردين ${title} (${offers.length} عرضًا)`,
+      ipAddress: req.ip,
+    });
+    res.status(201).json({
+      ...created,
+      sourceFiles: JSON.parse(created.sourceFiles),
+      offers: JSON.parse(created.offers),
+      comparison: JSON.parse(created.comparison),
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'تعذر حفظ مقارنة أسعار الموردين';
+    res.status(400).json({ error: message });
+  }
+});
 
 router.get('/items/:itemId/price-history', async (req, res) => {
   try {
@@ -309,6 +390,14 @@ router.post('/invoices/:id/approve', async (req: AuthenticatedRequest, res) => {
         await tx.item.update({
           where: { id: item.itemId },
           data: { purchasePrice: item.unitPrice, avgCost: Math.round(newAverage * 100) / 100 },
+        });
+        await markCustomerShortageRequestsReady(tx, {
+          itemId: item.itemId,
+          itemName: stockItem.nameAr,
+          partNumber: stockItem.partNumber,
+          warehouseId: draft.warehouseId,
+          branchId: draft.branchId || req.user?.branchId || null,
+          purchaseInvoiceId: draft.id,
         });
       }
 

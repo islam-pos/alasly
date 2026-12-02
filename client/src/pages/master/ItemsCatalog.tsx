@@ -31,6 +31,12 @@ const itemExportColumns = [
   ['الاسم الإنجليزي', (item: any) => item.nameEn],
   ['الباركود', (item: any) => item.barcode],
   ['رقم القطعة', (item: any) => item.partNumber],
+  ['رقم OEM المرجعي', (item: any) => item.oemPartNumber],
+  ['درجة الجودة', (item: any) => item.qualityGrade],
+  ['المقاس', (item: any) => item.sizeSpec],
+  ['الأمبير', (item: any) => item.amperage],
+  ['اللزوجة', (item: any) => item.viscosity],
+  ['عدد السنون', (item: any) => item.pinCount],
   ['التصنيف', (item: any) => item.category?.name],
   ['الوحدة', (item: any) => item.unit?.name],
   ['الشركة المصنعة', (item: any) => item.manufacturer],
@@ -88,6 +94,12 @@ export const ItemsCatalog: React.FC = () => {
     sku: '',
     barcode: '',
     partNumber: '',
+    oemPartNumber: '',
+    qualityGrade: '',
+    sizeSpec: '',
+    amperage: '',
+    viscosity: '',
+    pinCount: '',
     manufacturer: '',
     countryOfOrigin: '',
     fitment: '',
@@ -169,9 +181,13 @@ export const ItemsCatalog: React.FC = () => {
     const minStock = Number(formData.minStock);
     const maxStock = Number(formData.maxStock);
     const initialStock = Number(formData.initialStock);
+    const amperage = formData.amperage === '' ? null : Number(formData.amperage);
+    const pinCount = formData.pinCount === '' ? null : Number(formData.pinCount);
     if (
       !Number.isInteger(minStock) || minStock < 0 ||
       !Number.isInteger(maxStock) || maxStock < minStock ||
+      (amperage !== null && (!Number.isFinite(amperage) || amperage < 0 || amperage > 10000)) ||
+      (pinCount !== null && (!Number.isInteger(pinCount) || pinCount < 1 || pinCount > 100)) ||
       (canManagePrices && [formData.purchasePrice, formData.sellPrice, formData.specialSellPrice]
         .some((price) => !Number.isFinite(Number(price)) || Number(price) < 0)) ||
       (!editingItemId && (!Number.isInteger(initialStock) || initialStock < 0))
@@ -192,6 +208,12 @@ export const ItemsCatalog: React.FC = () => {
         sku: formData.sku.trim(),
         barcode: formData.barcode.trim() || null,
         partNumber: formData.partNumber.trim() || null,
+        oemPartNumber: formData.oemPartNumber.trim() || null,
+        qualityGrade: formData.qualityGrade || null,
+        sizeSpec: formData.sizeSpec.trim() || null,
+        amperage,
+        viscosity: formData.viscosity.trim() || null,
+        pinCount,
         manufacturer: formData.manufacturer.trim() || null,
         countryOfOrigin: formData.countryOfOrigin.trim() || null,
         fitment: formData.fitment.trim() || null,
@@ -225,6 +247,12 @@ export const ItemsCatalog: React.FC = () => {
         sku: '',
         barcode: '',
         partNumber: '',
+        oemPartNumber: '',
+        qualityGrade: '',
+        sizeSpec: '',
+        amperage: '',
+        viscosity: '',
+        pinCount: '',
         manufacturer: '',
         countryOfOrigin: '',
         fitment: '',
@@ -255,6 +283,12 @@ export const ItemsCatalog: React.FC = () => {
       sku: item.sku || '',
       barcode: item.barcode || '',
       partNumber: item.partNumber || '',
+      oemPartNumber: item.oemPartNumber || '',
+      qualityGrade: item.qualityGrade || '',
+      sizeSpec: item.sizeSpec || '',
+      amperage: item.amperage ?? '',
+      viscosity: item.viscosity || '',
+      pinCount: item.pinCount ?? '',
       manufacturer: item.manufacturer || '',
       countryOfOrigin: item.countryOfOrigin || '',
       fitment: item.fitment || '',
@@ -280,6 +314,12 @@ export const ItemsCatalog: React.FC = () => {
       sku: '',
       barcode: '',
       partNumber: '',
+      oemPartNumber: '',
+      qualityGrade: '',
+      sizeSpec: '',
+      amperage: '',
+      viscosity: '',
+      pinCount: '',
       manufacturer: '',
       countryOfOrigin: '',
       fitment: '',
@@ -368,6 +408,12 @@ export const ItemsCatalog: React.FC = () => {
         nameEn: ['الاسم الإنجليزي', 'الاسم الانجليزي', 'nameen', 'english name'],
         barcode: ['الباركود', 'barcode', 'bar code'],
         partNumber: ['رقم القطعة', 'part number', 'partnumber', 'oem', 'رقم الصنف'],
+        oemPartNumber: ['رقم oem المرجعي', 'رقم القطعة الأصلية', 'مرجع oem', 'oem reference', 'oem part number'],
+        qualityGrade: ['درجة الجودة', 'تصنيف الجودة', 'الجودة', 'quality grade'],
+        sizeSpec: ['المقاس', 'المقاس/الحجم', 'size', 'size spec', 'dimension'],
+        amperage: ['الأمبير', 'امبير', 'amperage', 'amp'],
+        viscosity: ['اللزوجة', 'درجة اللزوجة', 'viscosity'],
+        pinCount: ['عدد السنون', 'عدد البنوز', 'pin count', 'pins'],
         category: ['التصنيف', 'اسم التصنيف', 'category', 'category name', 'الفئة'],
         unit: ['الوحدة', 'unit', 'unit name', 'وحدة القياس'],
         manufacturer: ['الشركة المصنعة', 'manufacturer', 'المصنع'],
@@ -732,6 +778,83 @@ export const ItemsCatalog: React.FC = () => {
                     onChange={(e) => setFormData({ ...formData, partNumber: e.target.value })}
                     placeholder="مثلاً: 04465-33480"
                     className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">مرجع رقم القطعة الأصلي المشترك</label>
+                  <input
+                    type="text"
+                    maxLength={100}
+                    value={formData.oemPartNumber}
+                    onChange={(e) => setFormData({ ...formData, oemPartNumber: e.target.value })}
+                    placeholder="ضع الرقم نفسه على كل البدائل المتوافقة"
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">تصنيف الجودة</label>
+                  <select
+                    value={formData.qualityGrade}
+                    onChange={(e) => setFormData({ ...formData, qualityGrade: e.target.value })}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl"
+                  >
+                    <option value="">غير محدد</option>
+                    <option value="OEM">أصلي وكالة OEM</option>
+                    <option value="OES">أصلي مصنع OES</option>
+                    <option value="COMMERCIAL_FIRST">تجاري أول</option>
+                    <option value="USED_IMPORT">استيراد استعمال</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">المقاس / الحجم</label>
+                  <input
+                    type="text"
+                    maxLength={100}
+                    value={formData.sizeSpec}
+                    onChange={(e) => setFormData({ ...formData, sizeSpec: e.target.value })}
+                    placeholder="مثال: 205/55 R16"
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">الأمبير</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="10000"
+                    step="0.1"
+                    value={formData.amperage}
+                    onChange={(e) => setFormData({ ...formData, amperage: e.target.value })}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">اللزوجة</label>
+                  <input
+                    type="text"
+                    maxLength={100}
+                    value={formData.viscosity}
+                    onChange={(e) => setFormData({ ...formData, viscosity: e.target.value })}
+                    placeholder="مثال: 5W-30"
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">عدد السنون</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="100"
+                    step="1"
+                    value={formData.pinCount}
+                    onChange={(e) => setFormData({ ...formData, pinCount: e.target.value })}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl"
                   />
                 </div>
 

@@ -1,16 +1,40 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
+import { Prisma } from '../lib/prisma-client';
 import { AuthenticatedRequest } from '../middleware/auth';
 import { prisma } from '../lib/prisma';
 import { logAudit } from '../middleware/audit';
 import { sendInvoicePdf } from '../services/whatsapp';
 import { nextInvoiceNumber, withInvoiceTransaction } from '../services/documentNumbers';
 import { postJournalEntry } from '../services/accounting';
-import { branchWhere } from '../services/branchScope';
+import { branchWhere, resolveBranchId } from '../services/branchScope';
 import { buildSalesReturnSnapshot } from '../services/salesReturns';
 import { isValidPosLines } from '../services/posLineValidation';
+import {
+  getTrialIssueInstalledItems,
+  nextTrialIssueReturnedQuantity,
+  parseTrialIssueLines,
+} from '../services/trialIssues';
+import {
+  canPayPosQuickPurchaseCash,
+  canSeePosSupplierOffers,
+  canUsePosQuickPurchase,
+} from '../services/posQuickPurchaseAccess';
+import {
+  findCheapestSupplierOffer,
+  markCustomerShortageRequestsReady,
+  type SupplierOfferSummary,
+} from '../services/customerShortageRequests';
+import { supplierItemKey } from '../services/supplierPriceComparison';
 
 const router = Router();
+
+class PosQuickPurchaseError extends Error {}
+class CustomerShortageRequestError extends Error {
+  constructor(message: string, readonly statusCode = 400) {
+    super(message);
+  }
+}
 
 router.get('/receivables/aging', async (req: AuthenticatedRequest, res) => {
   try {
@@ -304,6 +328,493 @@ router.delete('/pos/held/:id', async (req: AuthenticatedRequest, res) => {
   }
 });
 
+const nextTrialIssueNumber = async (tx: Prisma.TransactionClient) => {
+  const year = new Date().getFullYear();
+  const key = `TRIAL-${year}`;
+  const prefix = `TR-${year}-`;
+  await tx.$executeRaw`
+    INSERT INTO "NumberSequence" ("key", "lastValue")
+    VALUES (
+      ${key},
+      COALESCE((
+        SELECT MAX(CAST(substr("issueNumber", ${prefix.length + 1}) AS INTEGER))
+        FROM "TrialIssue"
+        WHERE "issueNumber" LIKE ${`${prefix}%`}
+      ), 0) + 1
+    )
+    ON CONFLICT("key") DO UPDATE SET "lastValue" = "NumberSequence"."lastValue" + 1
+  `;
+  const sequence = await tx.numberSequence.findUniqueOrThrow({ where: { key } });
+  return `${prefix}${String(sequence.lastValue).padStart(4, '0')}`;
+};
+
+router.get('/pos/trial-issues', async (req: AuthenticatedRequest, res) => {
+  try {
+    const issues = await prisma.trialIssue.findMany({
+      where: { status: { in: ['OPEN', 'READY_FOR_INVOICE'] }, ...branchWhere(req) },
+      include: {
+        warehouse: { select: { id: true, name: true } },
+        items: {
+          include: {
+            item: { select: { id: true, sku: true, barcode: true, nameAr: true } },
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    res.json(issues);
+  } catch (error) {
+    console.error('Failed to load mechanic trial issues:', error);
+    res.status(500).json({ error: 'تعذر تحميل أذون التجربة' });
+  }
+});
+
+router.post('/pos/trial-issues', async (req: AuthenticatedRequest, res) => {
+  const mechanicName = typeof req.body?.mechanicName === 'string' ? req.body.mechanicName.trim() : '';
+  const customerId = req.body?.customerId === null || req.body?.customerId === undefined
+    ? null
+    : typeof req.body.customerId === 'string' ? req.body.customerId : '';
+  const vehicleId = req.body?.vehicleId === null || req.body?.vehicleId === undefined
+    ? null
+    : typeof req.body.vehicleId === 'string' ? req.body.vehicleId : '';
+  const requestedWarehouseId = typeof req.body?.warehouseId === 'string' ? req.body.warehouseId : '';
+  const lines = parseTrialIssueLines(req.body?.items);
+  if (
+    !mechanicName
+    || mechanicName.length > 120
+    || customerId === ''
+    || vehicleId === ''
+    || (req.body?.notes !== undefined && typeof req.body.notes !== 'string')
+    || (typeof req.body?.notes === 'string' && req.body.notes.length > 500)
+    || !lines
+  ) {
+    return res.status(400).json({ error: 'بيانات إذن التجربة غير مكتملة أو غير صالحة' });
+  }
+
+  try {
+    const requestedWarehouse = requestedWarehouseId
+      ? await prisma.warehouse.findFirst({ where: { id: requestedWarehouseId, active: true } })
+      : await prisma.warehouse.findFirst({ where: { code: 'WH-MAIN', active: true } });
+    if (!requestedWarehouse) return res.status(400).json({ error: 'المخزن غير موجود أو غير نشط' });
+    const userWarehouse = req.user?.id
+      ? await prisma.user.findUnique({ where: { id: req.user.id }, select: { allowedWarehouseId: true } })
+      : null;
+    if (
+      req.authenticatedRole !== 'admin'
+      && requestedWarehouse.branchId
+      && requestedWarehouse.branchId !== req.user?.branchId
+    ) {
+      return res.status(403).json({ error: 'لا تملك صلاحية استخدام مخزن فرع آخر' });
+    }
+    if (userWarehouse?.allowedWarehouseId && userWarehouse.allowedWarehouseId !== requestedWarehouse.id) {
+      return res.status(403).json({ error: 'لا تملك صلاحية استخدام هذا المخزن' });
+    }
+
+    const issue = await prisma.$transaction(async (tx) => {
+      if (customerId && !await tx.customer.findUnique({ where: { id: customerId }, select: { id: true } })) {
+        throw new Error('العميل المحدد غير موجود');
+      }
+      if (vehicleId) {
+        const vehicle = await tx.vehicle.findUnique({ where: { id: vehicleId }, select: { id: true, customerId: true } });
+        if (!vehicle || (customerId && vehicle.customerId !== customerId)) {
+          throw new Error('السيارة غير موجودة أو لا تتبع العميل المحدد');
+        }
+      }
+
+      const issueNumber = await nextTrialIssueNumber(tx);
+      for (const line of lines) {
+        const item = await tx.item.findFirst({
+          where: { id: line.itemId, active: true },
+          select: { id: true, nameAr: true },
+        });
+        if (!item) throw new Error('أحد الأصناف غير موجود أو غير نشط');
+        const reserved = await tx.$executeRaw`
+          UPDATE "StockBalance"
+          SET "reservedQty" = "reservedQty" + ${line.quantity}, "updatedAt" = CURRENT_TIMESTAMP
+          WHERE "itemId" = ${line.itemId}
+            AND "warehouseId" = ${requestedWarehouse.id}
+            AND "quantity" - "reservedQty" >= ${line.quantity}
+        `;
+        if (reserved !== 1) throw new Error(`الكمية المتاحة من (${item.nameAr}) لا تكفي لإذن التجربة`);
+      }
+
+      return tx.trialIssue.create({
+        data: {
+          issueNumber,
+          mechanicName,
+          customerId,
+          vehicleId,
+          warehouseId: requestedWarehouse.id,
+          branchId: req.user?.branchId || requestedWarehouse.branchId || null,
+          notes: typeof req.body?.notes === 'string' ? req.body.notes.trim() || null : null,
+          createdById: req.user?.id,
+          items: { create: lines },
+        },
+        include: {
+          warehouse: { select: { id: true, name: true } },
+          items: { include: { item: { select: { id: true, sku: true, barcode: true, nameAr: true } } } },
+        },
+      });
+    });
+    await logAudit({
+      userId: req.user?.id,
+      action: 'CREATE',
+      entity: 'TrialIssue',
+      entityId: issue.id,
+      details: `إصدار إذن تجربة ${issue.issueNumber} للميكانيكي ${mechanicName}`,
+      ipAddress: req.ip,
+    });
+    return res.status(201).json(issue);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '';
+    const clientErrors = [
+      'العميل المحدد غير موجود',
+      'السيارة غير موجودة أو لا تتبع العميل المحدد',
+      'أحد الأصناف غير موجود أو غير نشط',
+    ];
+    if (clientErrors.includes(message) || message.startsWith('الكمية المتاحة')) {
+      return res.status(400).json({ error: message });
+    }
+    console.error('Failed to create mechanic trial issue:', error);
+    return res.status(500).json({ error: 'تعذر إصدار إذن التجربة' });
+  }
+});
+
+router.post('/pos/trial-issues/:id/returns', async (req: AuthenticatedRequest, res) => {
+  const barcode = typeof req.body?.barcode === 'string' ? req.body.barcode.trim() : '';
+  if (!barcode || barcode.length > 100) {
+    return res.status(400).json({ error: 'امسح باركود القطعة المرتجعة' });
+  }
+
+  try {
+    const returnedLine = await prisma.$transaction(async (tx) => {
+      const issue = await tx.trialIssue.findFirst({
+        where: { id: req.params.id, status: 'OPEN', ...branchWhere(req) },
+        select: { id: true },
+      });
+      if (!issue) throw new Error('إذن التجربة غير موجود أو مغلق');
+      const line = await tx.trialIssueItem.findFirst({
+        where: {
+          trialIssueId: issue.id,
+          item: { OR: [{ barcode }, { sku: barcode }, { sku: barcode.toLocaleUpperCase() }] },
+        },
+        include: { item: { select: { id: true, sku: true, barcode: true, nameAr: true } } },
+      });
+      if (!line) throw new Error('القطعة غير موجودة في هذا الإذن');
+      const returnedQty = nextTrialIssueReturnedQuantity(line.quantity, line.returnedQty);
+      if (returnedQty === null) throw new Error('تم تسجيل كامل كمية هذه القطعة كمرتجعة');
+      const updated = await tx.trialIssueItem.updateMany({
+        where: { id: line.id, returnedQty: { lt: line.quantity } },
+        data: { returnedQty: { increment: 1 } },
+      });
+      if (updated.count !== 1) throw new Error('تم تسجيل كامل كمية هذه القطعة كمرتجعة');
+      return { ...line, returnedQty };
+    });
+    return res.json(returnedLine);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '';
+    if (message === 'إذن التجربة غير موجود أو مغلق') return res.status(404).json({ error: message });
+    if (message === 'القطعة غير موجودة في هذا الإذن' || message === 'تم تسجيل كامل كمية هذه القطعة كمرتجعة') {
+      return res.status(400).json({ error: message });
+    }
+    console.error('Failed to record trial issue return:', error);
+    return res.status(500).json({ error: 'تعذر تسجيل القطعة المرتجعة' });
+  }
+});
+
+router.post('/pos/trial-issues/:id/complete', async (req: AuthenticatedRequest, res) => {
+  try {
+    const result = await prisma.$transaction(async (tx) => {
+      const issue = await tx.trialIssue.findFirst({
+        where: { id: req.params.id, status: { in: ['OPEN', 'READY_FOR_INVOICE'] }, ...branchWhere(req) },
+        include: {
+          items: { include: { item: { select: { id: true, sku: true, barcode: true, nameAr: true } } } },
+        },
+      });
+      if (!issue) throw new Error('إذن التجربة غير موجود أو مغلق');
+
+      if (issue.status === 'OPEN') {
+        for (const line of issue.items) {
+          if (line.returnedQty === 0) continue;
+          const released = await tx.stockBalance.updateMany({
+            where: {
+              itemId: line.itemId,
+              warehouseId: issue.warehouseId,
+              reservedQty: { gte: line.returnedQty },
+            },
+            data: { reservedQty: { decrement: line.returnedQty } },
+          });
+          if (released.count !== 1) throw new Error('تعذر تحرير الحجز؛ راجع رصيد المخزون قبل إغلاق الإذن');
+        }
+      }
+
+      const installedItems = getTrialIssueInstalledItems(issue.items);
+      const invoiceItems = await Promise.all(installedItems.map(async (line) => {
+        const stock = await tx.stockBalance.findUnique({
+          where: { itemId_warehouseId: { itemId: line.itemId, warehouseId: issue.warehouseId } },
+          select: { quantity: true, reservedQty: true },
+        });
+        const item = issue.items.find((entry) => entry.itemId === line.itemId)!.item;
+        return {
+          ...line,
+          nameAr: item.nameAr,
+          sku: item.sku,
+          availableQuantity: Math.max(
+            0,
+            (stock?.quantity || 0) - (stock?.reservedQty || 0) + line.quantity,
+          ),
+        };
+      }));
+      const status = invoiceItems.length > 0 ? 'READY_FOR_INVOICE' : 'COMPLETED';
+      if (issue.status === 'OPEN') {
+        await tx.trialIssue.update({
+          where: { id: issue.id },
+          data: { status, completedAt: new Date() },
+        });
+      }
+      return {
+        issueNumber: issue.issueNumber,
+        trialIssueId: status === 'READY_FOR_INVOICE' ? issue.id : null,
+        status,
+        wasOpen: issue.status === 'OPEN',
+        customerId: issue.customerId,
+        vehicleId: issue.vehicleId,
+        installedItems: invoiceItems,
+      };
+    });
+
+    const { wasOpen, ...response } = result;
+    if (wasOpen) {
+      await logAudit({
+        userId: req.user?.id,
+        action: 'POST',
+        entity: 'TrialIssue',
+        entityId: req.params.id,
+        details: `إغلاق إذن تجربة وتحويل ${response.installedItems.length} صنف إلى سلة البيع`,
+        ipAddress: req.ip,
+      });
+    }
+    return res.json(response);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '';
+    if (message === 'إذن التجربة غير موجود أو مغلق') return res.status(404).json({ error: message });
+    if (message === 'تعذر تحرير الحجز؛ راجع رصيد المخزون قبل إغلاق الإذن') {
+      return res.status(409).json({ error: message });
+    }
+    console.error('Failed to complete mechanic trial issue:', error);
+    return res.status(500).json({ error: 'تعذر إغلاق إذن التجربة' });
+  }
+});
+
+router.get('/pos/shortage-requests', async (req: AuthenticatedRequest, res) => {
+  try {
+    const where = {
+      ...branchWhere(req),
+      status: { in: ['OPEN', 'READY_TO_CONTACT'] },
+    };
+    const weekStart = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    const [requests, weeklyRequests] = await Promise.all([
+      prisma.customerShortageRequest.findMany({
+        where,
+        include: {
+          customer: { select: { id: true, name: true, phone: true, mobile: true } },
+          item: { select: { id: true, nameAr: true, sku: true, partNumber: true } },
+        },
+        orderBy: [{ status: 'desc' }, { createdAt: 'asc' }],
+        take: 100,
+      }),
+      prisma.customerShortageRequest.findMany({
+        where: { ...branchWhere(req), status: { not: 'CANCELLED' }, createdAt: { gte: weekStart } },
+        select: { itemName: true, partNumber: true },
+        take: 10000,
+      }),
+    ]);
+
+    const weeklyCounts = new Map<string, number>();
+    for (const request of weeklyRequests) {
+      const key = supplierItemKey(request.itemName, request.partNumber || undefined);
+      weeklyCounts.set(key, (weeklyCounts.get(key) || 0) + 1);
+    }
+
+    const canSeeSupplierOffers = canSeePosSupplierOffers(req.authenticatedRole, req.rolePermissions);
+    const offers: SupplierOfferSummary[] = canSeeSupplierOffers
+      ? (await prisma.supplierPriceComparison.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 100,
+        select: { offers: true },
+      })).flatMap((comparison) => JSON.parse(comparison.offers) as SupplierOfferSummary[])
+      : [];
+
+    const result = requests
+      .sort((left, right) => {
+        if (left.status !== right.status) return left.status === 'READY_TO_CONTACT' ? -1 : 1;
+        return left.createdAt.getTime() - right.createdAt.getTime();
+      })
+      .map((request) => ({
+        ...request,
+        customerPhone: request.customerPhone || request.customer?.mobile || request.customer?.phone || null,
+        weekRequestCount: weeklyCounts.get(
+          supplierItemKey(request.itemName, request.partNumber || undefined),
+        ) || 0,
+        recommendation: canSeeSupplierOffers
+          ? findCheapestSupplierOffer({
+            itemName: request.itemName,
+            partNumber: request.partNumber,
+          }, offers)
+          : null,
+      }));
+    res.json({ requests: result });
+  } catch (error) {
+    console.error('Failed to load customer shortage requests:', error);
+    res.status(500).json({ error: 'تعذر تحميل كشكول نواقص العملاء' });
+  }
+});
+
+router.post('/pos/shortage-requests', async (req: AuthenticatedRequest, res) => {
+  const itemId = typeof req.body?.itemId === 'string' ? req.body.itemId.trim() : '';
+  const itemNameInput = typeof req.body?.itemName === 'string' ? req.body.itemName.trim() : '';
+  const partNumberInput = typeof req.body?.partNumber === 'string' ? req.body.partNumber.trim() : '';
+  const customerId = typeof req.body?.customerId === 'string' ? req.body.customerId.trim() : '';
+  const customerNameInput = typeof req.body?.customerName === 'string' ? req.body.customerName.trim() : '';
+  const customerPhoneInput = typeof req.body?.customerPhone === 'string' ? req.body.customerPhone.trim() : '';
+  const requestedQuantity = Number(req.body?.requestedQuantity);
+  const notes = typeof req.body?.notes === 'string' ? req.body.notes.trim() : '';
+
+  if (
+    (!itemId && !itemNameInput)
+    || itemNameInput.length > 250
+    || partNumberInput.length > 100
+    || (!customerId && (!customerNameInput || customerNameInput.length > 150 || !customerPhoneInput || customerPhoneInput.length > 40))
+    || customerPhoneInput.length > 40
+    || !Number.isSafeInteger(requestedQuantity) || requestedQuantity < 1 || requestedQuantity > 10000
+    || notes.length > 500
+  ) {
+    return res.status(400).json({ error: 'بيانات طلب النقص وبيانات العميل غير صالحة' });
+  }
+
+  try {
+    const warehouse = await prisma.warehouse.findFirst({ where: { code: 'WH-MAIN', active: true } });
+    if (!warehouse) return res.status(400).json({ error: 'لا يوجد مخزن رئيسي نشط' });
+    const userAccess = req.user?.id
+      ? await prisma.user.findUnique({
+        where: { id: req.user.id },
+        select: { allowedWarehouseId: true },
+      })
+      : null;
+    if (
+      req.authenticatedRole !== 'admin'
+      && warehouse.branchId
+      && warehouse.branchId !== req.user?.branchId
+    ) return res.status(403).json({ error: 'لا تملك صلاحية استخدام مخزن فرع آخر' });
+    if (userAccess?.allowedWarehouseId && userAccess.allowedWarehouseId !== warehouse.id) {
+      return res.status(403).json({ error: 'لا تملك صلاحية استخدام المخزن الرئيسي' });
+    }
+
+    const shortageRequest = await prisma.$transaction(async (tx) => {
+      const customer = customerId
+        ? await tx.customer.findFirst({ where: { id: customerId, active: true } })
+        : null;
+      if (customerId && !customer) throw new CustomerShortageRequestError('العميل غير موجود أو غير نشط', 404);
+      const item = itemId
+        ? await tx.item.findFirst({ where: { id: itemId, active: true } })
+        : null;
+      if (itemId && !item) throw new CustomerShortageRequestError('الصنف غير موجود أو غير نشط', 404);
+
+      const itemName = item?.nameAr || itemNameInput;
+      const partNumber = partNumberInput || item?.partNumber || null;
+      const stock = item
+        ? await tx.stockBalance.findUnique({
+          where: { itemId_warehouseId: { itemId: item.id, warehouseId: warehouse.id } },
+          select: { quantity: true, reservedQty: true },
+        })
+        : null;
+      const readyNow = Math.max(0, (stock?.quantity || 0) - (stock?.reservedQty || 0)) >= requestedQuantity;
+
+      return tx.customerShortageRequest.create({
+        data: {
+          customerId: customer?.id || null,
+          customerName: customer?.name || customerNameInput,
+          customerPhone: customer
+            ? customer.mobile || customer.phone
+            : customerPhoneInput,
+          itemId: item?.id || null,
+          itemName,
+          partNumber,
+          requestedQuantity,
+          warehouseId: warehouse.id,
+          branchId: resolveBranchId(req, warehouse.branchId),
+          status: readyNow ? 'READY_TO_CONTACT' : 'OPEN',
+          readyAt: readyNow ? new Date() : null,
+          notes: notes || null,
+          createdById: req.user?.id,
+        },
+      });
+    });
+
+    await logAudit({
+      userId: req.user?.id,
+      action: 'CREATE',
+      entity: 'CustomerShortageRequest',
+      entityId: shortageRequest.id,
+      details: `تسجيل طلب نقص ${shortageRequest.itemName} للعميل ${shortageRequest.customerName}`,
+      ipAddress: req.ip,
+    });
+
+    const weeklyRequests = await prisma.customerShortageRequest.findMany({
+      where: {
+        ...branchWhere(req),
+        status: { not: 'CANCELLED' },
+        createdAt: { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) },
+      },
+      select: { itemName: true, partNumber: true },
+      take: 10000,
+    });
+    const itemKey = supplierItemKey(shortageRequest.itemName, shortageRequest.partNumber || undefined);
+    const weekRequestCount = weeklyRequests.filter((request) =>
+      supplierItemKey(request.itemName, request.partNumber || undefined) === itemKey,
+    ).length;
+    res.status(201).json({ request: shortageRequest, weekRequestCount });
+  } catch (error) {
+    if (error instanceof CustomerShortageRequestError) {
+      return res.status(error.statusCode).json({ error: error.message });
+    }
+    console.error('Failed to create customer shortage request:', error);
+    return res.status(500).json({ error: 'تعذر تسجيل طلب النقص' });
+  }
+});
+
+router.post('/pos/shortage-requests/:id/contacted', async (req: AuthenticatedRequest, res) => {
+  try {
+    const request = await prisma.customerShortageRequest.findFirst({
+      where: { id: req.params.id, ...branchWhere(req) },
+    });
+    if (!request) return res.status(404).json({ error: 'طلب النقص غير موجود' });
+    if (!['OPEN', 'READY_TO_CONTACT'].includes(request.status)) {
+      return res.status(409).json({ error: 'تم تسجيل التواصل مع العميل مسبقاً' });
+    }
+    const updated = await prisma.customerShortageRequest.update({
+      where: { id: request.id },
+      data: {
+        status: 'CONTACTED',
+        contactedAt: new Date(),
+        contactedById: req.user?.id,
+      },
+    });
+    await logAudit({
+      userId: req.user?.id,
+      action: 'UPDATE',
+      entity: 'CustomerShortageRequest',
+      entityId: updated.id,
+      details: `تم التواصل مع العميل ${updated.customerName} بشأن ${updated.itemName}`,
+      ipAddress: req.ip,
+    });
+    res.json(updated);
+  } catch (error) {
+    console.error('Failed to mark customer shortage request contacted:', error);
+    res.status(500).json({ error: 'تعذر تسجيل التواصل مع العميل' });
+  }
+});
+
 router.post('/pos/items', async (req: AuthenticatedRequest, res) => {
   const hasPermission = (permission: string) =>
     req.authenticatedRole === 'admin' || req.rolePermissions?.includes(permission) === true;
@@ -400,6 +911,311 @@ router.post('/pos/items', async (req: AuthenticatedRequest, res) => {
   }
 });
 
+router.post('/pos/quick-purchase', async (req: AuthenticatedRequest, res) => {
+  if (!canUsePosQuickPurchase(req.authenticatedRole, req.rolePermissions)) {
+    return res.status(403).json({ error: 'الشراء الخارجي السريع يتطلب صلاحيات المشتريات وإدارة الأصناف والأسعار' });
+  }
+
+  const itemId = typeof req.body?.itemId === 'string' ? req.body.itemId.trim() : '';
+  const itemName = typeof req.body?.itemName === 'string' ? req.body.itemName.trim() : '';
+  const categoryId = typeof req.body?.categoryId === 'string' ? req.body.categoryId.trim() : '';
+  const unitId = typeof req.body?.unitId === 'string' ? req.body.unitId.trim() : '';
+  const supplierId = typeof req.body?.supplierId === 'string' ? req.body.supplierId.trim() : '';
+  const supplierName = typeof req.body?.supplierName === 'string' ? req.body.supplierName.trim() : '';
+  const supplierPhone = typeof req.body?.supplierPhone === 'string' ? req.body.supplierPhone.trim() : '';
+  const cashboxId = typeof req.body?.cashboxId === 'string' ? req.body.cashboxId.trim() : '';
+  const quantity = Number(req.body?.quantity);
+  const unitCost = Number(req.body?.unitCost);
+  const sellPrice = Number(req.body?.sellPrice);
+  const paymentMethod = req.body?.paymentMethod;
+
+  if (
+    (!itemId && (!itemName || itemName.length > 200 || !categoryId || !unitId))
+    || (itemId && itemName)
+    || (!supplierId && (!supplierName || supplierName.length > 200))
+    || (supplierId && supplierName)
+    || supplierPhone.length > 100
+    || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 100000
+    || !Number.isFinite(unitCost) || unitCost <= 0 || unitCost > 1_000_000_000
+    || !Number.isFinite(sellPrice) || sellPrice < 0 || sellPrice > 1_000_000_000
+    || !['CASH', 'CREDIT'].includes(paymentMethod)
+  ) {
+    return res.status(400).json({ error: 'بيانات الشراء الخارجي غير صالحة' });
+  }
+  if (paymentMethod === 'CASH' && (!canPayPosQuickPurchaseCash(req.authenticatedRole, req.rolePermissions) || !cashboxId)) {
+    return res.status(403).json({ error: 'السداد النقدي يتطلب صلاحية إدارة الخزينة واختيارها' });
+  }
+
+  const roundedUnitCost = Math.round(unitCost * 100) / 100;
+  const roundedSellPrice = Math.round(sellPrice * 100) / 100;
+  const total = Math.round(roundedUnitCost * quantity * 100) / 100;
+  if (!Number.isFinite(total) || total <= 0 || total > 1_000_000_000_000) {
+    return res.status(400).json({ error: 'إجمالي الشراء خارج النطاق المسموح' });
+  }
+  const normalizeName = (value: string) => value
+    .normalize('NFKC')
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[آأإ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLocaleLowerCase();
+
+  try {
+    const warehouse = await prisma.warehouse.findFirst({ where: { code: 'WH-MAIN', active: true } });
+    if (!warehouse) return res.status(400).json({ error: 'لا يوجد مخزن رئيسي نشط لإضافة المشتريات' });
+    const userAccess = req.user?.id
+      ? await prisma.user.findUnique({
+        where: { id: req.user.id },
+        select: { allowedWarehouseId: true, allowedCashboxId: true },
+      })
+      : null;
+    if (
+      req.authenticatedRole !== 'admin'
+      && warehouse.branchId
+      && warehouse.branchId !== req.user?.branchId
+    ) return res.status(403).json({ error: 'لا تملك صلاحية استخدام مخزن فرع آخر' });
+    if (userAccess?.allowedWarehouseId && userAccess.allowedWarehouseId !== warehouse.id) {
+      return res.status(403).json({ error: 'لا تملك صلاحية استخدام المخزن الرئيسي' });
+    }
+    if (paymentMethod === 'CASH' && userAccess?.allowedCashboxId && userAccess.allowedCashboxId !== cashboxId) {
+      return res.status(403).json({ error: 'لا تملك صلاحية استخدام هذه الخزينة' });
+    }
+
+    const result = await withInvoiceTransaction(prisma, async (tx) => {
+      let supplier = supplierId
+        ? await tx.supplier.findFirst({ where: { id: supplierId, active: true } })
+        : await tx.supplier.findFirst({ where: { name: supplierName, active: true } });
+      if (supplierId && !supplier) throw new PosQuickPurchaseError('المورد غير موجود أو غير نشط');
+      if (!supplier) {
+        supplier = await tx.supplier.create({
+          data: {
+            code: `SUP-Q-${randomUUID().replace(/-/g, '').slice(0, 12).toUpperCase()}`,
+            name: supplierName,
+            phone: supplierPhone,
+          },
+        });
+      }
+
+      let item = itemId
+        ? await tx.item.findFirst({ where: { id: itemId, active: true } })
+        : null;
+      if (itemId && !item) throw new PosQuickPurchaseError('الصنف غير موجود أو غير نشط');
+      let createdItem = false;
+      if (!item) {
+        const category = await tx.itemCategory.findUnique({ where: { id: categoryId } });
+        if (!category?.active) throw new PosQuickPurchaseError('التصنيف غير موجود أو غير نشط');
+        const unit = await tx.unit.findUnique({ where: { id: unitId } });
+        if (!unit) throw new PosQuickPurchaseError('وحدة القياس غير موجودة');
+        const categoryItems = await tx.item.findMany({ where: { categoryId }, select: { nameAr: true } });
+        if (categoryItems.some((candidate) => normalizeName(candidate.nameAr) === normalizeName(itemName))) {
+          throw new PosQuickPurchaseError('يوجد صنف بهذا الاسم في التصنيف؛ اختره من قائمة الأصناف');
+        }
+        item = await tx.item.create({
+          data: {
+            nameAr: itemName,
+            sku: `POS-${randomUUID().replace(/-/g, '').slice(0, 12).toUpperCase()}`,
+            categoryId,
+            unitId,
+            purchasePrice: roundedUnitCost,
+            avgCost: roundedUnitCost,
+            sellPrice: roundedSellPrice,
+            specialSellPrice: roundedSellPrice * 0.9,
+            minStock: 5,
+            maxStock: 100,
+          },
+        });
+        createdItem = true;
+      }
+
+      let cashbox: { id: string; branchId: string | null; balance: number; active: boolean } | null = null;
+      if (paymentMethod === 'CASH') {
+        cashbox = await tx.cashbox.findUnique({
+          where: { id: cashboxId },
+          select: { id: true, branchId: true, balance: true, active: true },
+        });
+        if (!cashbox?.active) throw new PosQuickPurchaseError('الخزينة غير موجودة أو غير نشطة');
+        if (
+          req.authenticatedRole !== 'admin'
+          && cashbox.branchId
+          && cashbox.branchId !== req.user?.branchId
+        ) throw new PosQuickPurchaseError('لا تملك صلاحية استخدام خزينة فرع آخر');
+        if (cashbox.balance < total) throw new PosQuickPurchaseError('رصيد الخزينة لا يكفي لسداد الشراء نقداً');
+      }
+
+      const invoiceNumber = await nextInvoiceNumber(tx, 'PINV');
+      const invoice = await tx.purchaseInvoice.create({
+        data: {
+          invoiceNumber,
+          supplierId: supplier.id,
+          warehouseId: warehouse.id,
+          branchId: req.user?.branchId || warehouse.branchId || null,
+          subtotal: total,
+          discount: 0,
+          taxAmount: 0,
+          grandTotal: total,
+          paidAmount: paymentMethod === 'CASH' ? total : 0,
+          remainingAmount: paymentMethod === 'CASH' ? 0 : total,
+          paymentMethod,
+          status: paymentMethod === 'CASH' ? 'PAID' : 'POSTED',
+          approvedById: req.user?.id,
+          approvedAt: new Date(),
+          notes: 'شراء خارجي سريع من نقطة البيع',
+          createdById: req.user?.id,
+          items: {
+            create: {
+              itemId: item.id,
+              quantity,
+              unitPrice: roundedUnitCost,
+              total,
+            },
+          },
+        },
+      });
+
+      const currentBalance = await tx.stockBalance.findUnique({
+        where: { itemId_warehouseId: { itemId: item.id, warehouseId: warehouse.id } },
+      });
+      const previousQuantity = currentBalance?.quantity ?? 0;
+      if (currentBalance) {
+        await tx.stockBalance.update({
+          where: { id: currentBalance.id },
+          data: { quantity: { increment: quantity } },
+        });
+      } else {
+        await tx.stockBalance.create({
+          data: { itemId: item.id, warehouseId: warehouse.id, quantity },
+        });
+      }
+      await tx.stockTransaction.create({
+        data: {
+          itemId: item.id,
+          warehouseId: warehouse.id,
+          type: 'PURCHASE',
+          quantity,
+          unitCost: roundedUnitCost,
+          totalCost: total,
+          referenceType: 'PurchaseInvoice',
+          referenceId: invoice.id,
+          notes: `شراء خارجي سريع بموجب فاتورة ${invoiceNumber}`,
+          createdById: req.user?.id,
+        },
+      });
+      await markCustomerShortageRequestsReady(tx, {
+        itemId: item.id,
+        itemName: item.nameAr,
+        partNumber: item.partNumber,
+        warehouseId: warehouse.id,
+        branchId: invoice.branchId,
+        purchaseInvoiceId: invoice.id,
+      });
+      const newAverageCost = previousQuantity + quantity > 0
+        ? ((previousQuantity * item.avgCost) + (quantity * roundedUnitCost)) / (previousQuantity + quantity)
+        : roundedUnitCost;
+      item = await tx.item.update({
+        where: { id: item.id },
+        data: {
+          purchasePrice: roundedUnitCost,
+          avgCost: Math.round(newAverageCost * 100) / 100,
+          sellPrice: roundedSellPrice,
+        },
+      });
+
+      if (paymentMethod === 'CREDIT') {
+        await tx.supplier.update({
+          where: { id: supplier.id },
+          data: { currentBalance: { increment: total } },
+        });
+      } else {
+        const cashboxDeduction = await tx.cashbox.updateMany({
+          where: { id: cashbox!.id, active: true, balance: { gte: total } },
+          data: { balance: { decrement: total } },
+        });
+        if (cashboxDeduction.count !== 1) {
+          throw new PosQuickPurchaseError('رصيد الخزينة لا يكفي لسداد الشراء نقداً');
+        }
+        await tx.cashTransaction.create({
+          data: {
+            cashboxId: cashbox!.id,
+            type: 'PAYMENT',
+            amount: total,
+            referenceType: 'PURCHASE',
+            referenceId: invoice.id,
+            partyType: 'SUPPLIER',
+            partyName: supplier.name,
+            supplierId: supplier.id,
+            description: `شراء خارجي سريع - فاتورة ${invoiceNumber}`,
+            createdById: req.user?.id,
+          },
+        });
+      }
+
+      await postJournalEntry(tx, {
+        journalCode: 'PUR',
+        memo: `شراء خارجي سريع ${invoiceNumber}`,
+        referenceType: 'PurchaseInvoice',
+        referenceId: invoice.id,
+        branchId: invoice.branchId,
+        lines: [
+          { accountCode: '1200', debit: total, label: 'إضافة مشتريات إلى المخزون' },
+          paymentMethod === 'CASH'
+            ? { accountCode: '1000', credit: total, label: 'سداد شراء خارجي نقداً' }
+            : {
+              accountCode: '2000',
+              credit: total,
+              label: 'ذمم المورد',
+              partnerType: 'SUPPLIER',
+              partnerId: supplier.id,
+            },
+        ],
+      });
+
+      const stock = await tx.stockBalance.findUniqueOrThrow({
+        where: { itemId_warehouseId: { itemId: item.id, warehouseId: warehouse.id } },
+      });
+      const itemForPos = await tx.item.findUniqueOrThrow({
+        where: { id: item.id },
+        include: { category: true, unit: true },
+      });
+      return {
+        item: {
+          ...itemForPos,
+          availableQuantity: stock.quantity - stock.reservedQty,
+          totalQuantity: stock.quantity,
+        },
+        purchaseInvoice: { id: invoice.id, invoiceNumber, grandTotal: total, paymentMethod, status: invoice.status },
+        supplier: { id: supplier.id, name: supplier.name },
+        createdItem,
+        quantity,
+      };
+    });
+
+    await logAudit({
+      userId: req.user?.id,
+      action: 'CREATE',
+      entity: 'PurchaseInvoice',
+      entityId: result.purchaseInvoice.id,
+      details: `شراء خارجي سريع ${result.purchaseInvoice.invoiceNumber} للصنف ${result.item.nameAr} بكمية ${quantity} وإجمالي ${total} ج.م`,
+      ipAddress: req.ip,
+    });
+    if (result.createdItem) {
+      await logAudit({
+        userId: req.user?.id,
+        action: 'CREATE',
+        entity: 'Item',
+        entityId: result.item.id,
+        details: `إضافة صنف من خلال شراء خارجي سريع: ${result.item.nameAr} (${result.item.sku})`,
+        ipAddress: req.ip,
+      });
+    }
+    res.status(201).json(result);
+  } catch (error) {
+    if (error instanceof PosQuickPurchaseError) return res.status(400).json({ error: error.message });
+    console.error('Failed to record quick external purchase:', error);
+    return res.status(500).json({ error: 'تعذر تسجيل الشراء الخارجي السريع' });
+  }
+});
+
 // --- Fast POS Checkout ---
 router.post('/pos', async (req, res) => {
   try {
@@ -414,6 +1230,7 @@ router.post('/pos', async (req, res) => {
       cashPaid = 0,
       cardPaid = 0,
       notes,
+      trialIssueId,
     } = req.body;
 
     if (
@@ -426,6 +1243,45 @@ router.post('/pos', async (req, res) => {
     }
 
     const defaultWarehouse = warehouseId || (await prisma.warehouse.findFirst({ where: { code: 'WH-MAIN' } }))?.id;
+    if (trialIssueId !== undefined && trialIssueId !== null && (typeof trialIssueId !== 'string' || !trialIssueId.trim())) {
+      return res.status(400).json({ error: 'مرجع إذن التجربة غير صالح' });
+    }
+    const trialIssue = typeof trialIssueId === 'string'
+      ? await prisma.trialIssue.findFirst({
+        where: { id: trialIssueId, status: 'READY_FOR_INVOICE', ...branchWhere(req) },
+        include: { items: { select: { itemId: true, quantity: true, returnedQty: true } } },
+      })
+      : null;
+    if (trialIssueId && !trialIssue) {
+      return res.status(409).json({ error: 'إذن التجربة غير جاهز للفوترة أو لا يمكن الوصول إليه' });
+    }
+    if (trialIssue && (
+      !defaultWarehouse
+      || trialIssue.warehouseId !== defaultWarehouse
+      || (customerId || null) !== trialIssue.customerId
+      || (vehicleId || null) !== trialIssue.vehicleId
+    )) {
+      return res.status(400).json({ error: 'بيانات العميل أو المخزن لا تطابق إذن التجربة' });
+    }
+    if (trialIssue) {
+      const submittedQuantities = new Map<string, number>();
+      for (const line of items) {
+        if (line.itemId === null) continue;
+        submittedQuantities.set(line.itemId, (submittedQuantities.get(line.itemId) || 0) + Number(line.quantity));
+      }
+      for (const line of trialIssue.items) {
+        const installedQuantity = line.quantity - line.returnedQty;
+        if (installedQuantity > 0 && (submittedQuantities.get(line.itemId) || 0) < installedQuantity) {
+          return res.status(400).json({ error: 'كميات القطع في الفاتورة لا تطابق القطع المركبة في إذن التجربة' });
+        }
+      }
+    }
+    const trialReservedQuantities = new Map(
+      trialIssue?.items
+        .map((line) => [line.itemId, Math.max(0, line.quantity - line.returnedQty)] as const)
+        .filter(([, quantity]) => quantity > 0) || [],
+    );
+    const saleBranchId = trialIssue ? trialIssue.branchId : (branchId || null);
 
     // Check stock availability
     for (const it of items) {
@@ -439,10 +1295,12 @@ router.post('/pos', async (req, res) => {
         },
       });
 
-      if (!balance || balance.quantity < Number(it.quantity)) {
+      const availableQuantity = (balance?.quantity || 0) - (balance?.reservedQty || 0);
+      const availableForSale = availableQuantity + (trialReservedQuantities.get(it.itemId) || 0);
+      if (!balance || availableForSale < Number(it.quantity)) {
         const itemObj = await prisma.item.findUnique({ where: { id: it.itemId } });
         return res.status(400).json({
-          error: `الكمية المتوفرة من الصنف (${itemObj?.nameAr || it.itemId}) غير كافية! المتوفر: ${balance?.quantity || 0}، المطلوب: ${it.quantity}`,
+          error: `الكمية المتوفرة من الصنف (${itemObj?.nameAr || it.itemId}) غير كافية! المتوفر: ${availableForSale}، المطلوب: ${it.quantity}`,
         });
       }
     }
@@ -489,7 +1347,7 @@ router.post('/pos', async (req, res) => {
           customerId: customerId || null,
           vehicleId: vehicleId || null,
           warehouseId: defaultWarehouse,
-          branchId: branchId || null,
+          branchId: saleBranchId,
           invoiceType: 'POS',
           subtotal,
           discount: disc,
@@ -548,15 +1406,26 @@ router.post('/pos', async (req, res) => {
         const qty = Number(it.quantity);
         const itemObj = await tx.item.findUnique({ where: { id: it.itemId } });
 
-        await tx.stockBalance.update({
-          where: {
-            itemId_warehouseId: {
-              itemId: it.itemId,
-              warehouseId: defaultWarehouse!,
-            },
-          },
-          data: { quantity: { decrement: qty } },
-        });
+        const reservedTrialQuantity = trialReservedQuantities.get(it.itemId) || 0;
+        const deducted = reservedTrialQuantity > 0
+          ? await tx.$executeRaw`
+            UPDATE "StockBalance"
+            SET "quantity" = "quantity" - ${qty},
+                "reservedQty" = "reservedQty" - ${reservedTrialQuantity},
+                "updatedAt" = CURRENT_TIMESTAMP
+            WHERE "itemId" = ${it.itemId}
+              AND "warehouseId" = ${defaultWarehouse!}
+              AND "reservedQty" >= ${reservedTrialQuantity}
+              AND "quantity" - "reservedQty" + ${reservedTrialQuantity} >= ${qty}
+          `
+          : await tx.$executeRaw`
+            UPDATE "StockBalance"
+            SET "quantity" = "quantity" - ${qty}, "updatedAt" = CURRENT_TIMESTAMP
+            WHERE "itemId" = ${it.itemId}
+              AND "warehouseId" = ${defaultWarehouse!}
+              AND "quantity" - "reservedQty" >= ${qty}
+          `;
+        if (deducted !== 1) throw new Error(`الكمية المتاحة من الصنف (${itemObj?.nameAr || it.itemId}) تغيرت؛ أعد المحاولة`);
 
         await tx.stockTransaction.create({
           data: {
@@ -596,7 +1465,7 @@ router.post('/pos', async (req, res) => {
         memo: `فاتورة بيع ${invoiceNumber}`,
         referenceType: 'SalesInvoice',
         referenceId: inv.id,
-        branchId: branchId || null,
+        branchId: saleBranchId,
         lines: accountingLines,
       });
 
@@ -630,6 +1499,14 @@ router.post('/pos', async (req, res) => {
             },
           });
         }
+      }
+
+      if (trialIssue) {
+        const completedIssue = await tx.trialIssue.updateMany({
+          where: { id: trialIssue.id, status: 'READY_FOR_INVOICE' },
+          data: { status: 'COMPLETED', salesInvoiceId: inv.id },
+        });
+        if (completedIssue.count !== 1) throw new Error('إذن التجربة لم يعد جاهزًا للفوترة؛ لم يتم اعتماد البيع');
       }
 
       return inv;

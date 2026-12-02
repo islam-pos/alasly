@@ -10,3 +10,7 @@ test('workshop employee lookup requires workshop access and does not expose the 
 test('assistant has no business-data permission requirement beyond global authentication', () => {
   assert.equal(getRequiredPermissions('/assistant/chat', 'POST'), null);
 });
+
+test('mechanic trial issues are limited to point-of-sale access', () => {
+  assert.deepEqual(getRequiredPermissions('/sales/pos/trial-issues', 'POST'), ['pos_access', 'manage_sales']);
+});

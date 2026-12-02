@@ -408,6 +408,134 @@ const migrations: { id: string; apply: () => Promise<void> }[] = [
       await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "RepairWarrantyClaim_repairOrderId_status_idx" ON "RepairWarrantyClaim"("repairOrderId", "status")`;
     },
   },
+  {
+    id: '0008-supplier-price-comparisons',
+    apply: async () => {
+      await prisma.$executeRaw`
+        CREATE TABLE IF NOT EXISTS "SupplierPriceComparison" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "title" TEXT NOT NULL,
+          "sourceFiles" TEXT NOT NULL,
+          "offerCount" INTEGER NOT NULL,
+          "offers" TEXT NOT NULL,
+          "comparison" TEXT NOT NULL,
+          "createdById" TEXT,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+      `;
+      await prisma.$executeRaw`
+        CREATE INDEX IF NOT EXISTS "SupplierPriceComparison_createdAt_idx"
+        ON "SupplierPriceComparison"("createdAt")
+      `;
+    },
+  },
+  {
+    id: '0009-item-cross-reference-specifications',
+    apply: async () => {
+      await ensureColumn('Item', 'oemPartNumber', 'TEXT');
+      await ensureColumn('Item', 'qualityGrade', 'TEXT');
+      await ensureColumn('Item', 'sizeSpec', 'TEXT');
+      await ensureColumn('Item', 'amperage', 'REAL');
+      await ensureColumn('Item', 'viscosity', 'TEXT');
+      await ensureColumn('Item', 'pinCount', 'INTEGER');
+    },
+  },
+  {
+    id: '0010-mechanic-trial-issues',
+    apply: async () => {
+      await prisma.$executeRaw`
+        CREATE TABLE IF NOT EXISTS "TrialIssue" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "issueNumber" TEXT NOT NULL,
+          "mechanicName" TEXT NOT NULL,
+          "customerId" TEXT,
+          "vehicleId" TEXT,
+          "warehouseId" TEXT NOT NULL,
+          "branchId" TEXT,
+          "status" TEXT NOT NULL DEFAULT 'OPEN',
+          "notes" TEXT,
+          "createdById" TEXT,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "completedAt" DATETIME,
+          "salesInvoiceId" TEXT,
+          CONSTRAINT "TrialIssue_warehouseId_fkey"
+            FOREIGN KEY ("warehouseId") REFERENCES "Warehouse"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+          CONSTRAINT "TrialIssue_salesInvoiceId_fkey"
+            FOREIGN KEY ("salesInvoiceId") REFERENCES "SalesInvoice"("id") ON DELETE SET NULL ON UPDATE CASCADE
+        )
+      `;
+      await prisma.$executeRaw`CREATE UNIQUE INDEX IF NOT EXISTS "TrialIssue_issueNumber_key" ON "TrialIssue"("issueNumber")`;
+      await prisma.$executeRaw`CREATE UNIQUE INDEX IF NOT EXISTS "TrialIssue_salesInvoiceId_key" ON "TrialIssue"("salesInvoiceId")`;
+      await prisma.$executeRaw`
+        CREATE INDEX IF NOT EXISTS "TrialIssue_branchId_status_createdAt_idx"
+        ON "TrialIssue"("branchId", "status", "createdAt")
+      `;
+      await prisma.$executeRaw`
+        CREATE TABLE IF NOT EXISTS "TrialIssueItem" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "trialIssueId" TEXT NOT NULL,
+          "itemId" TEXT NOT NULL,
+          "quantity" INTEGER NOT NULL,
+          "returnedQty" INTEGER NOT NULL DEFAULT 0,
+          "unitPrice" REAL NOT NULL,
+          CONSTRAINT "TrialIssueItem_trialIssueId_fkey"
+            FOREIGN KEY ("trialIssueId") REFERENCES "TrialIssue"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+          CONSTRAINT "TrialIssueItem_itemId_fkey"
+            FOREIGN KEY ("itemId") REFERENCES "Item"("id") ON DELETE RESTRICT ON UPDATE CASCADE
+        )
+      `;
+      await prisma.$executeRaw`
+        CREATE UNIQUE INDEX IF NOT EXISTS "TrialIssueItem_trialIssueId_itemId_key"
+        ON "TrialIssueItem"("trialIssueId", "itemId")
+      `;
+    },
+  },
+  {
+    id: '0011-customer-shortage-requests',
+    apply: async () => {
+      await prisma.$executeRaw`
+        CREATE TABLE IF NOT EXISTS "CustomerShortageRequest" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "customerId" TEXT,
+          "customerName" TEXT NOT NULL,
+          "customerPhone" TEXT,
+          "itemId" TEXT,
+          "itemName" TEXT NOT NULL,
+          "partNumber" TEXT,
+          "requestedQuantity" INTEGER NOT NULL DEFAULT 1,
+          "warehouseId" TEXT,
+          "branchId" TEXT,
+          "status" TEXT NOT NULL DEFAULT 'OPEN',
+          "readyAt" DATETIME,
+          "contactedAt" DATETIME,
+          "contactedById" TEXT,
+          "stockArrivalInvoiceId" TEXT,
+          "notes" TEXT,
+          "createdById" TEXT,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "CustomerShortageRequest_customerId_fkey"
+            FOREIGN KEY ("customerId") REFERENCES "Customer"("id") ON DELETE SET NULL ON UPDATE CASCADE,
+          CONSTRAINT "CustomerShortageRequest_itemId_fkey"
+            FOREIGN KEY ("itemId") REFERENCES "Item"("id") ON DELETE SET NULL ON UPDATE CASCADE,
+          CONSTRAINT "CustomerShortageRequest_warehouseId_fkey"
+            FOREIGN KEY ("warehouseId") REFERENCES "Warehouse"("id") ON DELETE SET NULL ON UPDATE CASCADE
+        )
+      `;
+      await prisma.$executeRaw`
+        CREATE INDEX IF NOT EXISTS "CustomerShortageRequest_branchId_status_createdAt_idx"
+        ON "CustomerShortageRequest"("branchId", "status", "createdAt")
+      `;
+      await prisma.$executeRaw`
+        CREATE INDEX IF NOT EXISTS "CustomerShortageRequest_warehouseId_status_idx"
+        ON "CustomerShortageRequest"("warehouseId", "status")
+      `;
+      await prisma.$executeRaw`
+        CREATE INDEX IF NOT EXISTS "CustomerShortageRequest_itemId_status_idx"
+        ON "CustomerShortageRequest"("itemId", "status")
+      `;
+    },
+  },
 ];
 
 const runMigrations = async () => {

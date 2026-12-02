@@ -5,6 +5,7 @@ import {
   Barcode,
   Camera,
   ShoppingCart,
+  ShoppingBag,
   Trash2,
   Plus,
   Minus,
@@ -19,6 +20,7 @@ import {
   Pause,
   RotateCcw,
   Sparkles,
+  ClipboardList,
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -54,6 +56,26 @@ export const PosScreen: React.FC = () => {
   const [heldInvoices, setHeldInvoices] = useState<any[]>([]);
   const [heldInvoicesOpen, setHeldInvoicesOpen] = useState(false);
   const [holdingInvoice, setHoldingInvoice] = useState(false);
+  const [trialIssues, setTrialIssues] = useState<any[]>([]);
+  const [trialIssuesOpen, setTrialIssuesOpen] = useState(false);
+  const [trialMechanicName, setTrialMechanicName] = useState('');
+  const [selectedTrialIssueId, setSelectedTrialIssueId] = useState('');
+  const [trialIssueInvoiceId, setTrialIssueInvoiceId] = useState('');
+  const [trialReturnBarcode, setTrialReturnBarcode] = useState('');
+  const [creatingTrialIssue, setCreatingTrialIssue] = useState(false);
+  const [recordingTrialReturn, setRecordingTrialReturn] = useState(false);
+  const [completingTrialIssue, setCompletingTrialIssue] = useState(false);
+  const [shortageRequests, setShortageRequests] = useState<any[]>([]);
+  const [shortageNotebookOpen, setShortageNotebookOpen] = useState(false);
+  const [shortageRequestModalOpen, setShortageRequestModalOpen] = useState(false);
+  const [shortageItemId, setShortageItemId] = useState('');
+  const [shortageItemName, setShortageItemName] = useState('');
+  const [shortagePartNumber, setShortagePartNumber] = useState('');
+  const [shortageRequestedQuantity, setShortageRequestedQuantity] = useState(1);
+  const [shortageCustomerId, setShortageCustomerId] = useState('');
+  const [shortageCustomerName, setShortageCustomerName] = useState('');
+  const [shortageCustomerPhone, setShortageCustomerPhone] = useState('');
+  const [savingShortageRequest, setSavingShortageRequest] = useState(false);
   const [freeLineModalOpen, setFreeLineModalOpen] = useState(false);
   const [freeLineName, setFreeLineName] = useState('');
   const [freeLineUnitPrice, setFreeLineUnitPrice] = useState(0);
@@ -64,6 +86,23 @@ export const PosScreen: React.FC = () => {
   const [freeLineInitialStock, setFreeLineInitialStock] = useState(1);
   const [freeLineCostPrice, setFreeLineCostPrice] = useState(0);
   const [savingFreeLine, setSavingFreeLine] = useState(false);
+  const [quickPurchaseOpen, setQuickPurchaseOpen] = useState(false);
+  const [quickPurchaseItemQuery, setQuickPurchaseItemQuery] = useState('');
+  const [quickPurchaseItemId, setQuickPurchaseItemId] = useState('');
+  const [quickPurchaseNewItem, setQuickPurchaseNewItem] = useState(true);
+  const [quickPurchaseCategoryId, setQuickPurchaseCategoryId] = useState('');
+  const [quickPurchaseUnitId, setQuickPurchaseUnitId] = useState('');
+  const [quickPurchaseQuantity, setQuickPurchaseQuantity] = useState(1);
+  const [quickPurchaseUnitCost, setQuickPurchaseUnitCost] = useState(0);
+  const [quickPurchaseSellPrice, setQuickPurchaseSellPrice] = useState(0);
+  const [quickPurchaseSupplierId, setQuickPurchaseSupplierId] = useState('');
+  const [quickPurchaseSupplierName, setQuickPurchaseSupplierName] = useState('');
+  const [quickPurchaseSupplierPhone, setQuickPurchaseSupplierPhone] = useState('');
+  const [quickPurchaseSuppliers, setQuickPurchaseSuppliers] = useState<any[]>([]);
+  const [quickPurchaseCashboxes, setQuickPurchaseCashboxes] = useState<any[]>([]);
+  const [quickPurchaseCashboxId, setQuickPurchaseCashboxId] = useState('');
+  const [quickPurchasePaymentMethod, setQuickPurchasePaymentMethod] = useState<'CASH' | 'CREDIT'>('CREDIT');
+  const [savingQuickPurchase, setSavingQuickPurchase] = useState(false);
   const [customers, setCustomers] = useState<any[]>([]);
   const [selectedCustomerId, setSelectedCustomerId] = useState<string>('');
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>('');
@@ -79,8 +118,11 @@ export const PosScreen: React.FC = () => {
 
   const { hasPermission } = useAuth();
   const canRegisterInventoryItem = hasPermission('manage_items') && hasPermission('manage_item_prices');
+  const canQuickPurchase = hasPermission('manage_purchases') && canRegisterInventoryItem;
+  const canPayQuickPurchaseCash = hasPermission('manage_cashbox');
   const { success, error } = useToast();
   const barcodeInputRef = useRef<HTMLInputElement>(null);
+  const trialReturnInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const scannerControlsRef = useRef<{ stop: () => void } | null>(null);
   const barcodeReadRef = useRef(false);
@@ -120,6 +162,101 @@ export const PosScreen: React.FC = () => {
     } catch (err: any) {
       console.error(err);
       error(err.message || 'تعذر تحميل الفواتير المعلقة');
+    }
+    try {
+      const response = await api.getTrialIssues();
+      setTrialIssues(response.data);
+    } catch (err) {
+      console.error('Could not load mechanic trial issues:', err);
+    }
+    try {
+      const response = await api.getPosShortageRequests();
+      setShortageRequests(response.data.requests);
+    } catch (err) {
+      console.error('Could not load customer shortage requests:', err);
+    }
+  };
+
+  const openTrialIssues = async () => {
+    setTrialIssuesOpen(true);
+    try {
+      const response = await api.getTrialIssues();
+      setTrialIssues(response.data);
+    } catch (err: any) {
+      error(err.message || 'تعذر تحميل أذون التجربة');
+    }
+  };
+
+  const refreshPosShortageRequests = async () => {
+    const response = await api.getPosShortageRequests();
+    setShortageRequests(response.data.requests);
+  };
+
+  const openShortageNotebook = async () => {
+    setShortageNotebookOpen(true);
+    try {
+      await refreshPosShortageRequests();
+    } catch (err: any) {
+      error(err.message || 'تعذر تحميل كشكول النواقص');
+    }
+  };
+
+  const openShortageRequestDialog = (item?: any) => {
+    setShortageItemId(item?.id || '');
+    setShortageItemName(item?.nameAr || searchQuery.trim());
+    setShortagePartNumber(item?.partNumber || '');
+    setShortageRequestedQuantity(1);
+    setShortageCustomerId(selectedCustomerId);
+    setShortageCustomerName('');
+    setShortageCustomerPhone('');
+    setShortageRequestModalOpen(true);
+  };
+
+  const handleCreateShortageRequest = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const itemName = shortageItemName.trim();
+    const customerName = shortageCustomerName.trim();
+    const customerPhone = shortageCustomerPhone.trim();
+    if (!itemName || !Number.isSafeInteger(shortageRequestedQuantity) || shortageRequestedQuantity < 1) {
+      error('أدخل اسم الصنف وكمية صحيحة');
+      return;
+    }
+    if (!shortageCustomerId && (!customerName || !customerPhone)) {
+      error('اختر عميلاً مسجلاً أو أدخل اسم العميل ورقم هاتفه للتواصل');
+      return;
+    }
+
+    setSavingShortageRequest(true);
+    try {
+      const response = await api.createPosShortageRequest({
+        itemId: shortageItemId || null,
+        itemName,
+        partNumber: shortagePartNumber.trim(),
+        requestedQuantity: shortageRequestedQuantity,
+        customerId: shortageCustomerId || null,
+        customerName: customerName || undefined,
+        customerPhone: customerPhone || undefined,
+      });
+      setShortageRequests((previous) => [
+        { ...response.data.request, weekRequestCount: response.data.weekRequestCount },
+        ...previous.filter((request) => request.id !== response.data.request.id),
+      ]);
+      setShortageRequestModalOpen(false);
+      success(`تم تسجيل طلب النقص؛ تكرر طلب الصنف ${response.data.weekRequestCount} مرات خلال آخر 7 أيام`);
+    } catch (err: any) {
+      error(err.message || 'تعذر تسجيل طلب النقص');
+    } finally {
+      setSavingShortageRequest(false);
+    }
+  };
+
+  const handleMarkShortageContacted = async (requestId: string) => {
+    try {
+      await api.markPosShortageRequestContacted(requestId);
+      setShortageRequests((previous) => previous.filter((request) => request.id !== requestId));
+      success('تم تسجيل التواصل مع العميل');
+    } catch (err: any) {
+      error(err.message || 'تعذر تسجيل التواصل مع العميل');
     }
   };
 
@@ -232,6 +369,10 @@ export const PosScreen: React.FC = () => {
     setCart((prev) =>
       prev.map((i) => {
         if (i.cartId === cartId) {
+          if (i.trialIssueItem && newQty < i.trialRequiredQuantity) {
+            error(`لا يمكن خفض كمية القطعة المركبة عن ${i.trialRequiredQuantity}؛ امسح المرتجع الصحيح من إذن التجربة`);
+            return i;
+          }
           if (i.itemId && newQty > i.maxAvailable) {
             error(`الكمية المطلوبة تتجاوز المتاح بالمخزن (${i.maxAvailable})`);
             return i;
@@ -249,6 +390,11 @@ export const PosScreen: React.FC = () => {
   };
 
   const removeFromCart = (cartId: string) => {
+    const line = cart.find((item) => item.cartId === cartId);
+    if (trialIssueInvoiceId && line?.trialIssueItem) {
+      error('لا يمكن حذف القطعة المركبة من الفاتورة؛ استخدم تفريغ السلة ثم استعد الإذن لتصحيح الكميات');
+      return;
+    }
     setCart((prev) => prev.filter((i) => i.cartId !== cartId));
   };
 
@@ -257,9 +403,14 @@ export const PosScreen: React.FC = () => {
     setDiscount(0);
     setSelectedCustomerId('');
     setSelectedVehicleId('');
+    setTrialIssueInvoiceId('');
   };
 
   const handleHoldInvoice = async () => {
+    if (trialIssueInvoiceId) {
+      error('أكمل فاتورة إذن التجربة أولاً؛ لا يمكن تعليقها دون مرجع الإذن');
+      return;
+    }
     if (cart.length === 0) {
       error('لا توجد أصناف لتعليق الفاتورة');
       return;
@@ -340,6 +491,123 @@ export const PosScreen: React.FC = () => {
     }
   };
 
+  const handleCreateTrialIssue = async () => {
+    if (trialIssueInvoiceId) {
+      error('أكمل فاتورة إذن التجربة الحالية قبل إصدار إذن آخر');
+      return;
+    }
+    const mechanicName = trialMechanicName.trim();
+    if (!mechanicName) {
+      error('اكتب اسم الميكانيكي قبل إصدار إذن التجربة');
+      return;
+    }
+    if (cart.length === 0 || cart.some((line) => !line.itemId)) {
+      error('إذن التجربة يقبل أصناف المخزون فقط؛ أزل البنود الحرة من السلة');
+      return;
+    }
+
+    setCreatingTrialIssue(true);
+    try {
+      const response = await api.createTrialIssue({
+        mechanicName,
+        customerId: selectedCustomerId || null,
+        vehicleId: selectedVehicleId || null,
+        items: cart.map((line) => ({
+          itemId: line.itemId,
+          quantity: line.quantity,
+          unitPrice: line.unitPrice,
+        })),
+      });
+      setTrialIssues((previous) => [response.data, ...previous]);
+      setSelectedTrialIssueId(response.data.id);
+      setTrialMechanicName('');
+      clearCart();
+      await loadData();
+      success(`صدر إذن التجربة ${response.data.issueNumber} وتم حجز الكمية`);
+    } catch (err: any) {
+      error(err.message || 'تعذر إصدار إذن التجربة');
+    } finally {
+      setCreatingTrialIssue(false);
+    }
+  };
+
+  const handleRecordTrialReturn = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!selectedTrialIssueId) {
+      error('اختر إذن التجربة أولاً');
+      return;
+    }
+    const barcode = trialReturnBarcode.trim();
+    if (!barcode) {
+      error('امسح باركود القطعة المرتجعة');
+      return;
+    }
+    setRecordingTrialReturn(true);
+    try {
+      const response = await api.recordTrialIssueReturn(selectedTrialIssueId, barcode);
+      setTrialIssues((previous) => previous.map((issue) => issue.id === selectedTrialIssueId
+        ? {
+          ...issue,
+          items: issue.items.map((line: any) => line.id === response.data.id
+            ? { ...line, returnedQty: response.data.returnedQty }
+            : line),
+        }
+        : issue));
+      setTrialReturnBarcode('');
+      success(`تم تسجيل مرتجع: ${response.data.item.nameAr}`);
+      trialReturnInputRef.current?.focus();
+    } catch (err: any) {
+      error(err.message || 'تعذر تسجيل القطعة المرتجعة');
+      trialReturnInputRef.current?.select();
+    } finally {
+      setRecordingTrialReturn(false);
+    }
+  };
+
+  const handleCompleteTrialIssue = async (issue: any) => {
+    if (cart.length > 0) {
+      error('أكمل الفاتورة الحالية أو أفرغ السلة قبل تحويل إذن التجربة إلى البيع');
+      return;
+    }
+    setCompletingTrialIssue(true);
+    try {
+      const response = await api.completeTrialIssue(issue.id);
+      const invoiceItems = response.data.installedItems.map((line: any) => ({
+        cartId: line.itemId,
+        itemId: line.itemId,
+        name: line.nameAr,
+        sku: line.sku,
+        unitPrice: line.unitPrice,
+        costPrice: 0,
+        quantity: line.quantity,
+        maxAvailable: line.availableQuantity,
+        itemType: 'PART',
+        trialIssueItem: true,
+        trialRequiredQuantity: line.quantity,
+      }));
+      setTrialIssues((previous) => previous.map((current) => current.id === issue.id
+        ? { ...current, status: response.data.status, completedAt: current.completedAt || new Date().toISOString() }
+        : current));
+      setCart(invoiceItems);
+      setSelectedCustomerId(response.data.customerId || issue.customerId || '');
+      setSelectedVehicleId(response.data.vehicleId || issue.vehicleId || '');
+      setDiscount(0);
+      setTrialIssueInvoiceId(response.data.trialIssueId || '');
+      setSelectedTrialIssueId('');
+      await loadData();
+      if (invoiceItems.length > 0) {
+        setTrialIssuesOpen(false);
+        success('تم إغلاق الإذن وإضافة القطع المركبة إلى سلة البيع؛ أكمل الدفع لإصدار الفاتورة');
+      } else {
+        success('تم إغلاق الإذن؛ جميع القطع أُعيدت للمخزن');
+      }
+    } catch (err: any) {
+      error(err.message || 'تعذر إغلاق إذن التجربة');
+    } finally {
+      setCompletingTrialIssue(false);
+    }
+  };
+
   const openFreeLineDialog = () => {
     setFreeLineName('');
     setFreeLineUnitPrice(0);
@@ -350,6 +618,130 @@ export const PosScreen: React.FC = () => {
     setFreeLineCategoryId(categories[0]?.id || '');
     setFreeLineUnitId(units[0]?.id || '');
     setFreeLineModalOpen(true);
+  };
+
+  const openQuickPurchaseDialog = async () => {
+    if (!canQuickPurchase) {
+      error('لا تملك صلاحية المشتريات وإدارة أسعار الأصناف');
+      return;
+    }
+    try {
+      const [supplierResponse, unitResponse, cashboxResponse, categoryResponse] = await Promise.all([
+        api.getSuppliers(),
+        api.getUnits(),
+        canPayQuickPurchaseCash ? api.getCashboxes() : Promise.resolve({ data: [] }),
+        categories.length > 0 ? Promise.resolve({ data: categories }) : api.getCategories(),
+      ]);
+      setQuickPurchaseSuppliers(supplierResponse.data);
+      setUnits(unitResponse.data);
+      setQuickPurchaseCashboxes(cashboxResponse.data);
+      setCategories(categoryResponse.data);
+      setQuickPurchaseItemQuery('');
+      setQuickPurchaseItemId('');
+      setQuickPurchaseNewItem(true);
+      setQuickPurchaseCategoryId(categoryResponse.data[0]?.id || '');
+      setQuickPurchaseUnitId(unitResponse.data[0]?.id || '');
+      setQuickPurchaseQuantity(1);
+      setQuickPurchaseUnitCost(0);
+      setQuickPurchaseSellPrice(0);
+      setQuickPurchaseSupplierId('');
+      setQuickPurchaseSupplierName('');
+      setQuickPurchaseSupplierPhone('');
+      setQuickPurchaseCashboxId(cashboxResponse.data[0]?.id || '');
+      setQuickPurchasePaymentMethod('CREDIT');
+      setQuickPurchaseOpen(true);
+    } catch (err: any) {
+      error(err.message || 'تعذر تحميل بيانات الشراء الخارجي');
+    }
+  };
+
+  const handleQuickPurchaseSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const itemName = quickPurchaseItemQuery.trim();
+    const supplierName = quickPurchaseSupplierName.trim();
+    if (!canQuickPurchase) {
+      error('لا تملك صلاحية تنفيذ الشراء الخارجي السريع');
+      return;
+    }
+    if (quickPurchaseNewItem && (!itemName || !quickPurchaseCategoryId || !quickPurchaseUnitId)) {
+      error('أدخل اسم الصنف واختر التصنيف ووحدة القياس');
+      return;
+    }
+    if (!quickPurchaseNewItem && !quickPurchaseItemId) {
+      error('ابحث عن صنف مسجل واختره، أو ابدأ إنشاء صنف جديد');
+      return;
+    }
+    if (
+      !Number.isSafeInteger(quickPurchaseQuantity)
+      || quickPurchaseQuantity < 1
+      || !Number.isFinite(quickPurchaseUnitCost)
+      || quickPurchaseUnitCost <= 0
+      || !Number.isFinite(quickPurchaseSellPrice)
+      || quickPurchaseSellPrice < 0
+    ) {
+      error('أدخل كمية صحيحة وتكلفة شراء موجبة وسعر بيع صالحاً');
+      return;
+    }
+    if (!quickPurchaseSupplierId && !supplierName) {
+      error('اختر المورد أو أدخل اسم التاجر');
+      return;
+    }
+    if (quickPurchasePaymentMethod === 'CASH' && (!canPayQuickPurchaseCash || !quickPurchaseCashboxId)) {
+      error('اختر الخزينة للسداد النقدي');
+      return;
+    }
+
+    setSavingQuickPurchase(true);
+    try {
+      const response = await api.createPosQuickPurchase({
+        ...(quickPurchaseNewItem
+          ? {
+            itemName,
+            categoryId: quickPurchaseCategoryId,
+            unitId: quickPurchaseUnitId,
+          }
+          : { itemId: quickPurchaseItemId }),
+        quantity: quickPurchaseQuantity,
+        unitCost: quickPurchaseUnitCost,
+        sellPrice: quickPurchaseSellPrice,
+        ...(quickPurchaseSupplierId
+          ? { supplierId: quickPurchaseSupplierId }
+          : { supplierName, supplierPhone: quickPurchaseSupplierPhone.trim() }),
+        paymentMethod: quickPurchasePaymentMethod,
+        ...(quickPurchasePaymentMethod === 'CASH' ? { cashboxId: quickPurchaseCashboxId } : {}),
+      });
+      const product = response.data.item;
+      setItems((previous) => [product, ...previous.filter((item) => item.id !== product.id)]);
+      setCart((previous) => {
+        const existing = previous.find((item) => item.itemId === product.id && !item.trialIssueItem);
+        if (existing) {
+          return previous.map((item) => item.cartId === existing.cartId
+            ? {
+              ...item,
+              quantity: item.quantity + quickPurchaseQuantity,
+              maxAvailable: product.availableQuantity,
+            }
+            : item);
+        }
+        return [...previous, {
+          cartId: `quick-${product.id}-${Date.now()}`,
+          itemId: product.id,
+          name: product.nameAr,
+          sku: product.sku,
+          unitPrice: quickPurchaseSellPrice,
+          costPrice: product.avgCost,
+          quantity: quickPurchaseQuantity,
+          maxAvailable: product.availableQuantity,
+          itemType: 'PART',
+        }];
+      });
+      setQuickPurchaseOpen(false);
+      success(`تم تسجيل فاتورة الشراء ${response.data.purchaseInvoice.invoiceNumber} وإضافة ${product.nameAr} إلى فاتورة العميل`);
+    } catch (err: any) {
+      error(err.message || 'تعذر تسجيل الشراء الخارجي');
+    } finally {
+      setSavingQuickPurchase(false);
+    }
   };
 
   const handleAddFreeLine = async (event: React.FormEvent) => {
@@ -458,6 +850,10 @@ export const PosScreen: React.FC = () => {
     cart.filter((item) => item.itemId).map((item) => ({ itemId: item.itemId, name: item.name, sku: item.sku })),
     3,
   );
+  const activeTrialIssues = trialIssues.filter((issue) =>
+    issue.status === 'OPEN' || issue.status === 'READY_FOR_INVOICE',
+  );
+  const selectedTrialIssue = activeTrialIssues.find((issue) => issue.id === selectedTrialIssueId);
 
   // Open payment modal
   const openPaymentModal = () => {
@@ -487,6 +883,7 @@ export const PosScreen: React.FC = () => {
         paymentMethod,
         cashPaid: paymentMethod === 'CASH' ? grandTotal : paymentMethod === 'SPLIT' ? cashPaid : 0,
         cardPaid: paymentMethod === 'CARD' ? grandTotal : paymentMethod === 'SPLIT' ? cardPaid : 0,
+        ...(trialIssueInvoiceId ? { trialIssueId: trialIssueInvoiceId } : {}),
         notes: 'عملية بيع سريعة عبر نقطة البيع POS',
       };
 
@@ -536,6 +933,7 @@ export const PosScreen: React.FC = () => {
   });
 
   const customerVehicles = vehicles.filter((vehicle) => vehicle.customerId === selectedCustomerId);
+  const readyShortageCount = shortageRequests.filter((request) => request.status === 'READY_TO_CONTACT').length;
 
   return (
     <div className="h-[calc(100vh-7.5rem)] flex flex-col lg:flex-row gap-4">
@@ -658,9 +1056,33 @@ export const PosScreen: React.FC = () => {
                     <Plus className="w-4 h-4" />
                   </button>
                 </div>
+                {item.availableQuantity < item.minStock && (
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      openShortageRequestDialog(item);
+                    }}
+                    className="mt-2 w-full rounded-lg bg-amber-100 px-2 py-1.5 text-[10px] font-black text-amber-900 hover:bg-amber-200"
+                  >
+                    سجل طلب العميل
+                  </button>
+                )}
               </div>
             );
           })}
+          {searchQuery.trim() && filteredItems.length === 0 && (
+            <div className="col-span-full flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-amber-300 bg-amber-50 p-6 text-center">
+              <p className="text-xs font-bold text-slate-700">الصنف غير موجود في قائمة المخزون</p>
+              <button
+                type="button"
+                onClick={() => openShortageRequestDialog()}
+                className="rounded-xl bg-amber-600 px-4 py-2 text-xs font-bold text-white hover:bg-amber-700"
+              >
+                تسجيل طلب هذا الصنف
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -676,6 +1098,33 @@ export const PosScreen: React.FC = () => {
             <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
               <button
                 type="button"
+                onClick={shortageNotebookOpen ? () => setShortageNotebookOpen(false) : openShortageNotebook}
+                className="text-[11px] text-amber-700 hover:text-amber-800 font-bold flex items-center gap-1"
+              >
+                <ClipboardList className="w-3.5 h-3.5" />
+                النواقص ({readyShortageCount})
+              </button>
+              <button
+                type="button"
+                onClick={trialIssuesOpen ? () => setTrialIssuesOpen(false) : openTrialIssues}
+                className="text-[11px] text-indigo-700 hover:text-indigo-800 font-bold flex items-center gap-1"
+              >
+                <ClipboardList className="w-3.5 h-3.5" />
+                أذون التجربة ({activeTrialIssues.length})
+              </button>
+              {canQuickPurchase && (
+                <button
+                  type="button"
+                  onClick={openQuickPurchaseDialog}
+                  title="سجل شراء القطعة وأضفها للفاتورة الحالية دون إغلاقها"
+                  className="text-[11px] text-emerald-700 hover:text-emerald-800 font-bold flex items-center gap-1"
+                >
+                  <ShoppingBag className="w-3.5 h-3.5" />
+                  شراء خارجي سريع
+                </button>
+              )}
+              <button
+                type="button"
                 onClick={openFreeLineDialog}
                 title="إضافة بند غير مسجل إلى الفاتورة"
                 className="text-[11px] text-violet-700 hover:text-violet-800 font-bold flex items-center gap-1"
@@ -686,7 +1135,7 @@ export const PosScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={handleHoldInvoice}
-                disabled={cart.length === 0 || holdingInvoice}
+                disabled={cart.length === 0 || holdingInvoice || Boolean(trialIssueInvoiceId)}
                 title="احفظ الفاتورة الحالية مؤقتاً لخدمة عميل آخر ثم استعدها لاحقاً"
                 className="text-[11px] text-amber-700 hover:text-amber-800 font-bold flex items-center gap-1 disabled:opacity-40"
               >
@@ -745,6 +1194,174 @@ export const PosScreen: React.FC = () => {
                 );
               })}
             </div>
+          )}
+
+          {shortageNotebookOpen && (
+            <section aria-label="كشكول نواقص العملاء" className="space-y-2 rounded-xl border border-amber-200 bg-amber-50/60 p-3">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-xs font-black text-amber-950">كشكول نواقص العملاء</h3>
+                  <p className="mt-0.5 text-[10px] text-amber-800">تظهر الطلبات التي تنتظر التوريد أو تحتاج اتصالاً بالعميل.</p>
+                </div>
+                <button type="button" onClick={openShortageNotebook} className="text-[10px] font-bold text-amber-800 hover:text-amber-950">تحديث</button>
+              </div>
+              {shortageRequests.length === 0 ? (
+                <p className="rounded-lg bg-white px-3 py-2 text-center text-[11px] text-slate-500">لا توجد طلبات مفتوحة</p>
+              ) : (
+                <div className="max-h-64 space-y-2 overflow-y-auto">
+                  {shortageRequests.map((request) => {
+                    const phone = String(request.customerPhone || '').replace(/[^\d+]/g, '');
+                    const ready = request.status === 'READY_TO_CONTACT';
+                    return (
+                      <article key={request.id} className="rounded-lg border border-amber-100 bg-white p-2.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="truncate text-[11px] font-black text-slate-900">{request.itemName}</p>
+                            <p className="mt-0.5 text-[10px] text-slate-600">
+                              {request.customerName} · الكمية {request.requestedQuantity}
+                            </p>
+                            <p className="text-[10px] text-slate-500">
+                              طلب الصنف {request.weekRequestCount} مرات خلال 7 أيام
+                              {request.partNumber ? ` · ${request.partNumber}` : ''}
+                            </p>
+                          </div>
+                          <span className={`shrink-0 rounded-md px-1.5 py-1 text-[9px] font-black ${ready ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                            {ready ? 'وصل — اتصل بالعميل' : 'بانتظار التوريد'}
+                          </span>
+                        </div>
+                        {request.recommendation && (
+                          <p className="mt-1.5 rounded-md bg-violet-50 px-2 py-1 text-[10px] font-bold text-violet-800">
+                            أرخص عرض محفوظ: {request.recommendation.supplierName} · {Number(request.recommendation.netUnitPrice).toLocaleString()} ج.م
+                          </p>
+                        )}
+                        <div className="mt-2 flex items-center justify-end gap-2">
+                          {phone && (
+                            <a href={`tel:${phone}`} className="rounded-md bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-800 hover:bg-emerald-100">
+                              اتصال {request.customerPhone}
+                            </a>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleMarkShortageContacted(request.id)}
+                            className="rounded-md bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-700 hover:bg-slate-200"
+                          >
+                            تم التواصل
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          )}
+
+          {trialIssuesOpen && (
+            <section aria-label="أذون تجربة الميكانيكية" className="space-y-3 rounded-xl border border-indigo-200 bg-indigo-50/60 p-3">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-xs font-black text-indigo-950">أذون تجربة الميكانيكية</h3>
+                  <p className="mt-1 text-[10px] text-indigo-800">يُحجز المخزون عند الإصدار، والقطع غير المرتجعة تُنقل إلى سلة البيع عند الإغلاق.</p>
+                </div>
+                <button type="button" onClick={() => setTrialIssuesOpen(false)} aria-label="إغلاق أذون التجربة" className="rounded-lg p-1 text-slate-500 hover:bg-white">
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="space-y-2 rounded-lg border border-white bg-white p-2">
+                <label className="block text-[10px] font-bold text-slate-700">
+                  اسم الميكانيكي
+                  <input
+                    value={trialMechanicName}
+                    onChange={(event) => setTrialMechanicName(event.target.value)}
+                    maxLength={120}
+                    placeholder="اسم الميكانيكي المستلم"
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs"
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={handleCreateTrialIssue}
+                  disabled={creatingTrialIssue || cart.length === 0 || Boolean(trialIssueInvoiceId)}
+                  className="w-full rounded-lg bg-indigo-700 px-3 py-2 text-[11px] font-black text-white hover:bg-indigo-800 disabled:opacity-50"
+                >
+                  {creatingTrialIssue ? 'جارٍ حجز الكمية...' : `إصدار إذن من السلة (${cart.length} بند)`}
+                </button>
+              </div>
+
+              <div className="max-h-36 space-y-1.5 overflow-y-auto">
+                {activeTrialIssues.length === 0 ? (
+                  <p className="rounded-lg bg-white p-2 text-center text-[10px] text-slate-500">لا توجد أذون تحت الإجراء</p>
+                ) : activeTrialIssues.map((issue) => (
+                  <button
+                    key={issue.id}
+                    type="button"
+                    onClick={() => setSelectedTrialIssueId(issue.id)}
+                    className={`w-full rounded-lg border p-2 text-right ${selectedTrialIssueId === issue.id ? 'border-indigo-500 bg-white' : 'border-indigo-100 bg-white/70'}`}
+                  >
+                    <span className="block text-[10px] font-black text-slate-800">{issue.issueNumber} · {issue.mechanicName}</span>
+                    <span className="mt-0.5 block text-[9px] text-slate-500">
+                      {issue.status === 'READY_FOR_INVOICE' ? 'جاهز للفوترة' : issue.warehouse?.name}
+                      {' · '}{new Date(issue.createdAt).toLocaleString('ar-EG')}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              {selectedTrialIssue?.status === 'OPEN' && (
+                <div className="space-y-2 rounded-lg border border-indigo-100 bg-white p-2">
+                  <div className="space-y-1">
+                    {selectedTrialIssue.items.map((line: any) => (
+                      <div key={line.id} className="flex justify-between gap-2 text-[10px]">
+                        <span className="truncate font-bold text-slate-700">{line.item.nameAr}</span>
+                        <span className="shrink-0 text-slate-500">مرتجع {line.returnedQty} من {line.quantity}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <form onSubmit={handleRecordTrialReturn} className="flex gap-1.5">
+                    <input
+                      ref={trialReturnInputRef}
+                      autoFocus
+                      value={trialReturnBarcode}
+                      onChange={(event) => setTrialReturnBarcode(event.target.value)}
+                      placeholder="امسح باركود القطعة المرتجعة"
+                      maxLength={100}
+                      className="min-w-0 flex-1 rounded-lg border border-slate-300 px-2.5 py-2 font-mono text-[11px]"
+                    />
+                    <button
+                      type="submit"
+                      disabled={recordingTrialReturn}
+                      className="rounded-lg bg-slate-800 px-3 py-2 text-[10px] font-bold text-white disabled:opacity-50"
+                    >
+                      تسجيل
+                    </button>
+                  </form>
+                  <button
+                    type="button"
+                    onClick={() => handleCompleteTrialIssue(selectedTrialIssue)}
+                    disabled={completingTrialIssue}
+                    className="w-full rounded-lg bg-emerald-700 px-3 py-2 text-[10px] font-black text-white hover:bg-emerald-800 disabled:opacity-50"
+                  >
+                    {completingTrialIssue ? 'جارٍ إغلاق الإذن...' : 'إغلاق الإذن وتحويل المركب إلى البيع'}
+                  </button>
+                </div>
+              )}
+              {selectedTrialIssue?.status === 'READY_FOR_INVOICE' && (
+                <div className="space-y-2 rounded-lg border border-emerald-100 bg-white p-2">
+                  <p className="text-[10px] leading-relaxed text-emerald-900">
+                    تم استلام القطع المرتجعة؛ القطع غير المرتجعة جاهزة لإضافتها إلى الفاتورة.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => handleCompleteTrialIssue(selectedTrialIssue)}
+                    disabled={completingTrialIssue}
+                    className="w-full rounded-lg bg-emerald-700 px-3 py-2 text-[10px] font-black text-white hover:bg-emerald-800 disabled:opacity-50"
+                  >
+                    {completingTrialIssue ? 'جارٍ تحميل القطع...' : 'تحميل القطع المركبة إلى سلة البيع'}
+                  </button>
+                </div>
+              )}
+            </section>
           )}
 
           {/* Customer Selection */}
@@ -1036,6 +1653,271 @@ export const PosScreen: React.FC = () => {
               )}
             </button>
           </div>
+        </div>
+      )}
+
+      {shortageRequestModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+          <form onSubmit={handleCreateShortageRequest} className="max-h-[90vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+              <div>
+                <h2 className="text-base font-black text-slate-900">تسجيل طلب صنف ناقص</h2>
+                <p className="mt-1 text-xs text-slate-500">سجّل بيانات العميل للرجوع إليه فور توفر القطعة.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShortageRequestModalOpen(false)}
+                aria-label="إغلاق نافذة تسجيل النقص"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <label className="block space-y-1 text-xs font-bold text-slate-700">
+              <span>الصنف المطلوب</span>
+              <input
+                required
+                maxLength={250}
+                value={shortageItemName}
+                readOnly={Boolean(shortageItemId)}
+                onChange={(event) => setShortageItemName(event.target.value)}
+                className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-brand-500 read-only:bg-slate-50"
+              />
+            </label>
+
+            <div className="grid grid-cols-2 gap-3">
+              <label className="space-y-1 text-xs font-bold text-slate-700">
+                <span>رقم القطعة (اختياري)</span>
+                <input maxLength={100} value={shortagePartNumber} onChange={(event) => setShortagePartNumber(event.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              </label>
+              <label className="space-y-1 text-xs font-bold text-slate-700">
+                <span>الكمية المطلوبة</span>
+                <input required type="number" min="1" step="1" value={shortageRequestedQuantity} onChange={(event) => setShortageRequestedQuantity(Number(event.target.value))} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              </label>
+            </div>
+
+            <label className="block space-y-1 text-xs font-bold text-slate-700">
+              <span>العميل</span>
+              <select
+                value={shortageCustomerId}
+                onChange={(event) => {
+                  setShortageCustomerId(event.target.value);
+                  setShortageCustomerName('');
+                  setShortageCustomerPhone('');
+                }}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              >
+                <option value="">عميل جديد أو غير مسجل</option>
+                {customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.name} · {customer.mobile || customer.phone}</option>)}
+              </select>
+            </label>
+
+            {!shortageCustomerId && (
+              <div className="grid grid-cols-2 gap-3">
+                <label className="space-y-1 text-xs font-bold text-slate-700">
+                  <span>اسم العميل</span>
+                  <input required maxLength={150} value={shortageCustomerName} onChange={(event) => setShortageCustomerName(event.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                </label>
+                <label className="space-y-1 text-xs font-bold text-slate-700">
+                  <span>رقم الهاتف للتواصل</span>
+                  <input required maxLength={40} type="tel" value={shortageCustomerPhone} onChange={(event) => setShortageCustomerPhone(event.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                </label>
+              </div>
+            )}
+
+            <div className="flex gap-2 border-t border-slate-100 pt-3">
+              <button type="button" onClick={() => setShortageRequestModalOpen(false)} disabled={savingShortageRequest} className="flex-1 rounded-xl bg-slate-100 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-200 disabled:opacity-50">
+                إلغاء
+              </button>
+              <button type="submit" disabled={savingShortageRequest} className="flex-1 rounded-xl bg-amber-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-amber-700 disabled:opacity-50">
+                {savingShortageRequest ? 'جارٍ التسجيل...' : 'حفظ طلب العميل'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {quickPurchaseOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+          <form onSubmit={handleQuickPurchaseSubmit} className="max-h-[92vh] w-full max-w-2xl space-y-4 overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+              <div>
+                <h2 className="text-base font-black text-slate-900">شراء خارجي سريع</h2>
+                <p className="mt-1 text-xs text-slate-500">سجّل الشراء والمخزون والمورد، ثم أضف القطعة إلى فاتورة العميل الحالية.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setQuickPurchaseOpen(false)}
+                aria-label="إغلاق نافذة الشراء الخارجي"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <label className="block space-y-1 text-xs font-bold text-slate-700">
+              <span>ابحث عن صنف موجود، أو اكتب اسم الصنف الجديد</span>
+              <input
+                autoFocus
+                required
+                maxLength={200}
+                value={quickPurchaseItemQuery}
+                onChange={(event) => {
+                  setQuickPurchaseItemQuery(event.target.value);
+                  setQuickPurchaseItemId('');
+                  setQuickPurchaseNewItem(true);
+                }}
+                placeholder="اسم القطعة أو كودها"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
+              />
+            </label>
+
+            {quickPurchaseItemQuery.trim() && (
+              <div className="max-h-36 space-y-1 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-2">
+                {items.filter((item) => {
+                  const query = quickPurchaseItemQuery.trim().toLocaleLowerCase();
+                  return item.nameAr.toLocaleLowerCase().includes(query)
+                    || item.sku.toLocaleLowerCase().includes(query)
+                    || (item.barcode || '').includes(query);
+                }).slice(0, 8).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setQuickPurchaseItemId(item.id);
+                      setQuickPurchaseItemQuery(item.nameAr);
+                      setQuickPurchaseNewItem(false);
+                      setQuickPurchaseUnitCost(item.purchasePrice || item.avgCost || 0);
+                      setQuickPurchaseSellPrice(item.sellPrice || 0);
+                    }}
+                    className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-right text-xs hover:bg-white ${quickPurchaseItemId === item.id ? 'bg-white ring-1 ring-brand-300' : ''}`}
+                  >
+                    <span className="font-bold text-slate-800">{item.nameAr}</span>
+                    <span className="shrink-0 font-mono text-[10px] text-slate-500">{item.sku} · متاح {item.availableQuantity}</span>
+                  </button>
+                ))}
+                {items.every((item) => {
+                  const query = quickPurchaseItemQuery.trim().toLocaleLowerCase();
+                  return !item.nameAr.toLocaleLowerCase().includes(query)
+                    && !item.sku.toLocaleLowerCase().includes(query)
+                    && !(item.barcode || '').includes(query);
+                }) && (
+                  <p className="px-2 py-1 text-[11px] text-slate-500">لا يوجد صنف مطابق؛ سيتم إنشاء صنف جديد بهذا الاسم.</p>
+                )}
+              </div>
+            )}
+
+            {quickPurchaseNewItem ? (
+              <div className="grid grid-cols-2 gap-3 rounded-xl border border-emerald-100 bg-emerald-50/50 p-3">
+                <label className="space-y-1 text-xs font-bold text-slate-700">
+                  <span>التصنيف</span>
+                  <select
+                    required
+                    value={quickPurchaseCategoryId}
+                    onChange={(event) => setQuickPurchaseCategoryId(event.target.value)}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs"
+                  >
+                    <option value="">اختر التصنيف</option>
+                    {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+                  </select>
+                </label>
+                <label className="space-y-1 text-xs font-bold text-slate-700">
+                  <span>وحدة القياس</span>
+                  <select
+                    required
+                    value={quickPurchaseUnitId}
+                    onChange={(event) => setQuickPurchaseUnitId(event.target.value)}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs"
+                  >
+                    <option value="">اختر الوحدة</option>
+                    {units.map((unit) => <option key={unit.id} value={unit.id}>{unit.name} ({unit.symbol})</option>)}
+                  </select>
+                </label>
+              </div>
+            ) : (
+              <p className="rounded-xl border border-brand-100 bg-brand-50 px-3 py-2 text-xs text-brand-800">
+                سيتم توريد الصنف المسجل: <strong>{items.find((item) => item.id === quickPurchaseItemId)?.nameAr || quickPurchaseItemQuery}</strong>
+              </p>
+            )}
+
+            <div className="grid grid-cols-3 gap-3">
+              <label className="space-y-1 text-xs font-bold text-slate-700">
+                <span>الكمية</span>
+                <input required type="number" min="1" step="1" value={quickPurchaseQuantity} onChange={(event) => setQuickPurchaseQuantity(Number(event.target.value))} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              </label>
+              <label className="space-y-1 text-xs font-bold text-slate-700">
+                <span>تكلفة الوحدة (ج.م)</span>
+                <input required type="number" min="0.01" step="0.01" value={quickPurchaseUnitCost} onChange={(event) => setQuickPurchaseUnitCost(Number(event.target.value))} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              </label>
+              <label className="space-y-1 text-xs font-bold text-slate-700">
+                <span>سعر البيع (ج.م)</span>
+                <input required type="number" min="0" step="0.01" value={quickPurchaseSellPrice} onChange={(event) => setQuickPurchaseSellPrice(Number(event.target.value))} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              </label>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <label className="space-y-1 text-xs font-bold text-slate-700">
+                <span>المورد المسجل (اختياري)</span>
+                <select
+                  value={quickPurchaseSupplierId}
+                  onChange={(event) => setQuickPurchaseSupplierId(event.target.value)}
+                  className="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs"
+                >
+                  <option value="">إضافة تاجر جديد بالاسم</option>
+                  {quickPurchaseSuppliers.map((supplier) => <option key={supplier.id} value={supplier.id}>{supplier.name}</option>)}
+                </select>
+              </label>
+              <label className="space-y-1 text-xs font-bold text-slate-700">
+                <span>طريقة السداد</span>
+                <select
+                  value={quickPurchasePaymentMethod}
+                  onChange={(event) => setQuickPurchasePaymentMethod(event.target.value as 'CASH' | 'CREDIT')}
+                  className="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs"
+                >
+                  <option value="CREDIT">آجل على حساب المورد</option>
+                  {canPayQuickPurchaseCash && <option value="CASH">نقداً من الخزينة</option>}
+                </select>
+              </label>
+            </div>
+
+            {!quickPurchaseSupplierId && (
+              <div className="grid grid-cols-2 gap-3">
+                <label className="space-y-1 text-xs font-bold text-slate-700">
+                  <span>اسم التاجر</span>
+                  <input required maxLength={200} value={quickPurchaseSupplierName} onChange={(event) => setQuickPurchaseSupplierName(event.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                </label>
+                <label className="space-y-1 text-xs font-bold text-slate-700">
+                  <span>رقم هاتف التاجر (اختياري)</span>
+                  <input maxLength={100} value={quickPurchaseSupplierPhone} onChange={(event) => setQuickPurchaseSupplierPhone(event.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                </label>
+              </div>
+            )}
+
+            {quickPurchasePaymentMethod === 'CASH' && (
+              <label className="block space-y-1 text-xs font-bold text-slate-700">
+                <span>الخزينة</span>
+                <select required value={quickPurchaseCashboxId} onChange={(event) => setQuickPurchaseCashboxId(event.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs">
+                  <option value="">اختر الخزينة</option>
+                  {quickPurchaseCashboxes.map((cashbox) => <option key={cashbox.id} value={cashbox.id}>{cashbox.name} · الرصيد {Number(cashbox.balance).toLocaleString()} ج.م</option>)}
+                </select>
+              </label>
+            )}
+
+            <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs">
+              <span className="font-bold text-slate-600">إجمالي الشراء</span>
+              <strong className="text-sm text-slate-900">{(quickPurchaseQuantity * quickPurchaseUnitCost).toLocaleString()} ج.م</strong>
+            </div>
+
+            <div className="flex gap-2 border-t border-slate-100 pt-3">
+              <button type="button" onClick={() => setQuickPurchaseOpen(false)} disabled={savingQuickPurchase} className="flex-1 rounded-xl bg-slate-100 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-200 disabled:opacity-50">
+                إلغاء
+              </button>
+              <button type="submit" disabled={savingQuickPurchase} className="flex-1 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50">
+                {savingQuickPurchase ? 'جارٍ تسجيل الشراء...' : 'تسجيل الشراء وإضافة للفاتورة'}
+              </button>
+            </div>
+          </form>
         </div>
       )}
 

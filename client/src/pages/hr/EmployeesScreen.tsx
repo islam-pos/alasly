@@ -37,6 +37,9 @@ export const EmployeesScreen: React.FC = () => {
   // Modals
   const [isEmployeeModalOpen, setIsEmployeeModalOpen] = useState(false);
   const [editingEmployeeId, setEditingEmployeeId] = useState<string | null>(null);
+  const [isAddingJobTitle, setIsAddingJobTitle] = useState(false);
+  const [newJobTitle, setNewJobTitle] = useState('');
+  const [savingJobTitle, setSavingJobTitle] = useState(false);
   const [isCheckInModalOpen, setIsCheckInModalOpen] = useState(false);
   const [isGeneratePayrollModalOpen, setIsGeneratePayrollModalOpen] = useState(false);
 
@@ -111,9 +114,11 @@ export const EmployeesScreen: React.FC = () => {
     else if (canManagePayroll) setActiveTab('payroll');
   }, [searchParams, canManageEmployees, canManagePayroll]);
 
+  const getJobTitleName = (job: any) => job?.nameAr || job?.name || '';
+
   // KPIs
   const totalEmployees = employees.filter((employee) => employee.active).length;
-  const techniciansCount = employees.filter(e => e.active && (e.job?.nameAr?.includes('فني') || e.job?.nameAr?.includes('ميكانيك') || e.job?.nameAr?.includes('كهربائي'))).length;
+  const techniciansCount = employees.filter(e => e.active && (getJobTitleName(e.job).includes('فني') || getJobTitleName(e.job).includes('ميكانيك') || getJobTitleName(e.job).includes('كهربائي'))).length;
   const pendingCommissionsSum = commissions.filter(c => c.status === 'PENDING').reduce((sum, c) => sum + (c.amount || 0), 0);
   const currentMonthPayrollSum = payrolls.reduce((sum, p) => sum + (p.netSalary || 0), 0);
 
@@ -126,6 +131,8 @@ export const EmployeesScreen: React.FC = () => {
 
   const openEmployeeModal = (employee?: any) => {
     setEditingEmployeeId(employee?.id || null);
+    setIsAddingJobTitle(false);
+    setNewJobTitle('');
     setEmployeeForm(employee ? {
       name: employee.name || '',
       phone: employee.phone || '',
@@ -143,6 +150,28 @@ export const EmployeesScreen: React.FC = () => {
       hireDate: new Date().toISOString().split('T')[0], active: true,
     });
     setIsEmployeeModalOpen(true);
+  };
+
+  const handleCreateJobTitle = async () => {
+    const name = newJobTitle.trim();
+    if (!name) {
+      showToast('أدخل المسمى الوظيفي', 'error');
+      return;
+    }
+
+    try {
+      setSavingJobTitle(true);
+      const response = await api.master.createJob({ name });
+      setJobs((currentJobs) => [...currentJobs, response.data]);
+      setEmployeeForm((currentForm) => ({ ...currentForm, jobId: response.data.id }));
+      setIsAddingJobTitle(false);
+      setNewJobTitle('');
+      showToast('تمت إضافة المسمى الوظيفي', 'success');
+    } catch (err: any) {
+      showToast(err.response?.data?.error || 'تعذر إضافة المسمى الوظيفي', 'error');
+    } finally {
+      setSavingJobTitle(false);
+    }
   };
 
   const handleSaveEmployee = async (e: React.FormEvent) => {
@@ -476,7 +505,7 @@ export const EmployeesScreen: React.FC = () => {
             >
               <option value="">جميع المسميات الوظيفية</option>
               {jobs.map(j => (
-                <option key={j.id} value={j.id}>{j.nameAr}</option>
+                <option key={j.id} value={j.id}>{getJobTitleName(j)}</option>
               ))}
             </select>
           </div>
@@ -505,7 +534,7 @@ export const EmployeesScreen: React.FC = () => {
                     </td>
                     <td className="py-3 px-4">
                       <span className="text-xs bg-blue-50 text-blue-800 font-semibold px-2 py-0.5 rounded">
-                        {emp.job?.nameAr || 'موظف'}
+                        {getJobTitleName(emp.job) || 'موظف'}
                       </span>
                     </td>
                     <td className="py-3 px-4 text-xs font-semibold text-slate-700">{emp.branch?.name || 'المركز الرئيسي'}</td>
@@ -589,7 +618,7 @@ export const EmployeesScreen: React.FC = () => {
                 {attendances.map(att => (
                   <tr key={att.id} className="hover:bg-slate-50/80">
                     <td className="py-3 px-4 font-bold text-slate-900">{att.employee?.name}</td>
-                    <td className="py-3 px-4 text-xs text-slate-600">{att.employee?.job?.nameAr}</td>
+                    <td className="py-3 px-4 text-xs text-slate-600">{getJobTitleName(att.employee?.job)}</td>
                     <td className="py-3 px-4 text-xs text-slate-500">{new Date(att.date).toLocaleDateString('ar-SA')}</td>
                     <td className="py-3 px-4 text-xs font-mono text-emerald-700 font-bold">
                       {att.checkIn ? new Date(att.checkIn).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }) : '-'}
@@ -750,7 +779,7 @@ export const EmployeesScreen: React.FC = () => {
                   payrolls.map(pay => (
                     <tr key={pay.id} className="hover:bg-slate-50/80">
                       <td className="py-3 px-4 font-bold text-slate-900">{pay.employee?.name}</td>
-                      <td className="py-3 px-4 text-xs text-slate-600">{pay.employee?.job?.nameAr}</td>
+                      <td className="py-3 px-4 text-xs text-slate-600">{getJobTitleName(pay.employee?.job)}</td>
                       <td className="py-3 px-4 text-center font-mono text-xs">{formatWorkDuration(pay.attendedMinutes)}</td>
                       <td className="py-3 px-4 text-left font-mono">{pay.basicSalary.toLocaleString()} ج.م</td>
                       <td className="py-3 px-4 text-left font-mono text-slate-600">{(pay.allowances || 0).toLocaleString()} ج.م</td>
@@ -816,9 +845,61 @@ export const EmployeesScreen: React.FC = () => {
                   >
                     <option value="">اختر الوظيفة</option>
                     {jobs.map(j => (
-                      <option key={j.id} value={j.id}>{j.nameAr}</option>
+                      <option key={j.id} value={j.id}>{getJobTitleName(j)}</option>
                     ))}
                   </select>
+                  {!editingEmployeeId && (
+                    <div className="mt-2">
+                      {!isAddingJobTitle ? (
+                        <button
+                          type="button"
+                          onClick={() => setIsAddingJobTitle(true)}
+                          className="text-xs font-semibold text-blue-700 hover:text-blue-800"
+                        >
+                          + إضافة مسمى وظيفي جديد
+                        </button>
+                      ) : (
+                        <div className="space-y-2">
+                          <input
+                            type="text"
+                            maxLength={100}
+                            autoFocus
+                            value={newJobTitle}
+                            onChange={(e) => setNewJobTitle(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                void handleCreateJobTitle();
+                              }
+                            }}
+                            placeholder="اكتب المسمى الوظيفي"
+                            className="w-full border rounded-xl px-3 py-2 text-sm outline-none"
+                          />
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={savingJobTitle || !newJobTitle.trim()}
+                              onClick={() => void handleCreateJobTitle()}
+                              className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              {savingJobTitle ? 'جارٍ الإضافة...' : 'حفظ المسمى'}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={savingJobTitle}
+                              onClick={() => {
+                                setIsAddingJobTitle(false);
+                                setNewJobTitle('');
+                              }}
+                              className="rounded-lg border px-3 py-1.5 text-xs font-semibold text-slate-600 disabled:opacity-50"
+                            >
+                              إلغاء
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-600 mb-1">الفرع المخصص:</label>
@@ -941,7 +1022,7 @@ export const EmployeesScreen: React.FC = () => {
                 >
                   <option value="">اختر من القائمة</option>
                   {employees.filter((employee) => employee.active).map(e => (
-                    <option key={e.id} value={e.id}>{e.name} - ({e.job?.nameAr})</option>
+                    <option key={e.id} value={e.id}>{e.name} - ({getJobTitleName(e.job)})</option>
                   ))}
                 </select>
               </div>

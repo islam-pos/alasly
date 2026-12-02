@@ -49,6 +49,7 @@ app.use(cors());
 app.use('/api/items/import', express.json({ limit: '10mb' }));
 app.use('/api/workshop/job-cards', express.json({ limit: '5mb' }));
 app.use('/api/financials/banks', express.json({ limit: '8mb' }));
+app.use('/api/purchases/supplier-price-comparisons', express.json({ limit: '2mb' }));
 app.use(express.json());
 
 // Request logger for audit and debugging

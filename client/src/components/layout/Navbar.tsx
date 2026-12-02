@@ -66,6 +66,7 @@ export const Navbar: React.FC = () => {
       items: [
         { label: 'بيانات المركز والشركة', to: '/settings?tab=company', desc: 'الشعار، السجل، الرقم الضريبي' },
         { label: 'تعريف الأصناف وقطع الغيار', to: '/items', desc: 'كارت الصنف، الباركود، الأسعار' },
+        { label: 'بحث بدائل OEM والقطع المتطابقة', to: '/items/cross-reference', desc: 'ابحث بالرقم الأصلي أو المواصفات' },
         { label: 'التصنيفات الرئيسية والفرعية', to: '/items?tab=categories', desc: 'فلاتر، فرامل، محرك، زيوت...' },
         { label: 'تعريف الوحدات', to: '/items?tab=units', desc: 'حبة، طقم، لتر، كرتون...' },
         { label: 'تعريف المخازن والأرفف', to: '/warehouses', desc: 'المستودع الرئيسي، مخزن الورشة' },
@@ -83,6 +84,7 @@ export const Navbar: React.FC = () => {
       items: [
         { label: 'طلبات الشراء (PO)', to: '/purchases?tab=requests', desc: 'أوامر التوريد والاعتماد' },
         { label: 'فواتير المشتريات', to: '/purchases', desc: 'استلام الشحنات وتحديث المخزون' },
+        { label: 'مقارنة أسعار الموردين', to: '/purchases/price-comparison', desc: 'قارن صافي سعر الوحدة واحفظ النتائج' },
         { label: 'مرتجع المشتريات', to: '/purchases?tab=returns', desc: 'إرجاع قطع للموردين' },
         { label: 'كشف حسابات الموردين', to: '/suppliers', desc: 'المديونية والمستحقات والمدفوعات' },
       ],
@@ -196,10 +198,14 @@ export const Navbar: React.FC = () => {
         const [path, query = ''] = item.to.split('?');
         const params = new URLSearchParams(query);
         if (path === '/items') return hasPermission('manage_items');
+        if (path === '/items/cross-reference') {
+          return ['manage_items', 'manage_inventory', 'manage_sales', 'manage_purchases', 'manage_workshop', 'pos_access', 'issue_parts']
+            .some(hasPermission);
+        }
         if (path === '/customers') return ['manage_sales', 'manage_workshop', 'manage_purchases'].some(hasPermission);
         if (path === '/vehicles') return hasPermission('manage_workshop') || hasPermission('manage_sales');
         if (path === '/suppliers') return hasPermission('manage_purchases') || hasPermission('manage_expenses');
-        if (path === '/purchases') return hasPermission('manage_purchases');
+        if (path.startsWith('/purchases')) return hasPermission('manage_purchases');
         if (path === '/sales') return hasPermission('manage_sales');
         if (path === '/pos') return hasPermission('pos_access');
         if (path === '/workshop/parts') {

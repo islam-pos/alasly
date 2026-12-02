@@ -346,6 +346,13 @@ const apiClient = {
   getJobs: () =>
     fetch(`${BASE_URL}/master/jobs`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
 
+  createJob: (data: { name: string; description?: string }) =>
+    fetch(`${BASE_URL}/master/jobs`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
   getRoles: () =>
     fetch(`${BASE_URL}/master/roles`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
 
@@ -367,6 +374,20 @@ const apiClient = {
 
   getItemById: (id: string) =>
     fetch(`${BASE_URL}/items/${id}`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
+
+  searchItemCrossReferences: (params: {
+    partNumber?: string;
+    sizeSpec?: string;
+    amperage?: string;
+    viscosity?: string;
+    pinCount?: string;
+  }) => {
+    const query = new URLSearchParams(
+      Object.entries(params).filter(([, value]) => value !== undefined && value !== ''),
+    );
+    return fetch(`${BASE_URL}/items/cross-reference?${query}`, { headers: getHeaders() })
+      .then((res) => handleResponse<any>(res));
+  },
 
   lookupItemByBarcode: (code: string) =>
     fetch(`${BASE_URL}/items/lookup/${encodeURIComponent(code)}`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
@@ -412,6 +433,29 @@ const apiClient = {
 
   getPurchaseInvoices: () =>
     fetch(`${BASE_URL}/purchases/invoices`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
+
+  getSupplierPriceComparisons: () =>
+    fetch(`${BASE_URL}/purchases/supplier-price-comparisons`, { headers: getHeaders() })
+      .then((res) => handleResponse<any>(res)),
+
+  createSupplierPriceComparison: (data: {
+    title: string;
+    sourceFiles: string[];
+    offers: {
+      supplierName: string;
+      itemName: string;
+      partNumber?: string;
+      price: number;
+      discountPercent?: number;
+      packQuantity?: number;
+      packUnit?: string;
+    }[];
+  }) =>
+    fetch(`${BASE_URL}/purchases/supplier-price-comparisons`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
 
   createPurchaseInvoice: (data: any) =>
     fetch(`${BASE_URL}/purchases/invoices`, {
@@ -478,6 +522,30 @@ const apiClient = {
       body: JSON.stringify(data),
     }).then((res) => handleResponse<any>(res)),
 
+  createPosQuickPurchase: (data: any) =>
+    fetch(`${BASE_URL}/sales/pos/quick-purchase`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  getPosShortageRequests: () =>
+    fetch(`${BASE_URL}/sales/pos/shortage-requests`, { headers: getHeaders() })
+      .then((res) => handleResponse<{ data: { requests: any[] } }>(res)),
+
+  createPosShortageRequest: (data: any) =>
+    fetch(`${BASE_URL}/sales/pos/shortage-requests`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  markPosShortageRequestContacted: (id: string) =>
+    fetch(`${BASE_URL}/sales/pos/shortage-requests/${encodeURIComponent(id)}/contacted`, {
+      method: 'POST',
+      headers: getHeaders(),
+    }).then((res) => handleResponse<any>(res)),
+
   getHeldPosInvoices: () =>
     fetch(`${BASE_URL}/sales/pos/held`, { headers: getHeaders() }).then((res) => handleResponse<{ data: any[] }>(res)),
 
@@ -492,6 +560,36 @@ const apiClient = {
     fetch(`${BASE_URL}/sales/pos/held/${encodeURIComponent(id)}`, {
       method: 'DELETE',
       headers: getHeaders(),
+    }).then((res) => handleResponse<any>(res)),
+
+  getTrialIssues: () =>
+    fetch(`${BASE_URL}/sales/pos/trial-issues`, { headers: getHeaders() })
+      .then((res) => handleResponse<{ data: any[] }>(res)),
+
+  createTrialIssue: (data: {
+    mechanicName: string;
+    customerId: string | null;
+    vehicleId: string | null;
+    items: { itemId: string; quantity: number; unitPrice: number }[];
+  }) =>
+    fetch(`${BASE_URL}/sales/pos/trial-issues`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  recordTrialIssueReturn: (id: string, barcode: string) =>
+    fetch(`${BASE_URL}/sales/pos/trial-issues/${encodeURIComponent(id)}/returns`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ barcode }),
+    }).then((res) => handleResponse<any>(res)),
+
+  completeTrialIssue: (id: string) =>
+    fetch(`${BASE_URL}/sales/pos/trial-issues/${encodeURIComponent(id)}/complete`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({}),
     }).then((res) => handleResponse<any>(res)),
 
   createSalesQuotation: (data: any) =>
@@ -1165,6 +1263,7 @@ export const api = Object.assign(apiClient, {
     updateEmployee: apiClient.updateEmployee,
     deleteEmployee: apiClient.deleteEmployee,
     getJobs: apiClient.getJobs,
+    createJob: apiClient.createJob,
     getRoles: apiClient.getRoles,
   },
   inventory: {

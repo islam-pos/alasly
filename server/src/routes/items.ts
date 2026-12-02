@@ -5,6 +5,7 @@ import { logAudit } from '../middleware/audit';
 import { AuthenticatedRequest, authenticate, loadUserPermissions, requirePermission } from '../middleware/auth';
 import { branchWhere } from '../services/branchScope';
 import { findImportReference } from '../services/itemImportMatching';
+import { findCrossReferenceItemIds } from '../services/itemCrossReference';
 
 const router = Router();
 
@@ -18,6 +19,7 @@ const normalizeItemName = (value: string) => value
   .toLocaleLowerCase();
 
 const normalizeItemCode = (value: string) => value.normalize('NFKC').trim().toLocaleUpperCase();
+const ITEM_QUALITY_GRADES = ['OEM', 'OES', 'COMMERCIAL_FIRST', 'USED_IMPORT'] as const;
 
 type DuplicateCandidate = {
   id: string;
@@ -207,6 +209,9 @@ router.post('/import', async (req, res) => {
       const nameAr = String(row.nameAr || '').trim();
       const sku = String(row.sku || '').trim();
       const barcode = String(row.barcode || '').trim();
+      const qualityGrade = String(row.qualityGrade || '').trim();
+      const amperage = row.amperage === undefined || row.amperage === '' ? null : parseImportedNumber(row.amperage, NaN);
+      const pinCount = row.pinCount === undefined || row.pinCount === '' ? null : parseImportedNumber(row.pinCount, NaN);
       const categoryValue = String(row.categoryId || row.category || '').trim();
       const unitValue = String(row.unitId || row.unit || '').trim();
       const category = findImportReference(categories, categoryValue);
@@ -233,6 +238,15 @@ router.post('/import', async (req, res) => {
       if ([purchasePrice, sellPrice, specialSellPrice, minStock, maxStock, initialStock].some((value) => Number.isNaN(value) || value < 0)
         || !Number.isInteger(minStock) || !Number.isInteger(maxStock) || !Number.isInteger(initialStock)) {
         errors.push({ row: rowNumber, sku, reason: 'الأسعار والكميات يجب أن تكون أرقامًا غير سالبة، والكميات أعدادًا صحيحة' });
+        continue;
+      }
+      const importedSpecifications = ['partNumber', 'oemPartNumber', 'sizeSpec', 'viscosity']
+        .map((field) => String(row[field] || '').trim());
+      if ((qualityGrade && !ITEM_QUALITY_GRADES.includes(qualityGrade as typeof ITEM_QUALITY_GRADES[number]))
+        || importedSpecifications.some((value) => value.length > 100)
+        || (amperage !== null && (!Number.isFinite(amperage) || amperage < 0 || amperage > 10000))
+        || (pinCount !== null && (!Number.isInteger(pinCount) || pinCount < 1 || pinCount > 100))) {
+        errors.push({ row: rowNumber, sku, reason: 'تصنيف الجودة أو مواصفات البديل غير صالحة' });
         continue;
       }
       if (initialStock > 0 && !warehouse) {
@@ -285,7 +299,13 @@ router.post('/import', async (req, res) => {
               nameEn: String(row.nameEn || '').trim() || null,
               sku,
               barcode: barcode || null,
-              partNumber: String(row.partNumber || '').trim() || null,
+              partNumber: importedSpecifications[0] || null,
+              oemPartNumber: importedSpecifications[1] || null,
+              qualityGrade: qualityGrade || null,
+              sizeSpec: importedSpecifications[2] || null,
+              amperage,
+              viscosity: importedSpecifications[3] || null,
+              pinCount,
               categoryId: resolvedCategory.id,
               unitId: unit.id,
               manufacturer: String(row.manufacturer || '').trim() || null,
@@ -481,6 +501,99 @@ router.get('/lookup/:code', authenticate, loadUserPermissions, async (req, res) 
   }
 });
 
+router.get('/cross-reference', authenticate, loadUserPermissions, async (req, res) => {
+  const authenticatedReq = req as AuthenticatedRequest;
+  const partNumber = typeof req.query.partNumber === 'string' ? req.query.partNumber.trim() : '';
+  const sizeSpec = typeof req.query.sizeSpec === 'string' ? req.query.sizeSpec.trim() : '';
+  const viscosity = typeof req.query.viscosity === 'string' ? req.query.viscosity.trim() : '';
+  const amperage = req.query.amperage === undefined || req.query.amperage === '' ? undefined : Number(req.query.amperage);
+  const pinCount = req.query.pinCount === undefined || req.query.pinCount === '' ? undefined : Number(req.query.pinCount);
+
+  if (partNumber.length > 100 || sizeSpec.length > 100 || viscosity.length > 100
+    || (amperage !== undefined && (!Number.isFinite(amperage) || amperage < 0 || amperage > 10000))
+    || (pinCount !== undefined && (!Number.isSafeInteger(pinCount) || pinCount < 1 || pinCount > 100))) {
+    return res.status(400).json({ error: 'قيمة رقم القطعة أو المواصفات غير صالحة' });
+  }
+  if (!partNumber && !sizeSpec && !viscosity && amperage === undefined && pinCount === undefined) {
+    return res.status(400).json({ error: 'أدخل رقم القطعة أو مواصفة واحدة على الأقل للبحث' });
+  }
+
+  try {
+    const catalog = await prisma.item.findMany({
+      where: { active: true },
+      select: {
+        id: true,
+        partNumber: true,
+        oemPartNumber: true,
+        sizeSpec: true,
+        amperage: true,
+        viscosity: true,
+        pinCount: true,
+      },
+    });
+    const candidateIds = findCrossReferenceItemIds(catalog, {
+      partNumber: partNumber || undefined,
+      sizeSpec: sizeSpec || undefined,
+      amperage,
+      viscosity: viscosity || undefined,
+      pinCount,
+    });
+
+    const qualityOrder: Record<string, number> = {
+      OEM: 0,
+      OES: 1,
+      COMMERCIAL_FIRST: 2,
+      USED_IMPORT: 3,
+    };
+    const results = candidateIds.length
+      ? await prisma.item.findMany({
+        where: { id: { in: candidateIds }, active: true },
+        select: {
+          id: true,
+          sku: true,
+          barcode: true,
+          nameAr: true,
+          nameEn: true,
+          partNumber: true,
+          oemPartNumber: true,
+          manufacturer: true,
+          countryOfOrigin: true,
+          qualityGrade: true,
+          sizeSpec: true,
+          amperage: true,
+          viscosity: true,
+          pinCount: true,
+          defaultLocation: true,
+          category: { select: { name: true } },
+          unit: { select: { name: true, symbol: true } },
+          stockBalances: {
+            select: {
+              quantity: true,
+              reservedQty: true,
+              warehouse: { select: { id: true, name: true } },
+            },
+          },
+        },
+      })
+      : [];
+
+    results.sort((left, right) =>
+      (qualityOrder[left.qualityGrade || ''] ?? 4) - (qualityOrder[right.qualityGrade || ''] ?? 4)
+      || left.nameAr.localeCompare(right.nameAr, 'ar'),
+    );
+    const safeResults = results.slice(0, 100).map((item) => ({
+      ...item,
+      availableQuantity: item.stockBalances.reduce((sum, balance) =>
+        sum + balance.quantity - balance.reservedQty, 0,
+      ),
+    }));
+    return res.json({ items: safeResults, total: results.length });
+  } catch (error) {
+    console.error('Cross-reference item search failed:', error);
+    return res.status(500).json({ error: 'تعذر البحث عن بدائل القطعة' });
+  }
+});
+
 // Single item details with movement history
 router.get('/:id', authenticate, loadUserPermissions, async (req, res) => {
   try {
@@ -524,6 +637,22 @@ router.post('/', authenticate, loadUserPermissions, requirePermission('manage_it
       ...safeItemData
     } = itemData;
 
+    const qualityGrade = String(safeItemData.qualityGrade || '').trim();
+    const amperage = safeItemData.amperage === undefined || safeItemData.amperage === null || safeItemData.amperage === ''
+      ? null
+      : Number(safeItemData.amperage);
+    const pinCount = safeItemData.pinCount === undefined || safeItemData.pinCount === null || safeItemData.pinCount === ''
+      ? null
+      : Number(safeItemData.pinCount);
+    const specificationValues = ['partNumber', 'oemPartNumber', 'sizeSpec', 'viscosity']
+      .map((field) => String(safeItemData[field] || '').trim());
+    if (specificationValues.some((value) => value.length > 100)
+      || (qualityGrade && !ITEM_QUALITY_GRADES.includes(qualityGrade as typeof ITEM_QUALITY_GRADES[number]))
+      || (amperage !== null && (!Number.isFinite(amperage) || amperage < 0 || amperage > 10000))
+      || (pinCount !== null && (!Number.isSafeInteger(pinCount) || pinCount < 1 || pinCount > 100))) {
+      return res.status(400).json({ error: 'بيانات رقم القطعة أو تصنيف الجودة أو المواصفات غير صالحة' });
+    }
+
     const itemNameAr = String(safeItemData.nameAr || '').trim();
     const categoryId = String(safeItemData.categoryId || '').trim();
     let sku = normalizeItemCode(String(safeItemData.sku || ''));
@@ -550,6 +679,13 @@ router.post('/', authenticate, loadUserPermissions, requirePermission('manage_it
       categoryId,
       sku,
       barcode,
+      partNumber: specificationValues[0] || null,
+      oemPartNumber: specificationValues[1] || null,
+      qualityGrade: qualityGrade || null,
+      sizeSpec: specificationValues[2] || null,
+      amperage,
+      viscosity: specificationValues[3] || null,
+      pinCount,
       purchasePrice: canManagePrices ? parseFloat(requestedPurchasePrice) || 0 : 0,
       avgCost: canManagePrices ? parseFloat(requestedPurchasePrice) || 0 : 0,
       sellPrice: canManagePrices ? parseFloat(requestedSellPrice) || 0 : 0,
@@ -622,6 +758,33 @@ router.put('/:id', authenticate, loadUserPermissions, requirePermission('manage_
       delete updateData.specialSellPrice;
     }
     delete updateData.avgCost;
+    if (updateData.qualityGrade !== undefined) {
+      const qualityGrade = String(updateData.qualityGrade || '').trim();
+      if (qualityGrade && !ITEM_QUALITY_GRADES.includes(qualityGrade as typeof ITEM_QUALITY_GRADES[number])) {
+        return res.status(400).json({ error: 'تصنيف جودة القطعة غير صالح' });
+      }
+      updateData.qualityGrade = qualityGrade || null;
+    }
+    for (const [field, maximum] of [['partNumber', 100], ['oemPartNumber', 100], ['sizeSpec', 100], ['viscosity', 100]] as const) {
+      if (updateData[field] === undefined) continue;
+      const value = typeof updateData[field] === 'string' ? updateData[field].trim() : '';
+      if (value.length > maximum) return res.status(400).json({ error: 'بيانات رقم القطعة أو المواصفات طويلة أكثر من اللازم' });
+      updateData[field] = value || null;
+    }
+    if (updateData.amperage !== undefined) {
+      const amperage = updateData.amperage === null || updateData.amperage === '' ? null : Number(updateData.amperage);
+      if (amperage !== null && (!Number.isFinite(amperage) || amperage < 0 || amperage > 10000)) {
+        return res.status(400).json({ error: 'قيمة الأمبير غير صالحة' });
+      }
+      updateData.amperage = amperage;
+    }
+    if (updateData.pinCount !== undefined) {
+      const pinCount = updateData.pinCount === null || updateData.pinCount === '' ? null : Number(updateData.pinCount);
+      if (pinCount !== null && (!Number.isSafeInteger(pinCount) || pinCount < 1 || pinCount > 100)) {
+        return res.status(400).json({ error: 'عدد السنون غير صالح' });
+      }
+      updateData.pinCount = pinCount;
+    }
     const currentItem = await prisma.item.findUnique({ where: { id: req.params.id } });
     if (!currentItem) return res.status(404).json({ error: 'الصنف غير موجود' });
 

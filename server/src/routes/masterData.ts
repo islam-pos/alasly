@@ -717,6 +717,33 @@ router.get('/jobs', async (req, res) => {
   }
 });
 
+router.post('/jobs', async (req: AuthenticatedRequest, res) => {
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+  const description = typeof req.body?.description === 'string' ? req.body.description.trim() : '';
+  if (!name || name.length > 100 || description.length > 500) {
+    return res.status(400).json({ error: 'المسمى الوظيفي غير صالح' });
+  }
+
+  try {
+    const job = await prisma.jobTitle.create({
+      data: { name, description: description || null },
+    });
+    await logAudit({
+      userId: req.user?.id,
+      action: 'CREATE',
+      entity: 'JobTitle',
+      entityId: job.id,
+      details: `إضافة المسمى الوظيفي ${job.name}`,
+      ipAddress: req.ip,
+    });
+    res.status(201).json(job);
+  } catch (err: any) {
+    console.error('Failed to create job title:', err);
+    if (err.code === 'P2002') return res.status(409).json({ error: 'هذا المسمى الوظيفي موجود بالفعل' });
+    res.status(400).json({ error: 'تعذر إضافة المسمى الوظيفي' });
+  }
+});
+
 router.get('/roles', async (req, res) => {
   try {
     const roles = await prisma.role.findMany({
