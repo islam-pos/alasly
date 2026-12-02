@@ -4,6 +4,7 @@ set -eo pipefail
 repository_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 home_directory="${HOME:?cPanel HOME is not set}"
 application_root="$home_directory/autocare-erp"
+data_directory="${DATA_DIR:-$home_directory/autocare-erp-data}"
 node_environment="$home_directory/nodevenv/autocare-erp/server/22/bin/activate"
 client_dist="${CLIENT_DIST_DIR:-$repository_root/client/dist}"
 
@@ -50,12 +51,24 @@ cleanup_seed_database() {
 }
 trap cleanup_seed_database EXIT
 
-seed_database="$repository_root/server/prisma/autocare.db"
-if [[ ! -s "$seed_database" ]]; then
-  echo "The committed cPanel starter database is missing or empty: $seed_database" >&2
+seed_database=""
+for candidate in \
+  "$repository_root/server/prisma/autocare.db" \
+  "$application_root/server/prisma/autocare.db"; do
+  if [[ -s "$candidate" ]]; then
+    seed_database="$candidate"
+    break
+  fi
+done
+if [[ -z "$seed_database" && ! -s "$data_directory/autocare.db" ]]; then
+  echo "No starter or live cPanel database was found; refusing to deploy without one." >&2
   exit 1
 fi
-echo "Using the committed starter database"
+if [[ -n "$seed_database" ]]; then
+  echo "Using starter database from $seed_database"
+else
+  echo "Keeping the existing live database; no starter database is needed"
+fi
 
 echo "Building server with the committed Prisma client"
 npm --prefix "$repository_root/server" run build
@@ -83,11 +96,13 @@ cp -f "$repository_root/server/package-lock.json" "$application_root/server/pack
 cp -f "$repository_root/server/tsconfig.json" "$application_root/server/tsconfig.json"
 cp -f "$repository_root/server/prisma/schema.prisma" "$application_root/server/prisma/schema.prisma"
 npm install --omit=dev --no-audit --no-fund --prefix "$application_root/server"
-seed_destination_tmp="$application_root/server/prisma/autocare.db.tmp.$$"
-cp "$seed_database" "$seed_destination_tmp"
-chmod 600 "$seed_destination_tmp"
-mv -f "$seed_destination_tmp" "$application_root/server/prisma/autocare.db"
-seed_destination_tmp=""
+if [[ -n "$seed_database" && "$seed_database" != "$application_root/server/prisma/autocare.db" ]]; then
+  seed_destination_tmp="$application_root/server/prisma/autocare.db.tmp.$$"
+  cp "$seed_database" "$seed_destination_tmp"
+  chmod 600 "$seed_destination_tmp"
+  mv -f "$seed_destination_tmp" "$application_root/server/prisma/autocare.db"
+  seed_destination_tmp=""
+fi
 
 mkdir -p "$application_root/server/tmp"
 touch "$application_root/server/tmp/restart.txt"
