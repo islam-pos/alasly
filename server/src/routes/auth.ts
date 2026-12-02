@@ -620,6 +620,69 @@ router.patch('/users/:id', authenticate, async (req: AuthenticatedRequest, res) 
   }
 });
 
+router.patch('/employees/:employeeId/user', authenticate, async (req: AuthenticatedRequest, res) => {
+  if (!await requireAdmin(req, res)) return;
+
+  const { userId } = req.body || {};
+  if (userId !== null && typeof userId !== 'string') {
+    return res.status(400).json({ error: 'حساب المستخدم المحدد غير صالح' });
+  }
+  const linkedUserId = typeof userId === 'string' && userId.trim() ? userId.trim() : null;
+
+  try {
+    const result = await prisma.$transaction(async (transaction) => {
+      const employee = await transaction.employee.findUnique({
+        where: { id: req.params.employeeId },
+        select: { id: true, name: true },
+      });
+      if (!employee) return { error: 'الموظف غير موجود', status: 404 as const };
+
+      const targetUser = linkedUserId
+        ? await transaction.user.findUnique({
+          where: { id: linkedUserId },
+          select: { id: true, username: true, fullName: true, employeeId: true },
+        })
+        : null;
+      if (linkedUserId && !targetUser) return { error: 'المستخدم غير موجود', status: 404 as const };
+      if (targetUser?.employeeId && targetUser.employeeId !== employee.id) {
+        return { error: 'المستخدم مرتبط بموظف آخر بالفعل', status: 409 as const };
+      }
+
+      const currentUser = await transaction.user.findUnique({
+        where: { employeeId: employee.id },
+        select: { id: true },
+      });
+      if (currentUser && currentUser.id !== linkedUserId) {
+        await transaction.user.update({ where: { id: currentUser.id }, data: { employeeId: null } });
+      }
+      if (targetUser && currentUser?.id !== targetUser.id) {
+        await transaction.user.update({ where: { id: targetUser.id }, data: { employeeId: employee.id } });
+      }
+
+      return { employee, user: targetUser };
+    });
+
+    if (result.status !== undefined) return res.status(result.status).json({ error: result.error });
+
+    await logAudit({
+      userId: req.user!.id,
+      action: 'USER_EMPLOYEE_LINK',
+      entity: 'Employee',
+      entityId: result.employee.id,
+      details: result.user
+        ? `ربط الموظف ${result.employee.name} بحساب ${result.user.username}`
+        : `فك ربط حساب المستخدم عن الموظف ${result.employee.name}`,
+      ipAddress: req.ip,
+    });
+    res.json({ success: true, employeeId: result.employee.id, user: result.user });
+  } catch (error: any) {
+    console.error('Failed to link employee and user:', error);
+    if (error.code === 'P2002') return res.status(409).json({ error: 'الموظف أو المستخدم مرتبط بحساب آخر' });
+    if (error.code === 'P2025') return res.status(404).json({ error: 'الموظف أو المستخدم غير موجود' });
+    res.status(500).json({ error: 'تعذر تحديث ارتباط الموظف بحساب المستخدم' });
+  }
+});
+
 router.delete('/users/:id', authenticate, async (req: AuthenticatedRequest, res) => {
   if (!await requireAdmin(req, res)) return;
   if (req.params.id === req.user!.id) {

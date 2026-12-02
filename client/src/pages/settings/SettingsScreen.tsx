@@ -81,6 +81,7 @@ export const SettingsScreen: React.FC = () => {
     permissions: [] as string[],
   });
   const [savingUser, setSavingUser] = useState(false);
+  const [savingEmployeeLinkId, setSavingEmployeeLinkId] = useState<string | null>(null);
 
   // Modals & forms
   const [isBranchModalOpen, setIsBranchModalOpen] = useState(false);
@@ -435,6 +436,24 @@ export const SettingsScreen: React.FC = () => {
       showToast('تم حذف المستخدم', 'success');
     } catch (err: any) {
       showToast(err.response?.data?.error || 'تعذر حذف المستخدم', 'error');
+    }
+  };
+
+  const handleUpdateEmployeeUserLink = async (employeeId: string, userId: string | null) => {
+    setSavingEmployeeLinkId(employeeId);
+    try {
+      await api.updateEmployeeUserLink(employeeId, userId);
+      const employee = employeeOptions.find((option) => option.id === employeeId);
+      setUsers((current) => current.map((account) => {
+        if (account.employee?.id === employeeId) return { ...account, employee: null };
+        if (account.id === userId) return { ...account, employee: employee ? { id: employee.id, name: employee.name } : null };
+        return account;
+      }));
+      showToast('تم تحديث ربط الموظف بحساب المستخدم', 'success');
+    } catch (err: any) {
+      showToast(err.response?.data?.error || 'تعذر تحديث ربط الموظف بحساب المستخدم', 'error');
+    } finally {
+      setSavingEmployeeLinkId(null);
     }
   };
 
@@ -1036,6 +1055,63 @@ export const SettingsScreen: React.FC = () => {
               </tbody>
             </table>
           </div>
+          <section className="space-y-3 rounded-xl border border-slate-200 p-4">
+            <div>
+              <h3 className="font-bold text-slate-900">ربط الحسابات من جهة الموظف</h3>
+              <p className="mt-1 text-xs text-slate-500">كل موظف يرتبط بحساب واحد، وكل حساب بموظف واحد. التغيير هنا أو من نموذج المستخدم ينعكس في الجهتين.</p>
+            </div>
+            <div className="overflow-x-auto rounded-xl border">
+              <table className="w-full text-right text-sm">
+                <thead className="border-b bg-slate-50 text-xs font-bold text-slate-700">
+                  <tr>
+                    <th className="px-4 py-3">الموظف</th>
+                    <th className="px-4 py-3">المسمى الوظيفي</th>
+                    <th className="px-4 py-3">حساب المستخدم</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {employeeOptions.map((employee) => {
+                    const linkedUser = users.find((account) => account.employee?.id === employee.id);
+                    return (
+                      <tr key={employee.id}>
+                        <td className="px-4 py-3 font-semibold">{employee.name}</td>
+                        <td className="px-4 py-3 text-xs text-slate-600">{employee.job?.nameAr || employee.job?.name || '-'}</td>
+                        <td className="px-4 py-3">
+                          <select
+                            value={linkedUser?.id || ''}
+                            disabled={savingEmployeeLinkId === employee.id}
+                            aria-label={`حساب المستخدم للموظف ${employee.name}`}
+                            onChange={(event) => void handleUpdateEmployeeUserLink(employee.id, event.target.value || null)}
+                            className="min-w-56 rounded-lg border bg-white px-3 py-2 text-xs disabled:opacity-60"
+                          >
+                            <option value="">بدون ربط</option>
+                            {users.map((account) => {
+                              const linkedElsewhere = account.employee && account.employee.id !== employee.id;
+                              return (
+                                <option
+                                  key={account.id}
+                                  value={account.id}
+                                  disabled={Boolean(linkedElsewhere)}
+                                >
+                                  {account.fullName} (@{account.username})
+                                  {linkedElsewhere ? ` — مرتبط بـ ${account.employee.name}` : ''}
+                                  {!account.active ? ' — معطل' : ''}
+                                </option>
+                              );
+                            })}
+                          </select>
+                          {savingEmployeeLinkId === employee.id && <span className="ms-2 text-xs text-slate-500">جارٍ الحفظ...</span>}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {employeeOptions.length === 0 && (
+                    <tr><td colSpan={3} className="p-6 text-center text-slate-400">لا يوجد موظفون</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
         </div>
       )}
 
@@ -1252,7 +1328,15 @@ export const SettingsScreen: React.FC = () => {
                 ربط بموظف
                 <select value={userForm.employeeId} onChange={(e) => setUserForm({ ...userForm, employeeId: e.target.value })} className="w-full rounded-lg border bg-white px-3 py-2 text-sm">
                   <option value="">بدون ربط</option>
-                  {employeeOptions.map((employee) => <option key={employee.id} value={employee.id}>{employee.name}</option>)}
+                  {employeeOptions.map((employee) => {
+                    const linkedUser = users.find((account) => account.employee?.id === employee.id);
+                    const linkedToAnotherUser = linkedUser && linkedUser.id !== editingUserId;
+                    return (
+                      <option key={employee.id} value={employee.id} disabled={Boolean(linkedToAnotherUser)}>
+                        {employee.name}{linkedToAnotherUser ? ` — مرتبط بـ ${linkedUser.fullName}` : ''}
+                      </option>
+                    );
+                  })}
                 </select>
               </label>
               <label className="space-y-1 text-xs font-semibold text-slate-700">

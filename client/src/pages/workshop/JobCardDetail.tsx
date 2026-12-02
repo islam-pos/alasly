@@ -180,6 +180,8 @@ export const JobCardDetail: React.FC = () => {
   const [cardPaid, setCardPaid] = useState<number>(0);
   const [finalDiscount, setFinalDiscount] = useState<number>(0);
   const [submittingInvoice, setSubmittingInvoice] = useState(false);
+  const jobCardPrintRef = useRef<HTMLDivElement>(null);
+  const handoverPrintRef = useRef<HTMLElement>(null);
   const [approvalLinks, setApprovalLinks] = useState<Record<string, string>>({});
   const [paymentAmount, setPaymentAmount] = useState('');
   const [paymentMethodForReceipt, setPaymentMethodForReceipt] = useState<'CASH' | 'CARD'>('CASH');
@@ -229,6 +231,26 @@ export const JobCardDetail: React.FC = () => {
   const [savingInspection, setSavingInspection] = useState(false);
 
   const { success, error } = useToast();
+
+  const printElement = (element: HTMLElement | null) => {
+    if (!element) {
+      error('تعذر تجهيز محتوى الطباعة');
+      return;
+    }
+
+    document.querySelectorAll<HTMLElement>('[data-print-active]').forEach((activeElement) => {
+      activeElement.removeAttribute('data-print-active');
+    });
+    document.body.classList.add('printing-target');
+    element.setAttribute('data-print-active', 'true');
+
+    const cleanup = () => {
+      element.removeAttribute('data-print-active');
+      document.body.classList.remove('printing-target');
+    };
+    window.addEventListener('afterprint', cleanup, { once: true });
+    window.print();
+  };
 
   useEffect(() => {
     if (id) {
@@ -665,7 +687,7 @@ export const JobCardDetail: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-6 pb-12">
+    <div ref={jobCardPrintRef} className="space-y-6 pb-12">
       {/* 1. Header Banner with Key Data (Section 23) */}
       <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
@@ -732,8 +754,8 @@ export const JobCardDetail: React.FC = () => {
             )}
 
             <button
-              onClick={() => window.print()}
-              className="p-2 border border-slate-200 text-slate-600 hover:bg-slate-50 rounded-xl"
+              onClick={() => printElement(jobCardPrintRef.current)}
+              className="no-print p-2 border border-slate-200 text-slate-600 hover:bg-slate-50 rounded-xl"
               title="طباعة أمر الإصلاح"
             >
               <Printer className="w-4 h-4" />
@@ -1828,7 +1850,7 @@ export const JobCardDetail: React.FC = () => {
                   )}
 
                   {jobCard.status === 'CLOSED' && (
-                    <section className="space-y-3 rounded-2xl border border-emerald-200 bg-white p-5">
+                    <section ref={handoverPrintRef} className="space-y-3 rounded-2xl border border-emerald-200 bg-white p-5">
                       <div className="flex flex-wrap justify-between gap-2">
                         <h4 className="font-bold text-emerald-800">تم تسليم السيارة وإغلاق الأمر</h4>
                         <span>{jobCard.deliveredAt ? new Date(jobCard.deliveredAt).toLocaleString('ar-EG') : ''}</span>
@@ -1836,7 +1858,7 @@ export const JobCardDetail: React.FC = () => {
                       <p>استلمها: <b>{jobCard.handoverCustomerName || '—'}</b> · العداد: <b>{jobCard.deliveryOdometer ?? '—'} كم</b></p>
                       <p>الضمان: <b>{jobCard.warrantyMonths} شهر</b> {jobCard.warrantyTerms || ''}</p>
                       {jobCard.handoverSignatureData && <img src={jobCard.handoverSignatureData} alt="توقيع مستلم السيارة" className="h-28 max-w-sm rounded-xl border bg-white object-contain p-2" />}
-                      <button onClick={() => window.print()} className="rounded-xl border px-4 py-2 font-bold">طباعة محضر التسليم</button>
+                      <button onClick={() => printElement(handoverPrintRef.current)} className="no-print rounded-xl border px-4 py-2 font-bold">طباعة محضر التسليم</button>
                     </section>
                   )}
                 </>

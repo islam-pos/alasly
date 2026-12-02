@@ -229,6 +229,13 @@ const apiClient = {
       body: JSON.stringify(data),
     }).then((res) => handleResponse<any>(res)),
 
+  updateEmployeeUserLink: (employeeId: string, userId: string | null) =>
+    fetch(`${BASE_URL}/auth/employees/${encodeURIComponent(employeeId)}/user`, {
+      method: 'PATCH',
+      headers: getHeaders(),
+      body: JSON.stringify({ userId }),
+    }).then((res) => handleResponse<any>(res)),
+
   deleteUser: (id: string) =>
     fetch(`${BASE_URL}/auth/users/${encodeURIComponent(id)}`, {
       method: 'DELETE',

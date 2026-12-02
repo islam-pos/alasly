@@ -28,6 +28,30 @@
     background: #ffffff !important;
     color: #000000 !important;
   }
+  body.printing-target * {
+    visibility: hidden !important;
+  }
+  body.printing-target [data-print-active],
+  body.printing-target [data-print-active] * {
+    visibility: visible !important;
+  }
+  body.printing-target [data-print-active] {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+  body.printing-target [data-print-active] button,
+  body.printing-target [data-print-active] input,
+  body.printing-target [data-print-active] select,
+  body.printing-target [data-print-active] textarea,
   .no-print {
     display: none !important;
   }
