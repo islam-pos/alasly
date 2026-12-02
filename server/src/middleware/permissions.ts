@@ -45,6 +45,7 @@ export const getRequiredPermissions = (path: string, method: string): string[] |
   if (path.startsWith('/master/jobs')) return ['manage_employees', 'manage_workshop'];
   if (path.startsWith('/master/roles')) return ['manage_settings'];
   if (path.startsWith('/financials/banks')) return ['manage_banks'];
+  if (path.startsWith('/financials/cheques')) return ['manage_banks'];
   if (path.startsWith('/financials/cash') || path.startsWith('/financials/shifts') || path.startsWith('/financials/cashboxes')) return ['manage_cashbox'];
   if (path.startsWith('/financials/expenses') || path.startsWith('/financials/revenues') || path.startsWith('/financials/expense-categories')) return ['manage_expenses'];
   if (path.startsWith('/accounting')) return ['manage_accounting'];

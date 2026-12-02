@@ -399,6 +399,36 @@ export type Bank = $Result.DefaultSelection<Prisma.$BankPayload>
  */
 export type BankTransaction = $Result.DefaultSelection<Prisma.$BankTransactionPayload>
 /**
+ * Model Cheque
+ * 
+ */
+export type Cheque = $Result.DefaultSelection<Prisma.$ChequePayload>
+/**
+ * Model ZakatSnapshot
+ * 
+ */
+export type ZakatSnapshot = $Result.DefaultSelection<Prisma.$ZakatSnapshotPayload>
+/**
+ * Model Partner
+ * 
+ */
+export type Partner = $Result.DefaultSelection<Prisma.$PartnerPayload>
+/**
+ * Model PartnerMovement
+ * 
+ */
+export type PartnerMovement = $Result.DefaultSelection<Prisma.$PartnerMovementPayload>
+/**
+ * Model PartnerProfitDistribution
+ * 
+ */
+export type PartnerProfitDistribution = $Result.DefaultSelection<Prisma.$PartnerProfitDistributionPayload>
+/**
+ * Model PartnerProfitDistributionLine
+ * 
+ */
+export type PartnerProfitDistributionLine = $Result.DefaultSelection<Prisma.$PartnerProfitDistributionLinePayload>
+/**
  * Model BankReconciliation
  * 
  */
@@ -1318,6 +1348,66 @@ export class PrismaClient<
   get bankTransaction(): Prisma.BankTransactionDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.cheque`: Exposes CRUD operations for the **Cheque** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Cheques
+    * const cheques = await prisma.cheque.findMany()
+    * ```
+    */
+  get cheque(): Prisma.ChequeDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.zakatSnapshot`: Exposes CRUD operations for the **ZakatSnapshot** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ZakatSnapshots
+    * const zakatSnapshots = await prisma.zakatSnapshot.findMany()
+    * ```
+    */
+  get zakatSnapshot(): Prisma.ZakatSnapshotDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.partner`: Exposes CRUD operations for the **Partner** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Partners
+    * const partners = await prisma.partner.findMany()
+    * ```
+    */
+  get partner(): Prisma.PartnerDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.partnerMovement`: Exposes CRUD operations for the **PartnerMovement** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PartnerMovements
+    * const partnerMovements = await prisma.partnerMovement.findMany()
+    * ```
+    */
+  get partnerMovement(): Prisma.PartnerMovementDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.partnerProfitDistribution`: Exposes CRUD operations for the **PartnerProfitDistribution** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PartnerProfitDistributions
+    * const partnerProfitDistributions = await prisma.partnerProfitDistribution.findMany()
+    * ```
+    */
+  get partnerProfitDistribution(): Prisma.PartnerProfitDistributionDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.partnerProfitDistributionLine`: Exposes CRUD operations for the **PartnerProfitDistributionLine** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PartnerProfitDistributionLines
+    * const partnerProfitDistributionLines = await prisma.partnerProfitDistributionLine.findMany()
+    * ```
+    */
+  get partnerProfitDistributionLine(): Prisma.PartnerProfitDistributionLineDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.bankReconciliation`: Exposes CRUD operations for the **BankReconciliation** model.
     * Example usage:
     * ```ts
@@ -1894,6 +1984,12 @@ export namespace Prisma {
     CashShift: 'CashShift',
     Bank: 'Bank',
     BankTransaction: 'BankTransaction',
+    Cheque: 'Cheque',
+    ZakatSnapshot: 'ZakatSnapshot',
+    Partner: 'Partner',
+    PartnerMovement: 'PartnerMovement',
+    PartnerProfitDistribution: 'PartnerProfitDistribution',
+    PartnerProfitDistributionLine: 'PartnerProfitDistributionLine',
     BankReconciliation: 'BankReconciliation',
     BankStatementLine: 'BankStatementLine',
     ExpenseCategory: 'ExpenseCategory',
@@ -1918,7 +2014,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "offlineMutationReceipt" | "companySetting" | "numberSequence" | "account" | "accountingJournal" | "journalEntry" | "journalEntryLine" | "notificationIntegration" | "whatsappAuthData" | "telegramAuthSession" | "notificationDelivery" | "branch" | "role" | "user" | "passwordResetRequest" | "auditLog" | "jobTitle" | "employee" | "hrSetting" | "attendance" | "commission" | "payroll" | "supplier" | "customer" | "vehicle" | "maintenanceReminder" | "appointment" | "lead" | "campaign" | "fixedAsset" | "taxSetting" | "etaDocument" | "customerPortalLink" | "itemCategory" | "unit" | "warehouse" | "warehouseLocation" | "item" | "stockBalance" | "stockTransaction" | "purchaseRequest" | "purchaseRequestItem" | "purchaseInvoice" | "purchaseInvoiceItem" | "purchaseReturn" | "purchaseReturnItem" | "salesInvoice" | "invoicePayment" | "salesInvoiceItem" | "posHeldInvoice" | "trialIssue" | "trialIssueItem" | "supplierPriceComparison" | "customerShortageRequest" | "salesReturn" | "salesReturnItem" | "repairOrder" | "repairAttachment" | "repairInspection" | "repairEstimate" | "repairEstimateItem" | "repairPart" | "repairLabor" | "workshopServicePackage" | "repairTask" | "repairSublet" | "repairWarrantyClaim" | "warehouseTransfer" | "warehouseTransferItem" | "inventoryCount" | "inventoryCountItem" | "inventoryAdjustment" | "cashbox" | "cashTransaction" | "cashShift" | "bank" | "bankTransaction" | "bankReconciliation" | "bankStatementLine" | "expenseCategory" | "expense" | "revenueCategory" | "revenue"
+      modelProps: "offlineMutationReceipt" | "companySetting" | "numberSequence" | "account" | "accountingJournal" | "journalEntry" | "journalEntryLine" | "notificationIntegration" | "whatsappAuthData" | "telegramAuthSession" | "notificationDelivery" | "branch" | "role" | "user" | "passwordResetRequest" | "auditLog" | "jobTitle" | "employee" | "hrSetting" | "attendance" | "commission" | "payroll" | "supplier" | "customer" | "vehicle" | "maintenanceReminder" | "appointment" | "lead" | "campaign" | "fixedAsset" | "taxSetting" | "etaDocument" | "customerPortalLink" | "itemCategory" | "unit" | "warehouse" | "warehouseLocation" | "item" | "stockBalance" | "stockTransaction" | "purchaseRequest" | "purchaseRequestItem" | "purchaseInvoice" | "purchaseInvoiceItem" | "purchaseReturn" | "purchaseReturnItem" | "salesInvoice" | "invoicePayment" | "salesInvoiceItem" | "posHeldInvoice" | "trialIssue" | "trialIssueItem" | "supplierPriceComparison" | "customerShortageRequest" | "salesReturn" | "salesReturnItem" | "repairOrder" | "repairAttachment" | "repairInspection" | "repairEstimate" | "repairEstimateItem" | "repairPart" | "repairLabor" | "workshopServicePackage" | "repairTask" | "repairSublet" | "repairWarrantyClaim" | "warehouseTransfer" | "warehouseTransferItem" | "inventoryCount" | "inventoryCountItem" | "inventoryAdjustment" | "cashbox" | "cashTransaction" | "cashShift" | "bank" | "bankTransaction" | "cheque" | "zakatSnapshot" | "partner" | "partnerMovement" | "partnerProfitDistribution" | "partnerProfitDistributionLine" | "bankReconciliation" | "bankStatementLine" | "expenseCategory" | "expense" | "revenueCategory" | "revenue"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -7620,6 +7716,450 @@ export namespace Prisma {
           }
         }
       }
+      Cheque: {
+        payload: Prisma.$ChequePayload<ExtArgs>
+        fields: Prisma.ChequeFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ChequeFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChequePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ChequeFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChequePayload>
+          }
+          findFirst: {
+            args: Prisma.ChequeFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChequePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ChequeFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChequePayload>
+          }
+          findMany: {
+            args: Prisma.ChequeFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChequePayload>[]
+          }
+          create: {
+            args: Prisma.ChequeCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChequePayload>
+          }
+          createMany: {
+            args: Prisma.ChequeCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ChequeCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChequePayload>[]
+          }
+          delete: {
+            args: Prisma.ChequeDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChequePayload>
+          }
+          update: {
+            args: Prisma.ChequeUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChequePayload>
+          }
+          deleteMany: {
+            args: Prisma.ChequeDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ChequeUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ChequeUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChequePayload>[]
+          }
+          upsert: {
+            args: Prisma.ChequeUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChequePayload>
+          }
+          aggregate: {
+            args: Prisma.ChequeAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateCheque>
+          }
+          groupBy: {
+            args: Prisma.ChequeGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ChequeGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ChequeCountArgs<ExtArgs>
+            result: $Utils.Optional<ChequeCountAggregateOutputType> | number
+          }
+        }
+      }
+      ZakatSnapshot: {
+        payload: Prisma.$ZakatSnapshotPayload<ExtArgs>
+        fields: Prisma.ZakatSnapshotFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ZakatSnapshotFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ZakatSnapshotPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ZakatSnapshotFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ZakatSnapshotPayload>
+          }
+          findFirst: {
+            args: Prisma.ZakatSnapshotFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ZakatSnapshotPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ZakatSnapshotFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ZakatSnapshotPayload>
+          }
+          findMany: {
+            args: Prisma.ZakatSnapshotFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ZakatSnapshotPayload>[]
+          }
+          create: {
+            args: Prisma.ZakatSnapshotCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ZakatSnapshotPayload>
+          }
+          createMany: {
+            args: Prisma.ZakatSnapshotCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ZakatSnapshotCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ZakatSnapshotPayload>[]
+          }
+          delete: {
+            args: Prisma.ZakatSnapshotDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ZakatSnapshotPayload>
+          }
+          update: {
+            args: Prisma.ZakatSnapshotUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ZakatSnapshotPayload>
+          }
+          deleteMany: {
+            args: Prisma.ZakatSnapshotDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ZakatSnapshotUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ZakatSnapshotUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ZakatSnapshotPayload>[]
+          }
+          upsert: {
+            args: Prisma.ZakatSnapshotUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ZakatSnapshotPayload>
+          }
+          aggregate: {
+            args: Prisma.ZakatSnapshotAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateZakatSnapshot>
+          }
+          groupBy: {
+            args: Prisma.ZakatSnapshotGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ZakatSnapshotGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ZakatSnapshotCountArgs<ExtArgs>
+            result: $Utils.Optional<ZakatSnapshotCountAggregateOutputType> | number
+          }
+        }
+      }
+      Partner: {
+        payload: Prisma.$PartnerPayload<ExtArgs>
+        fields: Prisma.PartnerFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PartnerFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PartnerFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerPayload>
+          }
+          findFirst: {
+            args: Prisma.PartnerFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PartnerFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerPayload>
+          }
+          findMany: {
+            args: Prisma.PartnerFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerPayload>[]
+          }
+          create: {
+            args: Prisma.PartnerCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerPayload>
+          }
+          createMany: {
+            args: Prisma.PartnerCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PartnerCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerPayload>[]
+          }
+          delete: {
+            args: Prisma.PartnerDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerPayload>
+          }
+          update: {
+            args: Prisma.PartnerUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerPayload>
+          }
+          deleteMany: {
+            args: Prisma.PartnerDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PartnerUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PartnerUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerPayload>[]
+          }
+          upsert: {
+            args: Prisma.PartnerUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerPayload>
+          }
+          aggregate: {
+            args: Prisma.PartnerAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePartner>
+          }
+          groupBy: {
+            args: Prisma.PartnerGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PartnerGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PartnerCountArgs<ExtArgs>
+            result: $Utils.Optional<PartnerCountAggregateOutputType> | number
+          }
+        }
+      }
+      PartnerMovement: {
+        payload: Prisma.$PartnerMovementPayload<ExtArgs>
+        fields: Prisma.PartnerMovementFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PartnerMovementFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerMovementPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PartnerMovementFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerMovementPayload>
+          }
+          findFirst: {
+            args: Prisma.PartnerMovementFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerMovementPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PartnerMovementFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerMovementPayload>
+          }
+          findMany: {
+            args: Prisma.PartnerMovementFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerMovementPayload>[]
+          }
+          create: {
+            args: Prisma.PartnerMovementCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerMovementPayload>
+          }
+          createMany: {
+            args: Prisma.PartnerMovementCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PartnerMovementCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerMovementPayload>[]
+          }
+          delete: {
+            args: Prisma.PartnerMovementDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerMovementPayload>
+          }
+          update: {
+            args: Prisma.PartnerMovementUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerMovementPayload>
+          }
+          deleteMany: {
+            args: Prisma.PartnerMovementDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PartnerMovementUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PartnerMovementUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerMovementPayload>[]
+          }
+          upsert: {
+            args: Prisma.PartnerMovementUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerMovementPayload>
+          }
+          aggregate: {
+            args: Prisma.PartnerMovementAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePartnerMovement>
+          }
+          groupBy: {
+            args: Prisma.PartnerMovementGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PartnerMovementGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PartnerMovementCountArgs<ExtArgs>
+            result: $Utils.Optional<PartnerMovementCountAggregateOutputType> | number
+          }
+        }
+      }
+      PartnerProfitDistribution: {
+        payload: Prisma.$PartnerProfitDistributionPayload<ExtArgs>
+        fields: Prisma.PartnerProfitDistributionFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PartnerProfitDistributionFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProfitDistributionPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PartnerProfitDistributionFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProfitDistributionPayload>
+          }
+          findFirst: {
+            args: Prisma.PartnerProfitDistributionFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProfitDistributionPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PartnerProfitDistributionFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProfitDistributionPayload>
+          }
+          findMany: {
+            args: Prisma.PartnerProfitDistributionFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProfitDistributionPayload>[]
+          }
+          create: {
+            args: Prisma.PartnerProfitDistributionCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProfitDistributionPayload>
+          }
+          createMany: {
+            args: Prisma.PartnerProfitDistributionCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PartnerProfitDistributionCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProfitDistributionPayload>[]
+          }
+          delete: {
+            args: Prisma.PartnerProfitDistributionDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProfitDistributionPayload>
+          }
+          update: {
+            args: Prisma.PartnerProfitDistributionUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProfitDistributionPayload>
+          }
+          deleteMany: {
+            args: Prisma.PartnerProfitDistributionDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PartnerProfitDistributionUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PartnerProfitDistributionUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProfitDistributionPayload>[]
+          }
+          upsert: {
+            args: Prisma.PartnerProfitDistributionUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProfitDistributionPayload>
+          }
+          aggregate: {
+            args: Prisma.PartnerProfitDistributionAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePartnerProfitDistribution>
+          }
+          groupBy: {
+            args: Prisma.PartnerProfitDistributionGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PartnerProfitDistributionGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PartnerProfitDistributionCountArgs<ExtArgs>
+            result: $Utils.Optional<PartnerProfitDistributionCountAggregateOutputType> | number
+          }
+        }
+      }
+      PartnerProfitDistributionLine: {
+        payload: Prisma.$PartnerProfitDistributionLinePayload<ExtArgs>
+        fields: Prisma.PartnerProfitDistributionLineFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PartnerProfitDistributionLineFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProfitDistributionLinePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PartnerProfitDistributionLineFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProfitDistributionLinePayload>
+          }
+          findFirst: {
+            args: Prisma.PartnerProfitDistributionLineFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProfitDistributionLinePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PartnerProfitDistributionLineFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProfitDistributionLinePayload>
+          }
+          findMany: {
+            args: Prisma.PartnerProfitDistributionLineFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProfitDistributionLinePayload>[]
+          }
+          create: {
+            args: Prisma.PartnerProfitDistributionLineCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProfitDistributionLinePayload>
+          }
+          createMany: {
+            args: Prisma.PartnerProfitDistributionLineCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PartnerProfitDistributionLineCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProfitDistributionLinePayload>[]
+          }
+          delete: {
+            args: Prisma.PartnerProfitDistributionLineDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProfitDistributionLinePayload>
+          }
+          update: {
+            args: Prisma.PartnerProfitDistributionLineUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProfitDistributionLinePayload>
+          }
+          deleteMany: {
+            args: Prisma.PartnerProfitDistributionLineDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PartnerProfitDistributionLineUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PartnerProfitDistributionLineUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProfitDistributionLinePayload>[]
+          }
+          upsert: {
+            args: Prisma.PartnerProfitDistributionLineUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProfitDistributionLinePayload>
+          }
+          aggregate: {
+            args: Prisma.PartnerProfitDistributionLineAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePartnerProfitDistributionLine>
+          }
+          groupBy: {
+            args: Prisma.PartnerProfitDistributionLineGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PartnerProfitDistributionLineGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PartnerProfitDistributionLineCountArgs<ExtArgs>
+            result: $Utils.Optional<PartnerProfitDistributionLineCountAggregateOutputType> | number
+          }
+        }
+      }
       BankReconciliation: {
         payload: Prisma.$BankReconciliationPayload<ExtArgs>
         fields: Prisma.BankReconciliationFieldRefs
@@ -8237,6 +8777,12 @@ export namespace Prisma {
     cashShift?: CashShiftOmit
     bank?: BankOmit
     bankTransaction?: BankTransactionOmit
+    cheque?: ChequeOmit
+    zakatSnapshot?: ZakatSnapshotOmit
+    partner?: PartnerOmit
+    partnerMovement?: PartnerMovementOmit
+    partnerProfitDistribution?: PartnerProfitDistributionOmit
+    partnerProfitDistributionLine?: PartnerProfitDistributionLineOmit
     bankReconciliation?: BankReconciliationOmit
     bankStatementLine?: BankStatementLineOmit
     expenseCategory?: ExpenseCategoryOmit
@@ -9719,6 +10265,7 @@ export namespace Prisma {
     expenses: number
     revenues: number
     invoicePayments: number
+    partnerMovements: number
   }
 
   export type CashboxCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -9727,6 +10274,7 @@ export namespace Prisma {
     expenses?: boolean | CashboxCountOutputTypeCountExpensesArgs
     revenues?: boolean | CashboxCountOutputTypeCountRevenuesArgs
     invoicePayments?: boolean | CashboxCountOutputTypeCountInvoicePaymentsArgs
+    partnerMovements?: boolean | CashboxCountOutputTypeCountPartnerMovementsArgs
   }
 
   // Custom InputTypes
@@ -9775,6 +10323,13 @@ export namespace Prisma {
     where?: InvoicePaymentWhereInput
   }
 
+  /**
+   * CashboxCountOutputType without action
+   */
+  export type CashboxCountOutputTypeCountPartnerMovementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PartnerMovementWhereInput
+  }
+
 
   /**
    * Count Type CashTransactionCountOutputType
@@ -9816,6 +10371,8 @@ export namespace Prisma {
     reconciliations: number
     expenses: number
     revenues: number
+    cheques: number
+    partnerMovements: number
   }
 
   export type BankCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -9823,6 +10380,8 @@ export namespace Prisma {
     reconciliations?: boolean | BankCountOutputTypeCountReconciliationsArgs
     expenses?: boolean | BankCountOutputTypeCountExpensesArgs
     revenues?: boolean | BankCountOutputTypeCountRevenuesArgs
+    cheques?: boolean | BankCountOutputTypeCountChequesArgs
+    partnerMovements?: boolean | BankCountOutputTypeCountPartnerMovementsArgs
   }
 
   // Custom InputTypes
@@ -9862,6 +10421,193 @@ export namespace Prisma {
    */
   export type BankCountOutputTypeCountRevenuesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: RevenueWhereInput
+  }
+
+  /**
+   * BankCountOutputType without action
+   */
+  export type BankCountOutputTypeCountChequesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ChequeWhereInput
+  }
+
+  /**
+   * BankCountOutputType without action
+   */
+  export type BankCountOutputTypeCountPartnerMovementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PartnerMovementWhereInput
+  }
+
+
+  /**
+   * Count Type BankTransactionCountOutputType
+   */
+
+  export type BankTransactionCountOutputType = {
+    invoicePayments: number
+  }
+
+  export type BankTransactionCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    invoicePayments?: boolean | BankTransactionCountOutputTypeCountInvoicePaymentsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * BankTransactionCountOutputType without action
+   */
+  export type BankTransactionCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BankTransactionCountOutputType
+     */
+    select?: BankTransactionCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * BankTransactionCountOutputType without action
+   */
+  export type BankTransactionCountOutputTypeCountInvoicePaymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: InvoicePaymentWhereInput
+  }
+
+
+  /**
+   * Count Type ChequeCountOutputType
+   */
+
+  export type ChequeCountOutputType = {
+    bankTransactions: number
+    invoicePayments: number
+  }
+
+  export type ChequeCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    bankTransactions?: boolean | ChequeCountOutputTypeCountBankTransactionsArgs
+    invoicePayments?: boolean | ChequeCountOutputTypeCountInvoicePaymentsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * ChequeCountOutputType without action
+   */
+  export type ChequeCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChequeCountOutputType
+     */
+    select?: ChequeCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * ChequeCountOutputType without action
+   */
+  export type ChequeCountOutputTypeCountBankTransactionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BankTransactionWhereInput
+  }
+
+  /**
+   * ChequeCountOutputType without action
+   */
+  export type ChequeCountOutputTypeCountInvoicePaymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: InvoicePaymentWhereInput
+  }
+
+
+  /**
+   * Count Type PartnerCountOutputType
+   */
+
+  export type PartnerCountOutputType = {
+    movements: number
+    distributionLines: number
+  }
+
+  export type PartnerCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    movements?: boolean | PartnerCountOutputTypeCountMovementsArgs
+    distributionLines?: boolean | PartnerCountOutputTypeCountDistributionLinesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * PartnerCountOutputType without action
+   */
+  export type PartnerCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerCountOutputType
+     */
+    select?: PartnerCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * PartnerCountOutputType without action
+   */
+  export type PartnerCountOutputTypeCountMovementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PartnerMovementWhereInput
+  }
+
+  /**
+   * PartnerCountOutputType without action
+   */
+  export type PartnerCountOutputTypeCountDistributionLinesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PartnerProfitDistributionLineWhereInput
+  }
+
+
+  /**
+   * Count Type PartnerProfitDistributionCountOutputType
+   */
+
+  export type PartnerProfitDistributionCountOutputType = {
+    lines: number
+  }
+
+  export type PartnerProfitDistributionCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    lines?: boolean | PartnerProfitDistributionCountOutputTypeCountLinesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * PartnerProfitDistributionCountOutputType without action
+   */
+  export type PartnerProfitDistributionCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistributionCountOutputType
+     */
+    select?: PartnerProfitDistributionCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * PartnerProfitDistributionCountOutputType without action
+   */
+  export type PartnerProfitDistributionCountOutputTypeCountLinesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PartnerProfitDistributionLineWhereInput
+  }
+
+
+  /**
+   * Count Type PartnerProfitDistributionLineCountOutputType
+   */
+
+  export type PartnerProfitDistributionLineCountOutputType = {
+    payouts: number
+  }
+
+  export type PartnerProfitDistributionLineCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    payouts?: boolean | PartnerProfitDistributionLineCountOutputTypeCountPayoutsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * PartnerProfitDistributionLineCountOutputType without action
+   */
+  export type PartnerProfitDistributionLineCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistributionLineCountOutputType
+     */
+    select?: PartnerProfitDistributionLineCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * PartnerProfitDistributionLineCountOutputType without action
+   */
+  export type PartnerProfitDistributionLineCountOutputTypeCountPayoutsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PartnerMovementWhereInput
   }
 
 
@@ -64678,6 +65424,7 @@ export namespace Prisma {
     remainingAmount: number | null
     cashPaid: number | null
     cardPaid: number | null
+    bankPaid: number | null
   }
 
   export type SalesInvoiceSumAggregateOutputType = {
@@ -64689,6 +65436,7 @@ export namespace Prisma {
     remainingAmount: number | null
     cashPaid: number | null
     cardPaid: number | null
+    bankPaid: number | null
   }
 
   export type SalesInvoiceMinAggregateOutputType = {
@@ -64711,6 +65459,7 @@ export namespace Prisma {
     paymentMethod: string | null
     cashPaid: number | null
     cardPaid: number | null
+    bankPaid: number | null
     status: string | null
     notes: string | null
     createdById: string | null
@@ -64737,6 +65486,7 @@ export namespace Prisma {
     paymentMethod: string | null
     cashPaid: number | null
     cardPaid: number | null
+    bankPaid: number | null
     status: string | null
     notes: string | null
     createdById: string | null
@@ -64763,6 +65513,7 @@ export namespace Prisma {
     paymentMethod: number
     cashPaid: number
     cardPaid: number
+    bankPaid: number
     status: number
     notes: number
     createdById: number
@@ -64780,6 +65531,7 @@ export namespace Prisma {
     remainingAmount?: true
     cashPaid?: true
     cardPaid?: true
+    bankPaid?: true
   }
 
   export type SalesInvoiceSumAggregateInputType = {
@@ -64791,6 +65543,7 @@ export namespace Prisma {
     remainingAmount?: true
     cashPaid?: true
     cardPaid?: true
+    bankPaid?: true
   }
 
   export type SalesInvoiceMinAggregateInputType = {
@@ -64813,6 +65566,7 @@ export namespace Prisma {
     paymentMethod?: true
     cashPaid?: true
     cardPaid?: true
+    bankPaid?: true
     status?: true
     notes?: true
     createdById?: true
@@ -64839,6 +65593,7 @@ export namespace Prisma {
     paymentMethod?: true
     cashPaid?: true
     cardPaid?: true
+    bankPaid?: true
     status?: true
     notes?: true
     createdById?: true
@@ -64865,6 +65620,7 @@ export namespace Prisma {
     paymentMethod?: true
     cashPaid?: true
     cardPaid?: true
+    bankPaid?: true
     status?: true
     notes?: true
     createdById?: true
@@ -64978,6 +65734,7 @@ export namespace Prisma {
     paymentMethod: string
     cashPaid: number
     cardPaid: number
+    bankPaid: number
     status: string
     notes: string | null
     createdById: string | null
@@ -65023,6 +65780,7 @@ export namespace Prisma {
     paymentMethod?: boolean
     cashPaid?: boolean
     cardPaid?: boolean
+    bankPaid?: boolean
     status?: boolean
     notes?: boolean
     createdById?: boolean
@@ -65061,6 +65819,7 @@ export namespace Prisma {
     paymentMethod?: boolean
     cashPaid?: boolean
     cardPaid?: boolean
+    bankPaid?: boolean
     status?: boolean
     notes?: boolean
     createdById?: boolean
@@ -65093,6 +65852,7 @@ export namespace Prisma {
     paymentMethod?: boolean
     cashPaid?: boolean
     cardPaid?: boolean
+    bankPaid?: boolean
     status?: boolean
     notes?: boolean
     createdById?: boolean
@@ -65125,13 +65885,14 @@ export namespace Prisma {
     paymentMethod?: boolean
     cashPaid?: boolean
     cardPaid?: boolean
+    bankPaid?: boolean
     status?: boolean
     notes?: boolean
     createdById?: boolean
     createdAt?: boolean
   }
 
-  export type SalesInvoiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "invoiceNumber" | "customerId" | "vehicleId" | "repairOrderId" | "warehouseId" | "branchId" | "invoiceType" | "quotationId" | "date" | "subtotal" | "discount" | "taxAmount" | "grandTotal" | "paidAmount" | "remainingAmount" | "paymentMethod" | "cashPaid" | "cardPaid" | "status" | "notes" | "createdById" | "createdAt", ExtArgs["result"]["salesInvoice"]>
+  export type SalesInvoiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "invoiceNumber" | "customerId" | "vehicleId" | "repairOrderId" | "warehouseId" | "branchId" | "invoiceType" | "quotationId" | "date" | "subtotal" | "discount" | "taxAmount" | "grandTotal" | "paidAmount" | "remainingAmount" | "paymentMethod" | "cashPaid" | "cardPaid" | "bankPaid" | "status" | "notes" | "createdById" | "createdAt", ExtArgs["result"]["salesInvoice"]>
   export type SalesInvoiceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     customer?: boolean | SalesInvoice$customerArgs<ExtArgs>
     vehicle?: boolean | SalesInvoice$vehicleArgs<ExtArgs>
@@ -65198,6 +65959,7 @@ export namespace Prisma {
       paymentMethod: string
       cashPaid: number
       cardPaid: number
+      bankPaid: number
       status: string
       notes: string | null
       createdById: string | null
@@ -65655,6 +66417,7 @@ export namespace Prisma {
     readonly paymentMethod: FieldRef<"SalesInvoice", 'String'>
     readonly cashPaid: FieldRef<"SalesInvoice", 'Float'>
     readonly cardPaid: FieldRef<"SalesInvoice", 'Float'>
+    readonly bankPaid: FieldRef<"SalesInvoice", 'Float'>
     readonly status: FieldRef<"SalesInvoice", 'String'>
     readonly notes: FieldRef<"SalesInvoice", 'String'>
     readonly createdById: FieldRef<"SalesInvoice", 'String'>
@@ -66322,6 +67085,9 @@ export namespace Prisma {
     paymentMethod: string | null
     cashboxId: string | null
     cashTransactionId: string | null
+    bankTransactionId: string | null
+    chequeId: string | null
+    status: string | null
     notes: string | null
     createdAt: Date | null
   }
@@ -66333,6 +67099,9 @@ export namespace Prisma {
     paymentMethod: string | null
     cashboxId: string | null
     cashTransactionId: string | null
+    bankTransactionId: string | null
+    chequeId: string | null
+    status: string | null
     notes: string | null
     createdAt: Date | null
   }
@@ -66344,6 +67113,9 @@ export namespace Prisma {
     paymentMethod: number
     cashboxId: number
     cashTransactionId: number
+    bankTransactionId: number
+    chequeId: number
+    status: number
     notes: number
     createdAt: number
     _all: number
@@ -66365,6 +67137,9 @@ export namespace Prisma {
     paymentMethod?: true
     cashboxId?: true
     cashTransactionId?: true
+    bankTransactionId?: true
+    chequeId?: true
+    status?: true
     notes?: true
     createdAt?: true
   }
@@ -66376,6 +67151,9 @@ export namespace Prisma {
     paymentMethod?: true
     cashboxId?: true
     cashTransactionId?: true
+    bankTransactionId?: true
+    chequeId?: true
+    status?: true
     notes?: true
     createdAt?: true
   }
@@ -66387,6 +67165,9 @@ export namespace Prisma {
     paymentMethod?: true
     cashboxId?: true
     cashTransactionId?: true
+    bankTransactionId?: true
+    chequeId?: true
+    status?: true
     notes?: true
     createdAt?: true
     _all?: true
@@ -66485,6 +67266,9 @@ export namespace Prisma {
     paymentMethod: string
     cashboxId: string | null
     cashTransactionId: string | null
+    bankTransactionId: string | null
+    chequeId: string | null
+    status: string
     notes: string | null
     createdAt: Date
     _count: InvoicePaymentCountAggregateOutputType | null
@@ -66515,11 +67299,16 @@ export namespace Prisma {
     paymentMethod?: boolean
     cashboxId?: boolean
     cashTransactionId?: boolean
+    bankTransactionId?: boolean
+    chequeId?: boolean
+    status?: boolean
     notes?: boolean
     createdAt?: boolean
     invoice?: boolean | SalesInvoiceDefaultArgs<ExtArgs>
     cashbox?: boolean | InvoicePayment$cashboxArgs<ExtArgs>
     cashTransaction?: boolean | InvoicePayment$cashTransactionArgs<ExtArgs>
+    bankTransaction?: boolean | InvoicePayment$bankTransactionArgs<ExtArgs>
+    cheque?: boolean | InvoicePayment$chequeArgs<ExtArgs>
   }, ExtArgs["result"]["invoicePayment"]>
 
   export type InvoicePaymentSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -66529,11 +67318,16 @@ export namespace Prisma {
     paymentMethod?: boolean
     cashboxId?: boolean
     cashTransactionId?: boolean
+    bankTransactionId?: boolean
+    chequeId?: boolean
+    status?: boolean
     notes?: boolean
     createdAt?: boolean
     invoice?: boolean | SalesInvoiceDefaultArgs<ExtArgs>
     cashbox?: boolean | InvoicePayment$cashboxArgs<ExtArgs>
     cashTransaction?: boolean | InvoicePayment$cashTransactionArgs<ExtArgs>
+    bankTransaction?: boolean | InvoicePayment$bankTransactionArgs<ExtArgs>
+    cheque?: boolean | InvoicePayment$chequeArgs<ExtArgs>
   }, ExtArgs["result"]["invoicePayment"]>
 
   export type InvoicePaymentSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -66543,11 +67337,16 @@ export namespace Prisma {
     paymentMethod?: boolean
     cashboxId?: boolean
     cashTransactionId?: boolean
+    bankTransactionId?: boolean
+    chequeId?: boolean
+    status?: boolean
     notes?: boolean
     createdAt?: boolean
     invoice?: boolean | SalesInvoiceDefaultArgs<ExtArgs>
     cashbox?: boolean | InvoicePayment$cashboxArgs<ExtArgs>
     cashTransaction?: boolean | InvoicePayment$cashTransactionArgs<ExtArgs>
+    bankTransaction?: boolean | InvoicePayment$bankTransactionArgs<ExtArgs>
+    cheque?: boolean | InvoicePayment$chequeArgs<ExtArgs>
   }, ExtArgs["result"]["invoicePayment"]>
 
   export type InvoicePaymentSelectScalar = {
@@ -66557,25 +67356,34 @@ export namespace Prisma {
     paymentMethod?: boolean
     cashboxId?: boolean
     cashTransactionId?: boolean
+    bankTransactionId?: boolean
+    chequeId?: boolean
+    status?: boolean
     notes?: boolean
     createdAt?: boolean
   }
 
-  export type InvoicePaymentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "invoiceId" | "amount" | "paymentMethod" | "cashboxId" | "cashTransactionId" | "notes" | "createdAt", ExtArgs["result"]["invoicePayment"]>
+  export type InvoicePaymentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "invoiceId" | "amount" | "paymentMethod" | "cashboxId" | "cashTransactionId" | "bankTransactionId" | "chequeId" | "status" | "notes" | "createdAt", ExtArgs["result"]["invoicePayment"]>
   export type InvoicePaymentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     invoice?: boolean | SalesInvoiceDefaultArgs<ExtArgs>
     cashbox?: boolean | InvoicePayment$cashboxArgs<ExtArgs>
     cashTransaction?: boolean | InvoicePayment$cashTransactionArgs<ExtArgs>
+    bankTransaction?: boolean | InvoicePayment$bankTransactionArgs<ExtArgs>
+    cheque?: boolean | InvoicePayment$chequeArgs<ExtArgs>
   }
   export type InvoicePaymentIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     invoice?: boolean | SalesInvoiceDefaultArgs<ExtArgs>
     cashbox?: boolean | InvoicePayment$cashboxArgs<ExtArgs>
     cashTransaction?: boolean | InvoicePayment$cashTransactionArgs<ExtArgs>
+    bankTransaction?: boolean | InvoicePayment$bankTransactionArgs<ExtArgs>
+    cheque?: boolean | InvoicePayment$chequeArgs<ExtArgs>
   }
   export type InvoicePaymentIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     invoice?: boolean | SalesInvoiceDefaultArgs<ExtArgs>
     cashbox?: boolean | InvoicePayment$cashboxArgs<ExtArgs>
     cashTransaction?: boolean | InvoicePayment$cashTransactionArgs<ExtArgs>
+    bankTransaction?: boolean | InvoicePayment$bankTransactionArgs<ExtArgs>
+    cheque?: boolean | InvoicePayment$chequeArgs<ExtArgs>
   }
 
   export type $InvoicePaymentPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -66584,6 +67392,8 @@ export namespace Prisma {
       invoice: Prisma.$SalesInvoicePayload<ExtArgs>
       cashbox: Prisma.$CashboxPayload<ExtArgs> | null
       cashTransaction: Prisma.$CashTransactionPayload<ExtArgs> | null
+      bankTransaction: Prisma.$BankTransactionPayload<ExtArgs> | null
+      cheque: Prisma.$ChequePayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -66592,6 +67402,9 @@ export namespace Prisma {
       paymentMethod: string
       cashboxId: string | null
       cashTransactionId: string | null
+      bankTransactionId: string | null
+      chequeId: string | null
+      status: string
       notes: string | null
       createdAt: Date
     }, ExtArgs["result"]["invoicePayment"]>
@@ -66991,6 +67804,8 @@ export namespace Prisma {
     invoice<T extends SalesInvoiceDefaultArgs<ExtArgs> = {}>(args?: Subset<T, SalesInvoiceDefaultArgs<ExtArgs>>): Prisma__SalesInvoiceClient<$Result.GetResult<Prisma.$SalesInvoicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     cashbox<T extends InvoicePayment$cashboxArgs<ExtArgs> = {}>(args?: Subset<T, InvoicePayment$cashboxArgs<ExtArgs>>): Prisma__CashboxClient<$Result.GetResult<Prisma.$CashboxPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     cashTransaction<T extends InvoicePayment$cashTransactionArgs<ExtArgs> = {}>(args?: Subset<T, InvoicePayment$cashTransactionArgs<ExtArgs>>): Prisma__CashTransactionClient<$Result.GetResult<Prisma.$CashTransactionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    bankTransaction<T extends InvoicePayment$bankTransactionArgs<ExtArgs> = {}>(args?: Subset<T, InvoicePayment$bankTransactionArgs<ExtArgs>>): Prisma__BankTransactionClient<$Result.GetResult<Prisma.$BankTransactionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    cheque<T extends InvoicePayment$chequeArgs<ExtArgs> = {}>(args?: Subset<T, InvoicePayment$chequeArgs<ExtArgs>>): Prisma__ChequeClient<$Result.GetResult<Prisma.$ChequePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -67026,6 +67841,9 @@ export namespace Prisma {
     readonly paymentMethod: FieldRef<"InvoicePayment", 'String'>
     readonly cashboxId: FieldRef<"InvoicePayment", 'String'>
     readonly cashTransactionId: FieldRef<"InvoicePayment", 'String'>
+    readonly bankTransactionId: FieldRef<"InvoicePayment", 'String'>
+    readonly chequeId: FieldRef<"InvoicePayment", 'String'>
+    readonly status: FieldRef<"InvoicePayment", 'String'>
     readonly notes: FieldRef<"InvoicePayment", 'String'>
     readonly createdAt: FieldRef<"InvoicePayment", 'DateTime'>
   }
@@ -67457,6 +68275,44 @@ export namespace Prisma {
      */
     include?: CashTransactionInclude<ExtArgs> | null
     where?: CashTransactionWhereInput
+  }
+
+  /**
+   * InvoicePayment.bankTransaction
+   */
+  export type InvoicePayment$bankTransactionArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BankTransaction
+     */
+    select?: BankTransactionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BankTransaction
+     */
+    omit?: BankTransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BankTransactionInclude<ExtArgs> | null
+    where?: BankTransactionWhereInput
+  }
+
+  /**
+   * InvoicePayment.cheque
+   */
+  export type InvoicePayment$chequeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Cheque
+     */
+    select?: ChequeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Cheque
+     */
+    omit?: ChequeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChequeInclude<ExtArgs> | null
+    where?: ChequeWhereInput
   }
 
   /**
@@ -96769,6 +97625,7 @@ export namespace Prisma {
     expenses?: boolean | Cashbox$expensesArgs<ExtArgs>
     revenues?: boolean | Cashbox$revenuesArgs<ExtArgs>
     invoicePayments?: boolean | Cashbox$invoicePaymentsArgs<ExtArgs>
+    partnerMovements?: boolean | Cashbox$partnerMovementsArgs<ExtArgs>
     _count?: boolean | CashboxCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["cashbox"]>
 
@@ -96809,6 +97666,7 @@ export namespace Prisma {
     expenses?: boolean | Cashbox$expensesArgs<ExtArgs>
     revenues?: boolean | Cashbox$revenuesArgs<ExtArgs>
     invoicePayments?: boolean | Cashbox$invoicePaymentsArgs<ExtArgs>
+    partnerMovements?: boolean | Cashbox$partnerMovementsArgs<ExtArgs>
     _count?: boolean | CashboxCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type CashboxIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -96827,6 +97685,7 @@ export namespace Prisma {
       expenses: Prisma.$ExpensePayload<ExtArgs>[]
       revenues: Prisma.$RevenuePayload<ExtArgs>[]
       invoicePayments: Prisma.$InvoicePaymentPayload<ExtArgs>[]
+      partnerMovements: Prisma.$PartnerMovementPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -97235,6 +98094,7 @@ export namespace Prisma {
     expenses<T extends Cashbox$expensesArgs<ExtArgs> = {}>(args?: Subset<T, Cashbox$expensesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     revenues<T extends Cashbox$revenuesArgs<ExtArgs> = {}>(args?: Subset<T, Cashbox$revenuesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RevenuePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     invoicePayments<T extends Cashbox$invoicePaymentsArgs<ExtArgs> = {}>(args?: Subset<T, Cashbox$invoicePaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvoicePaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    partnerMovements<T extends Cashbox$partnerMovementsArgs<ExtArgs> = {}>(args?: Subset<T, Cashbox$partnerMovementsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerMovementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -97803,6 +98663,30 @@ export namespace Prisma {
   }
 
   /**
+   * Cashbox.partnerMovements
+   */
+  export type Cashbox$partnerMovementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerMovement
+     */
+    select?: PartnerMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerMovement
+     */
+    omit?: PartnerMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerMovementInclude<ExtArgs> | null
+    where?: PartnerMovementWhereInput
+    orderBy?: PartnerMovementOrderByWithRelationInput | PartnerMovementOrderByWithRelationInput[]
+    cursor?: PartnerMovementWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PartnerMovementScalarFieldEnum | PartnerMovementScalarFieldEnum[]
+  }
+
+  /**
    * Cashbox without action
    */
   export type CashboxDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -98095,6 +98979,7 @@ export namespace Prisma {
     customer?: boolean | CashTransaction$customerArgs<ExtArgs>
     supplier?: boolean | CashTransaction$supplierArgs<ExtArgs>
     invoicePayments?: boolean | CashTransaction$invoicePaymentsArgs<ExtArgs>
+    partnerMovement?: boolean | CashTransaction$partnerMovementArgs<ExtArgs>
     _count?: boolean | CashTransactionCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["cashTransaction"]>
 
@@ -98161,6 +99046,7 @@ export namespace Prisma {
     customer?: boolean | CashTransaction$customerArgs<ExtArgs>
     supplier?: boolean | CashTransaction$supplierArgs<ExtArgs>
     invoicePayments?: boolean | CashTransaction$invoicePaymentsArgs<ExtArgs>
+    partnerMovement?: boolean | CashTransaction$partnerMovementArgs<ExtArgs>
     _count?: boolean | CashTransactionCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type CashTransactionIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -98181,6 +99067,7 @@ export namespace Prisma {
       customer: Prisma.$CustomerPayload<ExtArgs> | null
       supplier: Prisma.$SupplierPayload<ExtArgs> | null
       invoicePayments: Prisma.$InvoicePaymentPayload<ExtArgs>[]
+      partnerMovement: Prisma.$PartnerMovementPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -98595,6 +99482,7 @@ export namespace Prisma {
     customer<T extends CashTransaction$customerArgs<ExtArgs> = {}>(args?: Subset<T, CashTransaction$customerArgs<ExtArgs>>): Prisma__CustomerClient<$Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     supplier<T extends CashTransaction$supplierArgs<ExtArgs> = {}>(args?: Subset<T, CashTransaction$supplierArgs<ExtArgs>>): Prisma__SupplierClient<$Result.GetResult<Prisma.$SupplierPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     invoicePayments<T extends CashTransaction$invoicePaymentsArgs<ExtArgs> = {}>(args?: Subset<T, CashTransaction$invoicePaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvoicePaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    partnerMovement<T extends CashTransaction$partnerMovementArgs<ExtArgs> = {}>(args?: Subset<T, CashTransaction$partnerMovementArgs<ExtArgs>>): Prisma__PartnerMovementClient<$Result.GetResult<Prisma.$PartnerMovementPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -99091,6 +99979,25 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: InvoicePaymentScalarFieldEnum | InvoicePaymentScalarFieldEnum[]
+  }
+
+  /**
+   * CashTransaction.partnerMovement
+   */
+  export type CashTransaction$partnerMovementArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerMovement
+     */
+    select?: PartnerMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerMovement
+     */
+    omit?: PartnerMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerMovementInclude<ExtArgs> | null
+    where?: PartnerMovementWhereInput
   }
 
   /**
@@ -100650,6 +101557,8 @@ export namespace Prisma {
     reconciliations?: boolean | Bank$reconciliationsArgs<ExtArgs>
     expenses?: boolean | Bank$expensesArgs<ExtArgs>
     revenues?: boolean | Bank$revenuesArgs<ExtArgs>
+    cheques?: boolean | Bank$chequesArgs<ExtArgs>
+    partnerMovements?: boolean | Bank$partnerMovementsArgs<ExtArgs>
     _count?: boolean | BankCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["bank"]>
 
@@ -100695,6 +101604,8 @@ export namespace Prisma {
     reconciliations?: boolean | Bank$reconciliationsArgs<ExtArgs>
     expenses?: boolean | Bank$expensesArgs<ExtArgs>
     revenues?: boolean | Bank$revenuesArgs<ExtArgs>
+    cheques?: boolean | Bank$chequesArgs<ExtArgs>
+    partnerMovements?: boolean | Bank$partnerMovementsArgs<ExtArgs>
     _count?: boolean | BankCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type BankIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -100707,6 +101618,8 @@ export namespace Prisma {
       reconciliations: Prisma.$BankReconciliationPayload<ExtArgs>[]
       expenses: Prisma.$ExpensePayload<ExtArgs>[]
       revenues: Prisma.$RevenuePayload<ExtArgs>[]
+      cheques: Prisma.$ChequePayload<ExtArgs>[]
+      partnerMovements: Prisma.$PartnerMovementPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -101116,6 +102029,8 @@ export namespace Prisma {
     reconciliations<T extends Bank$reconciliationsArgs<ExtArgs> = {}>(args?: Subset<T, Bank$reconciliationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BankReconciliationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     expenses<T extends Bank$expensesArgs<ExtArgs> = {}>(args?: Subset<T, Bank$expensesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     revenues<T extends Bank$revenuesArgs<ExtArgs> = {}>(args?: Subset<T, Bank$revenuesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RevenuePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    cheques<T extends Bank$chequesArgs<ExtArgs> = {}>(args?: Subset<T, Bank$chequesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ChequePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    partnerMovements<T extends Bank$partnerMovementsArgs<ExtArgs> = {}>(args?: Subset<T, Bank$partnerMovementsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerMovementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -101636,6 +102551,54 @@ export namespace Prisma {
   }
 
   /**
+   * Bank.cheques
+   */
+  export type Bank$chequesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Cheque
+     */
+    select?: ChequeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Cheque
+     */
+    omit?: ChequeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChequeInclude<ExtArgs> | null
+    where?: ChequeWhereInput
+    orderBy?: ChequeOrderByWithRelationInput | ChequeOrderByWithRelationInput[]
+    cursor?: ChequeWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ChequeScalarFieldEnum | ChequeScalarFieldEnum[]
+  }
+
+  /**
+   * Bank.partnerMovements
+   */
+  export type Bank$partnerMovementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerMovement
+     */
+    select?: PartnerMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerMovement
+     */
+    omit?: PartnerMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerMovementInclude<ExtArgs> | null
+    where?: PartnerMovementWhereInput
+    orderBy?: PartnerMovementOrderByWithRelationInput | PartnerMovementOrderByWithRelationInput[]
+    cursor?: PartnerMovementWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PartnerMovementScalarFieldEnum | PartnerMovementScalarFieldEnum[]
+  }
+
+  /**
    * Bank without action
    */
   export type BankDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -101686,6 +102649,7 @@ export namespace Prisma {
     reconciledAt: Date | null
     reconciledById: string | null
     statementReference: string | null
+    chequeId: string | null
     createdAt: Date | null
   }
 
@@ -101701,6 +102665,7 @@ export namespace Prisma {
     reconciledAt: Date | null
     reconciledById: string | null
     statementReference: string | null
+    chequeId: string | null
     createdAt: Date | null
   }
 
@@ -101716,6 +102681,7 @@ export namespace Prisma {
     reconciledAt: number
     reconciledById: number
     statementReference: number
+    chequeId: number
     createdAt: number
     _all: number
   }
@@ -101741,6 +102707,7 @@ export namespace Prisma {
     reconciledAt?: true
     reconciledById?: true
     statementReference?: true
+    chequeId?: true
     createdAt?: true
   }
 
@@ -101756,6 +102723,7 @@ export namespace Prisma {
     reconciledAt?: true
     reconciledById?: true
     statementReference?: true
+    chequeId?: true
     createdAt?: true
   }
 
@@ -101771,6 +102739,7 @@ export namespace Prisma {
     reconciledAt?: true
     reconciledById?: true
     statementReference?: true
+    chequeId?: true
     createdAt?: true
     _all?: true
   }
@@ -101873,6 +102842,7 @@ export namespace Prisma {
     reconciledAt: Date | null
     reconciledById: string | null
     statementReference: string | null
+    chequeId: string | null
     createdAt: Date
     _count: BankTransactionCountAggregateOutputType | null
     _avg: BankTransactionAvgAggregateOutputType | null
@@ -101907,9 +102877,14 @@ export namespace Prisma {
     reconciledAt?: boolean
     reconciledById?: boolean
     statementReference?: boolean
+    chequeId?: boolean
     createdAt?: boolean
     bank?: boolean | BankDefaultArgs<ExtArgs>
+    cheque?: boolean | BankTransaction$chequeArgs<ExtArgs>
     reconciliationLine?: boolean | BankTransaction$reconciliationLineArgs<ExtArgs>
+    invoicePayments?: boolean | BankTransaction$invoicePaymentsArgs<ExtArgs>
+    partnerMovement?: boolean | BankTransaction$partnerMovementArgs<ExtArgs>
+    _count?: boolean | BankTransactionCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["bankTransaction"]>
 
   export type BankTransactionSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -101924,8 +102899,10 @@ export namespace Prisma {
     reconciledAt?: boolean
     reconciledById?: boolean
     statementReference?: boolean
+    chequeId?: boolean
     createdAt?: boolean
     bank?: boolean | BankDefaultArgs<ExtArgs>
+    cheque?: boolean | BankTransaction$chequeArgs<ExtArgs>
   }, ExtArgs["result"]["bankTransaction"]>
 
   export type BankTransactionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -101940,8 +102917,10 @@ export namespace Prisma {
     reconciledAt?: boolean
     reconciledById?: boolean
     statementReference?: boolean
+    chequeId?: boolean
     createdAt?: boolean
     bank?: boolean | BankDefaultArgs<ExtArgs>
+    cheque?: boolean | BankTransaction$chequeArgs<ExtArgs>
   }, ExtArgs["result"]["bankTransaction"]>
 
   export type BankTransactionSelectScalar = {
@@ -101956,26 +102935,36 @@ export namespace Prisma {
     reconciledAt?: boolean
     reconciledById?: boolean
     statementReference?: boolean
+    chequeId?: boolean
     createdAt?: boolean
   }
 
-  export type BankTransactionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "bankId" | "type" | "amount" | "date" | "referenceNumber" | "description" | "createdById" | "reconciledAt" | "reconciledById" | "statementReference" | "createdAt", ExtArgs["result"]["bankTransaction"]>
+  export type BankTransactionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "bankId" | "type" | "amount" | "date" | "referenceNumber" | "description" | "createdById" | "reconciledAt" | "reconciledById" | "statementReference" | "chequeId" | "createdAt", ExtArgs["result"]["bankTransaction"]>
   export type BankTransactionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     bank?: boolean | BankDefaultArgs<ExtArgs>
+    cheque?: boolean | BankTransaction$chequeArgs<ExtArgs>
     reconciliationLine?: boolean | BankTransaction$reconciliationLineArgs<ExtArgs>
+    invoicePayments?: boolean | BankTransaction$invoicePaymentsArgs<ExtArgs>
+    partnerMovement?: boolean | BankTransaction$partnerMovementArgs<ExtArgs>
+    _count?: boolean | BankTransactionCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type BankTransactionIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     bank?: boolean | BankDefaultArgs<ExtArgs>
+    cheque?: boolean | BankTransaction$chequeArgs<ExtArgs>
   }
   export type BankTransactionIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     bank?: boolean | BankDefaultArgs<ExtArgs>
+    cheque?: boolean | BankTransaction$chequeArgs<ExtArgs>
   }
 
   export type $BankTransactionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "BankTransaction"
     objects: {
       bank: Prisma.$BankPayload<ExtArgs>
+      cheque: Prisma.$ChequePayload<ExtArgs> | null
       reconciliationLine: Prisma.$BankStatementLinePayload<ExtArgs> | null
+      invoicePayments: Prisma.$InvoicePaymentPayload<ExtArgs>[]
+      partnerMovement: Prisma.$PartnerMovementPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -101989,6 +102978,7 @@ export namespace Prisma {
       reconciledAt: Date | null
       reconciledById: string | null
       statementReference: string | null
+      chequeId: string | null
       createdAt: Date
     }, ExtArgs["result"]["bankTransaction"]>
     composites: {}
@@ -102385,7 +103375,10 @@ export namespace Prisma {
   export interface Prisma__BankTransactionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     bank<T extends BankDefaultArgs<ExtArgs> = {}>(args?: Subset<T, BankDefaultArgs<ExtArgs>>): Prisma__BankClient<$Result.GetResult<Prisma.$BankPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    cheque<T extends BankTransaction$chequeArgs<ExtArgs> = {}>(args?: Subset<T, BankTransaction$chequeArgs<ExtArgs>>): Prisma__ChequeClient<$Result.GetResult<Prisma.$ChequePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     reconciliationLine<T extends BankTransaction$reconciliationLineArgs<ExtArgs> = {}>(args?: Subset<T, BankTransaction$reconciliationLineArgs<ExtArgs>>): Prisma__BankStatementLineClient<$Result.GetResult<Prisma.$BankStatementLinePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    invoicePayments<T extends BankTransaction$invoicePaymentsArgs<ExtArgs> = {}>(args?: Subset<T, BankTransaction$invoicePaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvoicePaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    partnerMovement<T extends BankTransaction$partnerMovementArgs<ExtArgs> = {}>(args?: Subset<T, BankTransaction$partnerMovementArgs<ExtArgs>>): Prisma__PartnerMovementClient<$Result.GetResult<Prisma.$PartnerMovementPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -102426,6 +103419,7 @@ export namespace Prisma {
     readonly reconciledAt: FieldRef<"BankTransaction", 'DateTime'>
     readonly reconciledById: FieldRef<"BankTransaction", 'String'>
     readonly statementReference: FieldRef<"BankTransaction", 'String'>
+    readonly chequeId: FieldRef<"BankTransaction", 'String'>
     readonly createdAt: FieldRef<"BankTransaction", 'DateTime'>
   }
     
@@ -102821,6 +103815,25 @@ export namespace Prisma {
   }
 
   /**
+   * BankTransaction.cheque
+   */
+  export type BankTransaction$chequeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Cheque
+     */
+    select?: ChequeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Cheque
+     */
+    omit?: ChequeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChequeInclude<ExtArgs> | null
+    where?: ChequeWhereInput
+  }
+
+  /**
    * BankTransaction.reconciliationLine
    */
   export type BankTransaction$reconciliationLineArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -102840,6 +103853,49 @@ export namespace Prisma {
   }
 
   /**
+   * BankTransaction.invoicePayments
+   */
+  export type BankTransaction$invoicePaymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvoicePayment
+     */
+    select?: InvoicePaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvoicePayment
+     */
+    omit?: InvoicePaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoicePaymentInclude<ExtArgs> | null
+    where?: InvoicePaymentWhereInput
+    orderBy?: InvoicePaymentOrderByWithRelationInput | InvoicePaymentOrderByWithRelationInput[]
+    cursor?: InvoicePaymentWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: InvoicePaymentScalarFieldEnum | InvoicePaymentScalarFieldEnum[]
+  }
+
+  /**
+   * BankTransaction.partnerMovement
+   */
+  export type BankTransaction$partnerMovementArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerMovement
+     */
+    select?: PartnerMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerMovement
+     */
+    omit?: PartnerMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerMovementInclude<ExtArgs> | null
+    where?: PartnerMovementWhereInput
+  }
+
+  /**
    * BankTransaction without action
    */
   export type BankTransactionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -102855,6 +103911,7360 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: BankTransactionInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model Cheque
+   */
+
+  export type AggregateCheque = {
+    _count: ChequeCountAggregateOutputType | null
+    _avg: ChequeAvgAggregateOutputType | null
+    _sum: ChequeSumAggregateOutputType | null
+    _min: ChequeMinAggregateOutputType | null
+    _max: ChequeMaxAggregateOutputType | null
+  }
+
+  export type ChequeAvgAggregateOutputType = {
+    amount: number | null
+  }
+
+  export type ChequeSumAggregateOutputType = {
+    amount: number | null
+  }
+
+  export type ChequeMinAggregateOutputType = {
+    id: string | null
+    chequeNumber: string | null
+    type: string | null
+    amount: number | null
+    dueDate: Date | null
+    bankId: string | null
+    invoiceType: string | null
+    invoiceId: string | null
+    invoiceNumber: string | null
+    partyName: string | null
+    status: string | null
+    notes: string | null
+    bounceReason: string | null
+    createdById: string | null
+    clearedAt: Date | null
+    bouncedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ChequeMaxAggregateOutputType = {
+    id: string | null
+    chequeNumber: string | null
+    type: string | null
+    amount: number | null
+    dueDate: Date | null
+    bankId: string | null
+    invoiceType: string | null
+    invoiceId: string | null
+    invoiceNumber: string | null
+    partyName: string | null
+    status: string | null
+    notes: string | null
+    bounceReason: string | null
+    createdById: string | null
+    clearedAt: Date | null
+    bouncedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ChequeCountAggregateOutputType = {
+    id: number
+    chequeNumber: number
+    type: number
+    amount: number
+    dueDate: number
+    bankId: number
+    invoiceType: number
+    invoiceId: number
+    invoiceNumber: number
+    partyName: number
+    status: number
+    notes: number
+    bounceReason: number
+    createdById: number
+    clearedAt: number
+    bouncedAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type ChequeAvgAggregateInputType = {
+    amount?: true
+  }
+
+  export type ChequeSumAggregateInputType = {
+    amount?: true
+  }
+
+  export type ChequeMinAggregateInputType = {
+    id?: true
+    chequeNumber?: true
+    type?: true
+    amount?: true
+    dueDate?: true
+    bankId?: true
+    invoiceType?: true
+    invoiceId?: true
+    invoiceNumber?: true
+    partyName?: true
+    status?: true
+    notes?: true
+    bounceReason?: true
+    createdById?: true
+    clearedAt?: true
+    bouncedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ChequeMaxAggregateInputType = {
+    id?: true
+    chequeNumber?: true
+    type?: true
+    amount?: true
+    dueDate?: true
+    bankId?: true
+    invoiceType?: true
+    invoiceId?: true
+    invoiceNumber?: true
+    partyName?: true
+    status?: true
+    notes?: true
+    bounceReason?: true
+    createdById?: true
+    clearedAt?: true
+    bouncedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ChequeCountAggregateInputType = {
+    id?: true
+    chequeNumber?: true
+    type?: true
+    amount?: true
+    dueDate?: true
+    bankId?: true
+    invoiceType?: true
+    invoiceId?: true
+    invoiceNumber?: true
+    partyName?: true
+    status?: true
+    notes?: true
+    bounceReason?: true
+    createdById?: true
+    clearedAt?: true
+    bouncedAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type ChequeAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Cheque to aggregate.
+     */
+    where?: ChequeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Cheques to fetch.
+     */
+    orderBy?: ChequeOrderByWithRelationInput | ChequeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ChequeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Cheques from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Cheques.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Cheques
+    **/
+    _count?: true | ChequeCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ChequeAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ChequeSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ChequeMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ChequeMaxAggregateInputType
+  }
+
+  export type GetChequeAggregateType<T extends ChequeAggregateArgs> = {
+        [P in keyof T & keyof AggregateCheque]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateCheque[P]>
+      : GetScalarType<T[P], AggregateCheque[P]>
+  }
+
+
+
+
+  export type ChequeGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ChequeWhereInput
+    orderBy?: ChequeOrderByWithAggregationInput | ChequeOrderByWithAggregationInput[]
+    by: ChequeScalarFieldEnum[] | ChequeScalarFieldEnum
+    having?: ChequeScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ChequeCountAggregateInputType | true
+    _avg?: ChequeAvgAggregateInputType
+    _sum?: ChequeSumAggregateInputType
+    _min?: ChequeMinAggregateInputType
+    _max?: ChequeMaxAggregateInputType
+  }
+
+  export type ChequeGroupByOutputType = {
+    id: string
+    chequeNumber: string
+    type: string
+    amount: number
+    dueDate: Date
+    bankId: string
+    invoiceType: string
+    invoiceId: string
+    invoiceNumber: string
+    partyName: string
+    status: string
+    notes: string | null
+    bounceReason: string | null
+    createdById: string | null
+    clearedAt: Date | null
+    bouncedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: ChequeCountAggregateOutputType | null
+    _avg: ChequeAvgAggregateOutputType | null
+    _sum: ChequeSumAggregateOutputType | null
+    _min: ChequeMinAggregateOutputType | null
+    _max: ChequeMaxAggregateOutputType | null
+  }
+
+  type GetChequeGroupByPayload<T extends ChequeGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ChequeGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ChequeGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ChequeGroupByOutputType[P]>
+            : GetScalarType<T[P], ChequeGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ChequeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    chequeNumber?: boolean
+    type?: boolean
+    amount?: boolean
+    dueDate?: boolean
+    bankId?: boolean
+    invoiceType?: boolean
+    invoiceId?: boolean
+    invoiceNumber?: boolean
+    partyName?: boolean
+    status?: boolean
+    notes?: boolean
+    bounceReason?: boolean
+    createdById?: boolean
+    clearedAt?: boolean
+    bouncedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    bank?: boolean | BankDefaultArgs<ExtArgs>
+    bankTransactions?: boolean | Cheque$bankTransactionsArgs<ExtArgs>
+    invoicePayments?: boolean | Cheque$invoicePaymentsArgs<ExtArgs>
+    _count?: boolean | ChequeCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["cheque"]>
+
+  export type ChequeSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    chequeNumber?: boolean
+    type?: boolean
+    amount?: boolean
+    dueDate?: boolean
+    bankId?: boolean
+    invoiceType?: boolean
+    invoiceId?: boolean
+    invoiceNumber?: boolean
+    partyName?: boolean
+    status?: boolean
+    notes?: boolean
+    bounceReason?: boolean
+    createdById?: boolean
+    clearedAt?: boolean
+    bouncedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    bank?: boolean | BankDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["cheque"]>
+
+  export type ChequeSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    chequeNumber?: boolean
+    type?: boolean
+    amount?: boolean
+    dueDate?: boolean
+    bankId?: boolean
+    invoiceType?: boolean
+    invoiceId?: boolean
+    invoiceNumber?: boolean
+    partyName?: boolean
+    status?: boolean
+    notes?: boolean
+    bounceReason?: boolean
+    createdById?: boolean
+    clearedAt?: boolean
+    bouncedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    bank?: boolean | BankDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["cheque"]>
+
+  export type ChequeSelectScalar = {
+    id?: boolean
+    chequeNumber?: boolean
+    type?: boolean
+    amount?: boolean
+    dueDate?: boolean
+    bankId?: boolean
+    invoiceType?: boolean
+    invoiceId?: boolean
+    invoiceNumber?: boolean
+    partyName?: boolean
+    status?: boolean
+    notes?: boolean
+    bounceReason?: boolean
+    createdById?: boolean
+    clearedAt?: boolean
+    bouncedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type ChequeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "chequeNumber" | "type" | "amount" | "dueDate" | "bankId" | "invoiceType" | "invoiceId" | "invoiceNumber" | "partyName" | "status" | "notes" | "bounceReason" | "createdById" | "clearedAt" | "bouncedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["cheque"]>
+  export type ChequeInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    bank?: boolean | BankDefaultArgs<ExtArgs>
+    bankTransactions?: boolean | Cheque$bankTransactionsArgs<ExtArgs>
+    invoicePayments?: boolean | Cheque$invoicePaymentsArgs<ExtArgs>
+    _count?: boolean | ChequeCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type ChequeIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    bank?: boolean | BankDefaultArgs<ExtArgs>
+  }
+  export type ChequeIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    bank?: boolean | BankDefaultArgs<ExtArgs>
+  }
+
+  export type $ChequePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Cheque"
+    objects: {
+      bank: Prisma.$BankPayload<ExtArgs>
+      bankTransactions: Prisma.$BankTransactionPayload<ExtArgs>[]
+      invoicePayments: Prisma.$InvoicePaymentPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      chequeNumber: string
+      type: string
+      amount: number
+      dueDate: Date
+      bankId: string
+      invoiceType: string
+      invoiceId: string
+      invoiceNumber: string
+      partyName: string
+      status: string
+      notes: string | null
+      bounceReason: string | null
+      createdById: string | null
+      clearedAt: Date | null
+      bouncedAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["cheque"]>
+    composites: {}
+  }
+
+  type ChequeGetPayload<S extends boolean | null | undefined | ChequeDefaultArgs> = $Result.GetResult<Prisma.$ChequePayload, S>
+
+  type ChequeCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ChequeFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ChequeCountAggregateInputType | true
+    }
+
+  export interface ChequeDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Cheque'], meta: { name: 'Cheque' } }
+    /**
+     * Find zero or one Cheque that matches the filter.
+     * @param {ChequeFindUniqueArgs} args - Arguments to find a Cheque
+     * @example
+     * // Get one Cheque
+     * const cheque = await prisma.cheque.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ChequeFindUniqueArgs>(args: SelectSubset<T, ChequeFindUniqueArgs<ExtArgs>>): Prisma__ChequeClient<$Result.GetResult<Prisma.$ChequePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Cheque that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ChequeFindUniqueOrThrowArgs} args - Arguments to find a Cheque
+     * @example
+     * // Get one Cheque
+     * const cheque = await prisma.cheque.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ChequeFindUniqueOrThrowArgs>(args: SelectSubset<T, ChequeFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ChequeClient<$Result.GetResult<Prisma.$ChequePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Cheque that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChequeFindFirstArgs} args - Arguments to find a Cheque
+     * @example
+     * // Get one Cheque
+     * const cheque = await prisma.cheque.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ChequeFindFirstArgs>(args?: SelectSubset<T, ChequeFindFirstArgs<ExtArgs>>): Prisma__ChequeClient<$Result.GetResult<Prisma.$ChequePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Cheque that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChequeFindFirstOrThrowArgs} args - Arguments to find a Cheque
+     * @example
+     * // Get one Cheque
+     * const cheque = await prisma.cheque.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ChequeFindFirstOrThrowArgs>(args?: SelectSubset<T, ChequeFindFirstOrThrowArgs<ExtArgs>>): Prisma__ChequeClient<$Result.GetResult<Prisma.$ChequePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Cheques that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChequeFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Cheques
+     * const cheques = await prisma.cheque.findMany()
+     * 
+     * // Get first 10 Cheques
+     * const cheques = await prisma.cheque.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const chequeWithIdOnly = await prisma.cheque.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ChequeFindManyArgs>(args?: SelectSubset<T, ChequeFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ChequePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Cheque.
+     * @param {ChequeCreateArgs} args - Arguments to create a Cheque.
+     * @example
+     * // Create one Cheque
+     * const Cheque = await prisma.cheque.create({
+     *   data: {
+     *     // ... data to create a Cheque
+     *   }
+     * })
+     * 
+     */
+    create<T extends ChequeCreateArgs>(args: SelectSubset<T, ChequeCreateArgs<ExtArgs>>): Prisma__ChequeClient<$Result.GetResult<Prisma.$ChequePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Cheques.
+     * @param {ChequeCreateManyArgs} args - Arguments to create many Cheques.
+     * @example
+     * // Create many Cheques
+     * const cheque = await prisma.cheque.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ChequeCreateManyArgs>(args?: SelectSubset<T, ChequeCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Cheques and returns the data saved in the database.
+     * @param {ChequeCreateManyAndReturnArgs} args - Arguments to create many Cheques.
+     * @example
+     * // Create many Cheques
+     * const cheque = await prisma.cheque.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Cheques and only return the `id`
+     * const chequeWithIdOnly = await prisma.cheque.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ChequeCreateManyAndReturnArgs>(args?: SelectSubset<T, ChequeCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ChequePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Cheque.
+     * @param {ChequeDeleteArgs} args - Arguments to delete one Cheque.
+     * @example
+     * // Delete one Cheque
+     * const Cheque = await prisma.cheque.delete({
+     *   where: {
+     *     // ... filter to delete one Cheque
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ChequeDeleteArgs>(args: SelectSubset<T, ChequeDeleteArgs<ExtArgs>>): Prisma__ChequeClient<$Result.GetResult<Prisma.$ChequePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Cheque.
+     * @param {ChequeUpdateArgs} args - Arguments to update one Cheque.
+     * @example
+     * // Update one Cheque
+     * const cheque = await prisma.cheque.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ChequeUpdateArgs>(args: SelectSubset<T, ChequeUpdateArgs<ExtArgs>>): Prisma__ChequeClient<$Result.GetResult<Prisma.$ChequePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Cheques.
+     * @param {ChequeDeleteManyArgs} args - Arguments to filter Cheques to delete.
+     * @example
+     * // Delete a few Cheques
+     * const { count } = await prisma.cheque.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ChequeDeleteManyArgs>(args?: SelectSubset<T, ChequeDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Cheques.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChequeUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Cheques
+     * const cheque = await prisma.cheque.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ChequeUpdateManyArgs>(args: SelectSubset<T, ChequeUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Cheques and returns the data updated in the database.
+     * @param {ChequeUpdateManyAndReturnArgs} args - Arguments to update many Cheques.
+     * @example
+     * // Update many Cheques
+     * const cheque = await prisma.cheque.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Cheques and only return the `id`
+     * const chequeWithIdOnly = await prisma.cheque.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ChequeUpdateManyAndReturnArgs>(args: SelectSubset<T, ChequeUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ChequePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Cheque.
+     * @param {ChequeUpsertArgs} args - Arguments to update or create a Cheque.
+     * @example
+     * // Update or create a Cheque
+     * const cheque = await prisma.cheque.upsert({
+     *   create: {
+     *     // ... data to create a Cheque
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Cheque we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ChequeUpsertArgs>(args: SelectSubset<T, ChequeUpsertArgs<ExtArgs>>): Prisma__ChequeClient<$Result.GetResult<Prisma.$ChequePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Cheques.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChequeCountArgs} args - Arguments to filter Cheques to count.
+     * @example
+     * // Count the number of Cheques
+     * const count = await prisma.cheque.count({
+     *   where: {
+     *     // ... the filter for the Cheques we want to count
+     *   }
+     * })
+    **/
+    count<T extends ChequeCountArgs>(
+      args?: Subset<T, ChequeCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ChequeCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Cheque.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChequeAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ChequeAggregateArgs>(args: Subset<T, ChequeAggregateArgs>): Prisma.PrismaPromise<GetChequeAggregateType<T>>
+
+    /**
+     * Group by Cheque.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChequeGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ChequeGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ChequeGroupByArgs['orderBy'] }
+        : { orderBy?: ChequeGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ChequeGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetChequeGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Cheque model
+   */
+  readonly fields: ChequeFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Cheque.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ChequeClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    bank<T extends BankDefaultArgs<ExtArgs> = {}>(args?: Subset<T, BankDefaultArgs<ExtArgs>>): Prisma__BankClient<$Result.GetResult<Prisma.$BankPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    bankTransactions<T extends Cheque$bankTransactionsArgs<ExtArgs> = {}>(args?: Subset<T, Cheque$bankTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BankTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    invoicePayments<T extends Cheque$invoicePaymentsArgs<ExtArgs> = {}>(args?: Subset<T, Cheque$invoicePaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvoicePaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the Cheque model
+   */
+  interface ChequeFieldRefs {
+    readonly id: FieldRef<"Cheque", 'String'>
+    readonly chequeNumber: FieldRef<"Cheque", 'String'>
+    readonly type: FieldRef<"Cheque", 'String'>
+    readonly amount: FieldRef<"Cheque", 'Float'>
+    readonly dueDate: FieldRef<"Cheque", 'DateTime'>
+    readonly bankId: FieldRef<"Cheque", 'String'>
+    readonly invoiceType: FieldRef<"Cheque", 'String'>
+    readonly invoiceId: FieldRef<"Cheque", 'String'>
+    readonly invoiceNumber: FieldRef<"Cheque", 'String'>
+    readonly partyName: FieldRef<"Cheque", 'String'>
+    readonly status: FieldRef<"Cheque", 'String'>
+    readonly notes: FieldRef<"Cheque", 'String'>
+    readonly bounceReason: FieldRef<"Cheque", 'String'>
+    readonly createdById: FieldRef<"Cheque", 'String'>
+    readonly clearedAt: FieldRef<"Cheque", 'DateTime'>
+    readonly bouncedAt: FieldRef<"Cheque", 'DateTime'>
+    readonly createdAt: FieldRef<"Cheque", 'DateTime'>
+    readonly updatedAt: FieldRef<"Cheque", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * Cheque findUnique
+   */
+  export type ChequeFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Cheque
+     */
+    select?: ChequeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Cheque
+     */
+    omit?: ChequeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChequeInclude<ExtArgs> | null
+    /**
+     * Filter, which Cheque to fetch.
+     */
+    where: ChequeWhereUniqueInput
+  }
+
+  /**
+   * Cheque findUniqueOrThrow
+   */
+  export type ChequeFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Cheque
+     */
+    select?: ChequeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Cheque
+     */
+    omit?: ChequeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChequeInclude<ExtArgs> | null
+    /**
+     * Filter, which Cheque to fetch.
+     */
+    where: ChequeWhereUniqueInput
+  }
+
+  /**
+   * Cheque findFirst
+   */
+  export type ChequeFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Cheque
+     */
+    select?: ChequeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Cheque
+     */
+    omit?: ChequeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChequeInclude<ExtArgs> | null
+    /**
+     * Filter, which Cheque to fetch.
+     */
+    where?: ChequeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Cheques to fetch.
+     */
+    orderBy?: ChequeOrderByWithRelationInput | ChequeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Cheques.
+     */
+    cursor?: ChequeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Cheques from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Cheques.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Cheques.
+     */
+    distinct?: ChequeScalarFieldEnum | ChequeScalarFieldEnum[]
+  }
+
+  /**
+   * Cheque findFirstOrThrow
+   */
+  export type ChequeFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Cheque
+     */
+    select?: ChequeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Cheque
+     */
+    omit?: ChequeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChequeInclude<ExtArgs> | null
+    /**
+     * Filter, which Cheque to fetch.
+     */
+    where?: ChequeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Cheques to fetch.
+     */
+    orderBy?: ChequeOrderByWithRelationInput | ChequeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Cheques.
+     */
+    cursor?: ChequeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Cheques from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Cheques.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Cheques.
+     */
+    distinct?: ChequeScalarFieldEnum | ChequeScalarFieldEnum[]
+  }
+
+  /**
+   * Cheque findMany
+   */
+  export type ChequeFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Cheque
+     */
+    select?: ChequeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Cheque
+     */
+    omit?: ChequeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChequeInclude<ExtArgs> | null
+    /**
+     * Filter, which Cheques to fetch.
+     */
+    where?: ChequeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Cheques to fetch.
+     */
+    orderBy?: ChequeOrderByWithRelationInput | ChequeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Cheques.
+     */
+    cursor?: ChequeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Cheques from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Cheques.
+     */
+    skip?: number
+    distinct?: ChequeScalarFieldEnum | ChequeScalarFieldEnum[]
+  }
+
+  /**
+   * Cheque create
+   */
+  export type ChequeCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Cheque
+     */
+    select?: ChequeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Cheque
+     */
+    omit?: ChequeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChequeInclude<ExtArgs> | null
+    /**
+     * The data needed to create a Cheque.
+     */
+    data: XOR<ChequeCreateInput, ChequeUncheckedCreateInput>
+  }
+
+  /**
+   * Cheque createMany
+   */
+  export type ChequeCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Cheques.
+     */
+    data: ChequeCreateManyInput | ChequeCreateManyInput[]
+  }
+
+  /**
+   * Cheque createManyAndReturn
+   */
+  export type ChequeCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Cheque
+     */
+    select?: ChequeSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Cheque
+     */
+    omit?: ChequeOmit<ExtArgs> | null
+    /**
+     * The data used to create many Cheques.
+     */
+    data: ChequeCreateManyInput | ChequeCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChequeIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Cheque update
+   */
+  export type ChequeUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Cheque
+     */
+    select?: ChequeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Cheque
+     */
+    omit?: ChequeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChequeInclude<ExtArgs> | null
+    /**
+     * The data needed to update a Cheque.
+     */
+    data: XOR<ChequeUpdateInput, ChequeUncheckedUpdateInput>
+    /**
+     * Choose, which Cheque to update.
+     */
+    where: ChequeWhereUniqueInput
+  }
+
+  /**
+   * Cheque updateMany
+   */
+  export type ChequeUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Cheques.
+     */
+    data: XOR<ChequeUpdateManyMutationInput, ChequeUncheckedUpdateManyInput>
+    /**
+     * Filter which Cheques to update
+     */
+    where?: ChequeWhereInput
+    /**
+     * Limit how many Cheques to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Cheque updateManyAndReturn
+   */
+  export type ChequeUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Cheque
+     */
+    select?: ChequeSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Cheque
+     */
+    omit?: ChequeOmit<ExtArgs> | null
+    /**
+     * The data used to update Cheques.
+     */
+    data: XOR<ChequeUpdateManyMutationInput, ChequeUncheckedUpdateManyInput>
+    /**
+     * Filter which Cheques to update
+     */
+    where?: ChequeWhereInput
+    /**
+     * Limit how many Cheques to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChequeIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Cheque upsert
+   */
+  export type ChequeUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Cheque
+     */
+    select?: ChequeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Cheque
+     */
+    omit?: ChequeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChequeInclude<ExtArgs> | null
+    /**
+     * The filter to search for the Cheque to update in case it exists.
+     */
+    where: ChequeWhereUniqueInput
+    /**
+     * In case the Cheque found by the `where` argument doesn't exist, create a new Cheque with this data.
+     */
+    create: XOR<ChequeCreateInput, ChequeUncheckedCreateInput>
+    /**
+     * In case the Cheque was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ChequeUpdateInput, ChequeUncheckedUpdateInput>
+  }
+
+  /**
+   * Cheque delete
+   */
+  export type ChequeDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Cheque
+     */
+    select?: ChequeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Cheque
+     */
+    omit?: ChequeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChequeInclude<ExtArgs> | null
+    /**
+     * Filter which Cheque to delete.
+     */
+    where: ChequeWhereUniqueInput
+  }
+
+  /**
+   * Cheque deleteMany
+   */
+  export type ChequeDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Cheques to delete
+     */
+    where?: ChequeWhereInput
+    /**
+     * Limit how many Cheques to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * Cheque.bankTransactions
+   */
+  export type Cheque$bankTransactionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BankTransaction
+     */
+    select?: BankTransactionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BankTransaction
+     */
+    omit?: BankTransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BankTransactionInclude<ExtArgs> | null
+    where?: BankTransactionWhereInput
+    orderBy?: BankTransactionOrderByWithRelationInput | BankTransactionOrderByWithRelationInput[]
+    cursor?: BankTransactionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: BankTransactionScalarFieldEnum | BankTransactionScalarFieldEnum[]
+  }
+
+  /**
+   * Cheque.invoicePayments
+   */
+  export type Cheque$invoicePaymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvoicePayment
+     */
+    select?: InvoicePaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvoicePayment
+     */
+    omit?: InvoicePaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoicePaymentInclude<ExtArgs> | null
+    where?: InvoicePaymentWhereInput
+    orderBy?: InvoicePaymentOrderByWithRelationInput | InvoicePaymentOrderByWithRelationInput[]
+    cursor?: InvoicePaymentWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: InvoicePaymentScalarFieldEnum | InvoicePaymentScalarFieldEnum[]
+  }
+
+  /**
+   * Cheque without action
+   */
+  export type ChequeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Cheque
+     */
+    select?: ChequeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Cheque
+     */
+    omit?: ChequeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChequeInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ZakatSnapshot
+   */
+
+  export type AggregateZakatSnapshot = {
+    _count: ZakatSnapshotCountAggregateOutputType | null
+    _avg: ZakatSnapshotAvgAggregateOutputType | null
+    _sum: ZakatSnapshotSumAggregateOutputType | null
+    _min: ZakatSnapshotMinAggregateOutputType | null
+    _max: ZakatSnapshotMaxAggregateOutputType | null
+  }
+
+  export type ZakatSnapshotAvgAggregateOutputType = {
+    cashAmount: number | null
+    bankAmount: number | null
+    inventoryAmount: number | null
+    receivablesAmount: number | null
+    liabilitiesAmount: number | null
+    goldPricePerGram: number | null
+    grossAssets: number | null
+    netAssets: number | null
+    nisabAmount: number | null
+    zakatRate: number | null
+    zakatAmount: number | null
+  }
+
+  export type ZakatSnapshotSumAggregateOutputType = {
+    cashAmount: number | null
+    bankAmount: number | null
+    inventoryAmount: number | null
+    receivablesAmount: number | null
+    liabilitiesAmount: number | null
+    goldPricePerGram: number | null
+    grossAssets: number | null
+    netAssets: number | null
+    nisabAmount: number | null
+    zakatRate: number | null
+    zakatAmount: number | null
+  }
+
+  export type ZakatSnapshotMinAggregateOutputType = {
+    id: string | null
+    asOfDate: Date | null
+    cashAmount: number | null
+    bankAmount: number | null
+    inventoryAmount: number | null
+    receivablesAmount: number | null
+    liabilitiesAmount: number | null
+    goldPricePerGram: number | null
+    grossAssets: number | null
+    netAssets: number | null
+    nisabAmount: number | null
+    zakatRate: number | null
+    zakatAmount: number | null
+    notes: string | null
+    createdById: string | null
+    createdAt: Date | null
+  }
+
+  export type ZakatSnapshotMaxAggregateOutputType = {
+    id: string | null
+    asOfDate: Date | null
+    cashAmount: number | null
+    bankAmount: number | null
+    inventoryAmount: number | null
+    receivablesAmount: number | null
+    liabilitiesAmount: number | null
+    goldPricePerGram: number | null
+    grossAssets: number | null
+    netAssets: number | null
+    nisabAmount: number | null
+    zakatRate: number | null
+    zakatAmount: number | null
+    notes: string | null
+    createdById: string | null
+    createdAt: Date | null
+  }
+
+  export type ZakatSnapshotCountAggregateOutputType = {
+    id: number
+    asOfDate: number
+    cashAmount: number
+    bankAmount: number
+    inventoryAmount: number
+    receivablesAmount: number
+    liabilitiesAmount: number
+    goldPricePerGram: number
+    grossAssets: number
+    netAssets: number
+    nisabAmount: number
+    zakatRate: number
+    zakatAmount: number
+    notes: number
+    createdById: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type ZakatSnapshotAvgAggregateInputType = {
+    cashAmount?: true
+    bankAmount?: true
+    inventoryAmount?: true
+    receivablesAmount?: true
+    liabilitiesAmount?: true
+    goldPricePerGram?: true
+    grossAssets?: true
+    netAssets?: true
+    nisabAmount?: true
+    zakatRate?: true
+    zakatAmount?: true
+  }
+
+  export type ZakatSnapshotSumAggregateInputType = {
+    cashAmount?: true
+    bankAmount?: true
+    inventoryAmount?: true
+    receivablesAmount?: true
+    liabilitiesAmount?: true
+    goldPricePerGram?: true
+    grossAssets?: true
+    netAssets?: true
+    nisabAmount?: true
+    zakatRate?: true
+    zakatAmount?: true
+  }
+
+  export type ZakatSnapshotMinAggregateInputType = {
+    id?: true
+    asOfDate?: true
+    cashAmount?: true
+    bankAmount?: true
+    inventoryAmount?: true
+    receivablesAmount?: true
+    liabilitiesAmount?: true
+    goldPricePerGram?: true
+    grossAssets?: true
+    netAssets?: true
+    nisabAmount?: true
+    zakatRate?: true
+    zakatAmount?: true
+    notes?: true
+    createdById?: true
+    createdAt?: true
+  }
+
+  export type ZakatSnapshotMaxAggregateInputType = {
+    id?: true
+    asOfDate?: true
+    cashAmount?: true
+    bankAmount?: true
+    inventoryAmount?: true
+    receivablesAmount?: true
+    liabilitiesAmount?: true
+    goldPricePerGram?: true
+    grossAssets?: true
+    netAssets?: true
+    nisabAmount?: true
+    zakatRate?: true
+    zakatAmount?: true
+    notes?: true
+    createdById?: true
+    createdAt?: true
+  }
+
+  export type ZakatSnapshotCountAggregateInputType = {
+    id?: true
+    asOfDate?: true
+    cashAmount?: true
+    bankAmount?: true
+    inventoryAmount?: true
+    receivablesAmount?: true
+    liabilitiesAmount?: true
+    goldPricePerGram?: true
+    grossAssets?: true
+    netAssets?: true
+    nisabAmount?: true
+    zakatRate?: true
+    zakatAmount?: true
+    notes?: true
+    createdById?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type ZakatSnapshotAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ZakatSnapshot to aggregate.
+     */
+    where?: ZakatSnapshotWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ZakatSnapshots to fetch.
+     */
+    orderBy?: ZakatSnapshotOrderByWithRelationInput | ZakatSnapshotOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ZakatSnapshotWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ZakatSnapshots from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ZakatSnapshots.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ZakatSnapshots
+    **/
+    _count?: true | ZakatSnapshotCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ZakatSnapshotAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ZakatSnapshotSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ZakatSnapshotMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ZakatSnapshotMaxAggregateInputType
+  }
+
+  export type GetZakatSnapshotAggregateType<T extends ZakatSnapshotAggregateArgs> = {
+        [P in keyof T & keyof AggregateZakatSnapshot]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateZakatSnapshot[P]>
+      : GetScalarType<T[P], AggregateZakatSnapshot[P]>
+  }
+
+
+
+
+  export type ZakatSnapshotGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ZakatSnapshotWhereInput
+    orderBy?: ZakatSnapshotOrderByWithAggregationInput | ZakatSnapshotOrderByWithAggregationInput[]
+    by: ZakatSnapshotScalarFieldEnum[] | ZakatSnapshotScalarFieldEnum
+    having?: ZakatSnapshotScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ZakatSnapshotCountAggregateInputType | true
+    _avg?: ZakatSnapshotAvgAggregateInputType
+    _sum?: ZakatSnapshotSumAggregateInputType
+    _min?: ZakatSnapshotMinAggregateInputType
+    _max?: ZakatSnapshotMaxAggregateInputType
+  }
+
+  export type ZakatSnapshotGroupByOutputType = {
+    id: string
+    asOfDate: Date
+    cashAmount: number
+    bankAmount: number
+    inventoryAmount: number
+    receivablesAmount: number
+    liabilitiesAmount: number
+    goldPricePerGram: number
+    grossAssets: number
+    netAssets: number
+    nisabAmount: number
+    zakatRate: number
+    zakatAmount: number
+    notes: string | null
+    createdById: string | null
+    createdAt: Date
+    _count: ZakatSnapshotCountAggregateOutputType | null
+    _avg: ZakatSnapshotAvgAggregateOutputType | null
+    _sum: ZakatSnapshotSumAggregateOutputType | null
+    _min: ZakatSnapshotMinAggregateOutputType | null
+    _max: ZakatSnapshotMaxAggregateOutputType | null
+  }
+
+  type GetZakatSnapshotGroupByPayload<T extends ZakatSnapshotGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ZakatSnapshotGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ZakatSnapshotGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ZakatSnapshotGroupByOutputType[P]>
+            : GetScalarType<T[P], ZakatSnapshotGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ZakatSnapshotSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    asOfDate?: boolean
+    cashAmount?: boolean
+    bankAmount?: boolean
+    inventoryAmount?: boolean
+    receivablesAmount?: boolean
+    liabilitiesAmount?: boolean
+    goldPricePerGram?: boolean
+    grossAssets?: boolean
+    netAssets?: boolean
+    nisabAmount?: boolean
+    zakatRate?: boolean
+    zakatAmount?: boolean
+    notes?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["zakatSnapshot"]>
+
+  export type ZakatSnapshotSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    asOfDate?: boolean
+    cashAmount?: boolean
+    bankAmount?: boolean
+    inventoryAmount?: boolean
+    receivablesAmount?: boolean
+    liabilitiesAmount?: boolean
+    goldPricePerGram?: boolean
+    grossAssets?: boolean
+    netAssets?: boolean
+    nisabAmount?: boolean
+    zakatRate?: boolean
+    zakatAmount?: boolean
+    notes?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["zakatSnapshot"]>
+
+  export type ZakatSnapshotSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    asOfDate?: boolean
+    cashAmount?: boolean
+    bankAmount?: boolean
+    inventoryAmount?: boolean
+    receivablesAmount?: boolean
+    liabilitiesAmount?: boolean
+    goldPricePerGram?: boolean
+    grossAssets?: boolean
+    netAssets?: boolean
+    nisabAmount?: boolean
+    zakatRate?: boolean
+    zakatAmount?: boolean
+    notes?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["zakatSnapshot"]>
+
+  export type ZakatSnapshotSelectScalar = {
+    id?: boolean
+    asOfDate?: boolean
+    cashAmount?: boolean
+    bankAmount?: boolean
+    inventoryAmount?: boolean
+    receivablesAmount?: boolean
+    liabilitiesAmount?: boolean
+    goldPricePerGram?: boolean
+    grossAssets?: boolean
+    netAssets?: boolean
+    nisabAmount?: boolean
+    zakatRate?: boolean
+    zakatAmount?: boolean
+    notes?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+  }
+
+  export type ZakatSnapshotOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "asOfDate" | "cashAmount" | "bankAmount" | "inventoryAmount" | "receivablesAmount" | "liabilitiesAmount" | "goldPricePerGram" | "grossAssets" | "netAssets" | "nisabAmount" | "zakatRate" | "zakatAmount" | "notes" | "createdById" | "createdAt", ExtArgs["result"]["zakatSnapshot"]>
+
+  export type $ZakatSnapshotPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ZakatSnapshot"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      asOfDate: Date
+      cashAmount: number
+      bankAmount: number
+      inventoryAmount: number
+      receivablesAmount: number
+      liabilitiesAmount: number
+      goldPricePerGram: number
+      grossAssets: number
+      netAssets: number
+      nisabAmount: number
+      zakatRate: number
+      zakatAmount: number
+      notes: string | null
+      createdById: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["zakatSnapshot"]>
+    composites: {}
+  }
+
+  type ZakatSnapshotGetPayload<S extends boolean | null | undefined | ZakatSnapshotDefaultArgs> = $Result.GetResult<Prisma.$ZakatSnapshotPayload, S>
+
+  type ZakatSnapshotCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ZakatSnapshotFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ZakatSnapshotCountAggregateInputType | true
+    }
+
+  export interface ZakatSnapshotDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ZakatSnapshot'], meta: { name: 'ZakatSnapshot' } }
+    /**
+     * Find zero or one ZakatSnapshot that matches the filter.
+     * @param {ZakatSnapshotFindUniqueArgs} args - Arguments to find a ZakatSnapshot
+     * @example
+     * // Get one ZakatSnapshot
+     * const zakatSnapshot = await prisma.zakatSnapshot.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ZakatSnapshotFindUniqueArgs>(args: SelectSubset<T, ZakatSnapshotFindUniqueArgs<ExtArgs>>): Prisma__ZakatSnapshotClient<$Result.GetResult<Prisma.$ZakatSnapshotPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ZakatSnapshot that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ZakatSnapshotFindUniqueOrThrowArgs} args - Arguments to find a ZakatSnapshot
+     * @example
+     * // Get one ZakatSnapshot
+     * const zakatSnapshot = await prisma.zakatSnapshot.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ZakatSnapshotFindUniqueOrThrowArgs>(args: SelectSubset<T, ZakatSnapshotFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ZakatSnapshotClient<$Result.GetResult<Prisma.$ZakatSnapshotPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ZakatSnapshot that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ZakatSnapshotFindFirstArgs} args - Arguments to find a ZakatSnapshot
+     * @example
+     * // Get one ZakatSnapshot
+     * const zakatSnapshot = await prisma.zakatSnapshot.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ZakatSnapshotFindFirstArgs>(args?: SelectSubset<T, ZakatSnapshotFindFirstArgs<ExtArgs>>): Prisma__ZakatSnapshotClient<$Result.GetResult<Prisma.$ZakatSnapshotPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ZakatSnapshot that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ZakatSnapshotFindFirstOrThrowArgs} args - Arguments to find a ZakatSnapshot
+     * @example
+     * // Get one ZakatSnapshot
+     * const zakatSnapshot = await prisma.zakatSnapshot.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ZakatSnapshotFindFirstOrThrowArgs>(args?: SelectSubset<T, ZakatSnapshotFindFirstOrThrowArgs<ExtArgs>>): Prisma__ZakatSnapshotClient<$Result.GetResult<Prisma.$ZakatSnapshotPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ZakatSnapshots that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ZakatSnapshotFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ZakatSnapshots
+     * const zakatSnapshots = await prisma.zakatSnapshot.findMany()
+     * 
+     * // Get first 10 ZakatSnapshots
+     * const zakatSnapshots = await prisma.zakatSnapshot.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const zakatSnapshotWithIdOnly = await prisma.zakatSnapshot.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ZakatSnapshotFindManyArgs>(args?: SelectSubset<T, ZakatSnapshotFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ZakatSnapshotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ZakatSnapshot.
+     * @param {ZakatSnapshotCreateArgs} args - Arguments to create a ZakatSnapshot.
+     * @example
+     * // Create one ZakatSnapshot
+     * const ZakatSnapshot = await prisma.zakatSnapshot.create({
+     *   data: {
+     *     // ... data to create a ZakatSnapshot
+     *   }
+     * })
+     * 
+     */
+    create<T extends ZakatSnapshotCreateArgs>(args: SelectSubset<T, ZakatSnapshotCreateArgs<ExtArgs>>): Prisma__ZakatSnapshotClient<$Result.GetResult<Prisma.$ZakatSnapshotPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ZakatSnapshots.
+     * @param {ZakatSnapshotCreateManyArgs} args - Arguments to create many ZakatSnapshots.
+     * @example
+     * // Create many ZakatSnapshots
+     * const zakatSnapshot = await prisma.zakatSnapshot.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ZakatSnapshotCreateManyArgs>(args?: SelectSubset<T, ZakatSnapshotCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ZakatSnapshots and returns the data saved in the database.
+     * @param {ZakatSnapshotCreateManyAndReturnArgs} args - Arguments to create many ZakatSnapshots.
+     * @example
+     * // Create many ZakatSnapshots
+     * const zakatSnapshot = await prisma.zakatSnapshot.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ZakatSnapshots and only return the `id`
+     * const zakatSnapshotWithIdOnly = await prisma.zakatSnapshot.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ZakatSnapshotCreateManyAndReturnArgs>(args?: SelectSubset<T, ZakatSnapshotCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ZakatSnapshotPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ZakatSnapshot.
+     * @param {ZakatSnapshotDeleteArgs} args - Arguments to delete one ZakatSnapshot.
+     * @example
+     * // Delete one ZakatSnapshot
+     * const ZakatSnapshot = await prisma.zakatSnapshot.delete({
+     *   where: {
+     *     // ... filter to delete one ZakatSnapshot
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ZakatSnapshotDeleteArgs>(args: SelectSubset<T, ZakatSnapshotDeleteArgs<ExtArgs>>): Prisma__ZakatSnapshotClient<$Result.GetResult<Prisma.$ZakatSnapshotPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ZakatSnapshot.
+     * @param {ZakatSnapshotUpdateArgs} args - Arguments to update one ZakatSnapshot.
+     * @example
+     * // Update one ZakatSnapshot
+     * const zakatSnapshot = await prisma.zakatSnapshot.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ZakatSnapshotUpdateArgs>(args: SelectSubset<T, ZakatSnapshotUpdateArgs<ExtArgs>>): Prisma__ZakatSnapshotClient<$Result.GetResult<Prisma.$ZakatSnapshotPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ZakatSnapshots.
+     * @param {ZakatSnapshotDeleteManyArgs} args - Arguments to filter ZakatSnapshots to delete.
+     * @example
+     * // Delete a few ZakatSnapshots
+     * const { count } = await prisma.zakatSnapshot.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ZakatSnapshotDeleteManyArgs>(args?: SelectSubset<T, ZakatSnapshotDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ZakatSnapshots.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ZakatSnapshotUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ZakatSnapshots
+     * const zakatSnapshot = await prisma.zakatSnapshot.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ZakatSnapshotUpdateManyArgs>(args: SelectSubset<T, ZakatSnapshotUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ZakatSnapshots and returns the data updated in the database.
+     * @param {ZakatSnapshotUpdateManyAndReturnArgs} args - Arguments to update many ZakatSnapshots.
+     * @example
+     * // Update many ZakatSnapshots
+     * const zakatSnapshot = await prisma.zakatSnapshot.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more ZakatSnapshots and only return the `id`
+     * const zakatSnapshotWithIdOnly = await prisma.zakatSnapshot.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ZakatSnapshotUpdateManyAndReturnArgs>(args: SelectSubset<T, ZakatSnapshotUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ZakatSnapshotPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ZakatSnapshot.
+     * @param {ZakatSnapshotUpsertArgs} args - Arguments to update or create a ZakatSnapshot.
+     * @example
+     * // Update or create a ZakatSnapshot
+     * const zakatSnapshot = await prisma.zakatSnapshot.upsert({
+     *   create: {
+     *     // ... data to create a ZakatSnapshot
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ZakatSnapshot we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ZakatSnapshotUpsertArgs>(args: SelectSubset<T, ZakatSnapshotUpsertArgs<ExtArgs>>): Prisma__ZakatSnapshotClient<$Result.GetResult<Prisma.$ZakatSnapshotPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ZakatSnapshots.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ZakatSnapshotCountArgs} args - Arguments to filter ZakatSnapshots to count.
+     * @example
+     * // Count the number of ZakatSnapshots
+     * const count = await prisma.zakatSnapshot.count({
+     *   where: {
+     *     // ... the filter for the ZakatSnapshots we want to count
+     *   }
+     * })
+    **/
+    count<T extends ZakatSnapshotCountArgs>(
+      args?: Subset<T, ZakatSnapshotCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ZakatSnapshotCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ZakatSnapshot.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ZakatSnapshotAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ZakatSnapshotAggregateArgs>(args: Subset<T, ZakatSnapshotAggregateArgs>): Prisma.PrismaPromise<GetZakatSnapshotAggregateType<T>>
+
+    /**
+     * Group by ZakatSnapshot.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ZakatSnapshotGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ZakatSnapshotGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ZakatSnapshotGroupByArgs['orderBy'] }
+        : { orderBy?: ZakatSnapshotGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ZakatSnapshotGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetZakatSnapshotGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ZakatSnapshot model
+   */
+  readonly fields: ZakatSnapshotFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ZakatSnapshot.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ZakatSnapshotClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ZakatSnapshot model
+   */
+  interface ZakatSnapshotFieldRefs {
+    readonly id: FieldRef<"ZakatSnapshot", 'String'>
+    readonly asOfDate: FieldRef<"ZakatSnapshot", 'DateTime'>
+    readonly cashAmount: FieldRef<"ZakatSnapshot", 'Float'>
+    readonly bankAmount: FieldRef<"ZakatSnapshot", 'Float'>
+    readonly inventoryAmount: FieldRef<"ZakatSnapshot", 'Float'>
+    readonly receivablesAmount: FieldRef<"ZakatSnapshot", 'Float'>
+    readonly liabilitiesAmount: FieldRef<"ZakatSnapshot", 'Float'>
+    readonly goldPricePerGram: FieldRef<"ZakatSnapshot", 'Float'>
+    readonly grossAssets: FieldRef<"ZakatSnapshot", 'Float'>
+    readonly netAssets: FieldRef<"ZakatSnapshot", 'Float'>
+    readonly nisabAmount: FieldRef<"ZakatSnapshot", 'Float'>
+    readonly zakatRate: FieldRef<"ZakatSnapshot", 'Float'>
+    readonly zakatAmount: FieldRef<"ZakatSnapshot", 'Float'>
+    readonly notes: FieldRef<"ZakatSnapshot", 'String'>
+    readonly createdById: FieldRef<"ZakatSnapshot", 'String'>
+    readonly createdAt: FieldRef<"ZakatSnapshot", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ZakatSnapshot findUnique
+   */
+  export type ZakatSnapshotFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ZakatSnapshot
+     */
+    select?: ZakatSnapshotSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ZakatSnapshot
+     */
+    omit?: ZakatSnapshotOmit<ExtArgs> | null
+    /**
+     * Filter, which ZakatSnapshot to fetch.
+     */
+    where: ZakatSnapshotWhereUniqueInput
+  }
+
+  /**
+   * ZakatSnapshot findUniqueOrThrow
+   */
+  export type ZakatSnapshotFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ZakatSnapshot
+     */
+    select?: ZakatSnapshotSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ZakatSnapshot
+     */
+    omit?: ZakatSnapshotOmit<ExtArgs> | null
+    /**
+     * Filter, which ZakatSnapshot to fetch.
+     */
+    where: ZakatSnapshotWhereUniqueInput
+  }
+
+  /**
+   * ZakatSnapshot findFirst
+   */
+  export type ZakatSnapshotFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ZakatSnapshot
+     */
+    select?: ZakatSnapshotSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ZakatSnapshot
+     */
+    omit?: ZakatSnapshotOmit<ExtArgs> | null
+    /**
+     * Filter, which ZakatSnapshot to fetch.
+     */
+    where?: ZakatSnapshotWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ZakatSnapshots to fetch.
+     */
+    orderBy?: ZakatSnapshotOrderByWithRelationInput | ZakatSnapshotOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ZakatSnapshots.
+     */
+    cursor?: ZakatSnapshotWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ZakatSnapshots from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ZakatSnapshots.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ZakatSnapshots.
+     */
+    distinct?: ZakatSnapshotScalarFieldEnum | ZakatSnapshotScalarFieldEnum[]
+  }
+
+  /**
+   * ZakatSnapshot findFirstOrThrow
+   */
+  export type ZakatSnapshotFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ZakatSnapshot
+     */
+    select?: ZakatSnapshotSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ZakatSnapshot
+     */
+    omit?: ZakatSnapshotOmit<ExtArgs> | null
+    /**
+     * Filter, which ZakatSnapshot to fetch.
+     */
+    where?: ZakatSnapshotWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ZakatSnapshots to fetch.
+     */
+    orderBy?: ZakatSnapshotOrderByWithRelationInput | ZakatSnapshotOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ZakatSnapshots.
+     */
+    cursor?: ZakatSnapshotWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ZakatSnapshots from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ZakatSnapshots.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ZakatSnapshots.
+     */
+    distinct?: ZakatSnapshotScalarFieldEnum | ZakatSnapshotScalarFieldEnum[]
+  }
+
+  /**
+   * ZakatSnapshot findMany
+   */
+  export type ZakatSnapshotFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ZakatSnapshot
+     */
+    select?: ZakatSnapshotSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ZakatSnapshot
+     */
+    omit?: ZakatSnapshotOmit<ExtArgs> | null
+    /**
+     * Filter, which ZakatSnapshots to fetch.
+     */
+    where?: ZakatSnapshotWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ZakatSnapshots to fetch.
+     */
+    orderBy?: ZakatSnapshotOrderByWithRelationInput | ZakatSnapshotOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ZakatSnapshots.
+     */
+    cursor?: ZakatSnapshotWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ZakatSnapshots from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ZakatSnapshots.
+     */
+    skip?: number
+    distinct?: ZakatSnapshotScalarFieldEnum | ZakatSnapshotScalarFieldEnum[]
+  }
+
+  /**
+   * ZakatSnapshot create
+   */
+  export type ZakatSnapshotCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ZakatSnapshot
+     */
+    select?: ZakatSnapshotSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ZakatSnapshot
+     */
+    omit?: ZakatSnapshotOmit<ExtArgs> | null
+    /**
+     * The data needed to create a ZakatSnapshot.
+     */
+    data: XOR<ZakatSnapshotCreateInput, ZakatSnapshotUncheckedCreateInput>
+  }
+
+  /**
+   * ZakatSnapshot createMany
+   */
+  export type ZakatSnapshotCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ZakatSnapshots.
+     */
+    data: ZakatSnapshotCreateManyInput | ZakatSnapshotCreateManyInput[]
+  }
+
+  /**
+   * ZakatSnapshot createManyAndReturn
+   */
+  export type ZakatSnapshotCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ZakatSnapshot
+     */
+    select?: ZakatSnapshotSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ZakatSnapshot
+     */
+    omit?: ZakatSnapshotOmit<ExtArgs> | null
+    /**
+     * The data used to create many ZakatSnapshots.
+     */
+    data: ZakatSnapshotCreateManyInput | ZakatSnapshotCreateManyInput[]
+  }
+
+  /**
+   * ZakatSnapshot update
+   */
+  export type ZakatSnapshotUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ZakatSnapshot
+     */
+    select?: ZakatSnapshotSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ZakatSnapshot
+     */
+    omit?: ZakatSnapshotOmit<ExtArgs> | null
+    /**
+     * The data needed to update a ZakatSnapshot.
+     */
+    data: XOR<ZakatSnapshotUpdateInput, ZakatSnapshotUncheckedUpdateInput>
+    /**
+     * Choose, which ZakatSnapshot to update.
+     */
+    where: ZakatSnapshotWhereUniqueInput
+  }
+
+  /**
+   * ZakatSnapshot updateMany
+   */
+  export type ZakatSnapshotUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ZakatSnapshots.
+     */
+    data: XOR<ZakatSnapshotUpdateManyMutationInput, ZakatSnapshotUncheckedUpdateManyInput>
+    /**
+     * Filter which ZakatSnapshots to update
+     */
+    where?: ZakatSnapshotWhereInput
+    /**
+     * Limit how many ZakatSnapshots to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ZakatSnapshot updateManyAndReturn
+   */
+  export type ZakatSnapshotUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ZakatSnapshot
+     */
+    select?: ZakatSnapshotSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ZakatSnapshot
+     */
+    omit?: ZakatSnapshotOmit<ExtArgs> | null
+    /**
+     * The data used to update ZakatSnapshots.
+     */
+    data: XOR<ZakatSnapshotUpdateManyMutationInput, ZakatSnapshotUncheckedUpdateManyInput>
+    /**
+     * Filter which ZakatSnapshots to update
+     */
+    where?: ZakatSnapshotWhereInput
+    /**
+     * Limit how many ZakatSnapshots to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ZakatSnapshot upsert
+   */
+  export type ZakatSnapshotUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ZakatSnapshot
+     */
+    select?: ZakatSnapshotSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ZakatSnapshot
+     */
+    omit?: ZakatSnapshotOmit<ExtArgs> | null
+    /**
+     * The filter to search for the ZakatSnapshot to update in case it exists.
+     */
+    where: ZakatSnapshotWhereUniqueInput
+    /**
+     * In case the ZakatSnapshot found by the `where` argument doesn't exist, create a new ZakatSnapshot with this data.
+     */
+    create: XOR<ZakatSnapshotCreateInput, ZakatSnapshotUncheckedCreateInput>
+    /**
+     * In case the ZakatSnapshot was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ZakatSnapshotUpdateInput, ZakatSnapshotUncheckedUpdateInput>
+  }
+
+  /**
+   * ZakatSnapshot delete
+   */
+  export type ZakatSnapshotDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ZakatSnapshot
+     */
+    select?: ZakatSnapshotSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ZakatSnapshot
+     */
+    omit?: ZakatSnapshotOmit<ExtArgs> | null
+    /**
+     * Filter which ZakatSnapshot to delete.
+     */
+    where: ZakatSnapshotWhereUniqueInput
+  }
+
+  /**
+   * ZakatSnapshot deleteMany
+   */
+  export type ZakatSnapshotDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ZakatSnapshots to delete
+     */
+    where?: ZakatSnapshotWhereInput
+    /**
+     * Limit how many ZakatSnapshots to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ZakatSnapshot without action
+   */
+  export type ZakatSnapshotDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ZakatSnapshot
+     */
+    select?: ZakatSnapshotSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ZakatSnapshot
+     */
+    omit?: ZakatSnapshotOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model Partner
+   */
+
+  export type AggregatePartner = {
+    _count: PartnerCountAggregateOutputType | null
+    _avg: PartnerAvgAggregateOutputType | null
+    _sum: PartnerSumAggregateOutputType | null
+    _min: PartnerMinAggregateOutputType | null
+    _max: PartnerMaxAggregateOutputType | null
+  }
+
+  export type PartnerAvgAggregateOutputType = {
+    sharePercent: number | null
+  }
+
+  export type PartnerSumAggregateOutputType = {
+    sharePercent: number | null
+  }
+
+  export type PartnerMinAggregateOutputType = {
+    id: string | null
+    name: string | null
+    sharePercent: number | null
+    active: boolean | null
+    notes: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PartnerMaxAggregateOutputType = {
+    id: string | null
+    name: string | null
+    sharePercent: number | null
+    active: boolean | null
+    notes: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PartnerCountAggregateOutputType = {
+    id: number
+    name: number
+    sharePercent: number
+    active: number
+    notes: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type PartnerAvgAggregateInputType = {
+    sharePercent?: true
+  }
+
+  export type PartnerSumAggregateInputType = {
+    sharePercent?: true
+  }
+
+  export type PartnerMinAggregateInputType = {
+    id?: true
+    name?: true
+    sharePercent?: true
+    active?: true
+    notes?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PartnerMaxAggregateInputType = {
+    id?: true
+    name?: true
+    sharePercent?: true
+    active?: true
+    notes?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PartnerCountAggregateInputType = {
+    id?: true
+    name?: true
+    sharePercent?: true
+    active?: true
+    notes?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type PartnerAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Partner to aggregate.
+     */
+    where?: PartnerWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Partners to fetch.
+     */
+    orderBy?: PartnerOrderByWithRelationInput | PartnerOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PartnerWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Partners from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Partners.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Partners
+    **/
+    _count?: true | PartnerCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PartnerAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PartnerSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PartnerMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PartnerMaxAggregateInputType
+  }
+
+  export type GetPartnerAggregateType<T extends PartnerAggregateArgs> = {
+        [P in keyof T & keyof AggregatePartner]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePartner[P]>
+      : GetScalarType<T[P], AggregatePartner[P]>
+  }
+
+
+
+
+  export type PartnerGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PartnerWhereInput
+    orderBy?: PartnerOrderByWithAggregationInput | PartnerOrderByWithAggregationInput[]
+    by: PartnerScalarFieldEnum[] | PartnerScalarFieldEnum
+    having?: PartnerScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PartnerCountAggregateInputType | true
+    _avg?: PartnerAvgAggregateInputType
+    _sum?: PartnerSumAggregateInputType
+    _min?: PartnerMinAggregateInputType
+    _max?: PartnerMaxAggregateInputType
+  }
+
+  export type PartnerGroupByOutputType = {
+    id: string
+    name: string
+    sharePercent: number
+    active: boolean
+    notes: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: PartnerCountAggregateOutputType | null
+    _avg: PartnerAvgAggregateOutputType | null
+    _sum: PartnerSumAggregateOutputType | null
+    _min: PartnerMinAggregateOutputType | null
+    _max: PartnerMaxAggregateOutputType | null
+  }
+
+  type GetPartnerGroupByPayload<T extends PartnerGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PartnerGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PartnerGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PartnerGroupByOutputType[P]>
+            : GetScalarType<T[P], PartnerGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PartnerSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    sharePercent?: boolean
+    active?: boolean
+    notes?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    movements?: boolean | Partner$movementsArgs<ExtArgs>
+    distributionLines?: boolean | Partner$distributionLinesArgs<ExtArgs>
+    _count?: boolean | PartnerCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["partner"]>
+
+  export type PartnerSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    sharePercent?: boolean
+    active?: boolean
+    notes?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["partner"]>
+
+  export type PartnerSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    sharePercent?: boolean
+    active?: boolean
+    notes?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["partner"]>
+
+  export type PartnerSelectScalar = {
+    id?: boolean
+    name?: boolean
+    sharePercent?: boolean
+    active?: boolean
+    notes?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type PartnerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "sharePercent" | "active" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["partner"]>
+  export type PartnerInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    movements?: boolean | Partner$movementsArgs<ExtArgs>
+    distributionLines?: boolean | Partner$distributionLinesArgs<ExtArgs>
+    _count?: boolean | PartnerCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type PartnerIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type PartnerIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $PartnerPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Partner"
+    objects: {
+      movements: Prisma.$PartnerMovementPayload<ExtArgs>[]
+      distributionLines: Prisma.$PartnerProfitDistributionLinePayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      name: string
+      sharePercent: number
+      active: boolean
+      notes: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["partner"]>
+    composites: {}
+  }
+
+  type PartnerGetPayload<S extends boolean | null | undefined | PartnerDefaultArgs> = $Result.GetResult<Prisma.$PartnerPayload, S>
+
+  type PartnerCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PartnerFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PartnerCountAggregateInputType | true
+    }
+
+  export interface PartnerDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Partner'], meta: { name: 'Partner' } }
+    /**
+     * Find zero or one Partner that matches the filter.
+     * @param {PartnerFindUniqueArgs} args - Arguments to find a Partner
+     * @example
+     * // Get one Partner
+     * const partner = await prisma.partner.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PartnerFindUniqueArgs>(args: SelectSubset<T, PartnerFindUniqueArgs<ExtArgs>>): Prisma__PartnerClient<$Result.GetResult<Prisma.$PartnerPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Partner that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PartnerFindUniqueOrThrowArgs} args - Arguments to find a Partner
+     * @example
+     * // Get one Partner
+     * const partner = await prisma.partner.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PartnerFindUniqueOrThrowArgs>(args: SelectSubset<T, PartnerFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PartnerClient<$Result.GetResult<Prisma.$PartnerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Partner that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerFindFirstArgs} args - Arguments to find a Partner
+     * @example
+     * // Get one Partner
+     * const partner = await prisma.partner.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PartnerFindFirstArgs>(args?: SelectSubset<T, PartnerFindFirstArgs<ExtArgs>>): Prisma__PartnerClient<$Result.GetResult<Prisma.$PartnerPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Partner that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerFindFirstOrThrowArgs} args - Arguments to find a Partner
+     * @example
+     * // Get one Partner
+     * const partner = await prisma.partner.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PartnerFindFirstOrThrowArgs>(args?: SelectSubset<T, PartnerFindFirstOrThrowArgs<ExtArgs>>): Prisma__PartnerClient<$Result.GetResult<Prisma.$PartnerPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Partners that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Partners
+     * const partners = await prisma.partner.findMany()
+     * 
+     * // Get first 10 Partners
+     * const partners = await prisma.partner.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const partnerWithIdOnly = await prisma.partner.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PartnerFindManyArgs>(args?: SelectSubset<T, PartnerFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Partner.
+     * @param {PartnerCreateArgs} args - Arguments to create a Partner.
+     * @example
+     * // Create one Partner
+     * const Partner = await prisma.partner.create({
+     *   data: {
+     *     // ... data to create a Partner
+     *   }
+     * })
+     * 
+     */
+    create<T extends PartnerCreateArgs>(args: SelectSubset<T, PartnerCreateArgs<ExtArgs>>): Prisma__PartnerClient<$Result.GetResult<Prisma.$PartnerPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Partners.
+     * @param {PartnerCreateManyArgs} args - Arguments to create many Partners.
+     * @example
+     * // Create many Partners
+     * const partner = await prisma.partner.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PartnerCreateManyArgs>(args?: SelectSubset<T, PartnerCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Partners and returns the data saved in the database.
+     * @param {PartnerCreateManyAndReturnArgs} args - Arguments to create many Partners.
+     * @example
+     * // Create many Partners
+     * const partner = await prisma.partner.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Partners and only return the `id`
+     * const partnerWithIdOnly = await prisma.partner.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PartnerCreateManyAndReturnArgs>(args?: SelectSubset<T, PartnerCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Partner.
+     * @param {PartnerDeleteArgs} args - Arguments to delete one Partner.
+     * @example
+     * // Delete one Partner
+     * const Partner = await prisma.partner.delete({
+     *   where: {
+     *     // ... filter to delete one Partner
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PartnerDeleteArgs>(args: SelectSubset<T, PartnerDeleteArgs<ExtArgs>>): Prisma__PartnerClient<$Result.GetResult<Prisma.$PartnerPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Partner.
+     * @param {PartnerUpdateArgs} args - Arguments to update one Partner.
+     * @example
+     * // Update one Partner
+     * const partner = await prisma.partner.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PartnerUpdateArgs>(args: SelectSubset<T, PartnerUpdateArgs<ExtArgs>>): Prisma__PartnerClient<$Result.GetResult<Prisma.$PartnerPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Partners.
+     * @param {PartnerDeleteManyArgs} args - Arguments to filter Partners to delete.
+     * @example
+     * // Delete a few Partners
+     * const { count } = await prisma.partner.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PartnerDeleteManyArgs>(args?: SelectSubset<T, PartnerDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Partners.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Partners
+     * const partner = await prisma.partner.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PartnerUpdateManyArgs>(args: SelectSubset<T, PartnerUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Partners and returns the data updated in the database.
+     * @param {PartnerUpdateManyAndReturnArgs} args - Arguments to update many Partners.
+     * @example
+     * // Update many Partners
+     * const partner = await prisma.partner.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Partners and only return the `id`
+     * const partnerWithIdOnly = await prisma.partner.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PartnerUpdateManyAndReturnArgs>(args: SelectSubset<T, PartnerUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Partner.
+     * @param {PartnerUpsertArgs} args - Arguments to update or create a Partner.
+     * @example
+     * // Update or create a Partner
+     * const partner = await prisma.partner.upsert({
+     *   create: {
+     *     // ... data to create a Partner
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Partner we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PartnerUpsertArgs>(args: SelectSubset<T, PartnerUpsertArgs<ExtArgs>>): Prisma__PartnerClient<$Result.GetResult<Prisma.$PartnerPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Partners.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerCountArgs} args - Arguments to filter Partners to count.
+     * @example
+     * // Count the number of Partners
+     * const count = await prisma.partner.count({
+     *   where: {
+     *     // ... the filter for the Partners we want to count
+     *   }
+     * })
+    **/
+    count<T extends PartnerCountArgs>(
+      args?: Subset<T, PartnerCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PartnerCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Partner.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PartnerAggregateArgs>(args: Subset<T, PartnerAggregateArgs>): Prisma.PrismaPromise<GetPartnerAggregateType<T>>
+
+    /**
+     * Group by Partner.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PartnerGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PartnerGroupByArgs['orderBy'] }
+        : { orderBy?: PartnerGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PartnerGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPartnerGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Partner model
+   */
+  readonly fields: PartnerFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Partner.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PartnerClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    movements<T extends Partner$movementsArgs<ExtArgs> = {}>(args?: Subset<T, Partner$movementsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerMovementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    distributionLines<T extends Partner$distributionLinesArgs<ExtArgs> = {}>(args?: Subset<T, Partner$distributionLinesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerProfitDistributionLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the Partner model
+   */
+  interface PartnerFieldRefs {
+    readonly id: FieldRef<"Partner", 'String'>
+    readonly name: FieldRef<"Partner", 'String'>
+    readonly sharePercent: FieldRef<"Partner", 'Float'>
+    readonly active: FieldRef<"Partner", 'Boolean'>
+    readonly notes: FieldRef<"Partner", 'String'>
+    readonly createdAt: FieldRef<"Partner", 'DateTime'>
+    readonly updatedAt: FieldRef<"Partner", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * Partner findUnique
+   */
+  export type PartnerFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Partner
+     */
+    select?: PartnerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Partner
+     */
+    omit?: PartnerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerInclude<ExtArgs> | null
+    /**
+     * Filter, which Partner to fetch.
+     */
+    where: PartnerWhereUniqueInput
+  }
+
+  /**
+   * Partner findUniqueOrThrow
+   */
+  export type PartnerFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Partner
+     */
+    select?: PartnerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Partner
+     */
+    omit?: PartnerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerInclude<ExtArgs> | null
+    /**
+     * Filter, which Partner to fetch.
+     */
+    where: PartnerWhereUniqueInput
+  }
+
+  /**
+   * Partner findFirst
+   */
+  export type PartnerFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Partner
+     */
+    select?: PartnerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Partner
+     */
+    omit?: PartnerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerInclude<ExtArgs> | null
+    /**
+     * Filter, which Partner to fetch.
+     */
+    where?: PartnerWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Partners to fetch.
+     */
+    orderBy?: PartnerOrderByWithRelationInput | PartnerOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Partners.
+     */
+    cursor?: PartnerWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Partners from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Partners.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Partners.
+     */
+    distinct?: PartnerScalarFieldEnum | PartnerScalarFieldEnum[]
+  }
+
+  /**
+   * Partner findFirstOrThrow
+   */
+  export type PartnerFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Partner
+     */
+    select?: PartnerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Partner
+     */
+    omit?: PartnerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerInclude<ExtArgs> | null
+    /**
+     * Filter, which Partner to fetch.
+     */
+    where?: PartnerWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Partners to fetch.
+     */
+    orderBy?: PartnerOrderByWithRelationInput | PartnerOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Partners.
+     */
+    cursor?: PartnerWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Partners from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Partners.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Partners.
+     */
+    distinct?: PartnerScalarFieldEnum | PartnerScalarFieldEnum[]
+  }
+
+  /**
+   * Partner findMany
+   */
+  export type PartnerFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Partner
+     */
+    select?: PartnerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Partner
+     */
+    omit?: PartnerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerInclude<ExtArgs> | null
+    /**
+     * Filter, which Partners to fetch.
+     */
+    where?: PartnerWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Partners to fetch.
+     */
+    orderBy?: PartnerOrderByWithRelationInput | PartnerOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Partners.
+     */
+    cursor?: PartnerWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Partners from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Partners.
+     */
+    skip?: number
+    distinct?: PartnerScalarFieldEnum | PartnerScalarFieldEnum[]
+  }
+
+  /**
+   * Partner create
+   */
+  export type PartnerCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Partner
+     */
+    select?: PartnerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Partner
+     */
+    omit?: PartnerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerInclude<ExtArgs> | null
+    /**
+     * The data needed to create a Partner.
+     */
+    data: XOR<PartnerCreateInput, PartnerUncheckedCreateInput>
+  }
+
+  /**
+   * Partner createMany
+   */
+  export type PartnerCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Partners.
+     */
+    data: PartnerCreateManyInput | PartnerCreateManyInput[]
+  }
+
+  /**
+   * Partner createManyAndReturn
+   */
+  export type PartnerCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Partner
+     */
+    select?: PartnerSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Partner
+     */
+    omit?: PartnerOmit<ExtArgs> | null
+    /**
+     * The data used to create many Partners.
+     */
+    data: PartnerCreateManyInput | PartnerCreateManyInput[]
+  }
+
+  /**
+   * Partner update
+   */
+  export type PartnerUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Partner
+     */
+    select?: PartnerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Partner
+     */
+    omit?: PartnerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerInclude<ExtArgs> | null
+    /**
+     * The data needed to update a Partner.
+     */
+    data: XOR<PartnerUpdateInput, PartnerUncheckedUpdateInput>
+    /**
+     * Choose, which Partner to update.
+     */
+    where: PartnerWhereUniqueInput
+  }
+
+  /**
+   * Partner updateMany
+   */
+  export type PartnerUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Partners.
+     */
+    data: XOR<PartnerUpdateManyMutationInput, PartnerUncheckedUpdateManyInput>
+    /**
+     * Filter which Partners to update
+     */
+    where?: PartnerWhereInput
+    /**
+     * Limit how many Partners to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Partner updateManyAndReturn
+   */
+  export type PartnerUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Partner
+     */
+    select?: PartnerSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Partner
+     */
+    omit?: PartnerOmit<ExtArgs> | null
+    /**
+     * The data used to update Partners.
+     */
+    data: XOR<PartnerUpdateManyMutationInput, PartnerUncheckedUpdateManyInput>
+    /**
+     * Filter which Partners to update
+     */
+    where?: PartnerWhereInput
+    /**
+     * Limit how many Partners to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Partner upsert
+   */
+  export type PartnerUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Partner
+     */
+    select?: PartnerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Partner
+     */
+    omit?: PartnerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerInclude<ExtArgs> | null
+    /**
+     * The filter to search for the Partner to update in case it exists.
+     */
+    where: PartnerWhereUniqueInput
+    /**
+     * In case the Partner found by the `where` argument doesn't exist, create a new Partner with this data.
+     */
+    create: XOR<PartnerCreateInput, PartnerUncheckedCreateInput>
+    /**
+     * In case the Partner was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PartnerUpdateInput, PartnerUncheckedUpdateInput>
+  }
+
+  /**
+   * Partner delete
+   */
+  export type PartnerDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Partner
+     */
+    select?: PartnerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Partner
+     */
+    omit?: PartnerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerInclude<ExtArgs> | null
+    /**
+     * Filter which Partner to delete.
+     */
+    where: PartnerWhereUniqueInput
+  }
+
+  /**
+   * Partner deleteMany
+   */
+  export type PartnerDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Partners to delete
+     */
+    where?: PartnerWhereInput
+    /**
+     * Limit how many Partners to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * Partner.movements
+   */
+  export type Partner$movementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerMovement
+     */
+    select?: PartnerMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerMovement
+     */
+    omit?: PartnerMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerMovementInclude<ExtArgs> | null
+    where?: PartnerMovementWhereInput
+    orderBy?: PartnerMovementOrderByWithRelationInput | PartnerMovementOrderByWithRelationInput[]
+    cursor?: PartnerMovementWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PartnerMovementScalarFieldEnum | PartnerMovementScalarFieldEnum[]
+  }
+
+  /**
+   * Partner.distributionLines
+   */
+  export type Partner$distributionLinesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistributionLine
+     */
+    select?: PartnerProfitDistributionLineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistributionLine
+     */
+    omit?: PartnerProfitDistributionLineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionLineInclude<ExtArgs> | null
+    where?: PartnerProfitDistributionLineWhereInput
+    orderBy?: PartnerProfitDistributionLineOrderByWithRelationInput | PartnerProfitDistributionLineOrderByWithRelationInput[]
+    cursor?: PartnerProfitDistributionLineWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PartnerProfitDistributionLineScalarFieldEnum | PartnerProfitDistributionLineScalarFieldEnum[]
+  }
+
+  /**
+   * Partner without action
+   */
+  export type PartnerDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Partner
+     */
+    select?: PartnerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Partner
+     */
+    omit?: PartnerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PartnerMovement
+   */
+
+  export type AggregatePartnerMovement = {
+    _count: PartnerMovementCountAggregateOutputType | null
+    _avg: PartnerMovementAvgAggregateOutputType | null
+    _sum: PartnerMovementSumAggregateOutputType | null
+    _min: PartnerMovementMinAggregateOutputType | null
+    _max: PartnerMovementMaxAggregateOutputType | null
+  }
+
+  export type PartnerMovementAvgAggregateOutputType = {
+    amount: number | null
+  }
+
+  export type PartnerMovementSumAggregateOutputType = {
+    amount: number | null
+  }
+
+  export type PartnerMovementMinAggregateOutputType = {
+    id: string | null
+    partnerId: string | null
+    type: string | null
+    amount: number | null
+    paymentMethod: string | null
+    cashboxId: string | null
+    bankId: string | null
+    cashTransactionId: string | null
+    bankTransactionId: string | null
+    distributionLineId: string | null
+    date: Date | null
+    description: string | null
+    createdById: string | null
+    createdAt: Date | null
+  }
+
+  export type PartnerMovementMaxAggregateOutputType = {
+    id: string | null
+    partnerId: string | null
+    type: string | null
+    amount: number | null
+    paymentMethod: string | null
+    cashboxId: string | null
+    bankId: string | null
+    cashTransactionId: string | null
+    bankTransactionId: string | null
+    distributionLineId: string | null
+    date: Date | null
+    description: string | null
+    createdById: string | null
+    createdAt: Date | null
+  }
+
+  export type PartnerMovementCountAggregateOutputType = {
+    id: number
+    partnerId: number
+    type: number
+    amount: number
+    paymentMethod: number
+    cashboxId: number
+    bankId: number
+    cashTransactionId: number
+    bankTransactionId: number
+    distributionLineId: number
+    date: number
+    description: number
+    createdById: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type PartnerMovementAvgAggregateInputType = {
+    amount?: true
+  }
+
+  export type PartnerMovementSumAggregateInputType = {
+    amount?: true
+  }
+
+  export type PartnerMovementMinAggregateInputType = {
+    id?: true
+    partnerId?: true
+    type?: true
+    amount?: true
+    paymentMethod?: true
+    cashboxId?: true
+    bankId?: true
+    cashTransactionId?: true
+    bankTransactionId?: true
+    distributionLineId?: true
+    date?: true
+    description?: true
+    createdById?: true
+    createdAt?: true
+  }
+
+  export type PartnerMovementMaxAggregateInputType = {
+    id?: true
+    partnerId?: true
+    type?: true
+    amount?: true
+    paymentMethod?: true
+    cashboxId?: true
+    bankId?: true
+    cashTransactionId?: true
+    bankTransactionId?: true
+    distributionLineId?: true
+    date?: true
+    description?: true
+    createdById?: true
+    createdAt?: true
+  }
+
+  export type PartnerMovementCountAggregateInputType = {
+    id?: true
+    partnerId?: true
+    type?: true
+    amount?: true
+    paymentMethod?: true
+    cashboxId?: true
+    bankId?: true
+    cashTransactionId?: true
+    bankTransactionId?: true
+    distributionLineId?: true
+    date?: true
+    description?: true
+    createdById?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type PartnerMovementAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PartnerMovement to aggregate.
+     */
+    where?: PartnerMovementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PartnerMovements to fetch.
+     */
+    orderBy?: PartnerMovementOrderByWithRelationInput | PartnerMovementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PartnerMovementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PartnerMovements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PartnerMovements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PartnerMovements
+    **/
+    _count?: true | PartnerMovementCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PartnerMovementAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PartnerMovementSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PartnerMovementMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PartnerMovementMaxAggregateInputType
+  }
+
+  export type GetPartnerMovementAggregateType<T extends PartnerMovementAggregateArgs> = {
+        [P in keyof T & keyof AggregatePartnerMovement]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePartnerMovement[P]>
+      : GetScalarType<T[P], AggregatePartnerMovement[P]>
+  }
+
+
+
+
+  export type PartnerMovementGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PartnerMovementWhereInput
+    orderBy?: PartnerMovementOrderByWithAggregationInput | PartnerMovementOrderByWithAggregationInput[]
+    by: PartnerMovementScalarFieldEnum[] | PartnerMovementScalarFieldEnum
+    having?: PartnerMovementScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PartnerMovementCountAggregateInputType | true
+    _avg?: PartnerMovementAvgAggregateInputType
+    _sum?: PartnerMovementSumAggregateInputType
+    _min?: PartnerMovementMinAggregateInputType
+    _max?: PartnerMovementMaxAggregateInputType
+  }
+
+  export type PartnerMovementGroupByOutputType = {
+    id: string
+    partnerId: string
+    type: string
+    amount: number
+    paymentMethod: string
+    cashboxId: string | null
+    bankId: string | null
+    cashTransactionId: string | null
+    bankTransactionId: string | null
+    distributionLineId: string | null
+    date: Date
+    description: string | null
+    createdById: string | null
+    createdAt: Date
+    _count: PartnerMovementCountAggregateOutputType | null
+    _avg: PartnerMovementAvgAggregateOutputType | null
+    _sum: PartnerMovementSumAggregateOutputType | null
+    _min: PartnerMovementMinAggregateOutputType | null
+    _max: PartnerMovementMaxAggregateOutputType | null
+  }
+
+  type GetPartnerMovementGroupByPayload<T extends PartnerMovementGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PartnerMovementGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PartnerMovementGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PartnerMovementGroupByOutputType[P]>
+            : GetScalarType<T[P], PartnerMovementGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PartnerMovementSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    partnerId?: boolean
+    type?: boolean
+    amount?: boolean
+    paymentMethod?: boolean
+    cashboxId?: boolean
+    bankId?: boolean
+    cashTransactionId?: boolean
+    bankTransactionId?: boolean
+    distributionLineId?: boolean
+    date?: boolean
+    description?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    partner?: boolean | PartnerDefaultArgs<ExtArgs>
+    cashbox?: boolean | PartnerMovement$cashboxArgs<ExtArgs>
+    bank?: boolean | PartnerMovement$bankArgs<ExtArgs>
+    cashTransaction?: boolean | PartnerMovement$cashTransactionArgs<ExtArgs>
+    bankTransaction?: boolean | PartnerMovement$bankTransactionArgs<ExtArgs>
+    distributionLine?: boolean | PartnerMovement$distributionLineArgs<ExtArgs>
+  }, ExtArgs["result"]["partnerMovement"]>
+
+  export type PartnerMovementSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    partnerId?: boolean
+    type?: boolean
+    amount?: boolean
+    paymentMethod?: boolean
+    cashboxId?: boolean
+    bankId?: boolean
+    cashTransactionId?: boolean
+    bankTransactionId?: boolean
+    distributionLineId?: boolean
+    date?: boolean
+    description?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    partner?: boolean | PartnerDefaultArgs<ExtArgs>
+    cashbox?: boolean | PartnerMovement$cashboxArgs<ExtArgs>
+    bank?: boolean | PartnerMovement$bankArgs<ExtArgs>
+    cashTransaction?: boolean | PartnerMovement$cashTransactionArgs<ExtArgs>
+    bankTransaction?: boolean | PartnerMovement$bankTransactionArgs<ExtArgs>
+    distributionLine?: boolean | PartnerMovement$distributionLineArgs<ExtArgs>
+  }, ExtArgs["result"]["partnerMovement"]>
+
+  export type PartnerMovementSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    partnerId?: boolean
+    type?: boolean
+    amount?: boolean
+    paymentMethod?: boolean
+    cashboxId?: boolean
+    bankId?: boolean
+    cashTransactionId?: boolean
+    bankTransactionId?: boolean
+    distributionLineId?: boolean
+    date?: boolean
+    description?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    partner?: boolean | PartnerDefaultArgs<ExtArgs>
+    cashbox?: boolean | PartnerMovement$cashboxArgs<ExtArgs>
+    bank?: boolean | PartnerMovement$bankArgs<ExtArgs>
+    cashTransaction?: boolean | PartnerMovement$cashTransactionArgs<ExtArgs>
+    bankTransaction?: boolean | PartnerMovement$bankTransactionArgs<ExtArgs>
+    distributionLine?: boolean | PartnerMovement$distributionLineArgs<ExtArgs>
+  }, ExtArgs["result"]["partnerMovement"]>
+
+  export type PartnerMovementSelectScalar = {
+    id?: boolean
+    partnerId?: boolean
+    type?: boolean
+    amount?: boolean
+    paymentMethod?: boolean
+    cashboxId?: boolean
+    bankId?: boolean
+    cashTransactionId?: boolean
+    bankTransactionId?: boolean
+    distributionLineId?: boolean
+    date?: boolean
+    description?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+  }
+
+  export type PartnerMovementOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "partnerId" | "type" | "amount" | "paymentMethod" | "cashboxId" | "bankId" | "cashTransactionId" | "bankTransactionId" | "distributionLineId" | "date" | "description" | "createdById" | "createdAt", ExtArgs["result"]["partnerMovement"]>
+  export type PartnerMovementInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    partner?: boolean | PartnerDefaultArgs<ExtArgs>
+    cashbox?: boolean | PartnerMovement$cashboxArgs<ExtArgs>
+    bank?: boolean | PartnerMovement$bankArgs<ExtArgs>
+    cashTransaction?: boolean | PartnerMovement$cashTransactionArgs<ExtArgs>
+    bankTransaction?: boolean | PartnerMovement$bankTransactionArgs<ExtArgs>
+    distributionLine?: boolean | PartnerMovement$distributionLineArgs<ExtArgs>
+  }
+  export type PartnerMovementIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    partner?: boolean | PartnerDefaultArgs<ExtArgs>
+    cashbox?: boolean | PartnerMovement$cashboxArgs<ExtArgs>
+    bank?: boolean | PartnerMovement$bankArgs<ExtArgs>
+    cashTransaction?: boolean | PartnerMovement$cashTransactionArgs<ExtArgs>
+    bankTransaction?: boolean | PartnerMovement$bankTransactionArgs<ExtArgs>
+    distributionLine?: boolean | PartnerMovement$distributionLineArgs<ExtArgs>
+  }
+  export type PartnerMovementIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    partner?: boolean | PartnerDefaultArgs<ExtArgs>
+    cashbox?: boolean | PartnerMovement$cashboxArgs<ExtArgs>
+    bank?: boolean | PartnerMovement$bankArgs<ExtArgs>
+    cashTransaction?: boolean | PartnerMovement$cashTransactionArgs<ExtArgs>
+    bankTransaction?: boolean | PartnerMovement$bankTransactionArgs<ExtArgs>
+    distributionLine?: boolean | PartnerMovement$distributionLineArgs<ExtArgs>
+  }
+
+  export type $PartnerMovementPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PartnerMovement"
+    objects: {
+      partner: Prisma.$PartnerPayload<ExtArgs>
+      cashbox: Prisma.$CashboxPayload<ExtArgs> | null
+      bank: Prisma.$BankPayload<ExtArgs> | null
+      cashTransaction: Prisma.$CashTransactionPayload<ExtArgs> | null
+      bankTransaction: Prisma.$BankTransactionPayload<ExtArgs> | null
+      distributionLine: Prisma.$PartnerProfitDistributionLinePayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      partnerId: string
+      type: string
+      amount: number
+      paymentMethod: string
+      cashboxId: string | null
+      bankId: string | null
+      cashTransactionId: string | null
+      bankTransactionId: string | null
+      distributionLineId: string | null
+      date: Date
+      description: string | null
+      createdById: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["partnerMovement"]>
+    composites: {}
+  }
+
+  type PartnerMovementGetPayload<S extends boolean | null | undefined | PartnerMovementDefaultArgs> = $Result.GetResult<Prisma.$PartnerMovementPayload, S>
+
+  type PartnerMovementCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PartnerMovementFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PartnerMovementCountAggregateInputType | true
+    }
+
+  export interface PartnerMovementDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PartnerMovement'], meta: { name: 'PartnerMovement' } }
+    /**
+     * Find zero or one PartnerMovement that matches the filter.
+     * @param {PartnerMovementFindUniqueArgs} args - Arguments to find a PartnerMovement
+     * @example
+     * // Get one PartnerMovement
+     * const partnerMovement = await prisma.partnerMovement.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PartnerMovementFindUniqueArgs>(args: SelectSubset<T, PartnerMovementFindUniqueArgs<ExtArgs>>): Prisma__PartnerMovementClient<$Result.GetResult<Prisma.$PartnerMovementPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PartnerMovement that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PartnerMovementFindUniqueOrThrowArgs} args - Arguments to find a PartnerMovement
+     * @example
+     * // Get one PartnerMovement
+     * const partnerMovement = await prisma.partnerMovement.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PartnerMovementFindUniqueOrThrowArgs>(args: SelectSubset<T, PartnerMovementFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PartnerMovementClient<$Result.GetResult<Prisma.$PartnerMovementPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PartnerMovement that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerMovementFindFirstArgs} args - Arguments to find a PartnerMovement
+     * @example
+     * // Get one PartnerMovement
+     * const partnerMovement = await prisma.partnerMovement.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PartnerMovementFindFirstArgs>(args?: SelectSubset<T, PartnerMovementFindFirstArgs<ExtArgs>>): Prisma__PartnerMovementClient<$Result.GetResult<Prisma.$PartnerMovementPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PartnerMovement that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerMovementFindFirstOrThrowArgs} args - Arguments to find a PartnerMovement
+     * @example
+     * // Get one PartnerMovement
+     * const partnerMovement = await prisma.partnerMovement.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PartnerMovementFindFirstOrThrowArgs>(args?: SelectSubset<T, PartnerMovementFindFirstOrThrowArgs<ExtArgs>>): Prisma__PartnerMovementClient<$Result.GetResult<Prisma.$PartnerMovementPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PartnerMovements that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerMovementFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PartnerMovements
+     * const partnerMovements = await prisma.partnerMovement.findMany()
+     * 
+     * // Get first 10 PartnerMovements
+     * const partnerMovements = await prisma.partnerMovement.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const partnerMovementWithIdOnly = await prisma.partnerMovement.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PartnerMovementFindManyArgs>(args?: SelectSubset<T, PartnerMovementFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerMovementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PartnerMovement.
+     * @param {PartnerMovementCreateArgs} args - Arguments to create a PartnerMovement.
+     * @example
+     * // Create one PartnerMovement
+     * const PartnerMovement = await prisma.partnerMovement.create({
+     *   data: {
+     *     // ... data to create a PartnerMovement
+     *   }
+     * })
+     * 
+     */
+    create<T extends PartnerMovementCreateArgs>(args: SelectSubset<T, PartnerMovementCreateArgs<ExtArgs>>): Prisma__PartnerMovementClient<$Result.GetResult<Prisma.$PartnerMovementPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PartnerMovements.
+     * @param {PartnerMovementCreateManyArgs} args - Arguments to create many PartnerMovements.
+     * @example
+     * // Create many PartnerMovements
+     * const partnerMovement = await prisma.partnerMovement.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PartnerMovementCreateManyArgs>(args?: SelectSubset<T, PartnerMovementCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many PartnerMovements and returns the data saved in the database.
+     * @param {PartnerMovementCreateManyAndReturnArgs} args - Arguments to create many PartnerMovements.
+     * @example
+     * // Create many PartnerMovements
+     * const partnerMovement = await prisma.partnerMovement.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many PartnerMovements and only return the `id`
+     * const partnerMovementWithIdOnly = await prisma.partnerMovement.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PartnerMovementCreateManyAndReturnArgs>(args?: SelectSubset<T, PartnerMovementCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerMovementPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a PartnerMovement.
+     * @param {PartnerMovementDeleteArgs} args - Arguments to delete one PartnerMovement.
+     * @example
+     * // Delete one PartnerMovement
+     * const PartnerMovement = await prisma.partnerMovement.delete({
+     *   where: {
+     *     // ... filter to delete one PartnerMovement
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PartnerMovementDeleteArgs>(args: SelectSubset<T, PartnerMovementDeleteArgs<ExtArgs>>): Prisma__PartnerMovementClient<$Result.GetResult<Prisma.$PartnerMovementPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PartnerMovement.
+     * @param {PartnerMovementUpdateArgs} args - Arguments to update one PartnerMovement.
+     * @example
+     * // Update one PartnerMovement
+     * const partnerMovement = await prisma.partnerMovement.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PartnerMovementUpdateArgs>(args: SelectSubset<T, PartnerMovementUpdateArgs<ExtArgs>>): Prisma__PartnerMovementClient<$Result.GetResult<Prisma.$PartnerMovementPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PartnerMovements.
+     * @param {PartnerMovementDeleteManyArgs} args - Arguments to filter PartnerMovements to delete.
+     * @example
+     * // Delete a few PartnerMovements
+     * const { count } = await prisma.partnerMovement.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PartnerMovementDeleteManyArgs>(args?: SelectSubset<T, PartnerMovementDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PartnerMovements.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerMovementUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PartnerMovements
+     * const partnerMovement = await prisma.partnerMovement.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PartnerMovementUpdateManyArgs>(args: SelectSubset<T, PartnerMovementUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PartnerMovements and returns the data updated in the database.
+     * @param {PartnerMovementUpdateManyAndReturnArgs} args - Arguments to update many PartnerMovements.
+     * @example
+     * // Update many PartnerMovements
+     * const partnerMovement = await prisma.partnerMovement.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more PartnerMovements and only return the `id`
+     * const partnerMovementWithIdOnly = await prisma.partnerMovement.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PartnerMovementUpdateManyAndReturnArgs>(args: SelectSubset<T, PartnerMovementUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerMovementPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one PartnerMovement.
+     * @param {PartnerMovementUpsertArgs} args - Arguments to update or create a PartnerMovement.
+     * @example
+     * // Update or create a PartnerMovement
+     * const partnerMovement = await prisma.partnerMovement.upsert({
+     *   create: {
+     *     // ... data to create a PartnerMovement
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PartnerMovement we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PartnerMovementUpsertArgs>(args: SelectSubset<T, PartnerMovementUpsertArgs<ExtArgs>>): Prisma__PartnerMovementClient<$Result.GetResult<Prisma.$PartnerMovementPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PartnerMovements.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerMovementCountArgs} args - Arguments to filter PartnerMovements to count.
+     * @example
+     * // Count the number of PartnerMovements
+     * const count = await prisma.partnerMovement.count({
+     *   where: {
+     *     // ... the filter for the PartnerMovements we want to count
+     *   }
+     * })
+    **/
+    count<T extends PartnerMovementCountArgs>(
+      args?: Subset<T, PartnerMovementCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PartnerMovementCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PartnerMovement.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerMovementAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PartnerMovementAggregateArgs>(args: Subset<T, PartnerMovementAggregateArgs>): Prisma.PrismaPromise<GetPartnerMovementAggregateType<T>>
+
+    /**
+     * Group by PartnerMovement.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerMovementGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PartnerMovementGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PartnerMovementGroupByArgs['orderBy'] }
+        : { orderBy?: PartnerMovementGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PartnerMovementGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPartnerMovementGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PartnerMovement model
+   */
+  readonly fields: PartnerMovementFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PartnerMovement.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PartnerMovementClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    partner<T extends PartnerDefaultArgs<ExtArgs> = {}>(args?: Subset<T, PartnerDefaultArgs<ExtArgs>>): Prisma__PartnerClient<$Result.GetResult<Prisma.$PartnerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    cashbox<T extends PartnerMovement$cashboxArgs<ExtArgs> = {}>(args?: Subset<T, PartnerMovement$cashboxArgs<ExtArgs>>): Prisma__CashboxClient<$Result.GetResult<Prisma.$CashboxPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    bank<T extends PartnerMovement$bankArgs<ExtArgs> = {}>(args?: Subset<T, PartnerMovement$bankArgs<ExtArgs>>): Prisma__BankClient<$Result.GetResult<Prisma.$BankPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    cashTransaction<T extends PartnerMovement$cashTransactionArgs<ExtArgs> = {}>(args?: Subset<T, PartnerMovement$cashTransactionArgs<ExtArgs>>): Prisma__CashTransactionClient<$Result.GetResult<Prisma.$CashTransactionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    bankTransaction<T extends PartnerMovement$bankTransactionArgs<ExtArgs> = {}>(args?: Subset<T, PartnerMovement$bankTransactionArgs<ExtArgs>>): Prisma__BankTransactionClient<$Result.GetResult<Prisma.$BankTransactionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    distributionLine<T extends PartnerMovement$distributionLineArgs<ExtArgs> = {}>(args?: Subset<T, PartnerMovement$distributionLineArgs<ExtArgs>>): Prisma__PartnerProfitDistributionLineClient<$Result.GetResult<Prisma.$PartnerProfitDistributionLinePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PartnerMovement model
+   */
+  interface PartnerMovementFieldRefs {
+    readonly id: FieldRef<"PartnerMovement", 'String'>
+    readonly partnerId: FieldRef<"PartnerMovement", 'String'>
+    readonly type: FieldRef<"PartnerMovement", 'String'>
+    readonly amount: FieldRef<"PartnerMovement", 'Float'>
+    readonly paymentMethod: FieldRef<"PartnerMovement", 'String'>
+    readonly cashboxId: FieldRef<"PartnerMovement", 'String'>
+    readonly bankId: FieldRef<"PartnerMovement", 'String'>
+    readonly cashTransactionId: FieldRef<"PartnerMovement", 'String'>
+    readonly bankTransactionId: FieldRef<"PartnerMovement", 'String'>
+    readonly distributionLineId: FieldRef<"PartnerMovement", 'String'>
+    readonly date: FieldRef<"PartnerMovement", 'DateTime'>
+    readonly description: FieldRef<"PartnerMovement", 'String'>
+    readonly createdById: FieldRef<"PartnerMovement", 'String'>
+    readonly createdAt: FieldRef<"PartnerMovement", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PartnerMovement findUnique
+   */
+  export type PartnerMovementFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerMovement
+     */
+    select?: PartnerMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerMovement
+     */
+    omit?: PartnerMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerMovementInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerMovement to fetch.
+     */
+    where: PartnerMovementWhereUniqueInput
+  }
+
+  /**
+   * PartnerMovement findUniqueOrThrow
+   */
+  export type PartnerMovementFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerMovement
+     */
+    select?: PartnerMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerMovement
+     */
+    omit?: PartnerMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerMovementInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerMovement to fetch.
+     */
+    where: PartnerMovementWhereUniqueInput
+  }
+
+  /**
+   * PartnerMovement findFirst
+   */
+  export type PartnerMovementFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerMovement
+     */
+    select?: PartnerMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerMovement
+     */
+    omit?: PartnerMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerMovementInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerMovement to fetch.
+     */
+    where?: PartnerMovementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PartnerMovements to fetch.
+     */
+    orderBy?: PartnerMovementOrderByWithRelationInput | PartnerMovementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PartnerMovements.
+     */
+    cursor?: PartnerMovementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PartnerMovements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PartnerMovements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PartnerMovements.
+     */
+    distinct?: PartnerMovementScalarFieldEnum | PartnerMovementScalarFieldEnum[]
+  }
+
+  /**
+   * PartnerMovement findFirstOrThrow
+   */
+  export type PartnerMovementFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerMovement
+     */
+    select?: PartnerMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerMovement
+     */
+    omit?: PartnerMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerMovementInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerMovement to fetch.
+     */
+    where?: PartnerMovementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PartnerMovements to fetch.
+     */
+    orderBy?: PartnerMovementOrderByWithRelationInput | PartnerMovementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PartnerMovements.
+     */
+    cursor?: PartnerMovementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PartnerMovements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PartnerMovements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PartnerMovements.
+     */
+    distinct?: PartnerMovementScalarFieldEnum | PartnerMovementScalarFieldEnum[]
+  }
+
+  /**
+   * PartnerMovement findMany
+   */
+  export type PartnerMovementFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerMovement
+     */
+    select?: PartnerMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerMovement
+     */
+    omit?: PartnerMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerMovementInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerMovements to fetch.
+     */
+    where?: PartnerMovementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PartnerMovements to fetch.
+     */
+    orderBy?: PartnerMovementOrderByWithRelationInput | PartnerMovementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PartnerMovements.
+     */
+    cursor?: PartnerMovementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PartnerMovements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PartnerMovements.
+     */
+    skip?: number
+    distinct?: PartnerMovementScalarFieldEnum | PartnerMovementScalarFieldEnum[]
+  }
+
+  /**
+   * PartnerMovement create
+   */
+  export type PartnerMovementCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerMovement
+     */
+    select?: PartnerMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerMovement
+     */
+    omit?: PartnerMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerMovementInclude<ExtArgs> | null
+    /**
+     * The data needed to create a PartnerMovement.
+     */
+    data: XOR<PartnerMovementCreateInput, PartnerMovementUncheckedCreateInput>
+  }
+
+  /**
+   * PartnerMovement createMany
+   */
+  export type PartnerMovementCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PartnerMovements.
+     */
+    data: PartnerMovementCreateManyInput | PartnerMovementCreateManyInput[]
+  }
+
+  /**
+   * PartnerMovement createManyAndReturn
+   */
+  export type PartnerMovementCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerMovement
+     */
+    select?: PartnerMovementSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerMovement
+     */
+    omit?: PartnerMovementOmit<ExtArgs> | null
+    /**
+     * The data used to create many PartnerMovements.
+     */
+    data: PartnerMovementCreateManyInput | PartnerMovementCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerMovementIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * PartnerMovement update
+   */
+  export type PartnerMovementUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerMovement
+     */
+    select?: PartnerMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerMovement
+     */
+    omit?: PartnerMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerMovementInclude<ExtArgs> | null
+    /**
+     * The data needed to update a PartnerMovement.
+     */
+    data: XOR<PartnerMovementUpdateInput, PartnerMovementUncheckedUpdateInput>
+    /**
+     * Choose, which PartnerMovement to update.
+     */
+    where: PartnerMovementWhereUniqueInput
+  }
+
+  /**
+   * PartnerMovement updateMany
+   */
+  export type PartnerMovementUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PartnerMovements.
+     */
+    data: XOR<PartnerMovementUpdateManyMutationInput, PartnerMovementUncheckedUpdateManyInput>
+    /**
+     * Filter which PartnerMovements to update
+     */
+    where?: PartnerMovementWhereInput
+    /**
+     * Limit how many PartnerMovements to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PartnerMovement updateManyAndReturn
+   */
+  export type PartnerMovementUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerMovement
+     */
+    select?: PartnerMovementSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerMovement
+     */
+    omit?: PartnerMovementOmit<ExtArgs> | null
+    /**
+     * The data used to update PartnerMovements.
+     */
+    data: XOR<PartnerMovementUpdateManyMutationInput, PartnerMovementUncheckedUpdateManyInput>
+    /**
+     * Filter which PartnerMovements to update
+     */
+    where?: PartnerMovementWhereInput
+    /**
+     * Limit how many PartnerMovements to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerMovementIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * PartnerMovement upsert
+   */
+  export type PartnerMovementUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerMovement
+     */
+    select?: PartnerMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerMovement
+     */
+    omit?: PartnerMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerMovementInclude<ExtArgs> | null
+    /**
+     * The filter to search for the PartnerMovement to update in case it exists.
+     */
+    where: PartnerMovementWhereUniqueInput
+    /**
+     * In case the PartnerMovement found by the `where` argument doesn't exist, create a new PartnerMovement with this data.
+     */
+    create: XOR<PartnerMovementCreateInput, PartnerMovementUncheckedCreateInput>
+    /**
+     * In case the PartnerMovement was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PartnerMovementUpdateInput, PartnerMovementUncheckedUpdateInput>
+  }
+
+  /**
+   * PartnerMovement delete
+   */
+  export type PartnerMovementDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerMovement
+     */
+    select?: PartnerMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerMovement
+     */
+    omit?: PartnerMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerMovementInclude<ExtArgs> | null
+    /**
+     * Filter which PartnerMovement to delete.
+     */
+    where: PartnerMovementWhereUniqueInput
+  }
+
+  /**
+   * PartnerMovement deleteMany
+   */
+  export type PartnerMovementDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PartnerMovements to delete
+     */
+    where?: PartnerMovementWhereInput
+    /**
+     * Limit how many PartnerMovements to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PartnerMovement.cashbox
+   */
+  export type PartnerMovement$cashboxArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Cashbox
+     */
+    select?: CashboxSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Cashbox
+     */
+    omit?: CashboxOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CashboxInclude<ExtArgs> | null
+    where?: CashboxWhereInput
+  }
+
+  /**
+   * PartnerMovement.bank
+   */
+  export type PartnerMovement$bankArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Bank
+     */
+    select?: BankSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Bank
+     */
+    omit?: BankOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BankInclude<ExtArgs> | null
+    where?: BankWhereInput
+  }
+
+  /**
+   * PartnerMovement.cashTransaction
+   */
+  export type PartnerMovement$cashTransactionArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CashTransaction
+     */
+    select?: CashTransactionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CashTransaction
+     */
+    omit?: CashTransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CashTransactionInclude<ExtArgs> | null
+    where?: CashTransactionWhereInput
+  }
+
+  /**
+   * PartnerMovement.bankTransaction
+   */
+  export type PartnerMovement$bankTransactionArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BankTransaction
+     */
+    select?: BankTransactionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BankTransaction
+     */
+    omit?: BankTransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BankTransactionInclude<ExtArgs> | null
+    where?: BankTransactionWhereInput
+  }
+
+  /**
+   * PartnerMovement.distributionLine
+   */
+  export type PartnerMovement$distributionLineArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistributionLine
+     */
+    select?: PartnerProfitDistributionLineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistributionLine
+     */
+    omit?: PartnerProfitDistributionLineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionLineInclude<ExtArgs> | null
+    where?: PartnerProfitDistributionLineWhereInput
+  }
+
+  /**
+   * PartnerMovement without action
+   */
+  export type PartnerMovementDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerMovement
+     */
+    select?: PartnerMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerMovement
+     */
+    omit?: PartnerMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerMovementInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PartnerProfitDistribution
+   */
+
+  export type AggregatePartnerProfitDistribution = {
+    _count: PartnerProfitDistributionCountAggregateOutputType | null
+    _avg: PartnerProfitDistributionAvgAggregateOutputType | null
+    _sum: PartnerProfitDistributionSumAggregateOutputType | null
+    _min: PartnerProfitDistributionMinAggregateOutputType | null
+    _max: PartnerProfitDistributionMaxAggregateOutputType | null
+  }
+
+  export type PartnerProfitDistributionAvgAggregateOutputType = {
+    profitAmount: number | null
+  }
+
+  export type PartnerProfitDistributionSumAggregateOutputType = {
+    profitAmount: number | null
+  }
+
+  export type PartnerProfitDistributionMinAggregateOutputType = {
+    id: string | null
+    periodStart: Date | null
+    periodEnd: Date | null
+    profitAmount: number | null
+    status: string | null
+    notes: string | null
+    createdById: string | null
+    approvedById: string | null
+    approvedAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type PartnerProfitDistributionMaxAggregateOutputType = {
+    id: string | null
+    periodStart: Date | null
+    periodEnd: Date | null
+    profitAmount: number | null
+    status: string | null
+    notes: string | null
+    createdById: string | null
+    approvedById: string | null
+    approvedAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type PartnerProfitDistributionCountAggregateOutputType = {
+    id: number
+    periodStart: number
+    periodEnd: number
+    profitAmount: number
+    status: number
+    notes: number
+    createdById: number
+    approvedById: number
+    approvedAt: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type PartnerProfitDistributionAvgAggregateInputType = {
+    profitAmount?: true
+  }
+
+  export type PartnerProfitDistributionSumAggregateInputType = {
+    profitAmount?: true
+  }
+
+  export type PartnerProfitDistributionMinAggregateInputType = {
+    id?: true
+    periodStart?: true
+    periodEnd?: true
+    profitAmount?: true
+    status?: true
+    notes?: true
+    createdById?: true
+    approvedById?: true
+    approvedAt?: true
+    createdAt?: true
+  }
+
+  export type PartnerProfitDistributionMaxAggregateInputType = {
+    id?: true
+    periodStart?: true
+    periodEnd?: true
+    profitAmount?: true
+    status?: true
+    notes?: true
+    createdById?: true
+    approvedById?: true
+    approvedAt?: true
+    createdAt?: true
+  }
+
+  export type PartnerProfitDistributionCountAggregateInputType = {
+    id?: true
+    periodStart?: true
+    periodEnd?: true
+    profitAmount?: true
+    status?: true
+    notes?: true
+    createdById?: true
+    approvedById?: true
+    approvedAt?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type PartnerProfitDistributionAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PartnerProfitDistribution to aggregate.
+     */
+    where?: PartnerProfitDistributionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PartnerProfitDistributions to fetch.
+     */
+    orderBy?: PartnerProfitDistributionOrderByWithRelationInput | PartnerProfitDistributionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PartnerProfitDistributionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PartnerProfitDistributions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PartnerProfitDistributions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PartnerProfitDistributions
+    **/
+    _count?: true | PartnerProfitDistributionCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PartnerProfitDistributionAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PartnerProfitDistributionSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PartnerProfitDistributionMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PartnerProfitDistributionMaxAggregateInputType
+  }
+
+  export type GetPartnerProfitDistributionAggregateType<T extends PartnerProfitDistributionAggregateArgs> = {
+        [P in keyof T & keyof AggregatePartnerProfitDistribution]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePartnerProfitDistribution[P]>
+      : GetScalarType<T[P], AggregatePartnerProfitDistribution[P]>
+  }
+
+
+
+
+  export type PartnerProfitDistributionGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PartnerProfitDistributionWhereInput
+    orderBy?: PartnerProfitDistributionOrderByWithAggregationInput | PartnerProfitDistributionOrderByWithAggregationInput[]
+    by: PartnerProfitDistributionScalarFieldEnum[] | PartnerProfitDistributionScalarFieldEnum
+    having?: PartnerProfitDistributionScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PartnerProfitDistributionCountAggregateInputType | true
+    _avg?: PartnerProfitDistributionAvgAggregateInputType
+    _sum?: PartnerProfitDistributionSumAggregateInputType
+    _min?: PartnerProfitDistributionMinAggregateInputType
+    _max?: PartnerProfitDistributionMaxAggregateInputType
+  }
+
+  export type PartnerProfitDistributionGroupByOutputType = {
+    id: string
+    periodStart: Date
+    periodEnd: Date
+    profitAmount: number
+    status: string
+    notes: string | null
+    createdById: string | null
+    approvedById: string | null
+    approvedAt: Date | null
+    createdAt: Date
+    _count: PartnerProfitDistributionCountAggregateOutputType | null
+    _avg: PartnerProfitDistributionAvgAggregateOutputType | null
+    _sum: PartnerProfitDistributionSumAggregateOutputType | null
+    _min: PartnerProfitDistributionMinAggregateOutputType | null
+    _max: PartnerProfitDistributionMaxAggregateOutputType | null
+  }
+
+  type GetPartnerProfitDistributionGroupByPayload<T extends PartnerProfitDistributionGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PartnerProfitDistributionGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PartnerProfitDistributionGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PartnerProfitDistributionGroupByOutputType[P]>
+            : GetScalarType<T[P], PartnerProfitDistributionGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PartnerProfitDistributionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    periodStart?: boolean
+    periodEnd?: boolean
+    profitAmount?: boolean
+    status?: boolean
+    notes?: boolean
+    createdById?: boolean
+    approvedById?: boolean
+    approvedAt?: boolean
+    createdAt?: boolean
+    lines?: boolean | PartnerProfitDistribution$linesArgs<ExtArgs>
+    _count?: boolean | PartnerProfitDistributionCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["partnerProfitDistribution"]>
+
+  export type PartnerProfitDistributionSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    periodStart?: boolean
+    periodEnd?: boolean
+    profitAmount?: boolean
+    status?: boolean
+    notes?: boolean
+    createdById?: boolean
+    approvedById?: boolean
+    approvedAt?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["partnerProfitDistribution"]>
+
+  export type PartnerProfitDistributionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    periodStart?: boolean
+    periodEnd?: boolean
+    profitAmount?: boolean
+    status?: boolean
+    notes?: boolean
+    createdById?: boolean
+    approvedById?: boolean
+    approvedAt?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["partnerProfitDistribution"]>
+
+  export type PartnerProfitDistributionSelectScalar = {
+    id?: boolean
+    periodStart?: boolean
+    periodEnd?: boolean
+    profitAmount?: boolean
+    status?: boolean
+    notes?: boolean
+    createdById?: boolean
+    approvedById?: boolean
+    approvedAt?: boolean
+    createdAt?: boolean
+  }
+
+  export type PartnerProfitDistributionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "periodStart" | "periodEnd" | "profitAmount" | "status" | "notes" | "createdById" | "approvedById" | "approvedAt" | "createdAt", ExtArgs["result"]["partnerProfitDistribution"]>
+  export type PartnerProfitDistributionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    lines?: boolean | PartnerProfitDistribution$linesArgs<ExtArgs>
+    _count?: boolean | PartnerProfitDistributionCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type PartnerProfitDistributionIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type PartnerProfitDistributionIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $PartnerProfitDistributionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PartnerProfitDistribution"
+    objects: {
+      lines: Prisma.$PartnerProfitDistributionLinePayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      periodStart: Date
+      periodEnd: Date
+      profitAmount: number
+      status: string
+      notes: string | null
+      createdById: string | null
+      approvedById: string | null
+      approvedAt: Date | null
+      createdAt: Date
+    }, ExtArgs["result"]["partnerProfitDistribution"]>
+    composites: {}
+  }
+
+  type PartnerProfitDistributionGetPayload<S extends boolean | null | undefined | PartnerProfitDistributionDefaultArgs> = $Result.GetResult<Prisma.$PartnerProfitDistributionPayload, S>
+
+  type PartnerProfitDistributionCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PartnerProfitDistributionFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PartnerProfitDistributionCountAggregateInputType | true
+    }
+
+  export interface PartnerProfitDistributionDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PartnerProfitDistribution'], meta: { name: 'PartnerProfitDistribution' } }
+    /**
+     * Find zero or one PartnerProfitDistribution that matches the filter.
+     * @param {PartnerProfitDistributionFindUniqueArgs} args - Arguments to find a PartnerProfitDistribution
+     * @example
+     * // Get one PartnerProfitDistribution
+     * const partnerProfitDistribution = await prisma.partnerProfitDistribution.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PartnerProfitDistributionFindUniqueArgs>(args: SelectSubset<T, PartnerProfitDistributionFindUniqueArgs<ExtArgs>>): Prisma__PartnerProfitDistributionClient<$Result.GetResult<Prisma.$PartnerProfitDistributionPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PartnerProfitDistribution that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PartnerProfitDistributionFindUniqueOrThrowArgs} args - Arguments to find a PartnerProfitDistribution
+     * @example
+     * // Get one PartnerProfitDistribution
+     * const partnerProfitDistribution = await prisma.partnerProfitDistribution.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PartnerProfitDistributionFindUniqueOrThrowArgs>(args: SelectSubset<T, PartnerProfitDistributionFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PartnerProfitDistributionClient<$Result.GetResult<Prisma.$PartnerProfitDistributionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PartnerProfitDistribution that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerProfitDistributionFindFirstArgs} args - Arguments to find a PartnerProfitDistribution
+     * @example
+     * // Get one PartnerProfitDistribution
+     * const partnerProfitDistribution = await prisma.partnerProfitDistribution.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PartnerProfitDistributionFindFirstArgs>(args?: SelectSubset<T, PartnerProfitDistributionFindFirstArgs<ExtArgs>>): Prisma__PartnerProfitDistributionClient<$Result.GetResult<Prisma.$PartnerProfitDistributionPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PartnerProfitDistribution that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerProfitDistributionFindFirstOrThrowArgs} args - Arguments to find a PartnerProfitDistribution
+     * @example
+     * // Get one PartnerProfitDistribution
+     * const partnerProfitDistribution = await prisma.partnerProfitDistribution.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PartnerProfitDistributionFindFirstOrThrowArgs>(args?: SelectSubset<T, PartnerProfitDistributionFindFirstOrThrowArgs<ExtArgs>>): Prisma__PartnerProfitDistributionClient<$Result.GetResult<Prisma.$PartnerProfitDistributionPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PartnerProfitDistributions that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerProfitDistributionFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PartnerProfitDistributions
+     * const partnerProfitDistributions = await prisma.partnerProfitDistribution.findMany()
+     * 
+     * // Get first 10 PartnerProfitDistributions
+     * const partnerProfitDistributions = await prisma.partnerProfitDistribution.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const partnerProfitDistributionWithIdOnly = await prisma.partnerProfitDistribution.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PartnerProfitDistributionFindManyArgs>(args?: SelectSubset<T, PartnerProfitDistributionFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerProfitDistributionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PartnerProfitDistribution.
+     * @param {PartnerProfitDistributionCreateArgs} args - Arguments to create a PartnerProfitDistribution.
+     * @example
+     * // Create one PartnerProfitDistribution
+     * const PartnerProfitDistribution = await prisma.partnerProfitDistribution.create({
+     *   data: {
+     *     // ... data to create a PartnerProfitDistribution
+     *   }
+     * })
+     * 
+     */
+    create<T extends PartnerProfitDistributionCreateArgs>(args: SelectSubset<T, PartnerProfitDistributionCreateArgs<ExtArgs>>): Prisma__PartnerProfitDistributionClient<$Result.GetResult<Prisma.$PartnerProfitDistributionPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PartnerProfitDistributions.
+     * @param {PartnerProfitDistributionCreateManyArgs} args - Arguments to create many PartnerProfitDistributions.
+     * @example
+     * // Create many PartnerProfitDistributions
+     * const partnerProfitDistribution = await prisma.partnerProfitDistribution.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PartnerProfitDistributionCreateManyArgs>(args?: SelectSubset<T, PartnerProfitDistributionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many PartnerProfitDistributions and returns the data saved in the database.
+     * @param {PartnerProfitDistributionCreateManyAndReturnArgs} args - Arguments to create many PartnerProfitDistributions.
+     * @example
+     * // Create many PartnerProfitDistributions
+     * const partnerProfitDistribution = await prisma.partnerProfitDistribution.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many PartnerProfitDistributions and only return the `id`
+     * const partnerProfitDistributionWithIdOnly = await prisma.partnerProfitDistribution.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PartnerProfitDistributionCreateManyAndReturnArgs>(args?: SelectSubset<T, PartnerProfitDistributionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerProfitDistributionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a PartnerProfitDistribution.
+     * @param {PartnerProfitDistributionDeleteArgs} args - Arguments to delete one PartnerProfitDistribution.
+     * @example
+     * // Delete one PartnerProfitDistribution
+     * const PartnerProfitDistribution = await prisma.partnerProfitDistribution.delete({
+     *   where: {
+     *     // ... filter to delete one PartnerProfitDistribution
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PartnerProfitDistributionDeleteArgs>(args: SelectSubset<T, PartnerProfitDistributionDeleteArgs<ExtArgs>>): Prisma__PartnerProfitDistributionClient<$Result.GetResult<Prisma.$PartnerProfitDistributionPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PartnerProfitDistribution.
+     * @param {PartnerProfitDistributionUpdateArgs} args - Arguments to update one PartnerProfitDistribution.
+     * @example
+     * // Update one PartnerProfitDistribution
+     * const partnerProfitDistribution = await prisma.partnerProfitDistribution.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PartnerProfitDistributionUpdateArgs>(args: SelectSubset<T, PartnerProfitDistributionUpdateArgs<ExtArgs>>): Prisma__PartnerProfitDistributionClient<$Result.GetResult<Prisma.$PartnerProfitDistributionPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PartnerProfitDistributions.
+     * @param {PartnerProfitDistributionDeleteManyArgs} args - Arguments to filter PartnerProfitDistributions to delete.
+     * @example
+     * // Delete a few PartnerProfitDistributions
+     * const { count } = await prisma.partnerProfitDistribution.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PartnerProfitDistributionDeleteManyArgs>(args?: SelectSubset<T, PartnerProfitDistributionDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PartnerProfitDistributions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerProfitDistributionUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PartnerProfitDistributions
+     * const partnerProfitDistribution = await prisma.partnerProfitDistribution.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PartnerProfitDistributionUpdateManyArgs>(args: SelectSubset<T, PartnerProfitDistributionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PartnerProfitDistributions and returns the data updated in the database.
+     * @param {PartnerProfitDistributionUpdateManyAndReturnArgs} args - Arguments to update many PartnerProfitDistributions.
+     * @example
+     * // Update many PartnerProfitDistributions
+     * const partnerProfitDistribution = await prisma.partnerProfitDistribution.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more PartnerProfitDistributions and only return the `id`
+     * const partnerProfitDistributionWithIdOnly = await prisma.partnerProfitDistribution.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PartnerProfitDistributionUpdateManyAndReturnArgs>(args: SelectSubset<T, PartnerProfitDistributionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerProfitDistributionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one PartnerProfitDistribution.
+     * @param {PartnerProfitDistributionUpsertArgs} args - Arguments to update or create a PartnerProfitDistribution.
+     * @example
+     * // Update or create a PartnerProfitDistribution
+     * const partnerProfitDistribution = await prisma.partnerProfitDistribution.upsert({
+     *   create: {
+     *     // ... data to create a PartnerProfitDistribution
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PartnerProfitDistribution we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PartnerProfitDistributionUpsertArgs>(args: SelectSubset<T, PartnerProfitDistributionUpsertArgs<ExtArgs>>): Prisma__PartnerProfitDistributionClient<$Result.GetResult<Prisma.$PartnerProfitDistributionPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PartnerProfitDistributions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerProfitDistributionCountArgs} args - Arguments to filter PartnerProfitDistributions to count.
+     * @example
+     * // Count the number of PartnerProfitDistributions
+     * const count = await prisma.partnerProfitDistribution.count({
+     *   where: {
+     *     // ... the filter for the PartnerProfitDistributions we want to count
+     *   }
+     * })
+    **/
+    count<T extends PartnerProfitDistributionCountArgs>(
+      args?: Subset<T, PartnerProfitDistributionCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PartnerProfitDistributionCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PartnerProfitDistribution.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerProfitDistributionAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PartnerProfitDistributionAggregateArgs>(args: Subset<T, PartnerProfitDistributionAggregateArgs>): Prisma.PrismaPromise<GetPartnerProfitDistributionAggregateType<T>>
+
+    /**
+     * Group by PartnerProfitDistribution.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerProfitDistributionGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PartnerProfitDistributionGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PartnerProfitDistributionGroupByArgs['orderBy'] }
+        : { orderBy?: PartnerProfitDistributionGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PartnerProfitDistributionGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPartnerProfitDistributionGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PartnerProfitDistribution model
+   */
+  readonly fields: PartnerProfitDistributionFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PartnerProfitDistribution.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PartnerProfitDistributionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    lines<T extends PartnerProfitDistribution$linesArgs<ExtArgs> = {}>(args?: Subset<T, PartnerProfitDistribution$linesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerProfitDistributionLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PartnerProfitDistribution model
+   */
+  interface PartnerProfitDistributionFieldRefs {
+    readonly id: FieldRef<"PartnerProfitDistribution", 'String'>
+    readonly periodStart: FieldRef<"PartnerProfitDistribution", 'DateTime'>
+    readonly periodEnd: FieldRef<"PartnerProfitDistribution", 'DateTime'>
+    readonly profitAmount: FieldRef<"PartnerProfitDistribution", 'Float'>
+    readonly status: FieldRef<"PartnerProfitDistribution", 'String'>
+    readonly notes: FieldRef<"PartnerProfitDistribution", 'String'>
+    readonly createdById: FieldRef<"PartnerProfitDistribution", 'String'>
+    readonly approvedById: FieldRef<"PartnerProfitDistribution", 'String'>
+    readonly approvedAt: FieldRef<"PartnerProfitDistribution", 'DateTime'>
+    readonly createdAt: FieldRef<"PartnerProfitDistribution", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PartnerProfitDistribution findUnique
+   */
+  export type PartnerProfitDistributionFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistribution
+     */
+    select?: PartnerProfitDistributionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistribution
+     */
+    omit?: PartnerProfitDistributionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerProfitDistribution to fetch.
+     */
+    where: PartnerProfitDistributionWhereUniqueInput
+  }
+
+  /**
+   * PartnerProfitDistribution findUniqueOrThrow
+   */
+  export type PartnerProfitDistributionFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistribution
+     */
+    select?: PartnerProfitDistributionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistribution
+     */
+    omit?: PartnerProfitDistributionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerProfitDistribution to fetch.
+     */
+    where: PartnerProfitDistributionWhereUniqueInput
+  }
+
+  /**
+   * PartnerProfitDistribution findFirst
+   */
+  export type PartnerProfitDistributionFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistribution
+     */
+    select?: PartnerProfitDistributionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistribution
+     */
+    omit?: PartnerProfitDistributionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerProfitDistribution to fetch.
+     */
+    where?: PartnerProfitDistributionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PartnerProfitDistributions to fetch.
+     */
+    orderBy?: PartnerProfitDistributionOrderByWithRelationInput | PartnerProfitDistributionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PartnerProfitDistributions.
+     */
+    cursor?: PartnerProfitDistributionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PartnerProfitDistributions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PartnerProfitDistributions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PartnerProfitDistributions.
+     */
+    distinct?: PartnerProfitDistributionScalarFieldEnum | PartnerProfitDistributionScalarFieldEnum[]
+  }
+
+  /**
+   * PartnerProfitDistribution findFirstOrThrow
+   */
+  export type PartnerProfitDistributionFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistribution
+     */
+    select?: PartnerProfitDistributionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistribution
+     */
+    omit?: PartnerProfitDistributionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerProfitDistribution to fetch.
+     */
+    where?: PartnerProfitDistributionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PartnerProfitDistributions to fetch.
+     */
+    orderBy?: PartnerProfitDistributionOrderByWithRelationInput | PartnerProfitDistributionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PartnerProfitDistributions.
+     */
+    cursor?: PartnerProfitDistributionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PartnerProfitDistributions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PartnerProfitDistributions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PartnerProfitDistributions.
+     */
+    distinct?: PartnerProfitDistributionScalarFieldEnum | PartnerProfitDistributionScalarFieldEnum[]
+  }
+
+  /**
+   * PartnerProfitDistribution findMany
+   */
+  export type PartnerProfitDistributionFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistribution
+     */
+    select?: PartnerProfitDistributionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistribution
+     */
+    omit?: PartnerProfitDistributionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerProfitDistributions to fetch.
+     */
+    where?: PartnerProfitDistributionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PartnerProfitDistributions to fetch.
+     */
+    orderBy?: PartnerProfitDistributionOrderByWithRelationInput | PartnerProfitDistributionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PartnerProfitDistributions.
+     */
+    cursor?: PartnerProfitDistributionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PartnerProfitDistributions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PartnerProfitDistributions.
+     */
+    skip?: number
+    distinct?: PartnerProfitDistributionScalarFieldEnum | PartnerProfitDistributionScalarFieldEnum[]
+  }
+
+  /**
+   * PartnerProfitDistribution create
+   */
+  export type PartnerProfitDistributionCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistribution
+     */
+    select?: PartnerProfitDistributionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistribution
+     */
+    omit?: PartnerProfitDistributionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionInclude<ExtArgs> | null
+    /**
+     * The data needed to create a PartnerProfitDistribution.
+     */
+    data: XOR<PartnerProfitDistributionCreateInput, PartnerProfitDistributionUncheckedCreateInput>
+  }
+
+  /**
+   * PartnerProfitDistribution createMany
+   */
+  export type PartnerProfitDistributionCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PartnerProfitDistributions.
+     */
+    data: PartnerProfitDistributionCreateManyInput | PartnerProfitDistributionCreateManyInput[]
+  }
+
+  /**
+   * PartnerProfitDistribution createManyAndReturn
+   */
+  export type PartnerProfitDistributionCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistribution
+     */
+    select?: PartnerProfitDistributionSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistribution
+     */
+    omit?: PartnerProfitDistributionOmit<ExtArgs> | null
+    /**
+     * The data used to create many PartnerProfitDistributions.
+     */
+    data: PartnerProfitDistributionCreateManyInput | PartnerProfitDistributionCreateManyInput[]
+  }
+
+  /**
+   * PartnerProfitDistribution update
+   */
+  export type PartnerProfitDistributionUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistribution
+     */
+    select?: PartnerProfitDistributionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistribution
+     */
+    omit?: PartnerProfitDistributionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionInclude<ExtArgs> | null
+    /**
+     * The data needed to update a PartnerProfitDistribution.
+     */
+    data: XOR<PartnerProfitDistributionUpdateInput, PartnerProfitDistributionUncheckedUpdateInput>
+    /**
+     * Choose, which PartnerProfitDistribution to update.
+     */
+    where: PartnerProfitDistributionWhereUniqueInput
+  }
+
+  /**
+   * PartnerProfitDistribution updateMany
+   */
+  export type PartnerProfitDistributionUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PartnerProfitDistributions.
+     */
+    data: XOR<PartnerProfitDistributionUpdateManyMutationInput, PartnerProfitDistributionUncheckedUpdateManyInput>
+    /**
+     * Filter which PartnerProfitDistributions to update
+     */
+    where?: PartnerProfitDistributionWhereInput
+    /**
+     * Limit how many PartnerProfitDistributions to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PartnerProfitDistribution updateManyAndReturn
+   */
+  export type PartnerProfitDistributionUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistribution
+     */
+    select?: PartnerProfitDistributionSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistribution
+     */
+    omit?: PartnerProfitDistributionOmit<ExtArgs> | null
+    /**
+     * The data used to update PartnerProfitDistributions.
+     */
+    data: XOR<PartnerProfitDistributionUpdateManyMutationInput, PartnerProfitDistributionUncheckedUpdateManyInput>
+    /**
+     * Filter which PartnerProfitDistributions to update
+     */
+    where?: PartnerProfitDistributionWhereInput
+    /**
+     * Limit how many PartnerProfitDistributions to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PartnerProfitDistribution upsert
+   */
+  export type PartnerProfitDistributionUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistribution
+     */
+    select?: PartnerProfitDistributionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistribution
+     */
+    omit?: PartnerProfitDistributionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionInclude<ExtArgs> | null
+    /**
+     * The filter to search for the PartnerProfitDistribution to update in case it exists.
+     */
+    where: PartnerProfitDistributionWhereUniqueInput
+    /**
+     * In case the PartnerProfitDistribution found by the `where` argument doesn't exist, create a new PartnerProfitDistribution with this data.
+     */
+    create: XOR<PartnerProfitDistributionCreateInput, PartnerProfitDistributionUncheckedCreateInput>
+    /**
+     * In case the PartnerProfitDistribution was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PartnerProfitDistributionUpdateInput, PartnerProfitDistributionUncheckedUpdateInput>
+  }
+
+  /**
+   * PartnerProfitDistribution delete
+   */
+  export type PartnerProfitDistributionDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistribution
+     */
+    select?: PartnerProfitDistributionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistribution
+     */
+    omit?: PartnerProfitDistributionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionInclude<ExtArgs> | null
+    /**
+     * Filter which PartnerProfitDistribution to delete.
+     */
+    where: PartnerProfitDistributionWhereUniqueInput
+  }
+
+  /**
+   * PartnerProfitDistribution deleteMany
+   */
+  export type PartnerProfitDistributionDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PartnerProfitDistributions to delete
+     */
+    where?: PartnerProfitDistributionWhereInput
+    /**
+     * Limit how many PartnerProfitDistributions to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PartnerProfitDistribution.lines
+   */
+  export type PartnerProfitDistribution$linesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistributionLine
+     */
+    select?: PartnerProfitDistributionLineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistributionLine
+     */
+    omit?: PartnerProfitDistributionLineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionLineInclude<ExtArgs> | null
+    where?: PartnerProfitDistributionLineWhereInput
+    orderBy?: PartnerProfitDistributionLineOrderByWithRelationInput | PartnerProfitDistributionLineOrderByWithRelationInput[]
+    cursor?: PartnerProfitDistributionLineWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PartnerProfitDistributionLineScalarFieldEnum | PartnerProfitDistributionLineScalarFieldEnum[]
+  }
+
+  /**
+   * PartnerProfitDistribution without action
+   */
+  export type PartnerProfitDistributionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistribution
+     */
+    select?: PartnerProfitDistributionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistribution
+     */
+    omit?: PartnerProfitDistributionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PartnerProfitDistributionLine
+   */
+
+  export type AggregatePartnerProfitDistributionLine = {
+    _count: PartnerProfitDistributionLineCountAggregateOutputType | null
+    _avg: PartnerProfitDistributionLineAvgAggregateOutputType | null
+    _sum: PartnerProfitDistributionLineSumAggregateOutputType | null
+    _min: PartnerProfitDistributionLineMinAggregateOutputType | null
+    _max: PartnerProfitDistributionLineMaxAggregateOutputType | null
+  }
+
+  export type PartnerProfitDistributionLineAvgAggregateOutputType = {
+    sharePercent: number | null
+    amount: number | null
+    paidAmount: number | null
+  }
+
+  export type PartnerProfitDistributionLineSumAggregateOutputType = {
+    sharePercent: number | null
+    amount: number | null
+    paidAmount: number | null
+  }
+
+  export type PartnerProfitDistributionLineMinAggregateOutputType = {
+    id: string | null
+    distributionId: string | null
+    partnerId: string | null
+    sharePercent: number | null
+    amount: number | null
+    paidAmount: number | null
+    createdAt: Date | null
+  }
+
+  export type PartnerProfitDistributionLineMaxAggregateOutputType = {
+    id: string | null
+    distributionId: string | null
+    partnerId: string | null
+    sharePercent: number | null
+    amount: number | null
+    paidAmount: number | null
+    createdAt: Date | null
+  }
+
+  export type PartnerProfitDistributionLineCountAggregateOutputType = {
+    id: number
+    distributionId: number
+    partnerId: number
+    sharePercent: number
+    amount: number
+    paidAmount: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type PartnerProfitDistributionLineAvgAggregateInputType = {
+    sharePercent?: true
+    amount?: true
+    paidAmount?: true
+  }
+
+  export type PartnerProfitDistributionLineSumAggregateInputType = {
+    sharePercent?: true
+    amount?: true
+    paidAmount?: true
+  }
+
+  export type PartnerProfitDistributionLineMinAggregateInputType = {
+    id?: true
+    distributionId?: true
+    partnerId?: true
+    sharePercent?: true
+    amount?: true
+    paidAmount?: true
+    createdAt?: true
+  }
+
+  export type PartnerProfitDistributionLineMaxAggregateInputType = {
+    id?: true
+    distributionId?: true
+    partnerId?: true
+    sharePercent?: true
+    amount?: true
+    paidAmount?: true
+    createdAt?: true
+  }
+
+  export type PartnerProfitDistributionLineCountAggregateInputType = {
+    id?: true
+    distributionId?: true
+    partnerId?: true
+    sharePercent?: true
+    amount?: true
+    paidAmount?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type PartnerProfitDistributionLineAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PartnerProfitDistributionLine to aggregate.
+     */
+    where?: PartnerProfitDistributionLineWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PartnerProfitDistributionLines to fetch.
+     */
+    orderBy?: PartnerProfitDistributionLineOrderByWithRelationInput | PartnerProfitDistributionLineOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PartnerProfitDistributionLineWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PartnerProfitDistributionLines from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PartnerProfitDistributionLines.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PartnerProfitDistributionLines
+    **/
+    _count?: true | PartnerProfitDistributionLineCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PartnerProfitDistributionLineAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PartnerProfitDistributionLineSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PartnerProfitDistributionLineMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PartnerProfitDistributionLineMaxAggregateInputType
+  }
+
+  export type GetPartnerProfitDistributionLineAggregateType<T extends PartnerProfitDistributionLineAggregateArgs> = {
+        [P in keyof T & keyof AggregatePartnerProfitDistributionLine]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePartnerProfitDistributionLine[P]>
+      : GetScalarType<T[P], AggregatePartnerProfitDistributionLine[P]>
+  }
+
+
+
+
+  export type PartnerProfitDistributionLineGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PartnerProfitDistributionLineWhereInput
+    orderBy?: PartnerProfitDistributionLineOrderByWithAggregationInput | PartnerProfitDistributionLineOrderByWithAggregationInput[]
+    by: PartnerProfitDistributionLineScalarFieldEnum[] | PartnerProfitDistributionLineScalarFieldEnum
+    having?: PartnerProfitDistributionLineScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PartnerProfitDistributionLineCountAggregateInputType | true
+    _avg?: PartnerProfitDistributionLineAvgAggregateInputType
+    _sum?: PartnerProfitDistributionLineSumAggregateInputType
+    _min?: PartnerProfitDistributionLineMinAggregateInputType
+    _max?: PartnerProfitDistributionLineMaxAggregateInputType
+  }
+
+  export type PartnerProfitDistributionLineGroupByOutputType = {
+    id: string
+    distributionId: string
+    partnerId: string
+    sharePercent: number
+    amount: number
+    paidAmount: number
+    createdAt: Date
+    _count: PartnerProfitDistributionLineCountAggregateOutputType | null
+    _avg: PartnerProfitDistributionLineAvgAggregateOutputType | null
+    _sum: PartnerProfitDistributionLineSumAggregateOutputType | null
+    _min: PartnerProfitDistributionLineMinAggregateOutputType | null
+    _max: PartnerProfitDistributionLineMaxAggregateOutputType | null
+  }
+
+  type GetPartnerProfitDistributionLineGroupByPayload<T extends PartnerProfitDistributionLineGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PartnerProfitDistributionLineGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PartnerProfitDistributionLineGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PartnerProfitDistributionLineGroupByOutputType[P]>
+            : GetScalarType<T[P], PartnerProfitDistributionLineGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PartnerProfitDistributionLineSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    distributionId?: boolean
+    partnerId?: boolean
+    sharePercent?: boolean
+    amount?: boolean
+    paidAmount?: boolean
+    createdAt?: boolean
+    distribution?: boolean | PartnerProfitDistributionDefaultArgs<ExtArgs>
+    partner?: boolean | PartnerDefaultArgs<ExtArgs>
+    payouts?: boolean | PartnerProfitDistributionLine$payoutsArgs<ExtArgs>
+    _count?: boolean | PartnerProfitDistributionLineCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["partnerProfitDistributionLine"]>
+
+  export type PartnerProfitDistributionLineSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    distributionId?: boolean
+    partnerId?: boolean
+    sharePercent?: boolean
+    amount?: boolean
+    paidAmount?: boolean
+    createdAt?: boolean
+    distribution?: boolean | PartnerProfitDistributionDefaultArgs<ExtArgs>
+    partner?: boolean | PartnerDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["partnerProfitDistributionLine"]>
+
+  export type PartnerProfitDistributionLineSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    distributionId?: boolean
+    partnerId?: boolean
+    sharePercent?: boolean
+    amount?: boolean
+    paidAmount?: boolean
+    createdAt?: boolean
+    distribution?: boolean | PartnerProfitDistributionDefaultArgs<ExtArgs>
+    partner?: boolean | PartnerDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["partnerProfitDistributionLine"]>
+
+  export type PartnerProfitDistributionLineSelectScalar = {
+    id?: boolean
+    distributionId?: boolean
+    partnerId?: boolean
+    sharePercent?: boolean
+    amount?: boolean
+    paidAmount?: boolean
+    createdAt?: boolean
+  }
+
+  export type PartnerProfitDistributionLineOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "distributionId" | "partnerId" | "sharePercent" | "amount" | "paidAmount" | "createdAt", ExtArgs["result"]["partnerProfitDistributionLine"]>
+  export type PartnerProfitDistributionLineInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    distribution?: boolean | PartnerProfitDistributionDefaultArgs<ExtArgs>
+    partner?: boolean | PartnerDefaultArgs<ExtArgs>
+    payouts?: boolean | PartnerProfitDistributionLine$payoutsArgs<ExtArgs>
+    _count?: boolean | PartnerProfitDistributionLineCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type PartnerProfitDistributionLineIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    distribution?: boolean | PartnerProfitDistributionDefaultArgs<ExtArgs>
+    partner?: boolean | PartnerDefaultArgs<ExtArgs>
+  }
+  export type PartnerProfitDistributionLineIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    distribution?: boolean | PartnerProfitDistributionDefaultArgs<ExtArgs>
+    partner?: boolean | PartnerDefaultArgs<ExtArgs>
+  }
+
+  export type $PartnerProfitDistributionLinePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PartnerProfitDistributionLine"
+    objects: {
+      distribution: Prisma.$PartnerProfitDistributionPayload<ExtArgs>
+      partner: Prisma.$PartnerPayload<ExtArgs>
+      payouts: Prisma.$PartnerMovementPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      distributionId: string
+      partnerId: string
+      sharePercent: number
+      amount: number
+      paidAmount: number
+      createdAt: Date
+    }, ExtArgs["result"]["partnerProfitDistributionLine"]>
+    composites: {}
+  }
+
+  type PartnerProfitDistributionLineGetPayload<S extends boolean | null | undefined | PartnerProfitDistributionLineDefaultArgs> = $Result.GetResult<Prisma.$PartnerProfitDistributionLinePayload, S>
+
+  type PartnerProfitDistributionLineCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PartnerProfitDistributionLineFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PartnerProfitDistributionLineCountAggregateInputType | true
+    }
+
+  export interface PartnerProfitDistributionLineDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PartnerProfitDistributionLine'], meta: { name: 'PartnerProfitDistributionLine' } }
+    /**
+     * Find zero or one PartnerProfitDistributionLine that matches the filter.
+     * @param {PartnerProfitDistributionLineFindUniqueArgs} args - Arguments to find a PartnerProfitDistributionLine
+     * @example
+     * // Get one PartnerProfitDistributionLine
+     * const partnerProfitDistributionLine = await prisma.partnerProfitDistributionLine.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PartnerProfitDistributionLineFindUniqueArgs>(args: SelectSubset<T, PartnerProfitDistributionLineFindUniqueArgs<ExtArgs>>): Prisma__PartnerProfitDistributionLineClient<$Result.GetResult<Prisma.$PartnerProfitDistributionLinePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PartnerProfitDistributionLine that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PartnerProfitDistributionLineFindUniqueOrThrowArgs} args - Arguments to find a PartnerProfitDistributionLine
+     * @example
+     * // Get one PartnerProfitDistributionLine
+     * const partnerProfitDistributionLine = await prisma.partnerProfitDistributionLine.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PartnerProfitDistributionLineFindUniqueOrThrowArgs>(args: SelectSubset<T, PartnerProfitDistributionLineFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PartnerProfitDistributionLineClient<$Result.GetResult<Prisma.$PartnerProfitDistributionLinePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PartnerProfitDistributionLine that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerProfitDistributionLineFindFirstArgs} args - Arguments to find a PartnerProfitDistributionLine
+     * @example
+     * // Get one PartnerProfitDistributionLine
+     * const partnerProfitDistributionLine = await prisma.partnerProfitDistributionLine.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PartnerProfitDistributionLineFindFirstArgs>(args?: SelectSubset<T, PartnerProfitDistributionLineFindFirstArgs<ExtArgs>>): Prisma__PartnerProfitDistributionLineClient<$Result.GetResult<Prisma.$PartnerProfitDistributionLinePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PartnerProfitDistributionLine that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerProfitDistributionLineFindFirstOrThrowArgs} args - Arguments to find a PartnerProfitDistributionLine
+     * @example
+     * // Get one PartnerProfitDistributionLine
+     * const partnerProfitDistributionLine = await prisma.partnerProfitDistributionLine.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PartnerProfitDistributionLineFindFirstOrThrowArgs>(args?: SelectSubset<T, PartnerProfitDistributionLineFindFirstOrThrowArgs<ExtArgs>>): Prisma__PartnerProfitDistributionLineClient<$Result.GetResult<Prisma.$PartnerProfitDistributionLinePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PartnerProfitDistributionLines that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerProfitDistributionLineFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PartnerProfitDistributionLines
+     * const partnerProfitDistributionLines = await prisma.partnerProfitDistributionLine.findMany()
+     * 
+     * // Get first 10 PartnerProfitDistributionLines
+     * const partnerProfitDistributionLines = await prisma.partnerProfitDistributionLine.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const partnerProfitDistributionLineWithIdOnly = await prisma.partnerProfitDistributionLine.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PartnerProfitDistributionLineFindManyArgs>(args?: SelectSubset<T, PartnerProfitDistributionLineFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerProfitDistributionLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PartnerProfitDistributionLine.
+     * @param {PartnerProfitDistributionLineCreateArgs} args - Arguments to create a PartnerProfitDistributionLine.
+     * @example
+     * // Create one PartnerProfitDistributionLine
+     * const PartnerProfitDistributionLine = await prisma.partnerProfitDistributionLine.create({
+     *   data: {
+     *     // ... data to create a PartnerProfitDistributionLine
+     *   }
+     * })
+     * 
+     */
+    create<T extends PartnerProfitDistributionLineCreateArgs>(args: SelectSubset<T, PartnerProfitDistributionLineCreateArgs<ExtArgs>>): Prisma__PartnerProfitDistributionLineClient<$Result.GetResult<Prisma.$PartnerProfitDistributionLinePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PartnerProfitDistributionLines.
+     * @param {PartnerProfitDistributionLineCreateManyArgs} args - Arguments to create many PartnerProfitDistributionLines.
+     * @example
+     * // Create many PartnerProfitDistributionLines
+     * const partnerProfitDistributionLine = await prisma.partnerProfitDistributionLine.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PartnerProfitDistributionLineCreateManyArgs>(args?: SelectSubset<T, PartnerProfitDistributionLineCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many PartnerProfitDistributionLines and returns the data saved in the database.
+     * @param {PartnerProfitDistributionLineCreateManyAndReturnArgs} args - Arguments to create many PartnerProfitDistributionLines.
+     * @example
+     * // Create many PartnerProfitDistributionLines
+     * const partnerProfitDistributionLine = await prisma.partnerProfitDistributionLine.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many PartnerProfitDistributionLines and only return the `id`
+     * const partnerProfitDistributionLineWithIdOnly = await prisma.partnerProfitDistributionLine.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PartnerProfitDistributionLineCreateManyAndReturnArgs>(args?: SelectSubset<T, PartnerProfitDistributionLineCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerProfitDistributionLinePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a PartnerProfitDistributionLine.
+     * @param {PartnerProfitDistributionLineDeleteArgs} args - Arguments to delete one PartnerProfitDistributionLine.
+     * @example
+     * // Delete one PartnerProfitDistributionLine
+     * const PartnerProfitDistributionLine = await prisma.partnerProfitDistributionLine.delete({
+     *   where: {
+     *     // ... filter to delete one PartnerProfitDistributionLine
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PartnerProfitDistributionLineDeleteArgs>(args: SelectSubset<T, PartnerProfitDistributionLineDeleteArgs<ExtArgs>>): Prisma__PartnerProfitDistributionLineClient<$Result.GetResult<Prisma.$PartnerProfitDistributionLinePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PartnerProfitDistributionLine.
+     * @param {PartnerProfitDistributionLineUpdateArgs} args - Arguments to update one PartnerProfitDistributionLine.
+     * @example
+     * // Update one PartnerProfitDistributionLine
+     * const partnerProfitDistributionLine = await prisma.partnerProfitDistributionLine.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PartnerProfitDistributionLineUpdateArgs>(args: SelectSubset<T, PartnerProfitDistributionLineUpdateArgs<ExtArgs>>): Prisma__PartnerProfitDistributionLineClient<$Result.GetResult<Prisma.$PartnerProfitDistributionLinePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PartnerProfitDistributionLines.
+     * @param {PartnerProfitDistributionLineDeleteManyArgs} args - Arguments to filter PartnerProfitDistributionLines to delete.
+     * @example
+     * // Delete a few PartnerProfitDistributionLines
+     * const { count } = await prisma.partnerProfitDistributionLine.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PartnerProfitDistributionLineDeleteManyArgs>(args?: SelectSubset<T, PartnerProfitDistributionLineDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PartnerProfitDistributionLines.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerProfitDistributionLineUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PartnerProfitDistributionLines
+     * const partnerProfitDistributionLine = await prisma.partnerProfitDistributionLine.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PartnerProfitDistributionLineUpdateManyArgs>(args: SelectSubset<T, PartnerProfitDistributionLineUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PartnerProfitDistributionLines and returns the data updated in the database.
+     * @param {PartnerProfitDistributionLineUpdateManyAndReturnArgs} args - Arguments to update many PartnerProfitDistributionLines.
+     * @example
+     * // Update many PartnerProfitDistributionLines
+     * const partnerProfitDistributionLine = await prisma.partnerProfitDistributionLine.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more PartnerProfitDistributionLines and only return the `id`
+     * const partnerProfitDistributionLineWithIdOnly = await prisma.partnerProfitDistributionLine.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PartnerProfitDistributionLineUpdateManyAndReturnArgs>(args: SelectSubset<T, PartnerProfitDistributionLineUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerProfitDistributionLinePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one PartnerProfitDistributionLine.
+     * @param {PartnerProfitDistributionLineUpsertArgs} args - Arguments to update or create a PartnerProfitDistributionLine.
+     * @example
+     * // Update or create a PartnerProfitDistributionLine
+     * const partnerProfitDistributionLine = await prisma.partnerProfitDistributionLine.upsert({
+     *   create: {
+     *     // ... data to create a PartnerProfitDistributionLine
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PartnerProfitDistributionLine we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PartnerProfitDistributionLineUpsertArgs>(args: SelectSubset<T, PartnerProfitDistributionLineUpsertArgs<ExtArgs>>): Prisma__PartnerProfitDistributionLineClient<$Result.GetResult<Prisma.$PartnerProfitDistributionLinePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PartnerProfitDistributionLines.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerProfitDistributionLineCountArgs} args - Arguments to filter PartnerProfitDistributionLines to count.
+     * @example
+     * // Count the number of PartnerProfitDistributionLines
+     * const count = await prisma.partnerProfitDistributionLine.count({
+     *   where: {
+     *     // ... the filter for the PartnerProfitDistributionLines we want to count
+     *   }
+     * })
+    **/
+    count<T extends PartnerProfitDistributionLineCountArgs>(
+      args?: Subset<T, PartnerProfitDistributionLineCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PartnerProfitDistributionLineCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PartnerProfitDistributionLine.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerProfitDistributionLineAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PartnerProfitDistributionLineAggregateArgs>(args: Subset<T, PartnerProfitDistributionLineAggregateArgs>): Prisma.PrismaPromise<GetPartnerProfitDistributionLineAggregateType<T>>
+
+    /**
+     * Group by PartnerProfitDistributionLine.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerProfitDistributionLineGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PartnerProfitDistributionLineGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PartnerProfitDistributionLineGroupByArgs['orderBy'] }
+        : { orderBy?: PartnerProfitDistributionLineGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PartnerProfitDistributionLineGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPartnerProfitDistributionLineGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PartnerProfitDistributionLine model
+   */
+  readonly fields: PartnerProfitDistributionLineFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PartnerProfitDistributionLine.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PartnerProfitDistributionLineClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    distribution<T extends PartnerProfitDistributionDefaultArgs<ExtArgs> = {}>(args?: Subset<T, PartnerProfitDistributionDefaultArgs<ExtArgs>>): Prisma__PartnerProfitDistributionClient<$Result.GetResult<Prisma.$PartnerProfitDistributionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    partner<T extends PartnerDefaultArgs<ExtArgs> = {}>(args?: Subset<T, PartnerDefaultArgs<ExtArgs>>): Prisma__PartnerClient<$Result.GetResult<Prisma.$PartnerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    payouts<T extends PartnerProfitDistributionLine$payoutsArgs<ExtArgs> = {}>(args?: Subset<T, PartnerProfitDistributionLine$payoutsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerMovementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PartnerProfitDistributionLine model
+   */
+  interface PartnerProfitDistributionLineFieldRefs {
+    readonly id: FieldRef<"PartnerProfitDistributionLine", 'String'>
+    readonly distributionId: FieldRef<"PartnerProfitDistributionLine", 'String'>
+    readonly partnerId: FieldRef<"PartnerProfitDistributionLine", 'String'>
+    readonly sharePercent: FieldRef<"PartnerProfitDistributionLine", 'Float'>
+    readonly amount: FieldRef<"PartnerProfitDistributionLine", 'Float'>
+    readonly paidAmount: FieldRef<"PartnerProfitDistributionLine", 'Float'>
+    readonly createdAt: FieldRef<"PartnerProfitDistributionLine", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PartnerProfitDistributionLine findUnique
+   */
+  export type PartnerProfitDistributionLineFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistributionLine
+     */
+    select?: PartnerProfitDistributionLineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistributionLine
+     */
+    omit?: PartnerProfitDistributionLineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionLineInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerProfitDistributionLine to fetch.
+     */
+    where: PartnerProfitDistributionLineWhereUniqueInput
+  }
+
+  /**
+   * PartnerProfitDistributionLine findUniqueOrThrow
+   */
+  export type PartnerProfitDistributionLineFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistributionLine
+     */
+    select?: PartnerProfitDistributionLineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistributionLine
+     */
+    omit?: PartnerProfitDistributionLineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionLineInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerProfitDistributionLine to fetch.
+     */
+    where: PartnerProfitDistributionLineWhereUniqueInput
+  }
+
+  /**
+   * PartnerProfitDistributionLine findFirst
+   */
+  export type PartnerProfitDistributionLineFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistributionLine
+     */
+    select?: PartnerProfitDistributionLineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistributionLine
+     */
+    omit?: PartnerProfitDistributionLineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionLineInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerProfitDistributionLine to fetch.
+     */
+    where?: PartnerProfitDistributionLineWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PartnerProfitDistributionLines to fetch.
+     */
+    orderBy?: PartnerProfitDistributionLineOrderByWithRelationInput | PartnerProfitDistributionLineOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PartnerProfitDistributionLines.
+     */
+    cursor?: PartnerProfitDistributionLineWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PartnerProfitDistributionLines from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PartnerProfitDistributionLines.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PartnerProfitDistributionLines.
+     */
+    distinct?: PartnerProfitDistributionLineScalarFieldEnum | PartnerProfitDistributionLineScalarFieldEnum[]
+  }
+
+  /**
+   * PartnerProfitDistributionLine findFirstOrThrow
+   */
+  export type PartnerProfitDistributionLineFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistributionLine
+     */
+    select?: PartnerProfitDistributionLineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistributionLine
+     */
+    omit?: PartnerProfitDistributionLineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionLineInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerProfitDistributionLine to fetch.
+     */
+    where?: PartnerProfitDistributionLineWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PartnerProfitDistributionLines to fetch.
+     */
+    orderBy?: PartnerProfitDistributionLineOrderByWithRelationInput | PartnerProfitDistributionLineOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PartnerProfitDistributionLines.
+     */
+    cursor?: PartnerProfitDistributionLineWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PartnerProfitDistributionLines from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PartnerProfitDistributionLines.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PartnerProfitDistributionLines.
+     */
+    distinct?: PartnerProfitDistributionLineScalarFieldEnum | PartnerProfitDistributionLineScalarFieldEnum[]
+  }
+
+  /**
+   * PartnerProfitDistributionLine findMany
+   */
+  export type PartnerProfitDistributionLineFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistributionLine
+     */
+    select?: PartnerProfitDistributionLineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistributionLine
+     */
+    omit?: PartnerProfitDistributionLineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionLineInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerProfitDistributionLines to fetch.
+     */
+    where?: PartnerProfitDistributionLineWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PartnerProfitDistributionLines to fetch.
+     */
+    orderBy?: PartnerProfitDistributionLineOrderByWithRelationInput | PartnerProfitDistributionLineOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PartnerProfitDistributionLines.
+     */
+    cursor?: PartnerProfitDistributionLineWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PartnerProfitDistributionLines from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PartnerProfitDistributionLines.
+     */
+    skip?: number
+    distinct?: PartnerProfitDistributionLineScalarFieldEnum | PartnerProfitDistributionLineScalarFieldEnum[]
+  }
+
+  /**
+   * PartnerProfitDistributionLine create
+   */
+  export type PartnerProfitDistributionLineCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistributionLine
+     */
+    select?: PartnerProfitDistributionLineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistributionLine
+     */
+    omit?: PartnerProfitDistributionLineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionLineInclude<ExtArgs> | null
+    /**
+     * The data needed to create a PartnerProfitDistributionLine.
+     */
+    data: XOR<PartnerProfitDistributionLineCreateInput, PartnerProfitDistributionLineUncheckedCreateInput>
+  }
+
+  /**
+   * PartnerProfitDistributionLine createMany
+   */
+  export type PartnerProfitDistributionLineCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PartnerProfitDistributionLines.
+     */
+    data: PartnerProfitDistributionLineCreateManyInput | PartnerProfitDistributionLineCreateManyInput[]
+  }
+
+  /**
+   * PartnerProfitDistributionLine createManyAndReturn
+   */
+  export type PartnerProfitDistributionLineCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistributionLine
+     */
+    select?: PartnerProfitDistributionLineSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistributionLine
+     */
+    omit?: PartnerProfitDistributionLineOmit<ExtArgs> | null
+    /**
+     * The data used to create many PartnerProfitDistributionLines.
+     */
+    data: PartnerProfitDistributionLineCreateManyInput | PartnerProfitDistributionLineCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionLineIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * PartnerProfitDistributionLine update
+   */
+  export type PartnerProfitDistributionLineUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistributionLine
+     */
+    select?: PartnerProfitDistributionLineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistributionLine
+     */
+    omit?: PartnerProfitDistributionLineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionLineInclude<ExtArgs> | null
+    /**
+     * The data needed to update a PartnerProfitDistributionLine.
+     */
+    data: XOR<PartnerProfitDistributionLineUpdateInput, PartnerProfitDistributionLineUncheckedUpdateInput>
+    /**
+     * Choose, which PartnerProfitDistributionLine to update.
+     */
+    where: PartnerProfitDistributionLineWhereUniqueInput
+  }
+
+  /**
+   * PartnerProfitDistributionLine updateMany
+   */
+  export type PartnerProfitDistributionLineUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PartnerProfitDistributionLines.
+     */
+    data: XOR<PartnerProfitDistributionLineUpdateManyMutationInput, PartnerProfitDistributionLineUncheckedUpdateManyInput>
+    /**
+     * Filter which PartnerProfitDistributionLines to update
+     */
+    where?: PartnerProfitDistributionLineWhereInput
+    /**
+     * Limit how many PartnerProfitDistributionLines to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PartnerProfitDistributionLine updateManyAndReturn
+   */
+  export type PartnerProfitDistributionLineUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistributionLine
+     */
+    select?: PartnerProfitDistributionLineSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistributionLine
+     */
+    omit?: PartnerProfitDistributionLineOmit<ExtArgs> | null
+    /**
+     * The data used to update PartnerProfitDistributionLines.
+     */
+    data: XOR<PartnerProfitDistributionLineUpdateManyMutationInput, PartnerProfitDistributionLineUncheckedUpdateManyInput>
+    /**
+     * Filter which PartnerProfitDistributionLines to update
+     */
+    where?: PartnerProfitDistributionLineWhereInput
+    /**
+     * Limit how many PartnerProfitDistributionLines to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionLineIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * PartnerProfitDistributionLine upsert
+   */
+  export type PartnerProfitDistributionLineUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistributionLine
+     */
+    select?: PartnerProfitDistributionLineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistributionLine
+     */
+    omit?: PartnerProfitDistributionLineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionLineInclude<ExtArgs> | null
+    /**
+     * The filter to search for the PartnerProfitDistributionLine to update in case it exists.
+     */
+    where: PartnerProfitDistributionLineWhereUniqueInput
+    /**
+     * In case the PartnerProfitDistributionLine found by the `where` argument doesn't exist, create a new PartnerProfitDistributionLine with this data.
+     */
+    create: XOR<PartnerProfitDistributionLineCreateInput, PartnerProfitDistributionLineUncheckedCreateInput>
+    /**
+     * In case the PartnerProfitDistributionLine was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PartnerProfitDistributionLineUpdateInput, PartnerProfitDistributionLineUncheckedUpdateInput>
+  }
+
+  /**
+   * PartnerProfitDistributionLine delete
+   */
+  export type PartnerProfitDistributionLineDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistributionLine
+     */
+    select?: PartnerProfitDistributionLineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistributionLine
+     */
+    omit?: PartnerProfitDistributionLineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionLineInclude<ExtArgs> | null
+    /**
+     * Filter which PartnerProfitDistributionLine to delete.
+     */
+    where: PartnerProfitDistributionLineWhereUniqueInput
+  }
+
+  /**
+   * PartnerProfitDistributionLine deleteMany
+   */
+  export type PartnerProfitDistributionLineDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PartnerProfitDistributionLines to delete
+     */
+    where?: PartnerProfitDistributionLineWhereInput
+    /**
+     * Limit how many PartnerProfitDistributionLines to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PartnerProfitDistributionLine.payouts
+   */
+  export type PartnerProfitDistributionLine$payoutsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerMovement
+     */
+    select?: PartnerMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerMovement
+     */
+    omit?: PartnerMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerMovementInclude<ExtArgs> | null
+    where?: PartnerMovementWhereInput
+    orderBy?: PartnerMovementOrderByWithRelationInput | PartnerMovementOrderByWithRelationInput[]
+    cursor?: PartnerMovementWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PartnerMovementScalarFieldEnum | PartnerMovementScalarFieldEnum[]
+  }
+
+  /**
+   * PartnerProfitDistributionLine without action
+   */
+  export type PartnerProfitDistributionLineDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProfitDistributionLine
+     */
+    select?: PartnerProfitDistributionLineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProfitDistributionLine
+     */
+    omit?: PartnerProfitDistributionLineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProfitDistributionLineInclude<ExtArgs> | null
   }
 
 
@@ -110633,6 +119043,7 @@ export namespace Prisma {
     paymentMethod: 'paymentMethod',
     cashPaid: 'cashPaid',
     cardPaid: 'cardPaid',
+    bankPaid: 'bankPaid',
     status: 'status',
     notes: 'notes',
     createdById: 'createdById',
@@ -110649,6 +119060,9 @@ export namespace Prisma {
     paymentMethod: 'paymentMethod',
     cashboxId: 'cashboxId',
     cashTransactionId: 'cashTransactionId',
+    bankTransactionId: 'bankTransactionId',
+    chequeId: 'chequeId',
+    status: 'status',
     notes: 'notes',
     createdAt: 'createdAt'
   };
@@ -111169,10 +119583,119 @@ export namespace Prisma {
     reconciledAt: 'reconciledAt',
     reconciledById: 'reconciledById',
     statementReference: 'statementReference',
+    chequeId: 'chequeId',
     createdAt: 'createdAt'
   };
 
   export type BankTransactionScalarFieldEnum = (typeof BankTransactionScalarFieldEnum)[keyof typeof BankTransactionScalarFieldEnum]
+
+
+  export const ChequeScalarFieldEnum: {
+    id: 'id',
+    chequeNumber: 'chequeNumber',
+    type: 'type',
+    amount: 'amount',
+    dueDate: 'dueDate',
+    bankId: 'bankId',
+    invoiceType: 'invoiceType',
+    invoiceId: 'invoiceId',
+    invoiceNumber: 'invoiceNumber',
+    partyName: 'partyName',
+    status: 'status',
+    notes: 'notes',
+    bounceReason: 'bounceReason',
+    createdById: 'createdById',
+    clearedAt: 'clearedAt',
+    bouncedAt: 'bouncedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type ChequeScalarFieldEnum = (typeof ChequeScalarFieldEnum)[keyof typeof ChequeScalarFieldEnum]
+
+
+  export const ZakatSnapshotScalarFieldEnum: {
+    id: 'id',
+    asOfDate: 'asOfDate',
+    cashAmount: 'cashAmount',
+    bankAmount: 'bankAmount',
+    inventoryAmount: 'inventoryAmount',
+    receivablesAmount: 'receivablesAmount',
+    liabilitiesAmount: 'liabilitiesAmount',
+    goldPricePerGram: 'goldPricePerGram',
+    grossAssets: 'grossAssets',
+    netAssets: 'netAssets',
+    nisabAmount: 'nisabAmount',
+    zakatRate: 'zakatRate',
+    zakatAmount: 'zakatAmount',
+    notes: 'notes',
+    createdById: 'createdById',
+    createdAt: 'createdAt'
+  };
+
+  export type ZakatSnapshotScalarFieldEnum = (typeof ZakatSnapshotScalarFieldEnum)[keyof typeof ZakatSnapshotScalarFieldEnum]
+
+
+  export const PartnerScalarFieldEnum: {
+    id: 'id',
+    name: 'name',
+    sharePercent: 'sharePercent',
+    active: 'active',
+    notes: 'notes',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type PartnerScalarFieldEnum = (typeof PartnerScalarFieldEnum)[keyof typeof PartnerScalarFieldEnum]
+
+
+  export const PartnerMovementScalarFieldEnum: {
+    id: 'id',
+    partnerId: 'partnerId',
+    type: 'type',
+    amount: 'amount',
+    paymentMethod: 'paymentMethod',
+    cashboxId: 'cashboxId',
+    bankId: 'bankId',
+    cashTransactionId: 'cashTransactionId',
+    bankTransactionId: 'bankTransactionId',
+    distributionLineId: 'distributionLineId',
+    date: 'date',
+    description: 'description',
+    createdById: 'createdById',
+    createdAt: 'createdAt'
+  };
+
+  export type PartnerMovementScalarFieldEnum = (typeof PartnerMovementScalarFieldEnum)[keyof typeof PartnerMovementScalarFieldEnum]
+
+
+  export const PartnerProfitDistributionScalarFieldEnum: {
+    id: 'id',
+    periodStart: 'periodStart',
+    periodEnd: 'periodEnd',
+    profitAmount: 'profitAmount',
+    status: 'status',
+    notes: 'notes',
+    createdById: 'createdById',
+    approvedById: 'approvedById',
+    approvedAt: 'approvedAt',
+    createdAt: 'createdAt'
+  };
+
+  export type PartnerProfitDistributionScalarFieldEnum = (typeof PartnerProfitDistributionScalarFieldEnum)[keyof typeof PartnerProfitDistributionScalarFieldEnum]
+
+
+  export const PartnerProfitDistributionLineScalarFieldEnum: {
+    id: 'id',
+    distributionId: 'distributionId',
+    partnerId: 'partnerId',
+    sharePercent: 'sharePercent',
+    amount: 'amount',
+    paidAmount: 'paidAmount',
+    createdAt: 'createdAt'
+  };
+
+  export type PartnerProfitDistributionLineScalarFieldEnum = (typeof PartnerProfitDistributionLineScalarFieldEnum)[keyof typeof PartnerProfitDistributionLineScalarFieldEnum]
 
 
   export const BankReconciliationScalarFieldEnum: {
@@ -115481,6 +124004,7 @@ export namespace Prisma {
     paymentMethod?: StringFilter<"SalesInvoice"> | string
     cashPaid?: FloatFilter<"SalesInvoice"> | number
     cardPaid?: FloatFilter<"SalesInvoice"> | number
+    bankPaid?: FloatFilter<"SalesInvoice"> | number
     status?: StringFilter<"SalesInvoice"> | string
     notes?: StringNullableFilter<"SalesInvoice"> | string | null
     createdById?: StringNullableFilter<"SalesInvoice"> | string | null
@@ -115518,6 +124042,7 @@ export namespace Prisma {
     paymentMethod?: SortOrder
     cashPaid?: SortOrder
     cardPaid?: SortOrder
+    bankPaid?: SortOrder
     status?: SortOrder
     notes?: SortOrderInput | SortOrder
     createdById?: SortOrderInput | SortOrder
@@ -115558,6 +124083,7 @@ export namespace Prisma {
     paymentMethod?: StringFilter<"SalesInvoice"> | string
     cashPaid?: FloatFilter<"SalesInvoice"> | number
     cardPaid?: FloatFilter<"SalesInvoice"> | number
+    bankPaid?: FloatFilter<"SalesInvoice"> | number
     status?: StringFilter<"SalesInvoice"> | string
     notes?: StringNullableFilter<"SalesInvoice"> | string | null
     createdById?: StringNullableFilter<"SalesInvoice"> | string | null
@@ -115595,6 +124121,7 @@ export namespace Prisma {
     paymentMethod?: SortOrder
     cashPaid?: SortOrder
     cardPaid?: SortOrder
+    bankPaid?: SortOrder
     status?: SortOrder
     notes?: SortOrderInput | SortOrder
     createdById?: SortOrderInput | SortOrder
@@ -115629,6 +124156,7 @@ export namespace Prisma {
     paymentMethod?: StringWithAggregatesFilter<"SalesInvoice"> | string
     cashPaid?: FloatWithAggregatesFilter<"SalesInvoice"> | number
     cardPaid?: FloatWithAggregatesFilter<"SalesInvoice"> | number
+    bankPaid?: FloatWithAggregatesFilter<"SalesInvoice"> | number
     status?: StringWithAggregatesFilter<"SalesInvoice"> | string
     notes?: StringNullableWithAggregatesFilter<"SalesInvoice"> | string | null
     createdById?: StringNullableWithAggregatesFilter<"SalesInvoice"> | string | null
@@ -115645,11 +124173,16 @@ export namespace Prisma {
     paymentMethod?: StringFilter<"InvoicePayment"> | string
     cashboxId?: StringNullableFilter<"InvoicePayment"> | string | null
     cashTransactionId?: StringNullableFilter<"InvoicePayment"> | string | null
+    bankTransactionId?: StringNullableFilter<"InvoicePayment"> | string | null
+    chequeId?: StringNullableFilter<"InvoicePayment"> | string | null
+    status?: StringFilter<"InvoicePayment"> | string
     notes?: StringNullableFilter<"InvoicePayment"> | string | null
     createdAt?: DateTimeFilter<"InvoicePayment"> | Date | string
     invoice?: XOR<SalesInvoiceScalarRelationFilter, SalesInvoiceWhereInput>
     cashbox?: XOR<CashboxNullableScalarRelationFilter, CashboxWhereInput> | null
     cashTransaction?: XOR<CashTransactionNullableScalarRelationFilter, CashTransactionWhereInput> | null
+    bankTransaction?: XOR<BankTransactionNullableScalarRelationFilter, BankTransactionWhereInput> | null
+    cheque?: XOR<ChequeNullableScalarRelationFilter, ChequeWhereInput> | null
   }
 
   export type InvoicePaymentOrderByWithRelationInput = {
@@ -115659,11 +124192,16 @@ export namespace Prisma {
     paymentMethod?: SortOrder
     cashboxId?: SortOrderInput | SortOrder
     cashTransactionId?: SortOrderInput | SortOrder
+    bankTransactionId?: SortOrderInput | SortOrder
+    chequeId?: SortOrderInput | SortOrder
+    status?: SortOrder
     notes?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     invoice?: SalesInvoiceOrderByWithRelationInput
     cashbox?: CashboxOrderByWithRelationInput
     cashTransaction?: CashTransactionOrderByWithRelationInput
+    bankTransaction?: BankTransactionOrderByWithRelationInput
+    cheque?: ChequeOrderByWithRelationInput
   }
 
   export type InvoicePaymentWhereUniqueInput = Prisma.AtLeast<{
@@ -115676,11 +124214,16 @@ export namespace Prisma {
     paymentMethod?: StringFilter<"InvoicePayment"> | string
     cashboxId?: StringNullableFilter<"InvoicePayment"> | string | null
     cashTransactionId?: StringNullableFilter<"InvoicePayment"> | string | null
+    bankTransactionId?: StringNullableFilter<"InvoicePayment"> | string | null
+    chequeId?: StringNullableFilter<"InvoicePayment"> | string | null
+    status?: StringFilter<"InvoicePayment"> | string
     notes?: StringNullableFilter<"InvoicePayment"> | string | null
     createdAt?: DateTimeFilter<"InvoicePayment"> | Date | string
     invoice?: XOR<SalesInvoiceScalarRelationFilter, SalesInvoiceWhereInput>
     cashbox?: XOR<CashboxNullableScalarRelationFilter, CashboxWhereInput> | null
     cashTransaction?: XOR<CashTransactionNullableScalarRelationFilter, CashTransactionWhereInput> | null
+    bankTransaction?: XOR<BankTransactionNullableScalarRelationFilter, BankTransactionWhereInput> | null
+    cheque?: XOR<ChequeNullableScalarRelationFilter, ChequeWhereInput> | null
   }, "id">
 
   export type InvoicePaymentOrderByWithAggregationInput = {
@@ -115690,6 +124233,9 @@ export namespace Prisma {
     paymentMethod?: SortOrder
     cashboxId?: SortOrderInput | SortOrder
     cashTransactionId?: SortOrderInput | SortOrder
+    bankTransactionId?: SortOrderInput | SortOrder
+    chequeId?: SortOrderInput | SortOrder
+    status?: SortOrder
     notes?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: InvoicePaymentCountOrderByAggregateInput
@@ -115709,6 +124255,9 @@ export namespace Prisma {
     paymentMethod?: StringWithAggregatesFilter<"InvoicePayment"> | string
     cashboxId?: StringNullableWithAggregatesFilter<"InvoicePayment"> | string | null
     cashTransactionId?: StringNullableWithAggregatesFilter<"InvoicePayment"> | string | null
+    bankTransactionId?: StringNullableWithAggregatesFilter<"InvoicePayment"> | string | null
+    chequeId?: StringNullableWithAggregatesFilter<"InvoicePayment"> | string | null
+    status?: StringWithAggregatesFilter<"InvoicePayment"> | string
     notes?: StringNullableWithAggregatesFilter<"InvoicePayment"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"InvoicePayment"> | Date | string
   }
@@ -118016,6 +126565,7 @@ export namespace Prisma {
     expenses?: ExpenseListRelationFilter
     revenues?: RevenueListRelationFilter
     invoicePayments?: InvoicePaymentListRelationFilter
+    partnerMovements?: PartnerMovementListRelationFilter
   }
 
   export type CashboxOrderByWithRelationInput = {
@@ -118031,6 +126581,7 @@ export namespace Prisma {
     expenses?: ExpenseOrderByRelationAggregateInput
     revenues?: RevenueOrderByRelationAggregateInput
     invoicePayments?: InvoicePaymentOrderByRelationAggregateInput
+    partnerMovements?: PartnerMovementOrderByRelationAggregateInput
   }
 
   export type CashboxWhereUniqueInput = Prisma.AtLeast<{
@@ -118049,6 +126600,7 @@ export namespace Prisma {
     expenses?: ExpenseListRelationFilter
     revenues?: RevenueListRelationFilter
     invoicePayments?: InvoicePaymentListRelationFilter
+    partnerMovements?: PartnerMovementListRelationFilter
   }, "id" | "name">
 
   export type CashboxOrderByWithAggregationInput = {
@@ -118099,6 +126651,7 @@ export namespace Prisma {
     customer?: XOR<CustomerNullableScalarRelationFilter, CustomerWhereInput> | null
     supplier?: XOR<SupplierNullableScalarRelationFilter, SupplierWhereInput> | null
     invoicePayments?: InvoicePaymentListRelationFilter
+    partnerMovement?: XOR<PartnerMovementNullableScalarRelationFilter, PartnerMovementWhereInput> | null
   }
 
   export type CashTransactionOrderByWithRelationInput = {
@@ -118120,6 +126673,7 @@ export namespace Prisma {
     customer?: CustomerOrderByWithRelationInput
     supplier?: SupplierOrderByWithRelationInput
     invoicePayments?: InvoicePaymentOrderByRelationAggregateInput
+    partnerMovement?: PartnerMovementOrderByWithRelationInput
   }
 
   export type CashTransactionWhereUniqueInput = Prisma.AtLeast<{
@@ -118144,6 +126698,7 @@ export namespace Prisma {
     customer?: XOR<CustomerNullableScalarRelationFilter, CustomerWhereInput> | null
     supplier?: XOR<SupplierNullableScalarRelationFilter, SupplierWhereInput> | null
     invoicePayments?: InvoicePaymentListRelationFilter
+    partnerMovement?: XOR<PartnerMovementNullableScalarRelationFilter, PartnerMovementWhereInput> | null
   }, "id">
 
   export type CashTransactionOrderByWithAggregationInput = {
@@ -118332,6 +126887,8 @@ export namespace Prisma {
     reconciliations?: BankReconciliationListRelationFilter
     expenses?: ExpenseListRelationFilter
     revenues?: RevenueListRelationFilter
+    cheques?: ChequeListRelationFilter
+    partnerMovements?: PartnerMovementListRelationFilter
   }
 
   export type BankOrderByWithRelationInput = {
@@ -118348,6 +126905,8 @@ export namespace Prisma {
     reconciliations?: BankReconciliationOrderByRelationAggregateInput
     expenses?: ExpenseOrderByRelationAggregateInput
     revenues?: RevenueOrderByRelationAggregateInput
+    cheques?: ChequeOrderByRelationAggregateInput
+    partnerMovements?: PartnerMovementOrderByRelationAggregateInput
   }
 
   export type BankWhereUniqueInput = Prisma.AtLeast<{
@@ -118367,6 +126926,8 @@ export namespace Prisma {
     reconciliations?: BankReconciliationListRelationFilter
     expenses?: ExpenseListRelationFilter
     revenues?: RevenueListRelationFilter
+    cheques?: ChequeListRelationFilter
+    partnerMovements?: PartnerMovementListRelationFilter
   }, "id" | "accountNumber">
 
   export type BankOrderByWithAggregationInput = {
@@ -118416,9 +126977,13 @@ export namespace Prisma {
     reconciledAt?: DateTimeNullableFilter<"BankTransaction"> | Date | string | null
     reconciledById?: StringNullableFilter<"BankTransaction"> | string | null
     statementReference?: StringNullableFilter<"BankTransaction"> | string | null
+    chequeId?: StringNullableFilter<"BankTransaction"> | string | null
     createdAt?: DateTimeFilter<"BankTransaction"> | Date | string
     bank?: XOR<BankScalarRelationFilter, BankWhereInput>
+    cheque?: XOR<ChequeNullableScalarRelationFilter, ChequeWhereInput> | null
     reconciliationLine?: XOR<BankStatementLineNullableScalarRelationFilter, BankStatementLineWhereInput> | null
+    invoicePayments?: InvoicePaymentListRelationFilter
+    partnerMovement?: XOR<PartnerMovementNullableScalarRelationFilter, PartnerMovementWhereInput> | null
   }
 
   export type BankTransactionOrderByWithRelationInput = {
@@ -118433,9 +126998,13 @@ export namespace Prisma {
     reconciledAt?: SortOrderInput | SortOrder
     reconciledById?: SortOrderInput | SortOrder
     statementReference?: SortOrderInput | SortOrder
+    chequeId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     bank?: BankOrderByWithRelationInput
+    cheque?: ChequeOrderByWithRelationInput
     reconciliationLine?: BankStatementLineOrderByWithRelationInput
+    invoicePayments?: InvoicePaymentOrderByRelationAggregateInput
+    partnerMovement?: PartnerMovementOrderByWithRelationInput
   }
 
   export type BankTransactionWhereUniqueInput = Prisma.AtLeast<{
@@ -118453,9 +127022,13 @@ export namespace Prisma {
     reconciledAt?: DateTimeNullableFilter<"BankTransaction"> | Date | string | null
     reconciledById?: StringNullableFilter<"BankTransaction"> | string | null
     statementReference?: StringNullableFilter<"BankTransaction"> | string | null
+    chequeId?: StringNullableFilter<"BankTransaction"> | string | null
     createdAt?: DateTimeFilter<"BankTransaction"> | Date | string
     bank?: XOR<BankScalarRelationFilter, BankWhereInput>
+    cheque?: XOR<ChequeNullableScalarRelationFilter, ChequeWhereInput> | null
     reconciliationLine?: XOR<BankStatementLineNullableScalarRelationFilter, BankStatementLineWhereInput> | null
+    invoicePayments?: InvoicePaymentListRelationFilter
+    partnerMovement?: XOR<PartnerMovementNullableScalarRelationFilter, PartnerMovementWhereInput> | null
   }, "id">
 
   export type BankTransactionOrderByWithAggregationInput = {
@@ -118470,6 +127043,7 @@ export namespace Prisma {
     reconciledAt?: SortOrderInput | SortOrder
     reconciledById?: SortOrderInput | SortOrder
     statementReference?: SortOrderInput | SortOrder
+    chequeId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: BankTransactionCountOrderByAggregateInput
     _avg?: BankTransactionAvgOrderByAggregateInput
@@ -118493,7 +127067,590 @@ export namespace Prisma {
     reconciledAt?: DateTimeNullableWithAggregatesFilter<"BankTransaction"> | Date | string | null
     reconciledById?: StringNullableWithAggregatesFilter<"BankTransaction"> | string | null
     statementReference?: StringNullableWithAggregatesFilter<"BankTransaction"> | string | null
+    chequeId?: StringNullableWithAggregatesFilter<"BankTransaction"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"BankTransaction"> | Date | string
+  }
+
+  export type ChequeWhereInput = {
+    AND?: ChequeWhereInput | ChequeWhereInput[]
+    OR?: ChequeWhereInput[]
+    NOT?: ChequeWhereInput | ChequeWhereInput[]
+    id?: StringFilter<"Cheque"> | string
+    chequeNumber?: StringFilter<"Cheque"> | string
+    type?: StringFilter<"Cheque"> | string
+    amount?: FloatFilter<"Cheque"> | number
+    dueDate?: DateTimeFilter<"Cheque"> | Date | string
+    bankId?: StringFilter<"Cheque"> | string
+    invoiceType?: StringFilter<"Cheque"> | string
+    invoiceId?: StringFilter<"Cheque"> | string
+    invoiceNumber?: StringFilter<"Cheque"> | string
+    partyName?: StringFilter<"Cheque"> | string
+    status?: StringFilter<"Cheque"> | string
+    notes?: StringNullableFilter<"Cheque"> | string | null
+    bounceReason?: StringNullableFilter<"Cheque"> | string | null
+    createdById?: StringNullableFilter<"Cheque"> | string | null
+    clearedAt?: DateTimeNullableFilter<"Cheque"> | Date | string | null
+    bouncedAt?: DateTimeNullableFilter<"Cheque"> | Date | string | null
+    createdAt?: DateTimeFilter<"Cheque"> | Date | string
+    updatedAt?: DateTimeFilter<"Cheque"> | Date | string
+    bank?: XOR<BankScalarRelationFilter, BankWhereInput>
+    bankTransactions?: BankTransactionListRelationFilter
+    invoicePayments?: InvoicePaymentListRelationFilter
+  }
+
+  export type ChequeOrderByWithRelationInput = {
+    id?: SortOrder
+    chequeNumber?: SortOrder
+    type?: SortOrder
+    amount?: SortOrder
+    dueDate?: SortOrder
+    bankId?: SortOrder
+    invoiceType?: SortOrder
+    invoiceId?: SortOrder
+    invoiceNumber?: SortOrder
+    partyName?: SortOrder
+    status?: SortOrder
+    notes?: SortOrderInput | SortOrder
+    bounceReason?: SortOrderInput | SortOrder
+    createdById?: SortOrderInput | SortOrder
+    clearedAt?: SortOrderInput | SortOrder
+    bouncedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    bank?: BankOrderByWithRelationInput
+    bankTransactions?: BankTransactionOrderByRelationAggregateInput
+    invoicePayments?: InvoicePaymentOrderByRelationAggregateInput
+  }
+
+  export type ChequeWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    bankId_chequeNumber?: ChequeBankIdChequeNumberCompoundUniqueInput
+    AND?: ChequeWhereInput | ChequeWhereInput[]
+    OR?: ChequeWhereInput[]
+    NOT?: ChequeWhereInput | ChequeWhereInput[]
+    chequeNumber?: StringFilter<"Cheque"> | string
+    type?: StringFilter<"Cheque"> | string
+    amount?: FloatFilter<"Cheque"> | number
+    dueDate?: DateTimeFilter<"Cheque"> | Date | string
+    bankId?: StringFilter<"Cheque"> | string
+    invoiceType?: StringFilter<"Cheque"> | string
+    invoiceId?: StringFilter<"Cheque"> | string
+    invoiceNumber?: StringFilter<"Cheque"> | string
+    partyName?: StringFilter<"Cheque"> | string
+    status?: StringFilter<"Cheque"> | string
+    notes?: StringNullableFilter<"Cheque"> | string | null
+    bounceReason?: StringNullableFilter<"Cheque"> | string | null
+    createdById?: StringNullableFilter<"Cheque"> | string | null
+    clearedAt?: DateTimeNullableFilter<"Cheque"> | Date | string | null
+    bouncedAt?: DateTimeNullableFilter<"Cheque"> | Date | string | null
+    createdAt?: DateTimeFilter<"Cheque"> | Date | string
+    updatedAt?: DateTimeFilter<"Cheque"> | Date | string
+    bank?: XOR<BankScalarRelationFilter, BankWhereInput>
+    bankTransactions?: BankTransactionListRelationFilter
+    invoicePayments?: InvoicePaymentListRelationFilter
+  }, "id" | "bankId_chequeNumber">
+
+  export type ChequeOrderByWithAggregationInput = {
+    id?: SortOrder
+    chequeNumber?: SortOrder
+    type?: SortOrder
+    amount?: SortOrder
+    dueDate?: SortOrder
+    bankId?: SortOrder
+    invoiceType?: SortOrder
+    invoiceId?: SortOrder
+    invoiceNumber?: SortOrder
+    partyName?: SortOrder
+    status?: SortOrder
+    notes?: SortOrderInput | SortOrder
+    bounceReason?: SortOrderInput | SortOrder
+    createdById?: SortOrderInput | SortOrder
+    clearedAt?: SortOrderInput | SortOrder
+    bouncedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: ChequeCountOrderByAggregateInput
+    _avg?: ChequeAvgOrderByAggregateInput
+    _max?: ChequeMaxOrderByAggregateInput
+    _min?: ChequeMinOrderByAggregateInput
+    _sum?: ChequeSumOrderByAggregateInput
+  }
+
+  export type ChequeScalarWhereWithAggregatesInput = {
+    AND?: ChequeScalarWhereWithAggregatesInput | ChequeScalarWhereWithAggregatesInput[]
+    OR?: ChequeScalarWhereWithAggregatesInput[]
+    NOT?: ChequeScalarWhereWithAggregatesInput | ChequeScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"Cheque"> | string
+    chequeNumber?: StringWithAggregatesFilter<"Cheque"> | string
+    type?: StringWithAggregatesFilter<"Cheque"> | string
+    amount?: FloatWithAggregatesFilter<"Cheque"> | number
+    dueDate?: DateTimeWithAggregatesFilter<"Cheque"> | Date | string
+    bankId?: StringWithAggregatesFilter<"Cheque"> | string
+    invoiceType?: StringWithAggregatesFilter<"Cheque"> | string
+    invoiceId?: StringWithAggregatesFilter<"Cheque"> | string
+    invoiceNumber?: StringWithAggregatesFilter<"Cheque"> | string
+    partyName?: StringWithAggregatesFilter<"Cheque"> | string
+    status?: StringWithAggregatesFilter<"Cheque"> | string
+    notes?: StringNullableWithAggregatesFilter<"Cheque"> | string | null
+    bounceReason?: StringNullableWithAggregatesFilter<"Cheque"> | string | null
+    createdById?: StringNullableWithAggregatesFilter<"Cheque"> | string | null
+    clearedAt?: DateTimeNullableWithAggregatesFilter<"Cheque"> | Date | string | null
+    bouncedAt?: DateTimeNullableWithAggregatesFilter<"Cheque"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"Cheque"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Cheque"> | Date | string
+  }
+
+  export type ZakatSnapshotWhereInput = {
+    AND?: ZakatSnapshotWhereInput | ZakatSnapshotWhereInput[]
+    OR?: ZakatSnapshotWhereInput[]
+    NOT?: ZakatSnapshotWhereInput | ZakatSnapshotWhereInput[]
+    id?: StringFilter<"ZakatSnapshot"> | string
+    asOfDate?: DateTimeFilter<"ZakatSnapshot"> | Date | string
+    cashAmount?: FloatFilter<"ZakatSnapshot"> | number
+    bankAmount?: FloatFilter<"ZakatSnapshot"> | number
+    inventoryAmount?: FloatFilter<"ZakatSnapshot"> | number
+    receivablesAmount?: FloatFilter<"ZakatSnapshot"> | number
+    liabilitiesAmount?: FloatFilter<"ZakatSnapshot"> | number
+    goldPricePerGram?: FloatFilter<"ZakatSnapshot"> | number
+    grossAssets?: FloatFilter<"ZakatSnapshot"> | number
+    netAssets?: FloatFilter<"ZakatSnapshot"> | number
+    nisabAmount?: FloatFilter<"ZakatSnapshot"> | number
+    zakatRate?: FloatFilter<"ZakatSnapshot"> | number
+    zakatAmount?: FloatFilter<"ZakatSnapshot"> | number
+    notes?: StringNullableFilter<"ZakatSnapshot"> | string | null
+    createdById?: StringNullableFilter<"ZakatSnapshot"> | string | null
+    createdAt?: DateTimeFilter<"ZakatSnapshot"> | Date | string
+  }
+
+  export type ZakatSnapshotOrderByWithRelationInput = {
+    id?: SortOrder
+    asOfDate?: SortOrder
+    cashAmount?: SortOrder
+    bankAmount?: SortOrder
+    inventoryAmount?: SortOrder
+    receivablesAmount?: SortOrder
+    liabilitiesAmount?: SortOrder
+    goldPricePerGram?: SortOrder
+    grossAssets?: SortOrder
+    netAssets?: SortOrder
+    nisabAmount?: SortOrder
+    zakatRate?: SortOrder
+    zakatAmount?: SortOrder
+    notes?: SortOrderInput | SortOrder
+    createdById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ZakatSnapshotWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: ZakatSnapshotWhereInput | ZakatSnapshotWhereInput[]
+    OR?: ZakatSnapshotWhereInput[]
+    NOT?: ZakatSnapshotWhereInput | ZakatSnapshotWhereInput[]
+    asOfDate?: DateTimeFilter<"ZakatSnapshot"> | Date | string
+    cashAmount?: FloatFilter<"ZakatSnapshot"> | number
+    bankAmount?: FloatFilter<"ZakatSnapshot"> | number
+    inventoryAmount?: FloatFilter<"ZakatSnapshot"> | number
+    receivablesAmount?: FloatFilter<"ZakatSnapshot"> | number
+    liabilitiesAmount?: FloatFilter<"ZakatSnapshot"> | number
+    goldPricePerGram?: FloatFilter<"ZakatSnapshot"> | number
+    grossAssets?: FloatFilter<"ZakatSnapshot"> | number
+    netAssets?: FloatFilter<"ZakatSnapshot"> | number
+    nisabAmount?: FloatFilter<"ZakatSnapshot"> | number
+    zakatRate?: FloatFilter<"ZakatSnapshot"> | number
+    zakatAmount?: FloatFilter<"ZakatSnapshot"> | number
+    notes?: StringNullableFilter<"ZakatSnapshot"> | string | null
+    createdById?: StringNullableFilter<"ZakatSnapshot"> | string | null
+    createdAt?: DateTimeFilter<"ZakatSnapshot"> | Date | string
+  }, "id">
+
+  export type ZakatSnapshotOrderByWithAggregationInput = {
+    id?: SortOrder
+    asOfDate?: SortOrder
+    cashAmount?: SortOrder
+    bankAmount?: SortOrder
+    inventoryAmount?: SortOrder
+    receivablesAmount?: SortOrder
+    liabilitiesAmount?: SortOrder
+    goldPricePerGram?: SortOrder
+    grossAssets?: SortOrder
+    netAssets?: SortOrder
+    nisabAmount?: SortOrder
+    zakatRate?: SortOrder
+    zakatAmount?: SortOrder
+    notes?: SortOrderInput | SortOrder
+    createdById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: ZakatSnapshotCountOrderByAggregateInput
+    _avg?: ZakatSnapshotAvgOrderByAggregateInput
+    _max?: ZakatSnapshotMaxOrderByAggregateInput
+    _min?: ZakatSnapshotMinOrderByAggregateInput
+    _sum?: ZakatSnapshotSumOrderByAggregateInput
+  }
+
+  export type ZakatSnapshotScalarWhereWithAggregatesInput = {
+    AND?: ZakatSnapshotScalarWhereWithAggregatesInput | ZakatSnapshotScalarWhereWithAggregatesInput[]
+    OR?: ZakatSnapshotScalarWhereWithAggregatesInput[]
+    NOT?: ZakatSnapshotScalarWhereWithAggregatesInput | ZakatSnapshotScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"ZakatSnapshot"> | string
+    asOfDate?: DateTimeWithAggregatesFilter<"ZakatSnapshot"> | Date | string
+    cashAmount?: FloatWithAggregatesFilter<"ZakatSnapshot"> | number
+    bankAmount?: FloatWithAggregatesFilter<"ZakatSnapshot"> | number
+    inventoryAmount?: FloatWithAggregatesFilter<"ZakatSnapshot"> | number
+    receivablesAmount?: FloatWithAggregatesFilter<"ZakatSnapshot"> | number
+    liabilitiesAmount?: FloatWithAggregatesFilter<"ZakatSnapshot"> | number
+    goldPricePerGram?: FloatWithAggregatesFilter<"ZakatSnapshot"> | number
+    grossAssets?: FloatWithAggregatesFilter<"ZakatSnapshot"> | number
+    netAssets?: FloatWithAggregatesFilter<"ZakatSnapshot"> | number
+    nisabAmount?: FloatWithAggregatesFilter<"ZakatSnapshot"> | number
+    zakatRate?: FloatWithAggregatesFilter<"ZakatSnapshot"> | number
+    zakatAmount?: FloatWithAggregatesFilter<"ZakatSnapshot"> | number
+    notes?: StringNullableWithAggregatesFilter<"ZakatSnapshot"> | string | null
+    createdById?: StringNullableWithAggregatesFilter<"ZakatSnapshot"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"ZakatSnapshot"> | Date | string
+  }
+
+  export type PartnerWhereInput = {
+    AND?: PartnerWhereInput | PartnerWhereInput[]
+    OR?: PartnerWhereInput[]
+    NOT?: PartnerWhereInput | PartnerWhereInput[]
+    id?: StringFilter<"Partner"> | string
+    name?: StringFilter<"Partner"> | string
+    sharePercent?: FloatFilter<"Partner"> | number
+    active?: BoolFilter<"Partner"> | boolean
+    notes?: StringNullableFilter<"Partner"> | string | null
+    createdAt?: DateTimeFilter<"Partner"> | Date | string
+    updatedAt?: DateTimeFilter<"Partner"> | Date | string
+    movements?: PartnerMovementListRelationFilter
+    distributionLines?: PartnerProfitDistributionLineListRelationFilter
+  }
+
+  export type PartnerOrderByWithRelationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    sharePercent?: SortOrder
+    active?: SortOrder
+    notes?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    movements?: PartnerMovementOrderByRelationAggregateInput
+    distributionLines?: PartnerProfitDistributionLineOrderByRelationAggregateInput
+  }
+
+  export type PartnerWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: PartnerWhereInput | PartnerWhereInput[]
+    OR?: PartnerWhereInput[]
+    NOT?: PartnerWhereInput | PartnerWhereInput[]
+    name?: StringFilter<"Partner"> | string
+    sharePercent?: FloatFilter<"Partner"> | number
+    active?: BoolFilter<"Partner"> | boolean
+    notes?: StringNullableFilter<"Partner"> | string | null
+    createdAt?: DateTimeFilter<"Partner"> | Date | string
+    updatedAt?: DateTimeFilter<"Partner"> | Date | string
+    movements?: PartnerMovementListRelationFilter
+    distributionLines?: PartnerProfitDistributionLineListRelationFilter
+  }, "id">
+
+  export type PartnerOrderByWithAggregationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    sharePercent?: SortOrder
+    active?: SortOrder
+    notes?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: PartnerCountOrderByAggregateInput
+    _avg?: PartnerAvgOrderByAggregateInput
+    _max?: PartnerMaxOrderByAggregateInput
+    _min?: PartnerMinOrderByAggregateInput
+    _sum?: PartnerSumOrderByAggregateInput
+  }
+
+  export type PartnerScalarWhereWithAggregatesInput = {
+    AND?: PartnerScalarWhereWithAggregatesInput | PartnerScalarWhereWithAggregatesInput[]
+    OR?: PartnerScalarWhereWithAggregatesInput[]
+    NOT?: PartnerScalarWhereWithAggregatesInput | PartnerScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"Partner"> | string
+    name?: StringWithAggregatesFilter<"Partner"> | string
+    sharePercent?: FloatWithAggregatesFilter<"Partner"> | number
+    active?: BoolWithAggregatesFilter<"Partner"> | boolean
+    notes?: StringNullableWithAggregatesFilter<"Partner"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"Partner"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Partner"> | Date | string
+  }
+
+  export type PartnerMovementWhereInput = {
+    AND?: PartnerMovementWhereInput | PartnerMovementWhereInput[]
+    OR?: PartnerMovementWhereInput[]
+    NOT?: PartnerMovementWhereInput | PartnerMovementWhereInput[]
+    id?: StringFilter<"PartnerMovement"> | string
+    partnerId?: StringFilter<"PartnerMovement"> | string
+    type?: StringFilter<"PartnerMovement"> | string
+    amount?: FloatFilter<"PartnerMovement"> | number
+    paymentMethod?: StringFilter<"PartnerMovement"> | string
+    cashboxId?: StringNullableFilter<"PartnerMovement"> | string | null
+    bankId?: StringNullableFilter<"PartnerMovement"> | string | null
+    cashTransactionId?: StringNullableFilter<"PartnerMovement"> | string | null
+    bankTransactionId?: StringNullableFilter<"PartnerMovement"> | string | null
+    distributionLineId?: StringNullableFilter<"PartnerMovement"> | string | null
+    date?: DateTimeFilter<"PartnerMovement"> | Date | string
+    description?: StringNullableFilter<"PartnerMovement"> | string | null
+    createdById?: StringNullableFilter<"PartnerMovement"> | string | null
+    createdAt?: DateTimeFilter<"PartnerMovement"> | Date | string
+    partner?: XOR<PartnerScalarRelationFilter, PartnerWhereInput>
+    cashbox?: XOR<CashboxNullableScalarRelationFilter, CashboxWhereInput> | null
+    bank?: XOR<BankNullableScalarRelationFilter, BankWhereInput> | null
+    cashTransaction?: XOR<CashTransactionNullableScalarRelationFilter, CashTransactionWhereInput> | null
+    bankTransaction?: XOR<BankTransactionNullableScalarRelationFilter, BankTransactionWhereInput> | null
+    distributionLine?: XOR<PartnerProfitDistributionLineNullableScalarRelationFilter, PartnerProfitDistributionLineWhereInput> | null
+  }
+
+  export type PartnerMovementOrderByWithRelationInput = {
+    id?: SortOrder
+    partnerId?: SortOrder
+    type?: SortOrder
+    amount?: SortOrder
+    paymentMethod?: SortOrder
+    cashboxId?: SortOrderInput | SortOrder
+    bankId?: SortOrderInput | SortOrder
+    cashTransactionId?: SortOrderInput | SortOrder
+    bankTransactionId?: SortOrderInput | SortOrder
+    distributionLineId?: SortOrderInput | SortOrder
+    date?: SortOrder
+    description?: SortOrderInput | SortOrder
+    createdById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    partner?: PartnerOrderByWithRelationInput
+    cashbox?: CashboxOrderByWithRelationInput
+    bank?: BankOrderByWithRelationInput
+    cashTransaction?: CashTransactionOrderByWithRelationInput
+    bankTransaction?: BankTransactionOrderByWithRelationInput
+    distributionLine?: PartnerProfitDistributionLineOrderByWithRelationInput
+  }
+
+  export type PartnerMovementWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    cashTransactionId?: string
+    bankTransactionId?: string
+    AND?: PartnerMovementWhereInput | PartnerMovementWhereInput[]
+    OR?: PartnerMovementWhereInput[]
+    NOT?: PartnerMovementWhereInput | PartnerMovementWhereInput[]
+    partnerId?: StringFilter<"PartnerMovement"> | string
+    type?: StringFilter<"PartnerMovement"> | string
+    amount?: FloatFilter<"PartnerMovement"> | number
+    paymentMethod?: StringFilter<"PartnerMovement"> | string
+    cashboxId?: StringNullableFilter<"PartnerMovement"> | string | null
+    bankId?: StringNullableFilter<"PartnerMovement"> | string | null
+    distributionLineId?: StringNullableFilter<"PartnerMovement"> | string | null
+    date?: DateTimeFilter<"PartnerMovement"> | Date | string
+    description?: StringNullableFilter<"PartnerMovement"> | string | null
+    createdById?: StringNullableFilter<"PartnerMovement"> | string | null
+    createdAt?: DateTimeFilter<"PartnerMovement"> | Date | string
+    partner?: XOR<PartnerScalarRelationFilter, PartnerWhereInput>
+    cashbox?: XOR<CashboxNullableScalarRelationFilter, CashboxWhereInput> | null
+    bank?: XOR<BankNullableScalarRelationFilter, BankWhereInput> | null
+    cashTransaction?: XOR<CashTransactionNullableScalarRelationFilter, CashTransactionWhereInput> | null
+    bankTransaction?: XOR<BankTransactionNullableScalarRelationFilter, BankTransactionWhereInput> | null
+    distributionLine?: XOR<PartnerProfitDistributionLineNullableScalarRelationFilter, PartnerProfitDistributionLineWhereInput> | null
+  }, "id" | "cashTransactionId" | "bankTransactionId">
+
+  export type PartnerMovementOrderByWithAggregationInput = {
+    id?: SortOrder
+    partnerId?: SortOrder
+    type?: SortOrder
+    amount?: SortOrder
+    paymentMethod?: SortOrder
+    cashboxId?: SortOrderInput | SortOrder
+    bankId?: SortOrderInput | SortOrder
+    cashTransactionId?: SortOrderInput | SortOrder
+    bankTransactionId?: SortOrderInput | SortOrder
+    distributionLineId?: SortOrderInput | SortOrder
+    date?: SortOrder
+    description?: SortOrderInput | SortOrder
+    createdById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: PartnerMovementCountOrderByAggregateInput
+    _avg?: PartnerMovementAvgOrderByAggregateInput
+    _max?: PartnerMovementMaxOrderByAggregateInput
+    _min?: PartnerMovementMinOrderByAggregateInput
+    _sum?: PartnerMovementSumOrderByAggregateInput
+  }
+
+  export type PartnerMovementScalarWhereWithAggregatesInput = {
+    AND?: PartnerMovementScalarWhereWithAggregatesInput | PartnerMovementScalarWhereWithAggregatesInput[]
+    OR?: PartnerMovementScalarWhereWithAggregatesInput[]
+    NOT?: PartnerMovementScalarWhereWithAggregatesInput | PartnerMovementScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PartnerMovement"> | string
+    partnerId?: StringWithAggregatesFilter<"PartnerMovement"> | string
+    type?: StringWithAggregatesFilter<"PartnerMovement"> | string
+    amount?: FloatWithAggregatesFilter<"PartnerMovement"> | number
+    paymentMethod?: StringWithAggregatesFilter<"PartnerMovement"> | string
+    cashboxId?: StringNullableWithAggregatesFilter<"PartnerMovement"> | string | null
+    bankId?: StringNullableWithAggregatesFilter<"PartnerMovement"> | string | null
+    cashTransactionId?: StringNullableWithAggregatesFilter<"PartnerMovement"> | string | null
+    bankTransactionId?: StringNullableWithAggregatesFilter<"PartnerMovement"> | string | null
+    distributionLineId?: StringNullableWithAggregatesFilter<"PartnerMovement"> | string | null
+    date?: DateTimeWithAggregatesFilter<"PartnerMovement"> | Date | string
+    description?: StringNullableWithAggregatesFilter<"PartnerMovement"> | string | null
+    createdById?: StringNullableWithAggregatesFilter<"PartnerMovement"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"PartnerMovement"> | Date | string
+  }
+
+  export type PartnerProfitDistributionWhereInput = {
+    AND?: PartnerProfitDistributionWhereInput | PartnerProfitDistributionWhereInput[]
+    OR?: PartnerProfitDistributionWhereInput[]
+    NOT?: PartnerProfitDistributionWhereInput | PartnerProfitDistributionWhereInput[]
+    id?: StringFilter<"PartnerProfitDistribution"> | string
+    periodStart?: DateTimeFilter<"PartnerProfitDistribution"> | Date | string
+    periodEnd?: DateTimeFilter<"PartnerProfitDistribution"> | Date | string
+    profitAmount?: FloatFilter<"PartnerProfitDistribution"> | number
+    status?: StringFilter<"PartnerProfitDistribution"> | string
+    notes?: StringNullableFilter<"PartnerProfitDistribution"> | string | null
+    createdById?: StringNullableFilter<"PartnerProfitDistribution"> | string | null
+    approvedById?: StringNullableFilter<"PartnerProfitDistribution"> | string | null
+    approvedAt?: DateTimeNullableFilter<"PartnerProfitDistribution"> | Date | string | null
+    createdAt?: DateTimeFilter<"PartnerProfitDistribution"> | Date | string
+    lines?: PartnerProfitDistributionLineListRelationFilter
+  }
+
+  export type PartnerProfitDistributionOrderByWithRelationInput = {
+    id?: SortOrder
+    periodStart?: SortOrder
+    periodEnd?: SortOrder
+    profitAmount?: SortOrder
+    status?: SortOrder
+    notes?: SortOrderInput | SortOrder
+    createdById?: SortOrderInput | SortOrder
+    approvedById?: SortOrderInput | SortOrder
+    approvedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    lines?: PartnerProfitDistributionLineOrderByRelationAggregateInput
+  }
+
+  export type PartnerProfitDistributionWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    periodStart_periodEnd?: PartnerProfitDistributionPeriodStartPeriodEndCompoundUniqueInput
+    AND?: PartnerProfitDistributionWhereInput | PartnerProfitDistributionWhereInput[]
+    OR?: PartnerProfitDistributionWhereInput[]
+    NOT?: PartnerProfitDistributionWhereInput | PartnerProfitDistributionWhereInput[]
+    periodStart?: DateTimeFilter<"PartnerProfitDistribution"> | Date | string
+    periodEnd?: DateTimeFilter<"PartnerProfitDistribution"> | Date | string
+    profitAmount?: FloatFilter<"PartnerProfitDistribution"> | number
+    status?: StringFilter<"PartnerProfitDistribution"> | string
+    notes?: StringNullableFilter<"PartnerProfitDistribution"> | string | null
+    createdById?: StringNullableFilter<"PartnerProfitDistribution"> | string | null
+    approvedById?: StringNullableFilter<"PartnerProfitDistribution"> | string | null
+    approvedAt?: DateTimeNullableFilter<"PartnerProfitDistribution"> | Date | string | null
+    createdAt?: DateTimeFilter<"PartnerProfitDistribution"> | Date | string
+    lines?: PartnerProfitDistributionLineListRelationFilter
+  }, "id" | "periodStart_periodEnd">
+
+  export type PartnerProfitDistributionOrderByWithAggregationInput = {
+    id?: SortOrder
+    periodStart?: SortOrder
+    periodEnd?: SortOrder
+    profitAmount?: SortOrder
+    status?: SortOrder
+    notes?: SortOrderInput | SortOrder
+    createdById?: SortOrderInput | SortOrder
+    approvedById?: SortOrderInput | SortOrder
+    approvedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: PartnerProfitDistributionCountOrderByAggregateInput
+    _avg?: PartnerProfitDistributionAvgOrderByAggregateInput
+    _max?: PartnerProfitDistributionMaxOrderByAggregateInput
+    _min?: PartnerProfitDistributionMinOrderByAggregateInput
+    _sum?: PartnerProfitDistributionSumOrderByAggregateInput
+  }
+
+  export type PartnerProfitDistributionScalarWhereWithAggregatesInput = {
+    AND?: PartnerProfitDistributionScalarWhereWithAggregatesInput | PartnerProfitDistributionScalarWhereWithAggregatesInput[]
+    OR?: PartnerProfitDistributionScalarWhereWithAggregatesInput[]
+    NOT?: PartnerProfitDistributionScalarWhereWithAggregatesInput | PartnerProfitDistributionScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PartnerProfitDistribution"> | string
+    periodStart?: DateTimeWithAggregatesFilter<"PartnerProfitDistribution"> | Date | string
+    periodEnd?: DateTimeWithAggregatesFilter<"PartnerProfitDistribution"> | Date | string
+    profitAmount?: FloatWithAggregatesFilter<"PartnerProfitDistribution"> | number
+    status?: StringWithAggregatesFilter<"PartnerProfitDistribution"> | string
+    notes?: StringNullableWithAggregatesFilter<"PartnerProfitDistribution"> | string | null
+    createdById?: StringNullableWithAggregatesFilter<"PartnerProfitDistribution"> | string | null
+    approvedById?: StringNullableWithAggregatesFilter<"PartnerProfitDistribution"> | string | null
+    approvedAt?: DateTimeNullableWithAggregatesFilter<"PartnerProfitDistribution"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"PartnerProfitDistribution"> | Date | string
+  }
+
+  export type PartnerProfitDistributionLineWhereInput = {
+    AND?: PartnerProfitDistributionLineWhereInput | PartnerProfitDistributionLineWhereInput[]
+    OR?: PartnerProfitDistributionLineWhereInput[]
+    NOT?: PartnerProfitDistributionLineWhereInput | PartnerProfitDistributionLineWhereInput[]
+    id?: StringFilter<"PartnerProfitDistributionLine"> | string
+    distributionId?: StringFilter<"PartnerProfitDistributionLine"> | string
+    partnerId?: StringFilter<"PartnerProfitDistributionLine"> | string
+    sharePercent?: FloatFilter<"PartnerProfitDistributionLine"> | number
+    amount?: FloatFilter<"PartnerProfitDistributionLine"> | number
+    paidAmount?: FloatFilter<"PartnerProfitDistributionLine"> | number
+    createdAt?: DateTimeFilter<"PartnerProfitDistributionLine"> | Date | string
+    distribution?: XOR<PartnerProfitDistributionScalarRelationFilter, PartnerProfitDistributionWhereInput>
+    partner?: XOR<PartnerScalarRelationFilter, PartnerWhereInput>
+    payouts?: PartnerMovementListRelationFilter
+  }
+
+  export type PartnerProfitDistributionLineOrderByWithRelationInput = {
+    id?: SortOrder
+    distributionId?: SortOrder
+    partnerId?: SortOrder
+    sharePercent?: SortOrder
+    amount?: SortOrder
+    paidAmount?: SortOrder
+    createdAt?: SortOrder
+    distribution?: PartnerProfitDistributionOrderByWithRelationInput
+    partner?: PartnerOrderByWithRelationInput
+    payouts?: PartnerMovementOrderByRelationAggregateInput
+  }
+
+  export type PartnerProfitDistributionLineWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    distributionId_partnerId?: PartnerProfitDistributionLineDistributionIdPartnerIdCompoundUniqueInput
+    AND?: PartnerProfitDistributionLineWhereInput | PartnerProfitDistributionLineWhereInput[]
+    OR?: PartnerProfitDistributionLineWhereInput[]
+    NOT?: PartnerProfitDistributionLineWhereInput | PartnerProfitDistributionLineWhereInput[]
+    distributionId?: StringFilter<"PartnerProfitDistributionLine"> | string
+    partnerId?: StringFilter<"PartnerProfitDistributionLine"> | string
+    sharePercent?: FloatFilter<"PartnerProfitDistributionLine"> | number
+    amount?: FloatFilter<"PartnerProfitDistributionLine"> | number
+    paidAmount?: FloatFilter<"PartnerProfitDistributionLine"> | number
+    createdAt?: DateTimeFilter<"PartnerProfitDistributionLine"> | Date | string
+    distribution?: XOR<PartnerProfitDistributionScalarRelationFilter, PartnerProfitDistributionWhereInput>
+    partner?: XOR<PartnerScalarRelationFilter, PartnerWhereInput>
+    payouts?: PartnerMovementListRelationFilter
+  }, "id" | "distributionId_partnerId">
+
+  export type PartnerProfitDistributionLineOrderByWithAggregationInput = {
+    id?: SortOrder
+    distributionId?: SortOrder
+    partnerId?: SortOrder
+    sharePercent?: SortOrder
+    amount?: SortOrder
+    paidAmount?: SortOrder
+    createdAt?: SortOrder
+    _count?: PartnerProfitDistributionLineCountOrderByAggregateInput
+    _avg?: PartnerProfitDistributionLineAvgOrderByAggregateInput
+    _max?: PartnerProfitDistributionLineMaxOrderByAggregateInput
+    _min?: PartnerProfitDistributionLineMinOrderByAggregateInput
+    _sum?: PartnerProfitDistributionLineSumOrderByAggregateInput
+  }
+
+  export type PartnerProfitDistributionLineScalarWhereWithAggregatesInput = {
+    AND?: PartnerProfitDistributionLineScalarWhereWithAggregatesInput | PartnerProfitDistributionLineScalarWhereWithAggregatesInput[]
+    OR?: PartnerProfitDistributionLineScalarWhereWithAggregatesInput[]
+    NOT?: PartnerProfitDistributionLineScalarWhereWithAggregatesInput | PartnerProfitDistributionLineScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PartnerProfitDistributionLine"> | string
+    distributionId?: StringWithAggregatesFilter<"PartnerProfitDistributionLine"> | string
+    partnerId?: StringWithAggregatesFilter<"PartnerProfitDistributionLine"> | string
+    sharePercent?: FloatWithAggregatesFilter<"PartnerProfitDistributionLine"> | number
+    amount?: FloatWithAggregatesFilter<"PartnerProfitDistributionLine"> | number
+    paidAmount?: FloatWithAggregatesFilter<"PartnerProfitDistributionLine"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"PartnerProfitDistributionLine"> | Date | string
   }
 
   export type BankReconciliationWhereInput = {
@@ -123678,6 +132835,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -123715,6 +132873,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -123740,6 +132899,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -123777,6 +132937,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -123808,6 +132969,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -123828,6 +132990,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -123854,6 +133017,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -123864,11 +133028,14 @@ export namespace Prisma {
     id?: string
     amount: number
     paymentMethod: string
+    status?: string
     notes?: string | null
     createdAt?: Date | string
     invoice: SalesInvoiceCreateNestedOneWithoutPaymentsInput
     cashbox?: CashboxCreateNestedOneWithoutInvoicePaymentsInput
     cashTransaction?: CashTransactionCreateNestedOneWithoutInvoicePaymentsInput
+    bankTransaction?: BankTransactionCreateNestedOneWithoutInvoicePaymentsInput
+    cheque?: ChequeCreateNestedOneWithoutInvoicePaymentsInput
   }
 
   export type InvoicePaymentUncheckedCreateInput = {
@@ -123878,6 +133045,9 @@ export namespace Prisma {
     paymentMethod: string
     cashboxId?: string | null
     cashTransactionId?: string | null
+    bankTransactionId?: string | null
+    chequeId?: string | null
+    status?: string
     notes?: string | null
     createdAt?: Date | string
   }
@@ -123886,11 +133056,14 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     amount?: FloatFieldUpdateOperationsInput | number
     paymentMethod?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     invoice?: SalesInvoiceUpdateOneRequiredWithoutPaymentsNestedInput
     cashbox?: CashboxUpdateOneWithoutInvoicePaymentsNestedInput
     cashTransaction?: CashTransactionUpdateOneWithoutInvoicePaymentsNestedInput
+    bankTransaction?: BankTransactionUpdateOneWithoutInvoicePaymentsNestedInput
+    cheque?: ChequeUpdateOneWithoutInvoicePaymentsNestedInput
   }
 
   export type InvoicePaymentUncheckedUpdateInput = {
@@ -123900,6 +133073,9 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashboxId?: NullableStringFieldUpdateOperationsInput | string | null
     cashTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    chequeId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -123911,6 +133087,9 @@ export namespace Prisma {
     paymentMethod: string
     cashboxId?: string | null
     cashTransactionId?: string | null
+    bankTransactionId?: string | null
+    chequeId?: string | null
+    status?: string
     notes?: string | null
     createdAt?: Date | string
   }
@@ -123919,6 +133098,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     amount?: FloatFieldUpdateOperationsInput | number
     paymentMethod?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -123930,6 +133110,9 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashboxId?: NullableStringFieldUpdateOperationsInput | string | null
     cashTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    chequeId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -126471,6 +135654,7 @@ export namespace Prisma {
     expenses?: ExpenseCreateNestedManyWithoutCashboxInput
     revenues?: RevenueCreateNestedManyWithoutCashboxInput
     invoicePayments?: InvoicePaymentCreateNestedManyWithoutCashboxInput
+    partnerMovements?: PartnerMovementCreateNestedManyWithoutCashboxInput
   }
 
   export type CashboxUncheckedCreateInput = {
@@ -126485,6 +135669,7 @@ export namespace Prisma {
     expenses?: ExpenseUncheckedCreateNestedManyWithoutCashboxInput
     revenues?: RevenueUncheckedCreateNestedManyWithoutCashboxInput
     invoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutCashboxInput
+    partnerMovements?: PartnerMovementUncheckedCreateNestedManyWithoutCashboxInput
   }
 
   export type CashboxUpdateInput = {
@@ -126499,6 +135684,7 @@ export namespace Prisma {
     expenses?: ExpenseUpdateManyWithoutCashboxNestedInput
     revenues?: RevenueUpdateManyWithoutCashboxNestedInput
     invoicePayments?: InvoicePaymentUpdateManyWithoutCashboxNestedInput
+    partnerMovements?: PartnerMovementUpdateManyWithoutCashboxNestedInput
   }
 
   export type CashboxUncheckedUpdateInput = {
@@ -126513,6 +135699,7 @@ export namespace Prisma {
     expenses?: ExpenseUncheckedUpdateManyWithoutCashboxNestedInput
     revenues?: RevenueUncheckedUpdateManyWithoutCashboxNestedInput
     invoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutCashboxNestedInput
+    partnerMovements?: PartnerMovementUncheckedUpdateManyWithoutCashboxNestedInput
   }
 
   export type CashboxCreateManyInput = {
@@ -126557,6 +135744,7 @@ export namespace Prisma {
     customer?: CustomerCreateNestedOneWithoutCashTransactionsInput
     supplier?: SupplierCreateNestedOneWithoutCashTransactionsInput
     invoicePayments?: InvoicePaymentCreateNestedManyWithoutCashTransactionInput
+    partnerMovement?: PartnerMovementCreateNestedOneWithoutCashTransactionInput
   }
 
   export type CashTransactionUncheckedCreateInput = {
@@ -126575,6 +135763,7 @@ export namespace Prisma {
     createdById?: string | null
     createdAt?: Date | string
     invoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutCashTransactionInput
+    partnerMovement?: PartnerMovementUncheckedCreateNestedOneWithoutCashTransactionInput
   }
 
   export type CashTransactionUpdateInput = {
@@ -126593,6 +135782,7 @@ export namespace Prisma {
     customer?: CustomerUpdateOneWithoutCashTransactionsNestedInput
     supplier?: SupplierUpdateOneWithoutCashTransactionsNestedInput
     invoicePayments?: InvoicePaymentUpdateManyWithoutCashTransactionNestedInput
+    partnerMovement?: PartnerMovementUpdateOneWithoutCashTransactionNestedInput
   }
 
   export type CashTransactionUncheckedUpdateInput = {
@@ -126611,6 +135801,7 @@ export namespace Prisma {
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     invoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutCashTransactionNestedInput
+    partnerMovement?: PartnerMovementUncheckedUpdateOneWithoutCashTransactionNestedInput
   }
 
   export type CashTransactionCreateManyInput = {
@@ -126828,6 +136019,8 @@ export namespace Prisma {
     reconciliations?: BankReconciliationCreateNestedManyWithoutBankInput
     expenses?: ExpenseCreateNestedManyWithoutBankInput
     revenues?: RevenueCreateNestedManyWithoutBankInput
+    cheques?: ChequeCreateNestedManyWithoutBankInput
+    partnerMovements?: PartnerMovementCreateNestedManyWithoutBankInput
   }
 
   export type BankUncheckedCreateInput = {
@@ -126844,6 +136037,8 @@ export namespace Prisma {
     reconciliations?: BankReconciliationUncheckedCreateNestedManyWithoutBankInput
     expenses?: ExpenseUncheckedCreateNestedManyWithoutBankInput
     revenues?: RevenueUncheckedCreateNestedManyWithoutBankInput
+    cheques?: ChequeUncheckedCreateNestedManyWithoutBankInput
+    partnerMovements?: PartnerMovementUncheckedCreateNestedManyWithoutBankInput
   }
 
   export type BankUpdateInput = {
@@ -126860,6 +136055,8 @@ export namespace Prisma {
     reconciliations?: BankReconciliationUpdateManyWithoutBankNestedInput
     expenses?: ExpenseUpdateManyWithoutBankNestedInput
     revenues?: RevenueUpdateManyWithoutBankNestedInput
+    cheques?: ChequeUpdateManyWithoutBankNestedInput
+    partnerMovements?: PartnerMovementUpdateManyWithoutBankNestedInput
   }
 
   export type BankUncheckedUpdateInput = {
@@ -126876,6 +136073,8 @@ export namespace Prisma {
     reconciliations?: BankReconciliationUncheckedUpdateManyWithoutBankNestedInput
     expenses?: ExpenseUncheckedUpdateManyWithoutBankNestedInput
     revenues?: RevenueUncheckedUpdateManyWithoutBankNestedInput
+    cheques?: ChequeUncheckedUpdateManyWithoutBankNestedInput
+    partnerMovements?: PartnerMovementUncheckedUpdateManyWithoutBankNestedInput
   }
 
   export type BankCreateManyInput = {
@@ -126927,7 +136126,10 @@ export namespace Prisma {
     statementReference?: string | null
     createdAt?: Date | string
     bank: BankCreateNestedOneWithoutTransactionsInput
+    cheque?: ChequeCreateNestedOneWithoutBankTransactionsInput
     reconciliationLine?: BankStatementLineCreateNestedOneWithoutMatchedTransactionInput
+    invoicePayments?: InvoicePaymentCreateNestedManyWithoutBankTransactionInput
+    partnerMovement?: PartnerMovementCreateNestedOneWithoutBankTransactionInput
   }
 
   export type BankTransactionUncheckedCreateInput = {
@@ -126942,8 +136144,11 @@ export namespace Prisma {
     reconciledAt?: Date | string | null
     reconciledById?: string | null
     statementReference?: string | null
+    chequeId?: string | null
     createdAt?: Date | string
     reconciliationLine?: BankStatementLineUncheckedCreateNestedOneWithoutMatchedTransactionInput
+    invoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutBankTransactionInput
+    partnerMovement?: PartnerMovementUncheckedCreateNestedOneWithoutBankTransactionInput
   }
 
   export type BankTransactionUpdateInput = {
@@ -126959,7 +136164,10 @@ export namespace Prisma {
     statementReference?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bank?: BankUpdateOneRequiredWithoutTransactionsNestedInput
+    cheque?: ChequeUpdateOneWithoutBankTransactionsNestedInput
     reconciliationLine?: BankStatementLineUpdateOneWithoutMatchedTransactionNestedInput
+    invoicePayments?: InvoicePaymentUpdateManyWithoutBankTransactionNestedInput
+    partnerMovement?: PartnerMovementUpdateOneWithoutBankTransactionNestedInput
   }
 
   export type BankTransactionUncheckedUpdateInput = {
@@ -126974,8 +136182,11 @@ export namespace Prisma {
     reconciledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     reconciledById?: NullableStringFieldUpdateOperationsInput | string | null
     statementReference?: NullableStringFieldUpdateOperationsInput | string | null
+    chequeId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     reconciliationLine?: BankStatementLineUncheckedUpdateOneWithoutMatchedTransactionNestedInput
+    invoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutBankTransactionNestedInput
+    partnerMovement?: PartnerMovementUncheckedUpdateOneWithoutBankTransactionNestedInput
   }
 
   export type BankTransactionCreateManyInput = {
@@ -126990,6 +136201,7 @@ export namespace Prisma {
     reconciledAt?: Date | string | null
     reconciledById?: string | null
     statementReference?: string | null
+    chequeId?: string | null
     createdAt?: Date | string
   }
 
@@ -127019,6 +136231,652 @@ export namespace Prisma {
     reconciledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     reconciledById?: NullableStringFieldUpdateOperationsInput | string | null
     statementReference?: NullableStringFieldUpdateOperationsInput | string | null
+    chequeId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ChequeCreateInput = {
+    id?: string
+    chequeNumber: string
+    type: string
+    amount: number
+    dueDate: Date | string
+    invoiceType: string
+    invoiceId: string
+    invoiceNumber: string
+    partyName: string
+    status?: string
+    notes?: string | null
+    bounceReason?: string | null
+    createdById?: string | null
+    clearedAt?: Date | string | null
+    bouncedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    bank: BankCreateNestedOneWithoutChequesInput
+    bankTransactions?: BankTransactionCreateNestedManyWithoutChequeInput
+    invoicePayments?: InvoicePaymentCreateNestedManyWithoutChequeInput
+  }
+
+  export type ChequeUncheckedCreateInput = {
+    id?: string
+    chequeNumber: string
+    type: string
+    amount: number
+    dueDate: Date | string
+    bankId: string
+    invoiceType: string
+    invoiceId: string
+    invoiceNumber: string
+    partyName: string
+    status?: string
+    notes?: string | null
+    bounceReason?: string | null
+    createdById?: string | null
+    clearedAt?: Date | string | null
+    bouncedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    bankTransactions?: BankTransactionUncheckedCreateNestedManyWithoutChequeInput
+    invoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutChequeInput
+  }
+
+  export type ChequeUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    chequeNumber?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    dueDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    invoiceType?: StringFieldUpdateOperationsInput | string
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: StringFieldUpdateOperationsInput | string
+    partyName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    bounceReason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    clearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bouncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bank?: BankUpdateOneRequiredWithoutChequesNestedInput
+    bankTransactions?: BankTransactionUpdateManyWithoutChequeNestedInput
+    invoicePayments?: InvoicePaymentUpdateManyWithoutChequeNestedInput
+  }
+
+  export type ChequeUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    chequeNumber?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    dueDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    bankId?: StringFieldUpdateOperationsInput | string
+    invoiceType?: StringFieldUpdateOperationsInput | string
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: StringFieldUpdateOperationsInput | string
+    partyName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    bounceReason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    clearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bouncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bankTransactions?: BankTransactionUncheckedUpdateManyWithoutChequeNestedInput
+    invoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutChequeNestedInput
+  }
+
+  export type ChequeCreateManyInput = {
+    id?: string
+    chequeNumber: string
+    type: string
+    amount: number
+    dueDate: Date | string
+    bankId: string
+    invoiceType: string
+    invoiceId: string
+    invoiceNumber: string
+    partyName: string
+    status?: string
+    notes?: string | null
+    bounceReason?: string | null
+    createdById?: string | null
+    clearedAt?: Date | string | null
+    bouncedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ChequeUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    chequeNumber?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    dueDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    invoiceType?: StringFieldUpdateOperationsInput | string
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: StringFieldUpdateOperationsInput | string
+    partyName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    bounceReason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    clearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bouncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ChequeUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    chequeNumber?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    dueDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    bankId?: StringFieldUpdateOperationsInput | string
+    invoiceType?: StringFieldUpdateOperationsInput | string
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: StringFieldUpdateOperationsInput | string
+    partyName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    bounceReason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    clearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bouncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ZakatSnapshotCreateInput = {
+    id?: string
+    asOfDate: Date | string
+    cashAmount: number
+    bankAmount: number
+    inventoryAmount: number
+    receivablesAmount: number
+    liabilitiesAmount: number
+    goldPricePerGram: number
+    grossAssets: number
+    netAssets: number
+    nisabAmount: number
+    zakatRate?: number
+    zakatAmount: number
+    notes?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type ZakatSnapshotUncheckedCreateInput = {
+    id?: string
+    asOfDate: Date | string
+    cashAmount: number
+    bankAmount: number
+    inventoryAmount: number
+    receivablesAmount: number
+    liabilitiesAmount: number
+    goldPricePerGram: number
+    grossAssets: number
+    netAssets: number
+    nisabAmount: number
+    zakatRate?: number
+    zakatAmount: number
+    notes?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type ZakatSnapshotUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    cashAmount?: FloatFieldUpdateOperationsInput | number
+    bankAmount?: FloatFieldUpdateOperationsInput | number
+    inventoryAmount?: FloatFieldUpdateOperationsInput | number
+    receivablesAmount?: FloatFieldUpdateOperationsInput | number
+    liabilitiesAmount?: FloatFieldUpdateOperationsInput | number
+    goldPricePerGram?: FloatFieldUpdateOperationsInput | number
+    grossAssets?: FloatFieldUpdateOperationsInput | number
+    netAssets?: FloatFieldUpdateOperationsInput | number
+    nisabAmount?: FloatFieldUpdateOperationsInput | number
+    zakatRate?: FloatFieldUpdateOperationsInput | number
+    zakatAmount?: FloatFieldUpdateOperationsInput | number
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ZakatSnapshotUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    cashAmount?: FloatFieldUpdateOperationsInput | number
+    bankAmount?: FloatFieldUpdateOperationsInput | number
+    inventoryAmount?: FloatFieldUpdateOperationsInput | number
+    receivablesAmount?: FloatFieldUpdateOperationsInput | number
+    liabilitiesAmount?: FloatFieldUpdateOperationsInput | number
+    goldPricePerGram?: FloatFieldUpdateOperationsInput | number
+    grossAssets?: FloatFieldUpdateOperationsInput | number
+    netAssets?: FloatFieldUpdateOperationsInput | number
+    nisabAmount?: FloatFieldUpdateOperationsInput | number
+    zakatRate?: FloatFieldUpdateOperationsInput | number
+    zakatAmount?: FloatFieldUpdateOperationsInput | number
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ZakatSnapshotCreateManyInput = {
+    id?: string
+    asOfDate: Date | string
+    cashAmount: number
+    bankAmount: number
+    inventoryAmount: number
+    receivablesAmount: number
+    liabilitiesAmount: number
+    goldPricePerGram: number
+    grossAssets: number
+    netAssets: number
+    nisabAmount: number
+    zakatRate?: number
+    zakatAmount: number
+    notes?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type ZakatSnapshotUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    cashAmount?: FloatFieldUpdateOperationsInput | number
+    bankAmount?: FloatFieldUpdateOperationsInput | number
+    inventoryAmount?: FloatFieldUpdateOperationsInput | number
+    receivablesAmount?: FloatFieldUpdateOperationsInput | number
+    liabilitiesAmount?: FloatFieldUpdateOperationsInput | number
+    goldPricePerGram?: FloatFieldUpdateOperationsInput | number
+    grossAssets?: FloatFieldUpdateOperationsInput | number
+    netAssets?: FloatFieldUpdateOperationsInput | number
+    nisabAmount?: FloatFieldUpdateOperationsInput | number
+    zakatRate?: FloatFieldUpdateOperationsInput | number
+    zakatAmount?: FloatFieldUpdateOperationsInput | number
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ZakatSnapshotUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    cashAmount?: FloatFieldUpdateOperationsInput | number
+    bankAmount?: FloatFieldUpdateOperationsInput | number
+    inventoryAmount?: FloatFieldUpdateOperationsInput | number
+    receivablesAmount?: FloatFieldUpdateOperationsInput | number
+    liabilitiesAmount?: FloatFieldUpdateOperationsInput | number
+    goldPricePerGram?: FloatFieldUpdateOperationsInput | number
+    grossAssets?: FloatFieldUpdateOperationsInput | number
+    netAssets?: FloatFieldUpdateOperationsInput | number
+    nisabAmount?: FloatFieldUpdateOperationsInput | number
+    zakatRate?: FloatFieldUpdateOperationsInput | number
+    zakatAmount?: FloatFieldUpdateOperationsInput | number
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerCreateInput = {
+    id?: string
+    name: string
+    sharePercent?: number
+    active?: boolean
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    movements?: PartnerMovementCreateNestedManyWithoutPartnerInput
+    distributionLines?: PartnerProfitDistributionLineCreateNestedManyWithoutPartnerInput
+  }
+
+  export type PartnerUncheckedCreateInput = {
+    id?: string
+    name: string
+    sharePercent?: number
+    active?: boolean
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    movements?: PartnerMovementUncheckedCreateNestedManyWithoutPartnerInput
+    distributionLines?: PartnerProfitDistributionLineUncheckedCreateNestedManyWithoutPartnerInput
+  }
+
+  export type PartnerUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    sharePercent?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    movements?: PartnerMovementUpdateManyWithoutPartnerNestedInput
+    distributionLines?: PartnerProfitDistributionLineUpdateManyWithoutPartnerNestedInput
+  }
+
+  export type PartnerUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    sharePercent?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    movements?: PartnerMovementUncheckedUpdateManyWithoutPartnerNestedInput
+    distributionLines?: PartnerProfitDistributionLineUncheckedUpdateManyWithoutPartnerNestedInput
+  }
+
+  export type PartnerCreateManyInput = {
+    id?: string
+    name: string
+    sharePercent?: number
+    active?: boolean
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PartnerUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    sharePercent?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    sharePercent?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerMovementCreateInput = {
+    id?: string
+    type: string
+    amount: number
+    paymentMethod: string
+    date?: Date | string
+    description?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    partner: PartnerCreateNestedOneWithoutMovementsInput
+    cashbox?: CashboxCreateNestedOneWithoutPartnerMovementsInput
+    bank?: BankCreateNestedOneWithoutPartnerMovementsInput
+    cashTransaction?: CashTransactionCreateNestedOneWithoutPartnerMovementInput
+    bankTransaction?: BankTransactionCreateNestedOneWithoutPartnerMovementInput
+    distributionLine?: PartnerProfitDistributionLineCreateNestedOneWithoutPayoutsInput
+  }
+
+  export type PartnerMovementUncheckedCreateInput = {
+    id?: string
+    partnerId: string
+    type: string
+    amount: number
+    paymentMethod: string
+    cashboxId?: string | null
+    bankId?: string | null
+    cashTransactionId?: string | null
+    bankTransactionId?: string | null
+    distributionLineId?: string | null
+    date?: Date | string
+    description?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type PartnerMovementUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    partner?: PartnerUpdateOneRequiredWithoutMovementsNestedInput
+    cashbox?: CashboxUpdateOneWithoutPartnerMovementsNestedInput
+    bank?: BankUpdateOneWithoutPartnerMovementsNestedInput
+    cashTransaction?: CashTransactionUpdateOneWithoutPartnerMovementNestedInput
+    bankTransaction?: BankTransactionUpdateOneWithoutPartnerMovementNestedInput
+    distributionLine?: PartnerProfitDistributionLineUpdateOneWithoutPayoutsNestedInput
+  }
+
+  export type PartnerMovementUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    partnerId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    cashboxId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankId?: NullableStringFieldUpdateOperationsInput | string | null
+    cashTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    distributionLineId?: NullableStringFieldUpdateOperationsInput | string | null
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerMovementCreateManyInput = {
+    id?: string
+    partnerId: string
+    type: string
+    amount: number
+    paymentMethod: string
+    cashboxId?: string | null
+    bankId?: string | null
+    cashTransactionId?: string | null
+    bankTransactionId?: string | null
+    distributionLineId?: string | null
+    date?: Date | string
+    description?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type PartnerMovementUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerMovementUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    partnerId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    cashboxId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankId?: NullableStringFieldUpdateOperationsInput | string | null
+    cashTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    distributionLineId?: NullableStringFieldUpdateOperationsInput | string | null
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerProfitDistributionCreateInput = {
+    id?: string
+    periodStart: Date | string
+    periodEnd: Date | string
+    profitAmount: number
+    status?: string
+    notes?: string | null
+    createdById?: string | null
+    approvedById?: string | null
+    approvedAt?: Date | string | null
+    createdAt?: Date | string
+    lines?: PartnerProfitDistributionLineCreateNestedManyWithoutDistributionInput
+  }
+
+  export type PartnerProfitDistributionUncheckedCreateInput = {
+    id?: string
+    periodStart: Date | string
+    periodEnd: Date | string
+    profitAmount: number
+    status?: string
+    notes?: string | null
+    createdById?: string | null
+    approvedById?: string | null
+    approvedAt?: Date | string | null
+    createdAt?: Date | string
+    lines?: PartnerProfitDistributionLineUncheckedCreateNestedManyWithoutDistributionInput
+  }
+
+  export type PartnerProfitDistributionUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    periodEnd?: DateTimeFieldUpdateOperationsInput | Date | string
+    profitAmount?: FloatFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lines?: PartnerProfitDistributionLineUpdateManyWithoutDistributionNestedInput
+  }
+
+  export type PartnerProfitDistributionUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    periodEnd?: DateTimeFieldUpdateOperationsInput | Date | string
+    profitAmount?: FloatFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lines?: PartnerProfitDistributionLineUncheckedUpdateManyWithoutDistributionNestedInput
+  }
+
+  export type PartnerProfitDistributionCreateManyInput = {
+    id?: string
+    periodStart: Date | string
+    periodEnd: Date | string
+    profitAmount: number
+    status?: string
+    notes?: string | null
+    createdById?: string | null
+    approvedById?: string | null
+    approvedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type PartnerProfitDistributionUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    periodEnd?: DateTimeFieldUpdateOperationsInput | Date | string
+    profitAmount?: FloatFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerProfitDistributionUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    periodEnd?: DateTimeFieldUpdateOperationsInput | Date | string
+    profitAmount?: FloatFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerProfitDistributionLineCreateInput = {
+    id?: string
+    sharePercent: number
+    amount: number
+    paidAmount?: number
+    createdAt?: Date | string
+    distribution: PartnerProfitDistributionCreateNestedOneWithoutLinesInput
+    partner: PartnerCreateNestedOneWithoutDistributionLinesInput
+    payouts?: PartnerMovementCreateNestedManyWithoutDistributionLineInput
+  }
+
+  export type PartnerProfitDistributionLineUncheckedCreateInput = {
+    id?: string
+    distributionId: string
+    partnerId: string
+    sharePercent: number
+    amount: number
+    paidAmount?: number
+    createdAt?: Date | string
+    payouts?: PartnerMovementUncheckedCreateNestedManyWithoutDistributionLineInput
+  }
+
+  export type PartnerProfitDistributionLineUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sharePercent?: FloatFieldUpdateOperationsInput | number
+    amount?: FloatFieldUpdateOperationsInput | number
+    paidAmount?: FloatFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    distribution?: PartnerProfitDistributionUpdateOneRequiredWithoutLinesNestedInput
+    partner?: PartnerUpdateOneRequiredWithoutDistributionLinesNestedInput
+    payouts?: PartnerMovementUpdateManyWithoutDistributionLineNestedInput
+  }
+
+  export type PartnerProfitDistributionLineUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    distributionId?: StringFieldUpdateOperationsInput | string
+    partnerId?: StringFieldUpdateOperationsInput | string
+    sharePercent?: FloatFieldUpdateOperationsInput | number
+    amount?: FloatFieldUpdateOperationsInput | number
+    paidAmount?: FloatFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    payouts?: PartnerMovementUncheckedUpdateManyWithoutDistributionLineNestedInput
+  }
+
+  export type PartnerProfitDistributionLineCreateManyInput = {
+    id?: string
+    distributionId: string
+    partnerId: string
+    sharePercent: number
+    amount: number
+    paidAmount?: number
+    createdAt?: Date | string
+  }
+
+  export type PartnerProfitDistributionLineUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sharePercent?: FloatFieldUpdateOperationsInput | number
+    amount?: FloatFieldUpdateOperationsInput | number
+    paidAmount?: FloatFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerProfitDistributionLineUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    distributionId?: StringFieldUpdateOperationsInput | string
+    partnerId?: StringFieldUpdateOperationsInput | string
+    sharePercent?: FloatFieldUpdateOperationsInput | number
+    amount?: FloatFieldUpdateOperationsInput | number
+    paidAmount?: FloatFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -130648,6 +140506,7 @@ export namespace Prisma {
     paymentMethod?: SortOrder
     cashPaid?: SortOrder
     cardPaid?: SortOrder
+    bankPaid?: SortOrder
     status?: SortOrder
     notes?: SortOrder
     createdById?: SortOrder
@@ -130663,6 +140522,7 @@ export namespace Prisma {
     remainingAmount?: SortOrder
     cashPaid?: SortOrder
     cardPaid?: SortOrder
+    bankPaid?: SortOrder
   }
 
   export type SalesInvoiceMaxOrderByAggregateInput = {
@@ -130685,6 +140545,7 @@ export namespace Prisma {
     paymentMethod?: SortOrder
     cashPaid?: SortOrder
     cardPaid?: SortOrder
+    bankPaid?: SortOrder
     status?: SortOrder
     notes?: SortOrder
     createdById?: SortOrder
@@ -130711,6 +140572,7 @@ export namespace Prisma {
     paymentMethod?: SortOrder
     cashPaid?: SortOrder
     cardPaid?: SortOrder
+    bankPaid?: SortOrder
     status?: SortOrder
     notes?: SortOrder
     createdById?: SortOrder
@@ -130726,6 +140588,7 @@ export namespace Prisma {
     remainingAmount?: SortOrder
     cashPaid?: SortOrder
     cardPaid?: SortOrder
+    bankPaid?: SortOrder
   }
 
   export type SalesInvoiceScalarRelationFilter = {
@@ -130743,6 +140606,16 @@ export namespace Prisma {
     isNot?: CashTransactionWhereInput | null
   }
 
+  export type BankTransactionNullableScalarRelationFilter = {
+    is?: BankTransactionWhereInput | null
+    isNot?: BankTransactionWhereInput | null
+  }
+
+  export type ChequeNullableScalarRelationFilter = {
+    is?: ChequeWhereInput | null
+    isNot?: ChequeWhereInput | null
+  }
+
   export type InvoicePaymentCountOrderByAggregateInput = {
     id?: SortOrder
     invoiceId?: SortOrder
@@ -130750,6 +140623,9 @@ export namespace Prisma {
     paymentMethod?: SortOrder
     cashboxId?: SortOrder
     cashTransactionId?: SortOrder
+    bankTransactionId?: SortOrder
+    chequeId?: SortOrder
+    status?: SortOrder
     notes?: SortOrder
     createdAt?: SortOrder
   }
@@ -130765,6 +140641,9 @@ export namespace Prisma {
     paymentMethod?: SortOrder
     cashboxId?: SortOrder
     cashTransactionId?: SortOrder
+    bankTransactionId?: SortOrder
+    chequeId?: SortOrder
+    status?: SortOrder
     notes?: SortOrder
     createdAt?: SortOrder
   }
@@ -130776,6 +140655,9 @@ export namespace Prisma {
     paymentMethod?: SortOrder
     cashboxId?: SortOrder
     cashTransactionId?: SortOrder
+    bankTransactionId?: SortOrder
+    chequeId?: SortOrder
+    status?: SortOrder
     notes?: SortOrder
     createdAt?: SortOrder
   }
@@ -132209,6 +142091,12 @@ export namespace Prisma {
     none?: RevenueWhereInput
   }
 
+  export type PartnerMovementListRelationFilter = {
+    every?: PartnerMovementWhereInput
+    some?: PartnerMovementWhereInput
+    none?: PartnerMovementWhereInput
+  }
+
   export type CashShiftOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -132218,6 +142106,10 @@ export namespace Prisma {
   }
 
   export type RevenueOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type PartnerMovementOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -132259,6 +142151,11 @@ export namespace Prisma {
   export type CashboxScalarRelationFilter = {
     is?: CashboxWhereInput
     isNot?: CashboxWhereInput
+  }
+
+  export type PartnerMovementNullableScalarRelationFilter = {
+    is?: PartnerMovementWhereInput | null
+    isNot?: PartnerMovementWhereInput | null
   }
 
   export type CashTransactionCountOrderByAggregateInput = {
@@ -132420,11 +142317,21 @@ export namespace Prisma {
     none?: BankReconciliationWhereInput
   }
 
+  export type ChequeListRelationFilter = {
+    every?: ChequeWhereInput
+    some?: ChequeWhereInput
+    none?: ChequeWhereInput
+  }
+
   export type BankTransactionOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
   export type BankReconciliationOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type ChequeOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -132496,6 +142403,7 @@ export namespace Prisma {
     reconciledAt?: SortOrder
     reconciledById?: SortOrder
     statementReference?: SortOrder
+    chequeId?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -132515,6 +142423,7 @@ export namespace Prisma {
     reconciledAt?: SortOrder
     reconciledById?: SortOrder
     statementReference?: SortOrder
+    chequeId?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -132530,11 +142439,399 @@ export namespace Prisma {
     reconciledAt?: SortOrder
     reconciledById?: SortOrder
     statementReference?: SortOrder
+    chequeId?: SortOrder
     createdAt?: SortOrder
   }
 
   export type BankTransactionSumOrderByAggregateInput = {
     amount?: SortOrder
+  }
+
+  export type ChequeBankIdChequeNumberCompoundUniqueInput = {
+    bankId: string
+    chequeNumber: string
+  }
+
+  export type ChequeCountOrderByAggregateInput = {
+    id?: SortOrder
+    chequeNumber?: SortOrder
+    type?: SortOrder
+    amount?: SortOrder
+    dueDate?: SortOrder
+    bankId?: SortOrder
+    invoiceType?: SortOrder
+    invoiceId?: SortOrder
+    invoiceNumber?: SortOrder
+    partyName?: SortOrder
+    status?: SortOrder
+    notes?: SortOrder
+    bounceReason?: SortOrder
+    createdById?: SortOrder
+    clearedAt?: SortOrder
+    bouncedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ChequeAvgOrderByAggregateInput = {
+    amount?: SortOrder
+  }
+
+  export type ChequeMaxOrderByAggregateInput = {
+    id?: SortOrder
+    chequeNumber?: SortOrder
+    type?: SortOrder
+    amount?: SortOrder
+    dueDate?: SortOrder
+    bankId?: SortOrder
+    invoiceType?: SortOrder
+    invoiceId?: SortOrder
+    invoiceNumber?: SortOrder
+    partyName?: SortOrder
+    status?: SortOrder
+    notes?: SortOrder
+    bounceReason?: SortOrder
+    createdById?: SortOrder
+    clearedAt?: SortOrder
+    bouncedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ChequeMinOrderByAggregateInput = {
+    id?: SortOrder
+    chequeNumber?: SortOrder
+    type?: SortOrder
+    amount?: SortOrder
+    dueDate?: SortOrder
+    bankId?: SortOrder
+    invoiceType?: SortOrder
+    invoiceId?: SortOrder
+    invoiceNumber?: SortOrder
+    partyName?: SortOrder
+    status?: SortOrder
+    notes?: SortOrder
+    bounceReason?: SortOrder
+    createdById?: SortOrder
+    clearedAt?: SortOrder
+    bouncedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ChequeSumOrderByAggregateInput = {
+    amount?: SortOrder
+  }
+
+  export type ZakatSnapshotCountOrderByAggregateInput = {
+    id?: SortOrder
+    asOfDate?: SortOrder
+    cashAmount?: SortOrder
+    bankAmount?: SortOrder
+    inventoryAmount?: SortOrder
+    receivablesAmount?: SortOrder
+    liabilitiesAmount?: SortOrder
+    goldPricePerGram?: SortOrder
+    grossAssets?: SortOrder
+    netAssets?: SortOrder
+    nisabAmount?: SortOrder
+    zakatRate?: SortOrder
+    zakatAmount?: SortOrder
+    notes?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ZakatSnapshotAvgOrderByAggregateInput = {
+    cashAmount?: SortOrder
+    bankAmount?: SortOrder
+    inventoryAmount?: SortOrder
+    receivablesAmount?: SortOrder
+    liabilitiesAmount?: SortOrder
+    goldPricePerGram?: SortOrder
+    grossAssets?: SortOrder
+    netAssets?: SortOrder
+    nisabAmount?: SortOrder
+    zakatRate?: SortOrder
+    zakatAmount?: SortOrder
+  }
+
+  export type ZakatSnapshotMaxOrderByAggregateInput = {
+    id?: SortOrder
+    asOfDate?: SortOrder
+    cashAmount?: SortOrder
+    bankAmount?: SortOrder
+    inventoryAmount?: SortOrder
+    receivablesAmount?: SortOrder
+    liabilitiesAmount?: SortOrder
+    goldPricePerGram?: SortOrder
+    grossAssets?: SortOrder
+    netAssets?: SortOrder
+    nisabAmount?: SortOrder
+    zakatRate?: SortOrder
+    zakatAmount?: SortOrder
+    notes?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ZakatSnapshotMinOrderByAggregateInput = {
+    id?: SortOrder
+    asOfDate?: SortOrder
+    cashAmount?: SortOrder
+    bankAmount?: SortOrder
+    inventoryAmount?: SortOrder
+    receivablesAmount?: SortOrder
+    liabilitiesAmount?: SortOrder
+    goldPricePerGram?: SortOrder
+    grossAssets?: SortOrder
+    netAssets?: SortOrder
+    nisabAmount?: SortOrder
+    zakatRate?: SortOrder
+    zakatAmount?: SortOrder
+    notes?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ZakatSnapshotSumOrderByAggregateInput = {
+    cashAmount?: SortOrder
+    bankAmount?: SortOrder
+    inventoryAmount?: SortOrder
+    receivablesAmount?: SortOrder
+    liabilitiesAmount?: SortOrder
+    goldPricePerGram?: SortOrder
+    grossAssets?: SortOrder
+    netAssets?: SortOrder
+    nisabAmount?: SortOrder
+    zakatRate?: SortOrder
+    zakatAmount?: SortOrder
+  }
+
+  export type PartnerProfitDistributionLineListRelationFilter = {
+    every?: PartnerProfitDistributionLineWhereInput
+    some?: PartnerProfitDistributionLineWhereInput
+    none?: PartnerProfitDistributionLineWhereInput
+  }
+
+  export type PartnerProfitDistributionLineOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type PartnerCountOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    sharePercent?: SortOrder
+    active?: SortOrder
+    notes?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PartnerAvgOrderByAggregateInput = {
+    sharePercent?: SortOrder
+  }
+
+  export type PartnerMaxOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    sharePercent?: SortOrder
+    active?: SortOrder
+    notes?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PartnerMinOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    sharePercent?: SortOrder
+    active?: SortOrder
+    notes?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PartnerSumOrderByAggregateInput = {
+    sharePercent?: SortOrder
+  }
+
+  export type PartnerScalarRelationFilter = {
+    is?: PartnerWhereInput
+    isNot?: PartnerWhereInput
+  }
+
+  export type BankNullableScalarRelationFilter = {
+    is?: BankWhereInput | null
+    isNot?: BankWhereInput | null
+  }
+
+  export type PartnerProfitDistributionLineNullableScalarRelationFilter = {
+    is?: PartnerProfitDistributionLineWhereInput | null
+    isNot?: PartnerProfitDistributionLineWhereInput | null
+  }
+
+  export type PartnerMovementCountOrderByAggregateInput = {
+    id?: SortOrder
+    partnerId?: SortOrder
+    type?: SortOrder
+    amount?: SortOrder
+    paymentMethod?: SortOrder
+    cashboxId?: SortOrder
+    bankId?: SortOrder
+    cashTransactionId?: SortOrder
+    bankTransactionId?: SortOrder
+    distributionLineId?: SortOrder
+    date?: SortOrder
+    description?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PartnerMovementAvgOrderByAggregateInput = {
+    amount?: SortOrder
+  }
+
+  export type PartnerMovementMaxOrderByAggregateInput = {
+    id?: SortOrder
+    partnerId?: SortOrder
+    type?: SortOrder
+    amount?: SortOrder
+    paymentMethod?: SortOrder
+    cashboxId?: SortOrder
+    bankId?: SortOrder
+    cashTransactionId?: SortOrder
+    bankTransactionId?: SortOrder
+    distributionLineId?: SortOrder
+    date?: SortOrder
+    description?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PartnerMovementMinOrderByAggregateInput = {
+    id?: SortOrder
+    partnerId?: SortOrder
+    type?: SortOrder
+    amount?: SortOrder
+    paymentMethod?: SortOrder
+    cashboxId?: SortOrder
+    bankId?: SortOrder
+    cashTransactionId?: SortOrder
+    bankTransactionId?: SortOrder
+    distributionLineId?: SortOrder
+    date?: SortOrder
+    description?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PartnerMovementSumOrderByAggregateInput = {
+    amount?: SortOrder
+  }
+
+  export type PartnerProfitDistributionPeriodStartPeriodEndCompoundUniqueInput = {
+    periodStart: Date | string
+    periodEnd: Date | string
+  }
+
+  export type PartnerProfitDistributionCountOrderByAggregateInput = {
+    id?: SortOrder
+    periodStart?: SortOrder
+    periodEnd?: SortOrder
+    profitAmount?: SortOrder
+    status?: SortOrder
+    notes?: SortOrder
+    createdById?: SortOrder
+    approvedById?: SortOrder
+    approvedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PartnerProfitDistributionAvgOrderByAggregateInput = {
+    profitAmount?: SortOrder
+  }
+
+  export type PartnerProfitDistributionMaxOrderByAggregateInput = {
+    id?: SortOrder
+    periodStart?: SortOrder
+    periodEnd?: SortOrder
+    profitAmount?: SortOrder
+    status?: SortOrder
+    notes?: SortOrder
+    createdById?: SortOrder
+    approvedById?: SortOrder
+    approvedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PartnerProfitDistributionMinOrderByAggregateInput = {
+    id?: SortOrder
+    periodStart?: SortOrder
+    periodEnd?: SortOrder
+    profitAmount?: SortOrder
+    status?: SortOrder
+    notes?: SortOrder
+    createdById?: SortOrder
+    approvedById?: SortOrder
+    approvedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PartnerProfitDistributionSumOrderByAggregateInput = {
+    profitAmount?: SortOrder
+  }
+
+  export type PartnerProfitDistributionScalarRelationFilter = {
+    is?: PartnerProfitDistributionWhereInput
+    isNot?: PartnerProfitDistributionWhereInput
+  }
+
+  export type PartnerProfitDistributionLineDistributionIdPartnerIdCompoundUniqueInput = {
+    distributionId: string
+    partnerId: string
+  }
+
+  export type PartnerProfitDistributionLineCountOrderByAggregateInput = {
+    id?: SortOrder
+    distributionId?: SortOrder
+    partnerId?: SortOrder
+    sharePercent?: SortOrder
+    amount?: SortOrder
+    paidAmount?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PartnerProfitDistributionLineAvgOrderByAggregateInput = {
+    sharePercent?: SortOrder
+    amount?: SortOrder
+    paidAmount?: SortOrder
+  }
+
+  export type PartnerProfitDistributionLineMaxOrderByAggregateInput = {
+    id?: SortOrder
+    distributionId?: SortOrder
+    partnerId?: SortOrder
+    sharePercent?: SortOrder
+    amount?: SortOrder
+    paidAmount?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PartnerProfitDistributionLineMinOrderByAggregateInput = {
+    id?: SortOrder
+    distributionId?: SortOrder
+    partnerId?: SortOrder
+    sharePercent?: SortOrder
+    amount?: SortOrder
+    paidAmount?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PartnerProfitDistributionLineSumOrderByAggregateInput = {
+    sharePercent?: SortOrder
+    amount?: SortOrder
+    paidAmount?: SortOrder
   }
 
   export type BankStatementLineListRelationFilter = {
@@ -132591,11 +142888,6 @@ export namespace Prisma {
   export type BankReconciliationScalarRelationFilter = {
     is?: BankReconciliationWhereInput
     isNot?: BankReconciliationWhereInput
-  }
-
-  export type BankTransactionNullableScalarRelationFilter = {
-    is?: BankTransactionWhereInput | null
-    isNot?: BankTransactionWhereInput | null
   }
 
   export type BankStatementLineCountOrderByAggregateInput = {
@@ -132672,11 +142964,6 @@ export namespace Prisma {
   export type ExpenseCategoryScalarRelationFilter = {
     is?: ExpenseCategoryWhereInput
     isNot?: ExpenseCategoryWhereInput
-  }
-
-  export type BankNullableScalarRelationFilter = {
-    is?: BankWhereInput | null
-    isNot?: BankWhereInput | null
   }
 
   export type ExpenseCountOrderByAggregateInput = {
@@ -136909,6 +147196,18 @@ export namespace Prisma {
     connect?: CashTransactionWhereUniqueInput
   }
 
+  export type BankTransactionCreateNestedOneWithoutInvoicePaymentsInput = {
+    create?: XOR<BankTransactionCreateWithoutInvoicePaymentsInput, BankTransactionUncheckedCreateWithoutInvoicePaymentsInput>
+    connectOrCreate?: BankTransactionCreateOrConnectWithoutInvoicePaymentsInput
+    connect?: BankTransactionWhereUniqueInput
+  }
+
+  export type ChequeCreateNestedOneWithoutInvoicePaymentsInput = {
+    create?: XOR<ChequeCreateWithoutInvoicePaymentsInput, ChequeUncheckedCreateWithoutInvoicePaymentsInput>
+    connectOrCreate?: ChequeCreateOrConnectWithoutInvoicePaymentsInput
+    connect?: ChequeWhereUniqueInput
+  }
+
   export type SalesInvoiceUpdateOneRequiredWithoutPaymentsNestedInput = {
     create?: XOR<SalesInvoiceCreateWithoutPaymentsInput, SalesInvoiceUncheckedCreateWithoutPaymentsInput>
     connectOrCreate?: SalesInvoiceCreateOrConnectWithoutPaymentsInput
@@ -136935,6 +147234,26 @@ export namespace Prisma {
     delete?: CashTransactionWhereInput | boolean
     connect?: CashTransactionWhereUniqueInput
     update?: XOR<XOR<CashTransactionUpdateToOneWithWhereWithoutInvoicePaymentsInput, CashTransactionUpdateWithoutInvoicePaymentsInput>, CashTransactionUncheckedUpdateWithoutInvoicePaymentsInput>
+  }
+
+  export type BankTransactionUpdateOneWithoutInvoicePaymentsNestedInput = {
+    create?: XOR<BankTransactionCreateWithoutInvoicePaymentsInput, BankTransactionUncheckedCreateWithoutInvoicePaymentsInput>
+    connectOrCreate?: BankTransactionCreateOrConnectWithoutInvoicePaymentsInput
+    upsert?: BankTransactionUpsertWithoutInvoicePaymentsInput
+    disconnect?: BankTransactionWhereInput | boolean
+    delete?: BankTransactionWhereInput | boolean
+    connect?: BankTransactionWhereUniqueInput
+    update?: XOR<XOR<BankTransactionUpdateToOneWithWhereWithoutInvoicePaymentsInput, BankTransactionUpdateWithoutInvoicePaymentsInput>, BankTransactionUncheckedUpdateWithoutInvoicePaymentsInput>
+  }
+
+  export type ChequeUpdateOneWithoutInvoicePaymentsNestedInput = {
+    create?: XOR<ChequeCreateWithoutInvoicePaymentsInput, ChequeUncheckedCreateWithoutInvoicePaymentsInput>
+    connectOrCreate?: ChequeCreateOrConnectWithoutInvoicePaymentsInput
+    upsert?: ChequeUpsertWithoutInvoicePaymentsInput
+    disconnect?: ChequeWhereInput | boolean
+    delete?: ChequeWhereInput | boolean
+    connect?: ChequeWhereUniqueInput
+    update?: XOR<XOR<ChequeUpdateToOneWithWhereWithoutInvoicePaymentsInput, ChequeUpdateWithoutInvoicePaymentsInput>, ChequeUncheckedUpdateWithoutInvoicePaymentsInput>
   }
 
   export type SalesInvoiceCreateNestedOneWithoutItemsInput = {
@@ -138300,6 +148619,13 @@ export namespace Prisma {
     connect?: InvoicePaymentWhereUniqueInput | InvoicePaymentWhereUniqueInput[]
   }
 
+  export type PartnerMovementCreateNestedManyWithoutCashboxInput = {
+    create?: XOR<PartnerMovementCreateWithoutCashboxInput, PartnerMovementUncheckedCreateWithoutCashboxInput> | PartnerMovementCreateWithoutCashboxInput[] | PartnerMovementUncheckedCreateWithoutCashboxInput[]
+    connectOrCreate?: PartnerMovementCreateOrConnectWithoutCashboxInput | PartnerMovementCreateOrConnectWithoutCashboxInput[]
+    createMany?: PartnerMovementCreateManyCashboxInputEnvelope
+    connect?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+  }
+
   export type CashTransactionUncheckedCreateNestedManyWithoutCashboxInput = {
     create?: XOR<CashTransactionCreateWithoutCashboxInput, CashTransactionUncheckedCreateWithoutCashboxInput> | CashTransactionCreateWithoutCashboxInput[] | CashTransactionUncheckedCreateWithoutCashboxInput[]
     connectOrCreate?: CashTransactionCreateOrConnectWithoutCashboxInput | CashTransactionCreateOrConnectWithoutCashboxInput[]
@@ -138333,6 +148659,13 @@ export namespace Prisma {
     connectOrCreate?: InvoicePaymentCreateOrConnectWithoutCashboxInput | InvoicePaymentCreateOrConnectWithoutCashboxInput[]
     createMany?: InvoicePaymentCreateManyCashboxInputEnvelope
     connect?: InvoicePaymentWhereUniqueInput | InvoicePaymentWhereUniqueInput[]
+  }
+
+  export type PartnerMovementUncheckedCreateNestedManyWithoutCashboxInput = {
+    create?: XOR<PartnerMovementCreateWithoutCashboxInput, PartnerMovementUncheckedCreateWithoutCashboxInput> | PartnerMovementCreateWithoutCashboxInput[] | PartnerMovementUncheckedCreateWithoutCashboxInput[]
+    connectOrCreate?: PartnerMovementCreateOrConnectWithoutCashboxInput | PartnerMovementCreateOrConnectWithoutCashboxInput[]
+    createMany?: PartnerMovementCreateManyCashboxInputEnvelope
+    connect?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
   }
 
   export type BranchUpdateOneWithoutCashboxesNestedInput = {
@@ -138415,6 +148748,20 @@ export namespace Prisma {
     deleteMany?: InvoicePaymentScalarWhereInput | InvoicePaymentScalarWhereInput[]
   }
 
+  export type PartnerMovementUpdateManyWithoutCashboxNestedInput = {
+    create?: XOR<PartnerMovementCreateWithoutCashboxInput, PartnerMovementUncheckedCreateWithoutCashboxInput> | PartnerMovementCreateWithoutCashboxInput[] | PartnerMovementUncheckedCreateWithoutCashboxInput[]
+    connectOrCreate?: PartnerMovementCreateOrConnectWithoutCashboxInput | PartnerMovementCreateOrConnectWithoutCashboxInput[]
+    upsert?: PartnerMovementUpsertWithWhereUniqueWithoutCashboxInput | PartnerMovementUpsertWithWhereUniqueWithoutCashboxInput[]
+    createMany?: PartnerMovementCreateManyCashboxInputEnvelope
+    set?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    disconnect?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    delete?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    connect?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    update?: PartnerMovementUpdateWithWhereUniqueWithoutCashboxInput | PartnerMovementUpdateWithWhereUniqueWithoutCashboxInput[]
+    updateMany?: PartnerMovementUpdateManyWithWhereWithoutCashboxInput | PartnerMovementUpdateManyWithWhereWithoutCashboxInput[]
+    deleteMany?: PartnerMovementScalarWhereInput | PartnerMovementScalarWhereInput[]
+  }
+
   export type CashTransactionUncheckedUpdateManyWithoutCashboxNestedInput = {
     create?: XOR<CashTransactionCreateWithoutCashboxInput, CashTransactionUncheckedCreateWithoutCashboxInput> | CashTransactionCreateWithoutCashboxInput[] | CashTransactionUncheckedCreateWithoutCashboxInput[]
     connectOrCreate?: CashTransactionCreateOrConnectWithoutCashboxInput | CashTransactionCreateOrConnectWithoutCashboxInput[]
@@ -138485,6 +148832,20 @@ export namespace Prisma {
     deleteMany?: InvoicePaymentScalarWhereInput | InvoicePaymentScalarWhereInput[]
   }
 
+  export type PartnerMovementUncheckedUpdateManyWithoutCashboxNestedInput = {
+    create?: XOR<PartnerMovementCreateWithoutCashboxInput, PartnerMovementUncheckedCreateWithoutCashboxInput> | PartnerMovementCreateWithoutCashboxInput[] | PartnerMovementUncheckedCreateWithoutCashboxInput[]
+    connectOrCreate?: PartnerMovementCreateOrConnectWithoutCashboxInput | PartnerMovementCreateOrConnectWithoutCashboxInput[]
+    upsert?: PartnerMovementUpsertWithWhereUniqueWithoutCashboxInput | PartnerMovementUpsertWithWhereUniqueWithoutCashboxInput[]
+    createMany?: PartnerMovementCreateManyCashboxInputEnvelope
+    set?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    disconnect?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    delete?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    connect?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    update?: PartnerMovementUpdateWithWhereUniqueWithoutCashboxInput | PartnerMovementUpdateWithWhereUniqueWithoutCashboxInput[]
+    updateMany?: PartnerMovementUpdateManyWithWhereWithoutCashboxInput | PartnerMovementUpdateManyWithWhereWithoutCashboxInput[]
+    deleteMany?: PartnerMovementScalarWhereInput | PartnerMovementScalarWhereInput[]
+  }
+
   export type CashboxCreateNestedOneWithoutTransactionsInput = {
     create?: XOR<CashboxCreateWithoutTransactionsInput, CashboxUncheckedCreateWithoutTransactionsInput>
     connectOrCreate?: CashboxCreateOrConnectWithoutTransactionsInput
@@ -138510,11 +148871,23 @@ export namespace Prisma {
     connect?: InvoicePaymentWhereUniqueInput | InvoicePaymentWhereUniqueInput[]
   }
 
+  export type PartnerMovementCreateNestedOneWithoutCashTransactionInput = {
+    create?: XOR<PartnerMovementCreateWithoutCashTransactionInput, PartnerMovementUncheckedCreateWithoutCashTransactionInput>
+    connectOrCreate?: PartnerMovementCreateOrConnectWithoutCashTransactionInput
+    connect?: PartnerMovementWhereUniqueInput
+  }
+
   export type InvoicePaymentUncheckedCreateNestedManyWithoutCashTransactionInput = {
     create?: XOR<InvoicePaymentCreateWithoutCashTransactionInput, InvoicePaymentUncheckedCreateWithoutCashTransactionInput> | InvoicePaymentCreateWithoutCashTransactionInput[] | InvoicePaymentUncheckedCreateWithoutCashTransactionInput[]
     connectOrCreate?: InvoicePaymentCreateOrConnectWithoutCashTransactionInput | InvoicePaymentCreateOrConnectWithoutCashTransactionInput[]
     createMany?: InvoicePaymentCreateManyCashTransactionInputEnvelope
     connect?: InvoicePaymentWhereUniqueInput | InvoicePaymentWhereUniqueInput[]
+  }
+
+  export type PartnerMovementUncheckedCreateNestedOneWithoutCashTransactionInput = {
+    create?: XOR<PartnerMovementCreateWithoutCashTransactionInput, PartnerMovementUncheckedCreateWithoutCashTransactionInput>
+    connectOrCreate?: PartnerMovementCreateOrConnectWithoutCashTransactionInput
+    connect?: PartnerMovementWhereUniqueInput
   }
 
   export type CashboxUpdateOneRequiredWithoutTransactionsNestedInput = {
@@ -138559,6 +148932,16 @@ export namespace Prisma {
     deleteMany?: InvoicePaymentScalarWhereInput | InvoicePaymentScalarWhereInput[]
   }
 
+  export type PartnerMovementUpdateOneWithoutCashTransactionNestedInput = {
+    create?: XOR<PartnerMovementCreateWithoutCashTransactionInput, PartnerMovementUncheckedCreateWithoutCashTransactionInput>
+    connectOrCreate?: PartnerMovementCreateOrConnectWithoutCashTransactionInput
+    upsert?: PartnerMovementUpsertWithoutCashTransactionInput
+    disconnect?: PartnerMovementWhereInput | boolean
+    delete?: PartnerMovementWhereInput | boolean
+    connect?: PartnerMovementWhereUniqueInput
+    update?: XOR<XOR<PartnerMovementUpdateToOneWithWhereWithoutCashTransactionInput, PartnerMovementUpdateWithoutCashTransactionInput>, PartnerMovementUncheckedUpdateWithoutCashTransactionInput>
+  }
+
   export type InvoicePaymentUncheckedUpdateManyWithoutCashTransactionNestedInput = {
     create?: XOR<InvoicePaymentCreateWithoutCashTransactionInput, InvoicePaymentUncheckedCreateWithoutCashTransactionInput> | InvoicePaymentCreateWithoutCashTransactionInput[] | InvoicePaymentUncheckedCreateWithoutCashTransactionInput[]
     connectOrCreate?: InvoicePaymentCreateOrConnectWithoutCashTransactionInput | InvoicePaymentCreateOrConnectWithoutCashTransactionInput[]
@@ -138571,6 +148954,16 @@ export namespace Prisma {
     update?: InvoicePaymentUpdateWithWhereUniqueWithoutCashTransactionInput | InvoicePaymentUpdateWithWhereUniqueWithoutCashTransactionInput[]
     updateMany?: InvoicePaymentUpdateManyWithWhereWithoutCashTransactionInput | InvoicePaymentUpdateManyWithWhereWithoutCashTransactionInput[]
     deleteMany?: InvoicePaymentScalarWhereInput | InvoicePaymentScalarWhereInput[]
+  }
+
+  export type PartnerMovementUncheckedUpdateOneWithoutCashTransactionNestedInput = {
+    create?: XOR<PartnerMovementCreateWithoutCashTransactionInput, PartnerMovementUncheckedCreateWithoutCashTransactionInput>
+    connectOrCreate?: PartnerMovementCreateOrConnectWithoutCashTransactionInput
+    upsert?: PartnerMovementUpsertWithoutCashTransactionInput
+    disconnect?: PartnerMovementWhereInput | boolean
+    delete?: PartnerMovementWhereInput | boolean
+    connect?: PartnerMovementWhereUniqueInput
+    update?: XOR<XOR<PartnerMovementUpdateToOneWithWhereWithoutCashTransactionInput, PartnerMovementUpdateWithoutCashTransactionInput>, PartnerMovementUncheckedUpdateWithoutCashTransactionInput>
   }
 
   export type CashboxCreateNestedOneWithoutShiftsInput = {
@@ -138615,6 +149008,20 @@ export namespace Prisma {
     connect?: RevenueWhereUniqueInput | RevenueWhereUniqueInput[]
   }
 
+  export type ChequeCreateNestedManyWithoutBankInput = {
+    create?: XOR<ChequeCreateWithoutBankInput, ChequeUncheckedCreateWithoutBankInput> | ChequeCreateWithoutBankInput[] | ChequeUncheckedCreateWithoutBankInput[]
+    connectOrCreate?: ChequeCreateOrConnectWithoutBankInput | ChequeCreateOrConnectWithoutBankInput[]
+    createMany?: ChequeCreateManyBankInputEnvelope
+    connect?: ChequeWhereUniqueInput | ChequeWhereUniqueInput[]
+  }
+
+  export type PartnerMovementCreateNestedManyWithoutBankInput = {
+    create?: XOR<PartnerMovementCreateWithoutBankInput, PartnerMovementUncheckedCreateWithoutBankInput> | PartnerMovementCreateWithoutBankInput[] | PartnerMovementUncheckedCreateWithoutBankInput[]
+    connectOrCreate?: PartnerMovementCreateOrConnectWithoutBankInput | PartnerMovementCreateOrConnectWithoutBankInput[]
+    createMany?: PartnerMovementCreateManyBankInputEnvelope
+    connect?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+  }
+
   export type BankTransactionUncheckedCreateNestedManyWithoutBankInput = {
     create?: XOR<BankTransactionCreateWithoutBankInput, BankTransactionUncheckedCreateWithoutBankInput> | BankTransactionCreateWithoutBankInput[] | BankTransactionUncheckedCreateWithoutBankInput[]
     connectOrCreate?: BankTransactionCreateOrConnectWithoutBankInput | BankTransactionCreateOrConnectWithoutBankInput[]
@@ -138641,6 +149048,20 @@ export namespace Prisma {
     connectOrCreate?: RevenueCreateOrConnectWithoutBankInput | RevenueCreateOrConnectWithoutBankInput[]
     createMany?: RevenueCreateManyBankInputEnvelope
     connect?: RevenueWhereUniqueInput | RevenueWhereUniqueInput[]
+  }
+
+  export type ChequeUncheckedCreateNestedManyWithoutBankInput = {
+    create?: XOR<ChequeCreateWithoutBankInput, ChequeUncheckedCreateWithoutBankInput> | ChequeCreateWithoutBankInput[] | ChequeUncheckedCreateWithoutBankInput[]
+    connectOrCreate?: ChequeCreateOrConnectWithoutBankInput | ChequeCreateOrConnectWithoutBankInput[]
+    createMany?: ChequeCreateManyBankInputEnvelope
+    connect?: ChequeWhereUniqueInput | ChequeWhereUniqueInput[]
+  }
+
+  export type PartnerMovementUncheckedCreateNestedManyWithoutBankInput = {
+    create?: XOR<PartnerMovementCreateWithoutBankInput, PartnerMovementUncheckedCreateWithoutBankInput> | PartnerMovementCreateWithoutBankInput[] | PartnerMovementUncheckedCreateWithoutBankInput[]
+    connectOrCreate?: PartnerMovementCreateOrConnectWithoutBankInput | PartnerMovementCreateOrConnectWithoutBankInput[]
+    createMany?: PartnerMovementCreateManyBankInputEnvelope
+    connect?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
   }
 
   export type BankTransactionUpdateManyWithoutBankNestedInput = {
@@ -138699,6 +149120,34 @@ export namespace Prisma {
     deleteMany?: RevenueScalarWhereInput | RevenueScalarWhereInput[]
   }
 
+  export type ChequeUpdateManyWithoutBankNestedInput = {
+    create?: XOR<ChequeCreateWithoutBankInput, ChequeUncheckedCreateWithoutBankInput> | ChequeCreateWithoutBankInput[] | ChequeUncheckedCreateWithoutBankInput[]
+    connectOrCreate?: ChequeCreateOrConnectWithoutBankInput | ChequeCreateOrConnectWithoutBankInput[]
+    upsert?: ChequeUpsertWithWhereUniqueWithoutBankInput | ChequeUpsertWithWhereUniqueWithoutBankInput[]
+    createMany?: ChequeCreateManyBankInputEnvelope
+    set?: ChequeWhereUniqueInput | ChequeWhereUniqueInput[]
+    disconnect?: ChequeWhereUniqueInput | ChequeWhereUniqueInput[]
+    delete?: ChequeWhereUniqueInput | ChequeWhereUniqueInput[]
+    connect?: ChequeWhereUniqueInput | ChequeWhereUniqueInput[]
+    update?: ChequeUpdateWithWhereUniqueWithoutBankInput | ChequeUpdateWithWhereUniqueWithoutBankInput[]
+    updateMany?: ChequeUpdateManyWithWhereWithoutBankInput | ChequeUpdateManyWithWhereWithoutBankInput[]
+    deleteMany?: ChequeScalarWhereInput | ChequeScalarWhereInput[]
+  }
+
+  export type PartnerMovementUpdateManyWithoutBankNestedInput = {
+    create?: XOR<PartnerMovementCreateWithoutBankInput, PartnerMovementUncheckedCreateWithoutBankInput> | PartnerMovementCreateWithoutBankInput[] | PartnerMovementUncheckedCreateWithoutBankInput[]
+    connectOrCreate?: PartnerMovementCreateOrConnectWithoutBankInput | PartnerMovementCreateOrConnectWithoutBankInput[]
+    upsert?: PartnerMovementUpsertWithWhereUniqueWithoutBankInput | PartnerMovementUpsertWithWhereUniqueWithoutBankInput[]
+    createMany?: PartnerMovementCreateManyBankInputEnvelope
+    set?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    disconnect?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    delete?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    connect?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    update?: PartnerMovementUpdateWithWhereUniqueWithoutBankInput | PartnerMovementUpdateWithWhereUniqueWithoutBankInput[]
+    updateMany?: PartnerMovementUpdateManyWithWhereWithoutBankInput | PartnerMovementUpdateManyWithWhereWithoutBankInput[]
+    deleteMany?: PartnerMovementScalarWhereInput | PartnerMovementScalarWhereInput[]
+  }
+
   export type BankTransactionUncheckedUpdateManyWithoutBankNestedInput = {
     create?: XOR<BankTransactionCreateWithoutBankInput, BankTransactionUncheckedCreateWithoutBankInput> | BankTransactionCreateWithoutBankInput[] | BankTransactionUncheckedCreateWithoutBankInput[]
     connectOrCreate?: BankTransactionCreateOrConnectWithoutBankInput | BankTransactionCreateOrConnectWithoutBankInput[]
@@ -138755,10 +149204,44 @@ export namespace Prisma {
     deleteMany?: RevenueScalarWhereInput | RevenueScalarWhereInput[]
   }
 
+  export type ChequeUncheckedUpdateManyWithoutBankNestedInput = {
+    create?: XOR<ChequeCreateWithoutBankInput, ChequeUncheckedCreateWithoutBankInput> | ChequeCreateWithoutBankInput[] | ChequeUncheckedCreateWithoutBankInput[]
+    connectOrCreate?: ChequeCreateOrConnectWithoutBankInput | ChequeCreateOrConnectWithoutBankInput[]
+    upsert?: ChequeUpsertWithWhereUniqueWithoutBankInput | ChequeUpsertWithWhereUniqueWithoutBankInput[]
+    createMany?: ChequeCreateManyBankInputEnvelope
+    set?: ChequeWhereUniqueInput | ChequeWhereUniqueInput[]
+    disconnect?: ChequeWhereUniqueInput | ChequeWhereUniqueInput[]
+    delete?: ChequeWhereUniqueInput | ChequeWhereUniqueInput[]
+    connect?: ChequeWhereUniqueInput | ChequeWhereUniqueInput[]
+    update?: ChequeUpdateWithWhereUniqueWithoutBankInput | ChequeUpdateWithWhereUniqueWithoutBankInput[]
+    updateMany?: ChequeUpdateManyWithWhereWithoutBankInput | ChequeUpdateManyWithWhereWithoutBankInput[]
+    deleteMany?: ChequeScalarWhereInput | ChequeScalarWhereInput[]
+  }
+
+  export type PartnerMovementUncheckedUpdateManyWithoutBankNestedInput = {
+    create?: XOR<PartnerMovementCreateWithoutBankInput, PartnerMovementUncheckedCreateWithoutBankInput> | PartnerMovementCreateWithoutBankInput[] | PartnerMovementUncheckedCreateWithoutBankInput[]
+    connectOrCreate?: PartnerMovementCreateOrConnectWithoutBankInput | PartnerMovementCreateOrConnectWithoutBankInput[]
+    upsert?: PartnerMovementUpsertWithWhereUniqueWithoutBankInput | PartnerMovementUpsertWithWhereUniqueWithoutBankInput[]
+    createMany?: PartnerMovementCreateManyBankInputEnvelope
+    set?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    disconnect?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    delete?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    connect?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    update?: PartnerMovementUpdateWithWhereUniqueWithoutBankInput | PartnerMovementUpdateWithWhereUniqueWithoutBankInput[]
+    updateMany?: PartnerMovementUpdateManyWithWhereWithoutBankInput | PartnerMovementUpdateManyWithWhereWithoutBankInput[]
+    deleteMany?: PartnerMovementScalarWhereInput | PartnerMovementScalarWhereInput[]
+  }
+
   export type BankCreateNestedOneWithoutTransactionsInput = {
     create?: XOR<BankCreateWithoutTransactionsInput, BankUncheckedCreateWithoutTransactionsInput>
     connectOrCreate?: BankCreateOrConnectWithoutTransactionsInput
     connect?: BankWhereUniqueInput
+  }
+
+  export type ChequeCreateNestedOneWithoutBankTransactionsInput = {
+    create?: XOR<ChequeCreateWithoutBankTransactionsInput, ChequeUncheckedCreateWithoutBankTransactionsInput>
+    connectOrCreate?: ChequeCreateOrConnectWithoutBankTransactionsInput
+    connect?: ChequeWhereUniqueInput
   }
 
   export type BankStatementLineCreateNestedOneWithoutMatchedTransactionInput = {
@@ -138767,10 +149250,36 @@ export namespace Prisma {
     connect?: BankStatementLineWhereUniqueInput
   }
 
+  export type InvoicePaymentCreateNestedManyWithoutBankTransactionInput = {
+    create?: XOR<InvoicePaymentCreateWithoutBankTransactionInput, InvoicePaymentUncheckedCreateWithoutBankTransactionInput> | InvoicePaymentCreateWithoutBankTransactionInput[] | InvoicePaymentUncheckedCreateWithoutBankTransactionInput[]
+    connectOrCreate?: InvoicePaymentCreateOrConnectWithoutBankTransactionInput | InvoicePaymentCreateOrConnectWithoutBankTransactionInput[]
+    createMany?: InvoicePaymentCreateManyBankTransactionInputEnvelope
+    connect?: InvoicePaymentWhereUniqueInput | InvoicePaymentWhereUniqueInput[]
+  }
+
+  export type PartnerMovementCreateNestedOneWithoutBankTransactionInput = {
+    create?: XOR<PartnerMovementCreateWithoutBankTransactionInput, PartnerMovementUncheckedCreateWithoutBankTransactionInput>
+    connectOrCreate?: PartnerMovementCreateOrConnectWithoutBankTransactionInput
+    connect?: PartnerMovementWhereUniqueInput
+  }
+
   export type BankStatementLineUncheckedCreateNestedOneWithoutMatchedTransactionInput = {
     create?: XOR<BankStatementLineCreateWithoutMatchedTransactionInput, BankStatementLineUncheckedCreateWithoutMatchedTransactionInput>
     connectOrCreate?: BankStatementLineCreateOrConnectWithoutMatchedTransactionInput
     connect?: BankStatementLineWhereUniqueInput
+  }
+
+  export type InvoicePaymentUncheckedCreateNestedManyWithoutBankTransactionInput = {
+    create?: XOR<InvoicePaymentCreateWithoutBankTransactionInput, InvoicePaymentUncheckedCreateWithoutBankTransactionInput> | InvoicePaymentCreateWithoutBankTransactionInput[] | InvoicePaymentUncheckedCreateWithoutBankTransactionInput[]
+    connectOrCreate?: InvoicePaymentCreateOrConnectWithoutBankTransactionInput | InvoicePaymentCreateOrConnectWithoutBankTransactionInput[]
+    createMany?: InvoicePaymentCreateManyBankTransactionInputEnvelope
+    connect?: InvoicePaymentWhereUniqueInput | InvoicePaymentWhereUniqueInput[]
+  }
+
+  export type PartnerMovementUncheckedCreateNestedOneWithoutBankTransactionInput = {
+    create?: XOR<PartnerMovementCreateWithoutBankTransactionInput, PartnerMovementUncheckedCreateWithoutBankTransactionInput>
+    connectOrCreate?: PartnerMovementCreateOrConnectWithoutBankTransactionInput
+    connect?: PartnerMovementWhereUniqueInput
   }
 
   export type BankUpdateOneRequiredWithoutTransactionsNestedInput = {
@@ -138779,6 +149288,16 @@ export namespace Prisma {
     upsert?: BankUpsertWithoutTransactionsInput
     connect?: BankWhereUniqueInput
     update?: XOR<XOR<BankUpdateToOneWithWhereWithoutTransactionsInput, BankUpdateWithoutTransactionsInput>, BankUncheckedUpdateWithoutTransactionsInput>
+  }
+
+  export type ChequeUpdateOneWithoutBankTransactionsNestedInput = {
+    create?: XOR<ChequeCreateWithoutBankTransactionsInput, ChequeUncheckedCreateWithoutBankTransactionsInput>
+    connectOrCreate?: ChequeCreateOrConnectWithoutBankTransactionsInput
+    upsert?: ChequeUpsertWithoutBankTransactionsInput
+    disconnect?: ChequeWhereInput | boolean
+    delete?: ChequeWhereInput | boolean
+    connect?: ChequeWhereUniqueInput
+    update?: XOR<XOR<ChequeUpdateToOneWithWhereWithoutBankTransactionsInput, ChequeUpdateWithoutBankTransactionsInput>, ChequeUncheckedUpdateWithoutBankTransactionsInput>
   }
 
   export type BankStatementLineUpdateOneWithoutMatchedTransactionNestedInput = {
@@ -138791,6 +149310,30 @@ export namespace Prisma {
     update?: XOR<XOR<BankStatementLineUpdateToOneWithWhereWithoutMatchedTransactionInput, BankStatementLineUpdateWithoutMatchedTransactionInput>, BankStatementLineUncheckedUpdateWithoutMatchedTransactionInput>
   }
 
+  export type InvoicePaymentUpdateManyWithoutBankTransactionNestedInput = {
+    create?: XOR<InvoicePaymentCreateWithoutBankTransactionInput, InvoicePaymentUncheckedCreateWithoutBankTransactionInput> | InvoicePaymentCreateWithoutBankTransactionInput[] | InvoicePaymentUncheckedCreateWithoutBankTransactionInput[]
+    connectOrCreate?: InvoicePaymentCreateOrConnectWithoutBankTransactionInput | InvoicePaymentCreateOrConnectWithoutBankTransactionInput[]
+    upsert?: InvoicePaymentUpsertWithWhereUniqueWithoutBankTransactionInput | InvoicePaymentUpsertWithWhereUniqueWithoutBankTransactionInput[]
+    createMany?: InvoicePaymentCreateManyBankTransactionInputEnvelope
+    set?: InvoicePaymentWhereUniqueInput | InvoicePaymentWhereUniqueInput[]
+    disconnect?: InvoicePaymentWhereUniqueInput | InvoicePaymentWhereUniqueInput[]
+    delete?: InvoicePaymentWhereUniqueInput | InvoicePaymentWhereUniqueInput[]
+    connect?: InvoicePaymentWhereUniqueInput | InvoicePaymentWhereUniqueInput[]
+    update?: InvoicePaymentUpdateWithWhereUniqueWithoutBankTransactionInput | InvoicePaymentUpdateWithWhereUniqueWithoutBankTransactionInput[]
+    updateMany?: InvoicePaymentUpdateManyWithWhereWithoutBankTransactionInput | InvoicePaymentUpdateManyWithWhereWithoutBankTransactionInput[]
+    deleteMany?: InvoicePaymentScalarWhereInput | InvoicePaymentScalarWhereInput[]
+  }
+
+  export type PartnerMovementUpdateOneWithoutBankTransactionNestedInput = {
+    create?: XOR<PartnerMovementCreateWithoutBankTransactionInput, PartnerMovementUncheckedCreateWithoutBankTransactionInput>
+    connectOrCreate?: PartnerMovementCreateOrConnectWithoutBankTransactionInput
+    upsert?: PartnerMovementUpsertWithoutBankTransactionInput
+    disconnect?: PartnerMovementWhereInput | boolean
+    delete?: PartnerMovementWhereInput | boolean
+    connect?: PartnerMovementWhereUniqueInput
+    update?: XOR<XOR<PartnerMovementUpdateToOneWithWhereWithoutBankTransactionInput, PartnerMovementUpdateWithoutBankTransactionInput>, PartnerMovementUncheckedUpdateWithoutBankTransactionInput>
+  }
+
   export type BankStatementLineUncheckedUpdateOneWithoutMatchedTransactionNestedInput = {
     create?: XOR<BankStatementLineCreateWithoutMatchedTransactionInput, BankStatementLineUncheckedCreateWithoutMatchedTransactionInput>
     connectOrCreate?: BankStatementLineCreateOrConnectWithoutMatchedTransactionInput
@@ -138799,6 +149342,418 @@ export namespace Prisma {
     delete?: BankStatementLineWhereInput | boolean
     connect?: BankStatementLineWhereUniqueInput
     update?: XOR<XOR<BankStatementLineUpdateToOneWithWhereWithoutMatchedTransactionInput, BankStatementLineUpdateWithoutMatchedTransactionInput>, BankStatementLineUncheckedUpdateWithoutMatchedTransactionInput>
+  }
+
+  export type InvoicePaymentUncheckedUpdateManyWithoutBankTransactionNestedInput = {
+    create?: XOR<InvoicePaymentCreateWithoutBankTransactionInput, InvoicePaymentUncheckedCreateWithoutBankTransactionInput> | InvoicePaymentCreateWithoutBankTransactionInput[] | InvoicePaymentUncheckedCreateWithoutBankTransactionInput[]
+    connectOrCreate?: InvoicePaymentCreateOrConnectWithoutBankTransactionInput | InvoicePaymentCreateOrConnectWithoutBankTransactionInput[]
+    upsert?: InvoicePaymentUpsertWithWhereUniqueWithoutBankTransactionInput | InvoicePaymentUpsertWithWhereUniqueWithoutBankTransactionInput[]
+    createMany?: InvoicePaymentCreateManyBankTransactionInputEnvelope
+    set?: InvoicePaymentWhereUniqueInput | InvoicePaymentWhereUniqueInput[]
+    disconnect?: InvoicePaymentWhereUniqueInput | InvoicePaymentWhereUniqueInput[]
+    delete?: InvoicePaymentWhereUniqueInput | InvoicePaymentWhereUniqueInput[]
+    connect?: InvoicePaymentWhereUniqueInput | InvoicePaymentWhereUniqueInput[]
+    update?: InvoicePaymentUpdateWithWhereUniqueWithoutBankTransactionInput | InvoicePaymentUpdateWithWhereUniqueWithoutBankTransactionInput[]
+    updateMany?: InvoicePaymentUpdateManyWithWhereWithoutBankTransactionInput | InvoicePaymentUpdateManyWithWhereWithoutBankTransactionInput[]
+    deleteMany?: InvoicePaymentScalarWhereInput | InvoicePaymentScalarWhereInput[]
+  }
+
+  export type PartnerMovementUncheckedUpdateOneWithoutBankTransactionNestedInput = {
+    create?: XOR<PartnerMovementCreateWithoutBankTransactionInput, PartnerMovementUncheckedCreateWithoutBankTransactionInput>
+    connectOrCreate?: PartnerMovementCreateOrConnectWithoutBankTransactionInput
+    upsert?: PartnerMovementUpsertWithoutBankTransactionInput
+    disconnect?: PartnerMovementWhereInput | boolean
+    delete?: PartnerMovementWhereInput | boolean
+    connect?: PartnerMovementWhereUniqueInput
+    update?: XOR<XOR<PartnerMovementUpdateToOneWithWhereWithoutBankTransactionInput, PartnerMovementUpdateWithoutBankTransactionInput>, PartnerMovementUncheckedUpdateWithoutBankTransactionInput>
+  }
+
+  export type BankCreateNestedOneWithoutChequesInput = {
+    create?: XOR<BankCreateWithoutChequesInput, BankUncheckedCreateWithoutChequesInput>
+    connectOrCreate?: BankCreateOrConnectWithoutChequesInput
+    connect?: BankWhereUniqueInput
+  }
+
+  export type BankTransactionCreateNestedManyWithoutChequeInput = {
+    create?: XOR<BankTransactionCreateWithoutChequeInput, BankTransactionUncheckedCreateWithoutChequeInput> | BankTransactionCreateWithoutChequeInput[] | BankTransactionUncheckedCreateWithoutChequeInput[]
+    connectOrCreate?: BankTransactionCreateOrConnectWithoutChequeInput | BankTransactionCreateOrConnectWithoutChequeInput[]
+    createMany?: BankTransactionCreateManyChequeInputEnvelope
+    connect?: BankTransactionWhereUniqueInput | BankTransactionWhereUniqueInput[]
+  }
+
+  export type InvoicePaymentCreateNestedManyWithoutChequeInput = {
+    create?: XOR<InvoicePaymentCreateWithoutChequeInput, InvoicePaymentUncheckedCreateWithoutChequeInput> | InvoicePaymentCreateWithoutChequeInput[] | InvoicePaymentUncheckedCreateWithoutChequeInput[]
+    connectOrCreate?: InvoicePaymentCreateOrConnectWithoutChequeInput | InvoicePaymentCreateOrConnectWithoutChequeInput[]
+    createMany?: InvoicePaymentCreateManyChequeInputEnvelope
+    connect?: InvoicePaymentWhereUniqueInput | InvoicePaymentWhereUniqueInput[]
+  }
+
+  export type BankTransactionUncheckedCreateNestedManyWithoutChequeInput = {
+    create?: XOR<BankTransactionCreateWithoutChequeInput, BankTransactionUncheckedCreateWithoutChequeInput> | BankTransactionCreateWithoutChequeInput[] | BankTransactionUncheckedCreateWithoutChequeInput[]
+    connectOrCreate?: BankTransactionCreateOrConnectWithoutChequeInput | BankTransactionCreateOrConnectWithoutChequeInput[]
+    createMany?: BankTransactionCreateManyChequeInputEnvelope
+    connect?: BankTransactionWhereUniqueInput | BankTransactionWhereUniqueInput[]
+  }
+
+  export type InvoicePaymentUncheckedCreateNestedManyWithoutChequeInput = {
+    create?: XOR<InvoicePaymentCreateWithoutChequeInput, InvoicePaymentUncheckedCreateWithoutChequeInput> | InvoicePaymentCreateWithoutChequeInput[] | InvoicePaymentUncheckedCreateWithoutChequeInput[]
+    connectOrCreate?: InvoicePaymentCreateOrConnectWithoutChequeInput | InvoicePaymentCreateOrConnectWithoutChequeInput[]
+    createMany?: InvoicePaymentCreateManyChequeInputEnvelope
+    connect?: InvoicePaymentWhereUniqueInput | InvoicePaymentWhereUniqueInput[]
+  }
+
+  export type BankUpdateOneRequiredWithoutChequesNestedInput = {
+    create?: XOR<BankCreateWithoutChequesInput, BankUncheckedCreateWithoutChequesInput>
+    connectOrCreate?: BankCreateOrConnectWithoutChequesInput
+    upsert?: BankUpsertWithoutChequesInput
+    connect?: BankWhereUniqueInput
+    update?: XOR<XOR<BankUpdateToOneWithWhereWithoutChequesInput, BankUpdateWithoutChequesInput>, BankUncheckedUpdateWithoutChequesInput>
+  }
+
+  export type BankTransactionUpdateManyWithoutChequeNestedInput = {
+    create?: XOR<BankTransactionCreateWithoutChequeInput, BankTransactionUncheckedCreateWithoutChequeInput> | BankTransactionCreateWithoutChequeInput[] | BankTransactionUncheckedCreateWithoutChequeInput[]
+    connectOrCreate?: BankTransactionCreateOrConnectWithoutChequeInput | BankTransactionCreateOrConnectWithoutChequeInput[]
+    upsert?: BankTransactionUpsertWithWhereUniqueWithoutChequeInput | BankTransactionUpsertWithWhereUniqueWithoutChequeInput[]
+    createMany?: BankTransactionCreateManyChequeInputEnvelope
+    set?: BankTransactionWhereUniqueInput | BankTransactionWhereUniqueInput[]
+    disconnect?: BankTransactionWhereUniqueInput | BankTransactionWhereUniqueInput[]
+    delete?: BankTransactionWhereUniqueInput | BankTransactionWhereUniqueInput[]
+    connect?: BankTransactionWhereUniqueInput | BankTransactionWhereUniqueInput[]
+    update?: BankTransactionUpdateWithWhereUniqueWithoutChequeInput | BankTransactionUpdateWithWhereUniqueWithoutChequeInput[]
+    updateMany?: BankTransactionUpdateManyWithWhereWithoutChequeInput | BankTransactionUpdateManyWithWhereWithoutChequeInput[]
+    deleteMany?: BankTransactionScalarWhereInput | BankTransactionScalarWhereInput[]
+  }
+
+  export type InvoicePaymentUpdateManyWithoutChequeNestedInput = {
+    create?: XOR<InvoicePaymentCreateWithoutChequeInput, InvoicePaymentUncheckedCreateWithoutChequeInput> | InvoicePaymentCreateWithoutChequeInput[] | InvoicePaymentUncheckedCreateWithoutChequeInput[]
+    connectOrCreate?: InvoicePaymentCreateOrConnectWithoutChequeInput | InvoicePaymentCreateOrConnectWithoutChequeInput[]
+    upsert?: InvoicePaymentUpsertWithWhereUniqueWithoutChequeInput | InvoicePaymentUpsertWithWhereUniqueWithoutChequeInput[]
+    createMany?: InvoicePaymentCreateManyChequeInputEnvelope
+    set?: InvoicePaymentWhereUniqueInput | InvoicePaymentWhereUniqueInput[]
+    disconnect?: InvoicePaymentWhereUniqueInput | InvoicePaymentWhereUniqueInput[]
+    delete?: InvoicePaymentWhereUniqueInput | InvoicePaymentWhereUniqueInput[]
+    connect?: InvoicePaymentWhereUniqueInput | InvoicePaymentWhereUniqueInput[]
+    update?: InvoicePaymentUpdateWithWhereUniqueWithoutChequeInput | InvoicePaymentUpdateWithWhereUniqueWithoutChequeInput[]
+    updateMany?: InvoicePaymentUpdateManyWithWhereWithoutChequeInput | InvoicePaymentUpdateManyWithWhereWithoutChequeInput[]
+    deleteMany?: InvoicePaymentScalarWhereInput | InvoicePaymentScalarWhereInput[]
+  }
+
+  export type BankTransactionUncheckedUpdateManyWithoutChequeNestedInput = {
+    create?: XOR<BankTransactionCreateWithoutChequeInput, BankTransactionUncheckedCreateWithoutChequeInput> | BankTransactionCreateWithoutChequeInput[] | BankTransactionUncheckedCreateWithoutChequeInput[]
+    connectOrCreate?: BankTransactionCreateOrConnectWithoutChequeInput | BankTransactionCreateOrConnectWithoutChequeInput[]
+    upsert?: BankTransactionUpsertWithWhereUniqueWithoutChequeInput | BankTransactionUpsertWithWhereUniqueWithoutChequeInput[]
+    createMany?: BankTransactionCreateManyChequeInputEnvelope
+    set?: BankTransactionWhereUniqueInput | BankTransactionWhereUniqueInput[]
+    disconnect?: BankTransactionWhereUniqueInput | BankTransactionWhereUniqueInput[]
+    delete?: BankTransactionWhereUniqueInput | BankTransactionWhereUniqueInput[]
+    connect?: BankTransactionWhereUniqueInput | BankTransactionWhereUniqueInput[]
+    update?: BankTransactionUpdateWithWhereUniqueWithoutChequeInput | BankTransactionUpdateWithWhereUniqueWithoutChequeInput[]
+    updateMany?: BankTransactionUpdateManyWithWhereWithoutChequeInput | BankTransactionUpdateManyWithWhereWithoutChequeInput[]
+    deleteMany?: BankTransactionScalarWhereInput | BankTransactionScalarWhereInput[]
+  }
+
+  export type InvoicePaymentUncheckedUpdateManyWithoutChequeNestedInput = {
+    create?: XOR<InvoicePaymentCreateWithoutChequeInput, InvoicePaymentUncheckedCreateWithoutChequeInput> | InvoicePaymentCreateWithoutChequeInput[] | InvoicePaymentUncheckedCreateWithoutChequeInput[]
+    connectOrCreate?: InvoicePaymentCreateOrConnectWithoutChequeInput | InvoicePaymentCreateOrConnectWithoutChequeInput[]
+    upsert?: InvoicePaymentUpsertWithWhereUniqueWithoutChequeInput | InvoicePaymentUpsertWithWhereUniqueWithoutChequeInput[]
+    createMany?: InvoicePaymentCreateManyChequeInputEnvelope
+    set?: InvoicePaymentWhereUniqueInput | InvoicePaymentWhereUniqueInput[]
+    disconnect?: InvoicePaymentWhereUniqueInput | InvoicePaymentWhereUniqueInput[]
+    delete?: InvoicePaymentWhereUniqueInput | InvoicePaymentWhereUniqueInput[]
+    connect?: InvoicePaymentWhereUniqueInput | InvoicePaymentWhereUniqueInput[]
+    update?: InvoicePaymentUpdateWithWhereUniqueWithoutChequeInput | InvoicePaymentUpdateWithWhereUniqueWithoutChequeInput[]
+    updateMany?: InvoicePaymentUpdateManyWithWhereWithoutChequeInput | InvoicePaymentUpdateManyWithWhereWithoutChequeInput[]
+    deleteMany?: InvoicePaymentScalarWhereInput | InvoicePaymentScalarWhereInput[]
+  }
+
+  export type PartnerMovementCreateNestedManyWithoutPartnerInput = {
+    create?: XOR<PartnerMovementCreateWithoutPartnerInput, PartnerMovementUncheckedCreateWithoutPartnerInput> | PartnerMovementCreateWithoutPartnerInput[] | PartnerMovementUncheckedCreateWithoutPartnerInput[]
+    connectOrCreate?: PartnerMovementCreateOrConnectWithoutPartnerInput | PartnerMovementCreateOrConnectWithoutPartnerInput[]
+    createMany?: PartnerMovementCreateManyPartnerInputEnvelope
+    connect?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+  }
+
+  export type PartnerProfitDistributionLineCreateNestedManyWithoutPartnerInput = {
+    create?: XOR<PartnerProfitDistributionLineCreateWithoutPartnerInput, PartnerProfitDistributionLineUncheckedCreateWithoutPartnerInput> | PartnerProfitDistributionLineCreateWithoutPartnerInput[] | PartnerProfitDistributionLineUncheckedCreateWithoutPartnerInput[]
+    connectOrCreate?: PartnerProfitDistributionLineCreateOrConnectWithoutPartnerInput | PartnerProfitDistributionLineCreateOrConnectWithoutPartnerInput[]
+    createMany?: PartnerProfitDistributionLineCreateManyPartnerInputEnvelope
+    connect?: PartnerProfitDistributionLineWhereUniqueInput | PartnerProfitDistributionLineWhereUniqueInput[]
+  }
+
+  export type PartnerMovementUncheckedCreateNestedManyWithoutPartnerInput = {
+    create?: XOR<PartnerMovementCreateWithoutPartnerInput, PartnerMovementUncheckedCreateWithoutPartnerInput> | PartnerMovementCreateWithoutPartnerInput[] | PartnerMovementUncheckedCreateWithoutPartnerInput[]
+    connectOrCreate?: PartnerMovementCreateOrConnectWithoutPartnerInput | PartnerMovementCreateOrConnectWithoutPartnerInput[]
+    createMany?: PartnerMovementCreateManyPartnerInputEnvelope
+    connect?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+  }
+
+  export type PartnerProfitDistributionLineUncheckedCreateNestedManyWithoutPartnerInput = {
+    create?: XOR<PartnerProfitDistributionLineCreateWithoutPartnerInput, PartnerProfitDistributionLineUncheckedCreateWithoutPartnerInput> | PartnerProfitDistributionLineCreateWithoutPartnerInput[] | PartnerProfitDistributionLineUncheckedCreateWithoutPartnerInput[]
+    connectOrCreate?: PartnerProfitDistributionLineCreateOrConnectWithoutPartnerInput | PartnerProfitDistributionLineCreateOrConnectWithoutPartnerInput[]
+    createMany?: PartnerProfitDistributionLineCreateManyPartnerInputEnvelope
+    connect?: PartnerProfitDistributionLineWhereUniqueInput | PartnerProfitDistributionLineWhereUniqueInput[]
+  }
+
+  export type PartnerMovementUpdateManyWithoutPartnerNestedInput = {
+    create?: XOR<PartnerMovementCreateWithoutPartnerInput, PartnerMovementUncheckedCreateWithoutPartnerInput> | PartnerMovementCreateWithoutPartnerInput[] | PartnerMovementUncheckedCreateWithoutPartnerInput[]
+    connectOrCreate?: PartnerMovementCreateOrConnectWithoutPartnerInput | PartnerMovementCreateOrConnectWithoutPartnerInput[]
+    upsert?: PartnerMovementUpsertWithWhereUniqueWithoutPartnerInput | PartnerMovementUpsertWithWhereUniqueWithoutPartnerInput[]
+    createMany?: PartnerMovementCreateManyPartnerInputEnvelope
+    set?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    disconnect?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    delete?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    connect?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    update?: PartnerMovementUpdateWithWhereUniqueWithoutPartnerInput | PartnerMovementUpdateWithWhereUniqueWithoutPartnerInput[]
+    updateMany?: PartnerMovementUpdateManyWithWhereWithoutPartnerInput | PartnerMovementUpdateManyWithWhereWithoutPartnerInput[]
+    deleteMany?: PartnerMovementScalarWhereInput | PartnerMovementScalarWhereInput[]
+  }
+
+  export type PartnerProfitDistributionLineUpdateManyWithoutPartnerNestedInput = {
+    create?: XOR<PartnerProfitDistributionLineCreateWithoutPartnerInput, PartnerProfitDistributionLineUncheckedCreateWithoutPartnerInput> | PartnerProfitDistributionLineCreateWithoutPartnerInput[] | PartnerProfitDistributionLineUncheckedCreateWithoutPartnerInput[]
+    connectOrCreate?: PartnerProfitDistributionLineCreateOrConnectWithoutPartnerInput | PartnerProfitDistributionLineCreateOrConnectWithoutPartnerInput[]
+    upsert?: PartnerProfitDistributionLineUpsertWithWhereUniqueWithoutPartnerInput | PartnerProfitDistributionLineUpsertWithWhereUniqueWithoutPartnerInput[]
+    createMany?: PartnerProfitDistributionLineCreateManyPartnerInputEnvelope
+    set?: PartnerProfitDistributionLineWhereUniqueInput | PartnerProfitDistributionLineWhereUniqueInput[]
+    disconnect?: PartnerProfitDistributionLineWhereUniqueInput | PartnerProfitDistributionLineWhereUniqueInput[]
+    delete?: PartnerProfitDistributionLineWhereUniqueInput | PartnerProfitDistributionLineWhereUniqueInput[]
+    connect?: PartnerProfitDistributionLineWhereUniqueInput | PartnerProfitDistributionLineWhereUniqueInput[]
+    update?: PartnerProfitDistributionLineUpdateWithWhereUniqueWithoutPartnerInput | PartnerProfitDistributionLineUpdateWithWhereUniqueWithoutPartnerInput[]
+    updateMany?: PartnerProfitDistributionLineUpdateManyWithWhereWithoutPartnerInput | PartnerProfitDistributionLineUpdateManyWithWhereWithoutPartnerInput[]
+    deleteMany?: PartnerProfitDistributionLineScalarWhereInput | PartnerProfitDistributionLineScalarWhereInput[]
+  }
+
+  export type PartnerMovementUncheckedUpdateManyWithoutPartnerNestedInput = {
+    create?: XOR<PartnerMovementCreateWithoutPartnerInput, PartnerMovementUncheckedCreateWithoutPartnerInput> | PartnerMovementCreateWithoutPartnerInput[] | PartnerMovementUncheckedCreateWithoutPartnerInput[]
+    connectOrCreate?: PartnerMovementCreateOrConnectWithoutPartnerInput | PartnerMovementCreateOrConnectWithoutPartnerInput[]
+    upsert?: PartnerMovementUpsertWithWhereUniqueWithoutPartnerInput | PartnerMovementUpsertWithWhereUniqueWithoutPartnerInput[]
+    createMany?: PartnerMovementCreateManyPartnerInputEnvelope
+    set?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    disconnect?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    delete?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    connect?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    update?: PartnerMovementUpdateWithWhereUniqueWithoutPartnerInput | PartnerMovementUpdateWithWhereUniqueWithoutPartnerInput[]
+    updateMany?: PartnerMovementUpdateManyWithWhereWithoutPartnerInput | PartnerMovementUpdateManyWithWhereWithoutPartnerInput[]
+    deleteMany?: PartnerMovementScalarWhereInput | PartnerMovementScalarWhereInput[]
+  }
+
+  export type PartnerProfitDistributionLineUncheckedUpdateManyWithoutPartnerNestedInput = {
+    create?: XOR<PartnerProfitDistributionLineCreateWithoutPartnerInput, PartnerProfitDistributionLineUncheckedCreateWithoutPartnerInput> | PartnerProfitDistributionLineCreateWithoutPartnerInput[] | PartnerProfitDistributionLineUncheckedCreateWithoutPartnerInput[]
+    connectOrCreate?: PartnerProfitDistributionLineCreateOrConnectWithoutPartnerInput | PartnerProfitDistributionLineCreateOrConnectWithoutPartnerInput[]
+    upsert?: PartnerProfitDistributionLineUpsertWithWhereUniqueWithoutPartnerInput | PartnerProfitDistributionLineUpsertWithWhereUniqueWithoutPartnerInput[]
+    createMany?: PartnerProfitDistributionLineCreateManyPartnerInputEnvelope
+    set?: PartnerProfitDistributionLineWhereUniqueInput | PartnerProfitDistributionLineWhereUniqueInput[]
+    disconnect?: PartnerProfitDistributionLineWhereUniqueInput | PartnerProfitDistributionLineWhereUniqueInput[]
+    delete?: PartnerProfitDistributionLineWhereUniqueInput | PartnerProfitDistributionLineWhereUniqueInput[]
+    connect?: PartnerProfitDistributionLineWhereUniqueInput | PartnerProfitDistributionLineWhereUniqueInput[]
+    update?: PartnerProfitDistributionLineUpdateWithWhereUniqueWithoutPartnerInput | PartnerProfitDistributionLineUpdateWithWhereUniqueWithoutPartnerInput[]
+    updateMany?: PartnerProfitDistributionLineUpdateManyWithWhereWithoutPartnerInput | PartnerProfitDistributionLineUpdateManyWithWhereWithoutPartnerInput[]
+    deleteMany?: PartnerProfitDistributionLineScalarWhereInput | PartnerProfitDistributionLineScalarWhereInput[]
+  }
+
+  export type PartnerCreateNestedOneWithoutMovementsInput = {
+    create?: XOR<PartnerCreateWithoutMovementsInput, PartnerUncheckedCreateWithoutMovementsInput>
+    connectOrCreate?: PartnerCreateOrConnectWithoutMovementsInput
+    connect?: PartnerWhereUniqueInput
+  }
+
+  export type CashboxCreateNestedOneWithoutPartnerMovementsInput = {
+    create?: XOR<CashboxCreateWithoutPartnerMovementsInput, CashboxUncheckedCreateWithoutPartnerMovementsInput>
+    connectOrCreate?: CashboxCreateOrConnectWithoutPartnerMovementsInput
+    connect?: CashboxWhereUniqueInput
+  }
+
+  export type BankCreateNestedOneWithoutPartnerMovementsInput = {
+    create?: XOR<BankCreateWithoutPartnerMovementsInput, BankUncheckedCreateWithoutPartnerMovementsInput>
+    connectOrCreate?: BankCreateOrConnectWithoutPartnerMovementsInput
+    connect?: BankWhereUniqueInput
+  }
+
+  export type CashTransactionCreateNestedOneWithoutPartnerMovementInput = {
+    create?: XOR<CashTransactionCreateWithoutPartnerMovementInput, CashTransactionUncheckedCreateWithoutPartnerMovementInput>
+    connectOrCreate?: CashTransactionCreateOrConnectWithoutPartnerMovementInput
+    connect?: CashTransactionWhereUniqueInput
+  }
+
+  export type BankTransactionCreateNestedOneWithoutPartnerMovementInput = {
+    create?: XOR<BankTransactionCreateWithoutPartnerMovementInput, BankTransactionUncheckedCreateWithoutPartnerMovementInput>
+    connectOrCreate?: BankTransactionCreateOrConnectWithoutPartnerMovementInput
+    connect?: BankTransactionWhereUniqueInput
+  }
+
+  export type PartnerProfitDistributionLineCreateNestedOneWithoutPayoutsInput = {
+    create?: XOR<PartnerProfitDistributionLineCreateWithoutPayoutsInput, PartnerProfitDistributionLineUncheckedCreateWithoutPayoutsInput>
+    connectOrCreate?: PartnerProfitDistributionLineCreateOrConnectWithoutPayoutsInput
+    connect?: PartnerProfitDistributionLineWhereUniqueInput
+  }
+
+  export type PartnerUpdateOneRequiredWithoutMovementsNestedInput = {
+    create?: XOR<PartnerCreateWithoutMovementsInput, PartnerUncheckedCreateWithoutMovementsInput>
+    connectOrCreate?: PartnerCreateOrConnectWithoutMovementsInput
+    upsert?: PartnerUpsertWithoutMovementsInput
+    connect?: PartnerWhereUniqueInput
+    update?: XOR<XOR<PartnerUpdateToOneWithWhereWithoutMovementsInput, PartnerUpdateWithoutMovementsInput>, PartnerUncheckedUpdateWithoutMovementsInput>
+  }
+
+  export type CashboxUpdateOneWithoutPartnerMovementsNestedInput = {
+    create?: XOR<CashboxCreateWithoutPartnerMovementsInput, CashboxUncheckedCreateWithoutPartnerMovementsInput>
+    connectOrCreate?: CashboxCreateOrConnectWithoutPartnerMovementsInput
+    upsert?: CashboxUpsertWithoutPartnerMovementsInput
+    disconnect?: CashboxWhereInput | boolean
+    delete?: CashboxWhereInput | boolean
+    connect?: CashboxWhereUniqueInput
+    update?: XOR<XOR<CashboxUpdateToOneWithWhereWithoutPartnerMovementsInput, CashboxUpdateWithoutPartnerMovementsInput>, CashboxUncheckedUpdateWithoutPartnerMovementsInput>
+  }
+
+  export type BankUpdateOneWithoutPartnerMovementsNestedInput = {
+    create?: XOR<BankCreateWithoutPartnerMovementsInput, BankUncheckedCreateWithoutPartnerMovementsInput>
+    connectOrCreate?: BankCreateOrConnectWithoutPartnerMovementsInput
+    upsert?: BankUpsertWithoutPartnerMovementsInput
+    disconnect?: BankWhereInput | boolean
+    delete?: BankWhereInput | boolean
+    connect?: BankWhereUniqueInput
+    update?: XOR<XOR<BankUpdateToOneWithWhereWithoutPartnerMovementsInput, BankUpdateWithoutPartnerMovementsInput>, BankUncheckedUpdateWithoutPartnerMovementsInput>
+  }
+
+  export type CashTransactionUpdateOneWithoutPartnerMovementNestedInput = {
+    create?: XOR<CashTransactionCreateWithoutPartnerMovementInput, CashTransactionUncheckedCreateWithoutPartnerMovementInput>
+    connectOrCreate?: CashTransactionCreateOrConnectWithoutPartnerMovementInput
+    upsert?: CashTransactionUpsertWithoutPartnerMovementInput
+    disconnect?: CashTransactionWhereInput | boolean
+    delete?: CashTransactionWhereInput | boolean
+    connect?: CashTransactionWhereUniqueInput
+    update?: XOR<XOR<CashTransactionUpdateToOneWithWhereWithoutPartnerMovementInput, CashTransactionUpdateWithoutPartnerMovementInput>, CashTransactionUncheckedUpdateWithoutPartnerMovementInput>
+  }
+
+  export type BankTransactionUpdateOneWithoutPartnerMovementNestedInput = {
+    create?: XOR<BankTransactionCreateWithoutPartnerMovementInput, BankTransactionUncheckedCreateWithoutPartnerMovementInput>
+    connectOrCreate?: BankTransactionCreateOrConnectWithoutPartnerMovementInput
+    upsert?: BankTransactionUpsertWithoutPartnerMovementInput
+    disconnect?: BankTransactionWhereInput | boolean
+    delete?: BankTransactionWhereInput | boolean
+    connect?: BankTransactionWhereUniqueInput
+    update?: XOR<XOR<BankTransactionUpdateToOneWithWhereWithoutPartnerMovementInput, BankTransactionUpdateWithoutPartnerMovementInput>, BankTransactionUncheckedUpdateWithoutPartnerMovementInput>
+  }
+
+  export type PartnerProfitDistributionLineUpdateOneWithoutPayoutsNestedInput = {
+    create?: XOR<PartnerProfitDistributionLineCreateWithoutPayoutsInput, PartnerProfitDistributionLineUncheckedCreateWithoutPayoutsInput>
+    connectOrCreate?: PartnerProfitDistributionLineCreateOrConnectWithoutPayoutsInput
+    upsert?: PartnerProfitDistributionLineUpsertWithoutPayoutsInput
+    disconnect?: PartnerProfitDistributionLineWhereInput | boolean
+    delete?: PartnerProfitDistributionLineWhereInput | boolean
+    connect?: PartnerProfitDistributionLineWhereUniqueInput
+    update?: XOR<XOR<PartnerProfitDistributionLineUpdateToOneWithWhereWithoutPayoutsInput, PartnerProfitDistributionLineUpdateWithoutPayoutsInput>, PartnerProfitDistributionLineUncheckedUpdateWithoutPayoutsInput>
+  }
+
+  export type PartnerProfitDistributionLineCreateNestedManyWithoutDistributionInput = {
+    create?: XOR<PartnerProfitDistributionLineCreateWithoutDistributionInput, PartnerProfitDistributionLineUncheckedCreateWithoutDistributionInput> | PartnerProfitDistributionLineCreateWithoutDistributionInput[] | PartnerProfitDistributionLineUncheckedCreateWithoutDistributionInput[]
+    connectOrCreate?: PartnerProfitDistributionLineCreateOrConnectWithoutDistributionInput | PartnerProfitDistributionLineCreateOrConnectWithoutDistributionInput[]
+    createMany?: PartnerProfitDistributionLineCreateManyDistributionInputEnvelope
+    connect?: PartnerProfitDistributionLineWhereUniqueInput | PartnerProfitDistributionLineWhereUniqueInput[]
+  }
+
+  export type PartnerProfitDistributionLineUncheckedCreateNestedManyWithoutDistributionInput = {
+    create?: XOR<PartnerProfitDistributionLineCreateWithoutDistributionInput, PartnerProfitDistributionLineUncheckedCreateWithoutDistributionInput> | PartnerProfitDistributionLineCreateWithoutDistributionInput[] | PartnerProfitDistributionLineUncheckedCreateWithoutDistributionInput[]
+    connectOrCreate?: PartnerProfitDistributionLineCreateOrConnectWithoutDistributionInput | PartnerProfitDistributionLineCreateOrConnectWithoutDistributionInput[]
+    createMany?: PartnerProfitDistributionLineCreateManyDistributionInputEnvelope
+    connect?: PartnerProfitDistributionLineWhereUniqueInput | PartnerProfitDistributionLineWhereUniqueInput[]
+  }
+
+  export type PartnerProfitDistributionLineUpdateManyWithoutDistributionNestedInput = {
+    create?: XOR<PartnerProfitDistributionLineCreateWithoutDistributionInput, PartnerProfitDistributionLineUncheckedCreateWithoutDistributionInput> | PartnerProfitDistributionLineCreateWithoutDistributionInput[] | PartnerProfitDistributionLineUncheckedCreateWithoutDistributionInput[]
+    connectOrCreate?: PartnerProfitDistributionLineCreateOrConnectWithoutDistributionInput | PartnerProfitDistributionLineCreateOrConnectWithoutDistributionInput[]
+    upsert?: PartnerProfitDistributionLineUpsertWithWhereUniqueWithoutDistributionInput | PartnerProfitDistributionLineUpsertWithWhereUniqueWithoutDistributionInput[]
+    createMany?: PartnerProfitDistributionLineCreateManyDistributionInputEnvelope
+    set?: PartnerProfitDistributionLineWhereUniqueInput | PartnerProfitDistributionLineWhereUniqueInput[]
+    disconnect?: PartnerProfitDistributionLineWhereUniqueInput | PartnerProfitDistributionLineWhereUniqueInput[]
+    delete?: PartnerProfitDistributionLineWhereUniqueInput | PartnerProfitDistributionLineWhereUniqueInput[]
+    connect?: PartnerProfitDistributionLineWhereUniqueInput | PartnerProfitDistributionLineWhereUniqueInput[]
+    update?: PartnerProfitDistributionLineUpdateWithWhereUniqueWithoutDistributionInput | PartnerProfitDistributionLineUpdateWithWhereUniqueWithoutDistributionInput[]
+    updateMany?: PartnerProfitDistributionLineUpdateManyWithWhereWithoutDistributionInput | PartnerProfitDistributionLineUpdateManyWithWhereWithoutDistributionInput[]
+    deleteMany?: PartnerProfitDistributionLineScalarWhereInput | PartnerProfitDistributionLineScalarWhereInput[]
+  }
+
+  export type PartnerProfitDistributionLineUncheckedUpdateManyWithoutDistributionNestedInput = {
+    create?: XOR<PartnerProfitDistributionLineCreateWithoutDistributionInput, PartnerProfitDistributionLineUncheckedCreateWithoutDistributionInput> | PartnerProfitDistributionLineCreateWithoutDistributionInput[] | PartnerProfitDistributionLineUncheckedCreateWithoutDistributionInput[]
+    connectOrCreate?: PartnerProfitDistributionLineCreateOrConnectWithoutDistributionInput | PartnerProfitDistributionLineCreateOrConnectWithoutDistributionInput[]
+    upsert?: PartnerProfitDistributionLineUpsertWithWhereUniqueWithoutDistributionInput | PartnerProfitDistributionLineUpsertWithWhereUniqueWithoutDistributionInput[]
+    createMany?: PartnerProfitDistributionLineCreateManyDistributionInputEnvelope
+    set?: PartnerProfitDistributionLineWhereUniqueInput | PartnerProfitDistributionLineWhereUniqueInput[]
+    disconnect?: PartnerProfitDistributionLineWhereUniqueInput | PartnerProfitDistributionLineWhereUniqueInput[]
+    delete?: PartnerProfitDistributionLineWhereUniqueInput | PartnerProfitDistributionLineWhereUniqueInput[]
+    connect?: PartnerProfitDistributionLineWhereUniqueInput | PartnerProfitDistributionLineWhereUniqueInput[]
+    update?: PartnerProfitDistributionLineUpdateWithWhereUniqueWithoutDistributionInput | PartnerProfitDistributionLineUpdateWithWhereUniqueWithoutDistributionInput[]
+    updateMany?: PartnerProfitDistributionLineUpdateManyWithWhereWithoutDistributionInput | PartnerProfitDistributionLineUpdateManyWithWhereWithoutDistributionInput[]
+    deleteMany?: PartnerProfitDistributionLineScalarWhereInput | PartnerProfitDistributionLineScalarWhereInput[]
+  }
+
+  export type PartnerProfitDistributionCreateNestedOneWithoutLinesInput = {
+    create?: XOR<PartnerProfitDistributionCreateWithoutLinesInput, PartnerProfitDistributionUncheckedCreateWithoutLinesInput>
+    connectOrCreate?: PartnerProfitDistributionCreateOrConnectWithoutLinesInput
+    connect?: PartnerProfitDistributionWhereUniqueInput
+  }
+
+  export type PartnerCreateNestedOneWithoutDistributionLinesInput = {
+    create?: XOR<PartnerCreateWithoutDistributionLinesInput, PartnerUncheckedCreateWithoutDistributionLinesInput>
+    connectOrCreate?: PartnerCreateOrConnectWithoutDistributionLinesInput
+    connect?: PartnerWhereUniqueInput
+  }
+
+  export type PartnerMovementCreateNestedManyWithoutDistributionLineInput = {
+    create?: XOR<PartnerMovementCreateWithoutDistributionLineInput, PartnerMovementUncheckedCreateWithoutDistributionLineInput> | PartnerMovementCreateWithoutDistributionLineInput[] | PartnerMovementUncheckedCreateWithoutDistributionLineInput[]
+    connectOrCreate?: PartnerMovementCreateOrConnectWithoutDistributionLineInput | PartnerMovementCreateOrConnectWithoutDistributionLineInput[]
+    createMany?: PartnerMovementCreateManyDistributionLineInputEnvelope
+    connect?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+  }
+
+  export type PartnerMovementUncheckedCreateNestedManyWithoutDistributionLineInput = {
+    create?: XOR<PartnerMovementCreateWithoutDistributionLineInput, PartnerMovementUncheckedCreateWithoutDistributionLineInput> | PartnerMovementCreateWithoutDistributionLineInput[] | PartnerMovementUncheckedCreateWithoutDistributionLineInput[]
+    connectOrCreate?: PartnerMovementCreateOrConnectWithoutDistributionLineInput | PartnerMovementCreateOrConnectWithoutDistributionLineInput[]
+    createMany?: PartnerMovementCreateManyDistributionLineInputEnvelope
+    connect?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+  }
+
+  export type PartnerProfitDistributionUpdateOneRequiredWithoutLinesNestedInput = {
+    create?: XOR<PartnerProfitDistributionCreateWithoutLinesInput, PartnerProfitDistributionUncheckedCreateWithoutLinesInput>
+    connectOrCreate?: PartnerProfitDistributionCreateOrConnectWithoutLinesInput
+    upsert?: PartnerProfitDistributionUpsertWithoutLinesInput
+    connect?: PartnerProfitDistributionWhereUniqueInput
+    update?: XOR<XOR<PartnerProfitDistributionUpdateToOneWithWhereWithoutLinesInput, PartnerProfitDistributionUpdateWithoutLinesInput>, PartnerProfitDistributionUncheckedUpdateWithoutLinesInput>
+  }
+
+  export type PartnerUpdateOneRequiredWithoutDistributionLinesNestedInput = {
+    create?: XOR<PartnerCreateWithoutDistributionLinesInput, PartnerUncheckedCreateWithoutDistributionLinesInput>
+    connectOrCreate?: PartnerCreateOrConnectWithoutDistributionLinesInput
+    upsert?: PartnerUpsertWithoutDistributionLinesInput
+    connect?: PartnerWhereUniqueInput
+    update?: XOR<XOR<PartnerUpdateToOneWithWhereWithoutDistributionLinesInput, PartnerUpdateWithoutDistributionLinesInput>, PartnerUncheckedUpdateWithoutDistributionLinesInput>
+  }
+
+  export type PartnerMovementUpdateManyWithoutDistributionLineNestedInput = {
+    create?: XOR<PartnerMovementCreateWithoutDistributionLineInput, PartnerMovementUncheckedCreateWithoutDistributionLineInput> | PartnerMovementCreateWithoutDistributionLineInput[] | PartnerMovementUncheckedCreateWithoutDistributionLineInput[]
+    connectOrCreate?: PartnerMovementCreateOrConnectWithoutDistributionLineInput | PartnerMovementCreateOrConnectWithoutDistributionLineInput[]
+    upsert?: PartnerMovementUpsertWithWhereUniqueWithoutDistributionLineInput | PartnerMovementUpsertWithWhereUniqueWithoutDistributionLineInput[]
+    createMany?: PartnerMovementCreateManyDistributionLineInputEnvelope
+    set?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    disconnect?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    delete?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    connect?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    update?: PartnerMovementUpdateWithWhereUniqueWithoutDistributionLineInput | PartnerMovementUpdateWithWhereUniqueWithoutDistributionLineInput[]
+    updateMany?: PartnerMovementUpdateManyWithWhereWithoutDistributionLineInput | PartnerMovementUpdateManyWithWhereWithoutDistributionLineInput[]
+    deleteMany?: PartnerMovementScalarWhereInput | PartnerMovementScalarWhereInput[]
+  }
+
+  export type PartnerMovementUncheckedUpdateManyWithoutDistributionLineNestedInput = {
+    create?: XOR<PartnerMovementCreateWithoutDistributionLineInput, PartnerMovementUncheckedCreateWithoutDistributionLineInput> | PartnerMovementCreateWithoutDistributionLineInput[] | PartnerMovementUncheckedCreateWithoutDistributionLineInput[]
+    connectOrCreate?: PartnerMovementCreateOrConnectWithoutDistributionLineInput | PartnerMovementCreateOrConnectWithoutDistributionLineInput[]
+    upsert?: PartnerMovementUpsertWithWhereUniqueWithoutDistributionLineInput | PartnerMovementUpsertWithWhereUniqueWithoutDistributionLineInput[]
+    createMany?: PartnerMovementCreateManyDistributionLineInputEnvelope
+    set?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    disconnect?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    delete?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    connect?: PartnerMovementWhereUniqueInput | PartnerMovementWhereUniqueInput[]
+    update?: PartnerMovementUpdateWithWhereUniqueWithoutDistributionLineInput | PartnerMovementUpdateWithWhereUniqueWithoutDistributionLineInput[]
+    updateMany?: PartnerMovementUpdateManyWithWhereWithoutDistributionLineInput | PartnerMovementUpdateManyWithWhereWithoutDistributionLineInput[]
+    deleteMany?: PartnerMovementScalarWhereInput | PartnerMovementScalarWhereInput[]
   }
 
   export type BankCreateNestedOneWithoutReconciliationsInput = {
@@ -139729,6 +150684,7 @@ export namespace Prisma {
     expenses?: ExpenseCreateNestedManyWithoutCashboxInput
     revenues?: RevenueCreateNestedManyWithoutCashboxInput
     invoicePayments?: InvoicePaymentCreateNestedManyWithoutCashboxInput
+    partnerMovements?: PartnerMovementCreateNestedManyWithoutCashboxInput
   }
 
   export type CashboxUncheckedCreateWithoutBranchInput = {
@@ -139742,6 +150698,7 @@ export namespace Prisma {
     expenses?: ExpenseUncheckedCreateNestedManyWithoutCashboxInput
     revenues?: RevenueUncheckedCreateNestedManyWithoutCashboxInput
     invoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutCashboxInput
+    partnerMovements?: PartnerMovementUncheckedCreateNestedManyWithoutCashboxInput
   }
 
   export type CashboxCreateOrConnectWithoutBranchInput = {
@@ -139980,6 +150937,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -140015,6 +150973,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -140362,6 +151321,7 @@ export namespace Prisma {
     paymentMethod?: StringFilter<"SalesInvoice"> | string
     cashPaid?: FloatFilter<"SalesInvoice"> | number
     cardPaid?: FloatFilter<"SalesInvoice"> | number
+    bankPaid?: FloatFilter<"SalesInvoice"> | number
     status?: StringFilter<"SalesInvoice"> | string
     notes?: StringNullableFilter<"SalesInvoice"> | string | null
     createdById?: StringNullableFilter<"SalesInvoice"> | string | null
@@ -142813,6 +153773,7 @@ export namespace Prisma {
     cashbox: CashboxCreateNestedOneWithoutTransactionsInput
     customer?: CustomerCreateNestedOneWithoutCashTransactionsInput
     invoicePayments?: InvoicePaymentCreateNestedManyWithoutCashTransactionInput
+    partnerMovement?: PartnerMovementCreateNestedOneWithoutCashTransactionInput
   }
 
   export type CashTransactionUncheckedCreateWithoutSupplierInput = {
@@ -142830,6 +153791,7 @@ export namespace Prisma {
     createdById?: string | null
     createdAt?: Date | string
     invoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutCashTransactionInput
+    partnerMovement?: PartnerMovementUncheckedCreateNestedOneWithoutCashTransactionInput
   }
 
   export type CashTransactionCreateOrConnectWithoutSupplierInput = {
@@ -143248,6 +154210,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -143283,6 +154246,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -143361,6 +154325,7 @@ export namespace Prisma {
     cashbox: CashboxCreateNestedOneWithoutTransactionsInput
     supplier?: SupplierCreateNestedOneWithoutCashTransactionsInput
     invoicePayments?: InvoicePaymentCreateNestedManyWithoutCashTransactionInput
+    partnerMovement?: PartnerMovementCreateNestedOneWithoutCashTransactionInput
   }
 
   export type CashTransactionUncheckedCreateWithoutCustomerInput = {
@@ -143378,6 +154343,7 @@ export namespace Prisma {
     createdById?: string | null
     createdAt?: Date | string
     invoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutCashTransactionInput
+    partnerMovement?: PartnerMovementUncheckedCreateNestedOneWithoutCashTransactionInput
   }
 
   export type CashTransactionCreateOrConnectWithoutCustomerInput = {
@@ -143945,6 +154911,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -143980,6 +154947,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -145430,6 +156398,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -145465,6 +156434,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -149951,6 +160921,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -149987,6 +160958,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -150016,6 +160988,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -150051,6 +161024,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -150155,10 +161129,13 @@ export namespace Prisma {
     id?: string
     amount: number
     paymentMethod: string
+    status?: string
     notes?: string | null
     createdAt?: Date | string
     cashbox?: CashboxCreateNestedOneWithoutInvoicePaymentsInput
     cashTransaction?: CashTransactionCreateNestedOneWithoutInvoicePaymentsInput
+    bankTransaction?: BankTransactionCreateNestedOneWithoutInvoicePaymentsInput
+    cheque?: ChequeCreateNestedOneWithoutInvoicePaymentsInput
   }
 
   export type InvoicePaymentUncheckedCreateWithoutInvoiceInput = {
@@ -150167,6 +161144,9 @@ export namespace Prisma {
     paymentMethod: string
     cashboxId?: string | null
     cashTransactionId?: string | null
+    bankTransactionId?: string | null
+    chequeId?: string | null
+    status?: string
     notes?: string | null
     createdAt?: Date | string
   }
@@ -150565,6 +161545,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -150601,6 +161582,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -150636,6 +161618,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -150671,6 +161654,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -150740,6 +161724,9 @@ export namespace Prisma {
     paymentMethod?: StringFilter<"InvoicePayment"> | string
     cashboxId?: StringNullableFilter<"InvoicePayment"> | string | null
     cashTransactionId?: StringNullableFilter<"InvoicePayment"> | string | null
+    bankTransactionId?: StringNullableFilter<"InvoicePayment"> | string | null
+    chequeId?: StringNullableFilter<"InvoicePayment"> | string | null
+    status?: StringFilter<"InvoicePayment"> | string
     notes?: StringNullableFilter<"InvoicePayment"> | string | null
     createdAt?: DateTimeFilter<"InvoicePayment"> | Date | string
   }
@@ -150801,6 +161788,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -150837,6 +161825,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -150863,6 +161852,7 @@ export namespace Prisma {
     shifts?: CashShiftCreateNestedManyWithoutCashboxInput
     expenses?: ExpenseCreateNestedManyWithoutCashboxInput
     revenues?: RevenueCreateNestedManyWithoutCashboxInput
+    partnerMovements?: PartnerMovementCreateNestedManyWithoutCashboxInput
   }
 
   export type CashboxUncheckedCreateWithoutInvoicePaymentsInput = {
@@ -150876,6 +161866,7 @@ export namespace Prisma {
     shifts?: CashShiftUncheckedCreateNestedManyWithoutCashboxInput
     expenses?: ExpenseUncheckedCreateNestedManyWithoutCashboxInput
     revenues?: RevenueUncheckedCreateNestedManyWithoutCashboxInput
+    partnerMovements?: PartnerMovementUncheckedCreateNestedManyWithoutCashboxInput
   }
 
   export type CashboxCreateOrConnectWithoutInvoicePaymentsInput = {
@@ -150898,6 +161889,7 @@ export namespace Prisma {
     cashbox: CashboxCreateNestedOneWithoutTransactionsInput
     customer?: CustomerCreateNestedOneWithoutCashTransactionsInput
     supplier?: SupplierCreateNestedOneWithoutCashTransactionsInput
+    partnerMovement?: PartnerMovementCreateNestedOneWithoutCashTransactionInput
   }
 
   export type CashTransactionUncheckedCreateWithoutInvoicePaymentsInput = {
@@ -150915,11 +161907,102 @@ export namespace Prisma {
     description?: string | null
     createdById?: string | null
     createdAt?: Date | string
+    partnerMovement?: PartnerMovementUncheckedCreateNestedOneWithoutCashTransactionInput
   }
 
   export type CashTransactionCreateOrConnectWithoutInvoicePaymentsInput = {
     where: CashTransactionWhereUniqueInput
     create: XOR<CashTransactionCreateWithoutInvoicePaymentsInput, CashTransactionUncheckedCreateWithoutInvoicePaymentsInput>
+  }
+
+  export type BankTransactionCreateWithoutInvoicePaymentsInput = {
+    id?: string
+    type: string
+    amount: number
+    date?: Date | string
+    referenceNumber?: string | null
+    description?: string | null
+    createdById?: string | null
+    reconciledAt?: Date | string | null
+    reconciledById?: string | null
+    statementReference?: string | null
+    createdAt?: Date | string
+    bank: BankCreateNestedOneWithoutTransactionsInput
+    cheque?: ChequeCreateNestedOneWithoutBankTransactionsInput
+    reconciliationLine?: BankStatementLineCreateNestedOneWithoutMatchedTransactionInput
+    partnerMovement?: PartnerMovementCreateNestedOneWithoutBankTransactionInput
+  }
+
+  export type BankTransactionUncheckedCreateWithoutInvoicePaymentsInput = {
+    id?: string
+    bankId: string
+    type: string
+    amount: number
+    date?: Date | string
+    referenceNumber?: string | null
+    description?: string | null
+    createdById?: string | null
+    reconciledAt?: Date | string | null
+    reconciledById?: string | null
+    statementReference?: string | null
+    chequeId?: string | null
+    createdAt?: Date | string
+    reconciliationLine?: BankStatementLineUncheckedCreateNestedOneWithoutMatchedTransactionInput
+    partnerMovement?: PartnerMovementUncheckedCreateNestedOneWithoutBankTransactionInput
+  }
+
+  export type BankTransactionCreateOrConnectWithoutInvoicePaymentsInput = {
+    where: BankTransactionWhereUniqueInput
+    create: XOR<BankTransactionCreateWithoutInvoicePaymentsInput, BankTransactionUncheckedCreateWithoutInvoicePaymentsInput>
+  }
+
+  export type ChequeCreateWithoutInvoicePaymentsInput = {
+    id?: string
+    chequeNumber: string
+    type: string
+    amount: number
+    dueDate: Date | string
+    invoiceType: string
+    invoiceId: string
+    invoiceNumber: string
+    partyName: string
+    status?: string
+    notes?: string | null
+    bounceReason?: string | null
+    createdById?: string | null
+    clearedAt?: Date | string | null
+    bouncedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    bank: BankCreateNestedOneWithoutChequesInput
+    bankTransactions?: BankTransactionCreateNestedManyWithoutChequeInput
+  }
+
+  export type ChequeUncheckedCreateWithoutInvoicePaymentsInput = {
+    id?: string
+    chequeNumber: string
+    type: string
+    amount: number
+    dueDate: Date | string
+    bankId: string
+    invoiceType: string
+    invoiceId: string
+    invoiceNumber: string
+    partyName: string
+    status?: string
+    notes?: string | null
+    bounceReason?: string | null
+    createdById?: string | null
+    clearedAt?: Date | string | null
+    bouncedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    bankTransactions?: BankTransactionUncheckedCreateNestedManyWithoutChequeInput
+  }
+
+  export type ChequeCreateOrConnectWithoutInvoicePaymentsInput = {
+    where: ChequeWhereUniqueInput
+    create: XOR<ChequeCreateWithoutInvoicePaymentsInput, ChequeUncheckedCreateWithoutInvoicePaymentsInput>
   }
 
   export type SalesInvoiceUpsertWithoutPaymentsInput = {
@@ -150947,6 +162030,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -150983,6 +162067,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -151015,6 +162100,7 @@ export namespace Prisma {
     shifts?: CashShiftUpdateManyWithoutCashboxNestedInput
     expenses?: ExpenseUpdateManyWithoutCashboxNestedInput
     revenues?: RevenueUpdateManyWithoutCashboxNestedInput
+    partnerMovements?: PartnerMovementUpdateManyWithoutCashboxNestedInput
   }
 
   export type CashboxUncheckedUpdateWithoutInvoicePaymentsInput = {
@@ -151028,6 +162114,7 @@ export namespace Prisma {
     shifts?: CashShiftUncheckedUpdateManyWithoutCashboxNestedInput
     expenses?: ExpenseUncheckedUpdateManyWithoutCashboxNestedInput
     revenues?: RevenueUncheckedUpdateManyWithoutCashboxNestedInput
+    partnerMovements?: PartnerMovementUncheckedUpdateManyWithoutCashboxNestedInput
   }
 
   export type CashTransactionUpsertWithoutInvoicePaymentsInput = {
@@ -151056,6 +162143,7 @@ export namespace Prisma {
     cashbox?: CashboxUpdateOneRequiredWithoutTransactionsNestedInput
     customer?: CustomerUpdateOneWithoutCashTransactionsNestedInput
     supplier?: SupplierUpdateOneWithoutCashTransactionsNestedInput
+    partnerMovement?: PartnerMovementUpdateOneWithoutCashTransactionNestedInput
   }
 
   export type CashTransactionUncheckedUpdateWithoutInvoicePaymentsInput = {
@@ -151073,6 +162161,109 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    partnerMovement?: PartnerMovementUncheckedUpdateOneWithoutCashTransactionNestedInput
+  }
+
+  export type BankTransactionUpsertWithoutInvoicePaymentsInput = {
+    update: XOR<BankTransactionUpdateWithoutInvoicePaymentsInput, BankTransactionUncheckedUpdateWithoutInvoicePaymentsInput>
+    create: XOR<BankTransactionCreateWithoutInvoicePaymentsInput, BankTransactionUncheckedCreateWithoutInvoicePaymentsInput>
+    where?: BankTransactionWhereInput
+  }
+
+  export type BankTransactionUpdateToOneWithWhereWithoutInvoicePaymentsInput = {
+    where?: BankTransactionWhereInput
+    data: XOR<BankTransactionUpdateWithoutInvoicePaymentsInput, BankTransactionUncheckedUpdateWithoutInvoicePaymentsInput>
+  }
+
+  export type BankTransactionUpdateWithoutInvoicePaymentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    referenceNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    reconciledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reconciledById?: NullableStringFieldUpdateOperationsInput | string | null
+    statementReference?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bank?: BankUpdateOneRequiredWithoutTransactionsNestedInput
+    cheque?: ChequeUpdateOneWithoutBankTransactionsNestedInput
+    reconciliationLine?: BankStatementLineUpdateOneWithoutMatchedTransactionNestedInput
+    partnerMovement?: PartnerMovementUpdateOneWithoutBankTransactionNestedInput
+  }
+
+  export type BankTransactionUncheckedUpdateWithoutInvoicePaymentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    bankId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    referenceNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    reconciledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reconciledById?: NullableStringFieldUpdateOperationsInput | string | null
+    statementReference?: NullableStringFieldUpdateOperationsInput | string | null
+    chequeId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reconciliationLine?: BankStatementLineUncheckedUpdateOneWithoutMatchedTransactionNestedInput
+    partnerMovement?: PartnerMovementUncheckedUpdateOneWithoutBankTransactionNestedInput
+  }
+
+  export type ChequeUpsertWithoutInvoicePaymentsInput = {
+    update: XOR<ChequeUpdateWithoutInvoicePaymentsInput, ChequeUncheckedUpdateWithoutInvoicePaymentsInput>
+    create: XOR<ChequeCreateWithoutInvoicePaymentsInput, ChequeUncheckedCreateWithoutInvoicePaymentsInput>
+    where?: ChequeWhereInput
+  }
+
+  export type ChequeUpdateToOneWithWhereWithoutInvoicePaymentsInput = {
+    where?: ChequeWhereInput
+    data: XOR<ChequeUpdateWithoutInvoicePaymentsInput, ChequeUncheckedUpdateWithoutInvoicePaymentsInput>
+  }
+
+  export type ChequeUpdateWithoutInvoicePaymentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    chequeNumber?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    dueDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    invoiceType?: StringFieldUpdateOperationsInput | string
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: StringFieldUpdateOperationsInput | string
+    partyName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    bounceReason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    clearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bouncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bank?: BankUpdateOneRequiredWithoutChequesNestedInput
+    bankTransactions?: BankTransactionUpdateManyWithoutChequeNestedInput
+  }
+
+  export type ChequeUncheckedUpdateWithoutInvoicePaymentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    chequeNumber?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    dueDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    bankId?: StringFieldUpdateOperationsInput | string
+    invoiceType?: StringFieldUpdateOperationsInput | string
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: StringFieldUpdateOperationsInput | string
+    partyName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    bounceReason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    clearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bouncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bankTransactions?: BankTransactionUncheckedUpdateManyWithoutChequeNestedInput
   }
 
   export type SalesInvoiceCreateWithoutItemsInput = {
@@ -151089,6 +162280,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -151125,6 +162317,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -151260,6 +162453,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -151296,6 +162490,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -151472,6 +162667,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -151508,6 +162704,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -151630,6 +162827,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -151666,6 +162864,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -152414,6 +163613,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -152450,6 +163650,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -152580,6 +163781,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -152616,6 +163818,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -153446,6 +164649,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -153481,6 +164685,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -154091,6 +165296,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -154126,6 +165332,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -158027,6 +169234,7 @@ export namespace Prisma {
     customer?: CustomerCreateNestedOneWithoutCashTransactionsInput
     supplier?: SupplierCreateNestedOneWithoutCashTransactionsInput
     invoicePayments?: InvoicePaymentCreateNestedManyWithoutCashTransactionInput
+    partnerMovement?: PartnerMovementCreateNestedOneWithoutCashTransactionInput
   }
 
   export type CashTransactionUncheckedCreateWithoutCashboxInput = {
@@ -158044,6 +169252,7 @@ export namespace Prisma {
     createdById?: string | null
     createdAt?: Date | string
     invoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutCashTransactionInput
+    partnerMovement?: PartnerMovementUncheckedCreateNestedOneWithoutCashTransactionInput
   }
 
   export type CashTransactionCreateOrConnectWithoutCashboxInput = {
@@ -158190,10 +169399,13 @@ export namespace Prisma {
     id?: string
     amount: number
     paymentMethod: string
+    status?: string
     notes?: string | null
     createdAt?: Date | string
     invoice: SalesInvoiceCreateNestedOneWithoutPaymentsInput
     cashTransaction?: CashTransactionCreateNestedOneWithoutInvoicePaymentsInput
+    bankTransaction?: BankTransactionCreateNestedOneWithoutInvoicePaymentsInput
+    cheque?: ChequeCreateNestedOneWithoutInvoicePaymentsInput
   }
 
   export type InvoicePaymentUncheckedCreateWithoutCashboxInput = {
@@ -158202,6 +169414,9 @@ export namespace Prisma {
     amount: number
     paymentMethod: string
     cashTransactionId?: string | null
+    bankTransactionId?: string | null
+    chequeId?: string | null
+    status?: string
     notes?: string | null
     createdAt?: Date | string
   }
@@ -158213,6 +169428,47 @@ export namespace Prisma {
 
   export type InvoicePaymentCreateManyCashboxInputEnvelope = {
     data: InvoicePaymentCreateManyCashboxInput | InvoicePaymentCreateManyCashboxInput[]
+  }
+
+  export type PartnerMovementCreateWithoutCashboxInput = {
+    id?: string
+    type: string
+    amount: number
+    paymentMethod: string
+    date?: Date | string
+    description?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    partner: PartnerCreateNestedOneWithoutMovementsInput
+    bank?: BankCreateNestedOneWithoutPartnerMovementsInput
+    cashTransaction?: CashTransactionCreateNestedOneWithoutPartnerMovementInput
+    bankTransaction?: BankTransactionCreateNestedOneWithoutPartnerMovementInput
+    distributionLine?: PartnerProfitDistributionLineCreateNestedOneWithoutPayoutsInput
+  }
+
+  export type PartnerMovementUncheckedCreateWithoutCashboxInput = {
+    id?: string
+    partnerId: string
+    type: string
+    amount: number
+    paymentMethod: string
+    bankId?: string | null
+    cashTransactionId?: string | null
+    bankTransactionId?: string | null
+    distributionLineId?: string | null
+    date?: Date | string
+    description?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type PartnerMovementCreateOrConnectWithoutCashboxInput = {
+    where: PartnerMovementWhereUniqueInput
+    create: XOR<PartnerMovementCreateWithoutCashboxInput, PartnerMovementUncheckedCreateWithoutCashboxInput>
+  }
+
+  export type PartnerMovementCreateManyCashboxInputEnvelope = {
+    data: PartnerMovementCreateManyCashboxInput | PartnerMovementCreateManyCashboxInput[]
   }
 
   export type BranchUpsertWithoutCashboxesInput = {
@@ -158406,6 +169662,42 @@ export namespace Prisma {
     data: XOR<InvoicePaymentUpdateManyMutationInput, InvoicePaymentUncheckedUpdateManyWithoutCashboxInput>
   }
 
+  export type PartnerMovementUpsertWithWhereUniqueWithoutCashboxInput = {
+    where: PartnerMovementWhereUniqueInput
+    update: XOR<PartnerMovementUpdateWithoutCashboxInput, PartnerMovementUncheckedUpdateWithoutCashboxInput>
+    create: XOR<PartnerMovementCreateWithoutCashboxInput, PartnerMovementUncheckedCreateWithoutCashboxInput>
+  }
+
+  export type PartnerMovementUpdateWithWhereUniqueWithoutCashboxInput = {
+    where: PartnerMovementWhereUniqueInput
+    data: XOR<PartnerMovementUpdateWithoutCashboxInput, PartnerMovementUncheckedUpdateWithoutCashboxInput>
+  }
+
+  export type PartnerMovementUpdateManyWithWhereWithoutCashboxInput = {
+    where: PartnerMovementScalarWhereInput
+    data: XOR<PartnerMovementUpdateManyMutationInput, PartnerMovementUncheckedUpdateManyWithoutCashboxInput>
+  }
+
+  export type PartnerMovementScalarWhereInput = {
+    AND?: PartnerMovementScalarWhereInput | PartnerMovementScalarWhereInput[]
+    OR?: PartnerMovementScalarWhereInput[]
+    NOT?: PartnerMovementScalarWhereInput | PartnerMovementScalarWhereInput[]
+    id?: StringFilter<"PartnerMovement"> | string
+    partnerId?: StringFilter<"PartnerMovement"> | string
+    type?: StringFilter<"PartnerMovement"> | string
+    amount?: FloatFilter<"PartnerMovement"> | number
+    paymentMethod?: StringFilter<"PartnerMovement"> | string
+    cashboxId?: StringNullableFilter<"PartnerMovement"> | string | null
+    bankId?: StringNullableFilter<"PartnerMovement"> | string | null
+    cashTransactionId?: StringNullableFilter<"PartnerMovement"> | string | null
+    bankTransactionId?: StringNullableFilter<"PartnerMovement"> | string | null
+    distributionLineId?: StringNullableFilter<"PartnerMovement"> | string | null
+    date?: DateTimeFilter<"PartnerMovement"> | Date | string
+    description?: StringNullableFilter<"PartnerMovement"> | string | null
+    createdById?: StringNullableFilter<"PartnerMovement"> | string | null
+    createdAt?: DateTimeFilter<"PartnerMovement"> | Date | string
+  }
+
   export type CashboxCreateWithoutTransactionsInput = {
     id?: string
     name: string
@@ -158417,6 +169709,7 @@ export namespace Prisma {
     expenses?: ExpenseCreateNestedManyWithoutCashboxInput
     revenues?: RevenueCreateNestedManyWithoutCashboxInput
     invoicePayments?: InvoicePaymentCreateNestedManyWithoutCashboxInput
+    partnerMovements?: PartnerMovementCreateNestedManyWithoutCashboxInput
   }
 
   export type CashboxUncheckedCreateWithoutTransactionsInput = {
@@ -158430,6 +169723,7 @@ export namespace Prisma {
     expenses?: ExpenseUncheckedCreateNestedManyWithoutCashboxInput
     revenues?: RevenueUncheckedCreateNestedManyWithoutCashboxInput
     invoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutCashboxInput
+    partnerMovements?: PartnerMovementUncheckedCreateNestedManyWithoutCashboxInput
   }
 
   export type CashboxCreateOrConnectWithoutTransactionsInput = {
@@ -158557,10 +169851,13 @@ export namespace Prisma {
     id?: string
     amount: number
     paymentMethod: string
+    status?: string
     notes?: string | null
     createdAt?: Date | string
     invoice: SalesInvoiceCreateNestedOneWithoutPaymentsInput
     cashbox?: CashboxCreateNestedOneWithoutInvoicePaymentsInput
+    bankTransaction?: BankTransactionCreateNestedOneWithoutInvoicePaymentsInput
+    cheque?: ChequeCreateNestedOneWithoutInvoicePaymentsInput
   }
 
   export type InvoicePaymentUncheckedCreateWithoutCashTransactionInput = {
@@ -158569,6 +169866,9 @@ export namespace Prisma {
     amount: number
     paymentMethod: string
     cashboxId?: string | null
+    bankTransactionId?: string | null
+    chequeId?: string | null
+    status?: string
     notes?: string | null
     createdAt?: Date | string
   }
@@ -158580,6 +169880,43 @@ export namespace Prisma {
 
   export type InvoicePaymentCreateManyCashTransactionInputEnvelope = {
     data: InvoicePaymentCreateManyCashTransactionInput | InvoicePaymentCreateManyCashTransactionInput[]
+  }
+
+  export type PartnerMovementCreateWithoutCashTransactionInput = {
+    id?: string
+    type: string
+    amount: number
+    paymentMethod: string
+    date?: Date | string
+    description?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    partner: PartnerCreateNestedOneWithoutMovementsInput
+    cashbox?: CashboxCreateNestedOneWithoutPartnerMovementsInput
+    bank?: BankCreateNestedOneWithoutPartnerMovementsInput
+    bankTransaction?: BankTransactionCreateNestedOneWithoutPartnerMovementInput
+    distributionLine?: PartnerProfitDistributionLineCreateNestedOneWithoutPayoutsInput
+  }
+
+  export type PartnerMovementUncheckedCreateWithoutCashTransactionInput = {
+    id?: string
+    partnerId: string
+    type: string
+    amount: number
+    paymentMethod: string
+    cashboxId?: string | null
+    bankId?: string | null
+    bankTransactionId?: string | null
+    distributionLineId?: string | null
+    date?: Date | string
+    description?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type PartnerMovementCreateOrConnectWithoutCashTransactionInput = {
+    where: PartnerMovementWhereUniqueInput
+    create: XOR<PartnerMovementCreateWithoutCashTransactionInput, PartnerMovementUncheckedCreateWithoutCashTransactionInput>
   }
 
   export type CashboxUpsertWithoutTransactionsInput = {
@@ -158604,6 +169941,7 @@ export namespace Prisma {
     expenses?: ExpenseUpdateManyWithoutCashboxNestedInput
     revenues?: RevenueUpdateManyWithoutCashboxNestedInput
     invoicePayments?: InvoicePaymentUpdateManyWithoutCashboxNestedInput
+    partnerMovements?: PartnerMovementUpdateManyWithoutCashboxNestedInput
   }
 
   export type CashboxUncheckedUpdateWithoutTransactionsInput = {
@@ -158617,6 +169955,7 @@ export namespace Prisma {
     expenses?: ExpenseUncheckedUpdateManyWithoutCashboxNestedInput
     revenues?: RevenueUncheckedUpdateManyWithoutCashboxNestedInput
     invoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutCashboxNestedInput
+    partnerMovements?: PartnerMovementUncheckedUpdateManyWithoutCashboxNestedInput
   }
 
   export type CustomerUpsertWithoutCashTransactionsInput = {
@@ -158763,6 +170102,49 @@ export namespace Prisma {
     data: XOR<InvoicePaymentUpdateManyMutationInput, InvoicePaymentUncheckedUpdateManyWithoutCashTransactionInput>
   }
 
+  export type PartnerMovementUpsertWithoutCashTransactionInput = {
+    update: XOR<PartnerMovementUpdateWithoutCashTransactionInput, PartnerMovementUncheckedUpdateWithoutCashTransactionInput>
+    create: XOR<PartnerMovementCreateWithoutCashTransactionInput, PartnerMovementUncheckedCreateWithoutCashTransactionInput>
+    where?: PartnerMovementWhereInput
+  }
+
+  export type PartnerMovementUpdateToOneWithWhereWithoutCashTransactionInput = {
+    where?: PartnerMovementWhereInput
+    data: XOR<PartnerMovementUpdateWithoutCashTransactionInput, PartnerMovementUncheckedUpdateWithoutCashTransactionInput>
+  }
+
+  export type PartnerMovementUpdateWithoutCashTransactionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    partner?: PartnerUpdateOneRequiredWithoutMovementsNestedInput
+    cashbox?: CashboxUpdateOneWithoutPartnerMovementsNestedInput
+    bank?: BankUpdateOneWithoutPartnerMovementsNestedInput
+    bankTransaction?: BankTransactionUpdateOneWithoutPartnerMovementNestedInput
+    distributionLine?: PartnerProfitDistributionLineUpdateOneWithoutPayoutsNestedInput
+  }
+
+  export type PartnerMovementUncheckedUpdateWithoutCashTransactionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    partnerId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    cashboxId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    distributionLineId?: NullableStringFieldUpdateOperationsInput | string | null
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type CashboxCreateWithoutShiftsInput = {
     id?: string
     name: string
@@ -158774,6 +170156,7 @@ export namespace Prisma {
     expenses?: ExpenseCreateNestedManyWithoutCashboxInput
     revenues?: RevenueCreateNestedManyWithoutCashboxInput
     invoicePayments?: InvoicePaymentCreateNestedManyWithoutCashboxInput
+    partnerMovements?: PartnerMovementCreateNestedManyWithoutCashboxInput
   }
 
   export type CashboxUncheckedCreateWithoutShiftsInput = {
@@ -158787,6 +170170,7 @@ export namespace Prisma {
     expenses?: ExpenseUncheckedCreateNestedManyWithoutCashboxInput
     revenues?: RevenueUncheckedCreateNestedManyWithoutCashboxInput
     invoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutCashboxInput
+    partnerMovements?: PartnerMovementUncheckedCreateNestedManyWithoutCashboxInput
   }
 
   export type CashboxCreateOrConnectWithoutShiftsInput = {
@@ -158816,6 +170200,7 @@ export namespace Prisma {
     expenses?: ExpenseUpdateManyWithoutCashboxNestedInput
     revenues?: RevenueUpdateManyWithoutCashboxNestedInput
     invoicePayments?: InvoicePaymentUpdateManyWithoutCashboxNestedInput
+    partnerMovements?: PartnerMovementUpdateManyWithoutCashboxNestedInput
   }
 
   export type CashboxUncheckedUpdateWithoutShiftsInput = {
@@ -158829,6 +170214,7 @@ export namespace Prisma {
     expenses?: ExpenseUncheckedUpdateManyWithoutCashboxNestedInput
     revenues?: RevenueUncheckedUpdateManyWithoutCashboxNestedInput
     invoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutCashboxNestedInput
+    partnerMovements?: PartnerMovementUncheckedUpdateManyWithoutCashboxNestedInput
   }
 
   export type BankTransactionCreateWithoutBankInput = {
@@ -158843,7 +170229,10 @@ export namespace Prisma {
     reconciledById?: string | null
     statementReference?: string | null
     createdAt?: Date | string
+    cheque?: ChequeCreateNestedOneWithoutBankTransactionsInput
     reconciliationLine?: BankStatementLineCreateNestedOneWithoutMatchedTransactionInput
+    invoicePayments?: InvoicePaymentCreateNestedManyWithoutBankTransactionInput
+    partnerMovement?: PartnerMovementCreateNestedOneWithoutBankTransactionInput
   }
 
   export type BankTransactionUncheckedCreateWithoutBankInput = {
@@ -158857,8 +170246,11 @@ export namespace Prisma {
     reconciledAt?: Date | string | null
     reconciledById?: string | null
     statementReference?: string | null
+    chequeId?: string | null
     createdAt?: Date | string
     reconciliationLine?: BankStatementLineUncheckedCreateNestedOneWithoutMatchedTransactionInput
+    invoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutBankTransactionInput
+    partnerMovement?: PartnerMovementUncheckedCreateNestedOneWithoutBankTransactionInput
   }
 
   export type BankTransactionCreateOrConnectWithoutBankInput = {
@@ -158983,6 +170375,100 @@ export namespace Prisma {
     data: RevenueCreateManyBankInput | RevenueCreateManyBankInput[]
   }
 
+  export type ChequeCreateWithoutBankInput = {
+    id?: string
+    chequeNumber: string
+    type: string
+    amount: number
+    dueDate: Date | string
+    invoiceType: string
+    invoiceId: string
+    invoiceNumber: string
+    partyName: string
+    status?: string
+    notes?: string | null
+    bounceReason?: string | null
+    createdById?: string | null
+    clearedAt?: Date | string | null
+    bouncedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    bankTransactions?: BankTransactionCreateNestedManyWithoutChequeInput
+    invoicePayments?: InvoicePaymentCreateNestedManyWithoutChequeInput
+  }
+
+  export type ChequeUncheckedCreateWithoutBankInput = {
+    id?: string
+    chequeNumber: string
+    type: string
+    amount: number
+    dueDate: Date | string
+    invoiceType: string
+    invoiceId: string
+    invoiceNumber: string
+    partyName: string
+    status?: string
+    notes?: string | null
+    bounceReason?: string | null
+    createdById?: string | null
+    clearedAt?: Date | string | null
+    bouncedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    bankTransactions?: BankTransactionUncheckedCreateNestedManyWithoutChequeInput
+    invoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutChequeInput
+  }
+
+  export type ChequeCreateOrConnectWithoutBankInput = {
+    where: ChequeWhereUniqueInput
+    create: XOR<ChequeCreateWithoutBankInput, ChequeUncheckedCreateWithoutBankInput>
+  }
+
+  export type ChequeCreateManyBankInputEnvelope = {
+    data: ChequeCreateManyBankInput | ChequeCreateManyBankInput[]
+  }
+
+  export type PartnerMovementCreateWithoutBankInput = {
+    id?: string
+    type: string
+    amount: number
+    paymentMethod: string
+    date?: Date | string
+    description?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    partner: PartnerCreateNestedOneWithoutMovementsInput
+    cashbox?: CashboxCreateNestedOneWithoutPartnerMovementsInput
+    cashTransaction?: CashTransactionCreateNestedOneWithoutPartnerMovementInput
+    bankTransaction?: BankTransactionCreateNestedOneWithoutPartnerMovementInput
+    distributionLine?: PartnerProfitDistributionLineCreateNestedOneWithoutPayoutsInput
+  }
+
+  export type PartnerMovementUncheckedCreateWithoutBankInput = {
+    id?: string
+    partnerId: string
+    type: string
+    amount: number
+    paymentMethod: string
+    cashboxId?: string | null
+    cashTransactionId?: string | null
+    bankTransactionId?: string | null
+    distributionLineId?: string | null
+    date?: Date | string
+    description?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type PartnerMovementCreateOrConnectWithoutBankInput = {
+    where: PartnerMovementWhereUniqueInput
+    create: XOR<PartnerMovementCreateWithoutBankInput, PartnerMovementUncheckedCreateWithoutBankInput>
+  }
+
+  export type PartnerMovementCreateManyBankInputEnvelope = {
+    data: PartnerMovementCreateManyBankInput | PartnerMovementCreateManyBankInput[]
+  }
+
   export type BankTransactionUpsertWithWhereUniqueWithoutBankInput = {
     where: BankTransactionWhereUniqueInput
     update: XOR<BankTransactionUpdateWithoutBankInput, BankTransactionUncheckedUpdateWithoutBankInput>
@@ -159014,6 +170500,7 @@ export namespace Prisma {
     reconciledAt?: DateTimeNullableFilter<"BankTransaction"> | Date | string | null
     reconciledById?: StringNullableFilter<"BankTransaction"> | string | null
     statementReference?: StringNullableFilter<"BankTransaction"> | string | null
+    chequeId?: StringNullableFilter<"BankTransaction"> | string | null
     createdAt?: DateTimeFilter<"BankTransaction"> | Date | string
   }
 
@@ -159080,6 +170567,62 @@ export namespace Prisma {
     data: XOR<RevenueUpdateManyMutationInput, RevenueUncheckedUpdateManyWithoutBankInput>
   }
 
+  export type ChequeUpsertWithWhereUniqueWithoutBankInput = {
+    where: ChequeWhereUniqueInput
+    update: XOR<ChequeUpdateWithoutBankInput, ChequeUncheckedUpdateWithoutBankInput>
+    create: XOR<ChequeCreateWithoutBankInput, ChequeUncheckedCreateWithoutBankInput>
+  }
+
+  export type ChequeUpdateWithWhereUniqueWithoutBankInput = {
+    where: ChequeWhereUniqueInput
+    data: XOR<ChequeUpdateWithoutBankInput, ChequeUncheckedUpdateWithoutBankInput>
+  }
+
+  export type ChequeUpdateManyWithWhereWithoutBankInput = {
+    where: ChequeScalarWhereInput
+    data: XOR<ChequeUpdateManyMutationInput, ChequeUncheckedUpdateManyWithoutBankInput>
+  }
+
+  export type ChequeScalarWhereInput = {
+    AND?: ChequeScalarWhereInput | ChequeScalarWhereInput[]
+    OR?: ChequeScalarWhereInput[]
+    NOT?: ChequeScalarWhereInput | ChequeScalarWhereInput[]
+    id?: StringFilter<"Cheque"> | string
+    chequeNumber?: StringFilter<"Cheque"> | string
+    type?: StringFilter<"Cheque"> | string
+    amount?: FloatFilter<"Cheque"> | number
+    dueDate?: DateTimeFilter<"Cheque"> | Date | string
+    bankId?: StringFilter<"Cheque"> | string
+    invoiceType?: StringFilter<"Cheque"> | string
+    invoiceId?: StringFilter<"Cheque"> | string
+    invoiceNumber?: StringFilter<"Cheque"> | string
+    partyName?: StringFilter<"Cheque"> | string
+    status?: StringFilter<"Cheque"> | string
+    notes?: StringNullableFilter<"Cheque"> | string | null
+    bounceReason?: StringNullableFilter<"Cheque"> | string | null
+    createdById?: StringNullableFilter<"Cheque"> | string | null
+    clearedAt?: DateTimeNullableFilter<"Cheque"> | Date | string | null
+    bouncedAt?: DateTimeNullableFilter<"Cheque"> | Date | string | null
+    createdAt?: DateTimeFilter<"Cheque"> | Date | string
+    updatedAt?: DateTimeFilter<"Cheque"> | Date | string
+  }
+
+  export type PartnerMovementUpsertWithWhereUniqueWithoutBankInput = {
+    where: PartnerMovementWhereUniqueInput
+    update: XOR<PartnerMovementUpdateWithoutBankInput, PartnerMovementUncheckedUpdateWithoutBankInput>
+    create: XOR<PartnerMovementCreateWithoutBankInput, PartnerMovementUncheckedCreateWithoutBankInput>
+  }
+
+  export type PartnerMovementUpdateWithWhereUniqueWithoutBankInput = {
+    where: PartnerMovementWhereUniqueInput
+    data: XOR<PartnerMovementUpdateWithoutBankInput, PartnerMovementUncheckedUpdateWithoutBankInput>
+  }
+
+  export type PartnerMovementUpdateManyWithWhereWithoutBankInput = {
+    where: PartnerMovementScalarWhereInput
+    data: XOR<PartnerMovementUpdateManyMutationInput, PartnerMovementUncheckedUpdateManyWithoutBankInput>
+  }
+
   export type BankCreateWithoutTransactionsInput = {
     id?: string
     bankName: string
@@ -159093,6 +170636,8 @@ export namespace Prisma {
     reconciliations?: BankReconciliationCreateNestedManyWithoutBankInput
     expenses?: ExpenseCreateNestedManyWithoutBankInput
     revenues?: RevenueCreateNestedManyWithoutBankInput
+    cheques?: ChequeCreateNestedManyWithoutBankInput
+    partnerMovements?: PartnerMovementCreateNestedManyWithoutBankInput
   }
 
   export type BankUncheckedCreateWithoutTransactionsInput = {
@@ -159108,11 +170653,62 @@ export namespace Prisma {
     reconciliations?: BankReconciliationUncheckedCreateNestedManyWithoutBankInput
     expenses?: ExpenseUncheckedCreateNestedManyWithoutBankInput
     revenues?: RevenueUncheckedCreateNestedManyWithoutBankInput
+    cheques?: ChequeUncheckedCreateNestedManyWithoutBankInput
+    partnerMovements?: PartnerMovementUncheckedCreateNestedManyWithoutBankInput
   }
 
   export type BankCreateOrConnectWithoutTransactionsInput = {
     where: BankWhereUniqueInput
     create: XOR<BankCreateWithoutTransactionsInput, BankUncheckedCreateWithoutTransactionsInput>
+  }
+
+  export type ChequeCreateWithoutBankTransactionsInput = {
+    id?: string
+    chequeNumber: string
+    type: string
+    amount: number
+    dueDate: Date | string
+    invoiceType: string
+    invoiceId: string
+    invoiceNumber: string
+    partyName: string
+    status?: string
+    notes?: string | null
+    bounceReason?: string | null
+    createdById?: string | null
+    clearedAt?: Date | string | null
+    bouncedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    bank: BankCreateNestedOneWithoutChequesInput
+    invoicePayments?: InvoicePaymentCreateNestedManyWithoutChequeInput
+  }
+
+  export type ChequeUncheckedCreateWithoutBankTransactionsInput = {
+    id?: string
+    chequeNumber: string
+    type: string
+    amount: number
+    dueDate: Date | string
+    bankId: string
+    invoiceType: string
+    invoiceId: string
+    invoiceNumber: string
+    partyName: string
+    status?: string
+    notes?: string | null
+    bounceReason?: string | null
+    createdById?: string | null
+    clearedAt?: Date | string | null
+    bouncedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    invoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutChequeInput
+  }
+
+  export type ChequeCreateOrConnectWithoutBankTransactionsInput = {
+    where: ChequeWhereUniqueInput
+    create: XOR<ChequeCreateWithoutBankTransactionsInput, ChequeUncheckedCreateWithoutBankTransactionsInput>
   }
 
   export type BankStatementLineCreateWithoutMatchedTransactionInput = {
@@ -159144,6 +170740,78 @@ export namespace Prisma {
     create: XOR<BankStatementLineCreateWithoutMatchedTransactionInput, BankStatementLineUncheckedCreateWithoutMatchedTransactionInput>
   }
 
+  export type InvoicePaymentCreateWithoutBankTransactionInput = {
+    id?: string
+    amount: number
+    paymentMethod: string
+    status?: string
+    notes?: string | null
+    createdAt?: Date | string
+    invoice: SalesInvoiceCreateNestedOneWithoutPaymentsInput
+    cashbox?: CashboxCreateNestedOneWithoutInvoicePaymentsInput
+    cashTransaction?: CashTransactionCreateNestedOneWithoutInvoicePaymentsInput
+    cheque?: ChequeCreateNestedOneWithoutInvoicePaymentsInput
+  }
+
+  export type InvoicePaymentUncheckedCreateWithoutBankTransactionInput = {
+    id?: string
+    invoiceId: string
+    amount: number
+    paymentMethod: string
+    cashboxId?: string | null
+    cashTransactionId?: string | null
+    chequeId?: string | null
+    status?: string
+    notes?: string | null
+    createdAt?: Date | string
+  }
+
+  export type InvoicePaymentCreateOrConnectWithoutBankTransactionInput = {
+    where: InvoicePaymentWhereUniqueInput
+    create: XOR<InvoicePaymentCreateWithoutBankTransactionInput, InvoicePaymentUncheckedCreateWithoutBankTransactionInput>
+  }
+
+  export type InvoicePaymentCreateManyBankTransactionInputEnvelope = {
+    data: InvoicePaymentCreateManyBankTransactionInput | InvoicePaymentCreateManyBankTransactionInput[]
+  }
+
+  export type PartnerMovementCreateWithoutBankTransactionInput = {
+    id?: string
+    type: string
+    amount: number
+    paymentMethod: string
+    date?: Date | string
+    description?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    partner: PartnerCreateNestedOneWithoutMovementsInput
+    cashbox?: CashboxCreateNestedOneWithoutPartnerMovementsInput
+    bank?: BankCreateNestedOneWithoutPartnerMovementsInput
+    cashTransaction?: CashTransactionCreateNestedOneWithoutPartnerMovementInput
+    distributionLine?: PartnerProfitDistributionLineCreateNestedOneWithoutPayoutsInput
+  }
+
+  export type PartnerMovementUncheckedCreateWithoutBankTransactionInput = {
+    id?: string
+    partnerId: string
+    type: string
+    amount: number
+    paymentMethod: string
+    cashboxId?: string | null
+    bankId?: string | null
+    cashTransactionId?: string | null
+    distributionLineId?: string | null
+    date?: Date | string
+    description?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type PartnerMovementCreateOrConnectWithoutBankTransactionInput = {
+    where: PartnerMovementWhereUniqueInput
+    create: XOR<PartnerMovementCreateWithoutBankTransactionInput, PartnerMovementUncheckedCreateWithoutBankTransactionInput>
+  }
+
   export type BankUpsertWithoutTransactionsInput = {
     update: XOR<BankUpdateWithoutTransactionsInput, BankUncheckedUpdateWithoutTransactionsInput>
     create: XOR<BankCreateWithoutTransactionsInput, BankUncheckedCreateWithoutTransactionsInput>
@@ -159168,6 +170836,8 @@ export namespace Prisma {
     reconciliations?: BankReconciliationUpdateManyWithoutBankNestedInput
     expenses?: ExpenseUpdateManyWithoutBankNestedInput
     revenues?: RevenueUpdateManyWithoutBankNestedInput
+    cheques?: ChequeUpdateManyWithoutBankNestedInput
+    partnerMovements?: PartnerMovementUpdateManyWithoutBankNestedInput
   }
 
   export type BankUncheckedUpdateWithoutTransactionsInput = {
@@ -159183,6 +170853,63 @@ export namespace Prisma {
     reconciliations?: BankReconciliationUncheckedUpdateManyWithoutBankNestedInput
     expenses?: ExpenseUncheckedUpdateManyWithoutBankNestedInput
     revenues?: RevenueUncheckedUpdateManyWithoutBankNestedInput
+    cheques?: ChequeUncheckedUpdateManyWithoutBankNestedInput
+    partnerMovements?: PartnerMovementUncheckedUpdateManyWithoutBankNestedInput
+  }
+
+  export type ChequeUpsertWithoutBankTransactionsInput = {
+    update: XOR<ChequeUpdateWithoutBankTransactionsInput, ChequeUncheckedUpdateWithoutBankTransactionsInput>
+    create: XOR<ChequeCreateWithoutBankTransactionsInput, ChequeUncheckedCreateWithoutBankTransactionsInput>
+    where?: ChequeWhereInput
+  }
+
+  export type ChequeUpdateToOneWithWhereWithoutBankTransactionsInput = {
+    where?: ChequeWhereInput
+    data: XOR<ChequeUpdateWithoutBankTransactionsInput, ChequeUncheckedUpdateWithoutBankTransactionsInput>
+  }
+
+  export type ChequeUpdateWithoutBankTransactionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    chequeNumber?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    dueDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    invoiceType?: StringFieldUpdateOperationsInput | string
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: StringFieldUpdateOperationsInput | string
+    partyName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    bounceReason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    clearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bouncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bank?: BankUpdateOneRequiredWithoutChequesNestedInput
+    invoicePayments?: InvoicePaymentUpdateManyWithoutChequeNestedInput
+  }
+
+  export type ChequeUncheckedUpdateWithoutBankTransactionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    chequeNumber?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    dueDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    bankId?: StringFieldUpdateOperationsInput | string
+    invoiceType?: StringFieldUpdateOperationsInput | string
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: StringFieldUpdateOperationsInput | string
+    partyName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    bounceReason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    clearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bouncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    invoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutChequeNestedInput
   }
 
   export type BankStatementLineUpsertWithoutMatchedTransactionInput = {
@@ -159220,6 +170947,1054 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type InvoicePaymentUpsertWithWhereUniqueWithoutBankTransactionInput = {
+    where: InvoicePaymentWhereUniqueInput
+    update: XOR<InvoicePaymentUpdateWithoutBankTransactionInput, InvoicePaymentUncheckedUpdateWithoutBankTransactionInput>
+    create: XOR<InvoicePaymentCreateWithoutBankTransactionInput, InvoicePaymentUncheckedCreateWithoutBankTransactionInput>
+  }
+
+  export type InvoicePaymentUpdateWithWhereUniqueWithoutBankTransactionInput = {
+    where: InvoicePaymentWhereUniqueInput
+    data: XOR<InvoicePaymentUpdateWithoutBankTransactionInput, InvoicePaymentUncheckedUpdateWithoutBankTransactionInput>
+  }
+
+  export type InvoicePaymentUpdateManyWithWhereWithoutBankTransactionInput = {
+    where: InvoicePaymentScalarWhereInput
+    data: XOR<InvoicePaymentUpdateManyMutationInput, InvoicePaymentUncheckedUpdateManyWithoutBankTransactionInput>
+  }
+
+  export type PartnerMovementUpsertWithoutBankTransactionInput = {
+    update: XOR<PartnerMovementUpdateWithoutBankTransactionInput, PartnerMovementUncheckedUpdateWithoutBankTransactionInput>
+    create: XOR<PartnerMovementCreateWithoutBankTransactionInput, PartnerMovementUncheckedCreateWithoutBankTransactionInput>
+    where?: PartnerMovementWhereInput
+  }
+
+  export type PartnerMovementUpdateToOneWithWhereWithoutBankTransactionInput = {
+    where?: PartnerMovementWhereInput
+    data: XOR<PartnerMovementUpdateWithoutBankTransactionInput, PartnerMovementUncheckedUpdateWithoutBankTransactionInput>
+  }
+
+  export type PartnerMovementUpdateWithoutBankTransactionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    partner?: PartnerUpdateOneRequiredWithoutMovementsNestedInput
+    cashbox?: CashboxUpdateOneWithoutPartnerMovementsNestedInput
+    bank?: BankUpdateOneWithoutPartnerMovementsNestedInput
+    cashTransaction?: CashTransactionUpdateOneWithoutPartnerMovementNestedInput
+    distributionLine?: PartnerProfitDistributionLineUpdateOneWithoutPayoutsNestedInput
+  }
+
+  export type PartnerMovementUncheckedUpdateWithoutBankTransactionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    partnerId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    cashboxId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankId?: NullableStringFieldUpdateOperationsInput | string | null
+    cashTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    distributionLineId?: NullableStringFieldUpdateOperationsInput | string | null
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BankCreateWithoutChequesInput = {
+    id?: string
+    bankName: string
+    accountNumber: string
+    iban?: string | null
+    currency?: string
+    openingBalance?: number
+    currentBalance?: number
+    active?: boolean
+    createdAt?: Date | string
+    transactions?: BankTransactionCreateNestedManyWithoutBankInput
+    reconciliations?: BankReconciliationCreateNestedManyWithoutBankInput
+    expenses?: ExpenseCreateNestedManyWithoutBankInput
+    revenues?: RevenueCreateNestedManyWithoutBankInput
+    partnerMovements?: PartnerMovementCreateNestedManyWithoutBankInput
+  }
+
+  export type BankUncheckedCreateWithoutChequesInput = {
+    id?: string
+    bankName: string
+    accountNumber: string
+    iban?: string | null
+    currency?: string
+    openingBalance?: number
+    currentBalance?: number
+    active?: boolean
+    createdAt?: Date | string
+    transactions?: BankTransactionUncheckedCreateNestedManyWithoutBankInput
+    reconciliations?: BankReconciliationUncheckedCreateNestedManyWithoutBankInput
+    expenses?: ExpenseUncheckedCreateNestedManyWithoutBankInput
+    revenues?: RevenueUncheckedCreateNestedManyWithoutBankInput
+    partnerMovements?: PartnerMovementUncheckedCreateNestedManyWithoutBankInput
+  }
+
+  export type BankCreateOrConnectWithoutChequesInput = {
+    where: BankWhereUniqueInput
+    create: XOR<BankCreateWithoutChequesInput, BankUncheckedCreateWithoutChequesInput>
+  }
+
+  export type BankTransactionCreateWithoutChequeInput = {
+    id?: string
+    type: string
+    amount: number
+    date?: Date | string
+    referenceNumber?: string | null
+    description?: string | null
+    createdById?: string | null
+    reconciledAt?: Date | string | null
+    reconciledById?: string | null
+    statementReference?: string | null
+    createdAt?: Date | string
+    bank: BankCreateNestedOneWithoutTransactionsInput
+    reconciliationLine?: BankStatementLineCreateNestedOneWithoutMatchedTransactionInput
+    invoicePayments?: InvoicePaymentCreateNestedManyWithoutBankTransactionInput
+    partnerMovement?: PartnerMovementCreateNestedOneWithoutBankTransactionInput
+  }
+
+  export type BankTransactionUncheckedCreateWithoutChequeInput = {
+    id?: string
+    bankId: string
+    type: string
+    amount: number
+    date?: Date | string
+    referenceNumber?: string | null
+    description?: string | null
+    createdById?: string | null
+    reconciledAt?: Date | string | null
+    reconciledById?: string | null
+    statementReference?: string | null
+    createdAt?: Date | string
+    reconciliationLine?: BankStatementLineUncheckedCreateNestedOneWithoutMatchedTransactionInput
+    invoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutBankTransactionInput
+    partnerMovement?: PartnerMovementUncheckedCreateNestedOneWithoutBankTransactionInput
+  }
+
+  export type BankTransactionCreateOrConnectWithoutChequeInput = {
+    where: BankTransactionWhereUniqueInput
+    create: XOR<BankTransactionCreateWithoutChequeInput, BankTransactionUncheckedCreateWithoutChequeInput>
+  }
+
+  export type BankTransactionCreateManyChequeInputEnvelope = {
+    data: BankTransactionCreateManyChequeInput | BankTransactionCreateManyChequeInput[]
+  }
+
+  export type InvoicePaymentCreateWithoutChequeInput = {
+    id?: string
+    amount: number
+    paymentMethod: string
+    status?: string
+    notes?: string | null
+    createdAt?: Date | string
+    invoice: SalesInvoiceCreateNestedOneWithoutPaymentsInput
+    cashbox?: CashboxCreateNestedOneWithoutInvoicePaymentsInput
+    cashTransaction?: CashTransactionCreateNestedOneWithoutInvoicePaymentsInput
+    bankTransaction?: BankTransactionCreateNestedOneWithoutInvoicePaymentsInput
+  }
+
+  export type InvoicePaymentUncheckedCreateWithoutChequeInput = {
+    id?: string
+    invoiceId: string
+    amount: number
+    paymentMethod: string
+    cashboxId?: string | null
+    cashTransactionId?: string | null
+    bankTransactionId?: string | null
+    status?: string
+    notes?: string | null
+    createdAt?: Date | string
+  }
+
+  export type InvoicePaymentCreateOrConnectWithoutChequeInput = {
+    where: InvoicePaymentWhereUniqueInput
+    create: XOR<InvoicePaymentCreateWithoutChequeInput, InvoicePaymentUncheckedCreateWithoutChequeInput>
+  }
+
+  export type InvoicePaymentCreateManyChequeInputEnvelope = {
+    data: InvoicePaymentCreateManyChequeInput | InvoicePaymentCreateManyChequeInput[]
+  }
+
+  export type BankUpsertWithoutChequesInput = {
+    update: XOR<BankUpdateWithoutChequesInput, BankUncheckedUpdateWithoutChequesInput>
+    create: XOR<BankCreateWithoutChequesInput, BankUncheckedCreateWithoutChequesInput>
+    where?: BankWhereInput
+  }
+
+  export type BankUpdateToOneWithWhereWithoutChequesInput = {
+    where?: BankWhereInput
+    data: XOR<BankUpdateWithoutChequesInput, BankUncheckedUpdateWithoutChequesInput>
+  }
+
+  export type BankUpdateWithoutChequesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    bankName?: StringFieldUpdateOperationsInput | string
+    accountNumber?: StringFieldUpdateOperationsInput | string
+    iban?: NullableStringFieldUpdateOperationsInput | string | null
+    currency?: StringFieldUpdateOperationsInput | string
+    openingBalance?: FloatFieldUpdateOperationsInput | number
+    currentBalance?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    transactions?: BankTransactionUpdateManyWithoutBankNestedInput
+    reconciliations?: BankReconciliationUpdateManyWithoutBankNestedInput
+    expenses?: ExpenseUpdateManyWithoutBankNestedInput
+    revenues?: RevenueUpdateManyWithoutBankNestedInput
+    partnerMovements?: PartnerMovementUpdateManyWithoutBankNestedInput
+  }
+
+  export type BankUncheckedUpdateWithoutChequesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    bankName?: StringFieldUpdateOperationsInput | string
+    accountNumber?: StringFieldUpdateOperationsInput | string
+    iban?: NullableStringFieldUpdateOperationsInput | string | null
+    currency?: StringFieldUpdateOperationsInput | string
+    openingBalance?: FloatFieldUpdateOperationsInput | number
+    currentBalance?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    transactions?: BankTransactionUncheckedUpdateManyWithoutBankNestedInput
+    reconciliations?: BankReconciliationUncheckedUpdateManyWithoutBankNestedInput
+    expenses?: ExpenseUncheckedUpdateManyWithoutBankNestedInput
+    revenues?: RevenueUncheckedUpdateManyWithoutBankNestedInput
+    partnerMovements?: PartnerMovementUncheckedUpdateManyWithoutBankNestedInput
+  }
+
+  export type BankTransactionUpsertWithWhereUniqueWithoutChequeInput = {
+    where: BankTransactionWhereUniqueInput
+    update: XOR<BankTransactionUpdateWithoutChequeInput, BankTransactionUncheckedUpdateWithoutChequeInput>
+    create: XOR<BankTransactionCreateWithoutChequeInput, BankTransactionUncheckedCreateWithoutChequeInput>
+  }
+
+  export type BankTransactionUpdateWithWhereUniqueWithoutChequeInput = {
+    where: BankTransactionWhereUniqueInput
+    data: XOR<BankTransactionUpdateWithoutChequeInput, BankTransactionUncheckedUpdateWithoutChequeInput>
+  }
+
+  export type BankTransactionUpdateManyWithWhereWithoutChequeInput = {
+    where: BankTransactionScalarWhereInput
+    data: XOR<BankTransactionUpdateManyMutationInput, BankTransactionUncheckedUpdateManyWithoutChequeInput>
+  }
+
+  export type InvoicePaymentUpsertWithWhereUniqueWithoutChequeInput = {
+    where: InvoicePaymentWhereUniqueInput
+    update: XOR<InvoicePaymentUpdateWithoutChequeInput, InvoicePaymentUncheckedUpdateWithoutChequeInput>
+    create: XOR<InvoicePaymentCreateWithoutChequeInput, InvoicePaymentUncheckedCreateWithoutChequeInput>
+  }
+
+  export type InvoicePaymentUpdateWithWhereUniqueWithoutChequeInput = {
+    where: InvoicePaymentWhereUniqueInput
+    data: XOR<InvoicePaymentUpdateWithoutChequeInput, InvoicePaymentUncheckedUpdateWithoutChequeInput>
+  }
+
+  export type InvoicePaymentUpdateManyWithWhereWithoutChequeInput = {
+    where: InvoicePaymentScalarWhereInput
+    data: XOR<InvoicePaymentUpdateManyMutationInput, InvoicePaymentUncheckedUpdateManyWithoutChequeInput>
+  }
+
+  export type PartnerMovementCreateWithoutPartnerInput = {
+    id?: string
+    type: string
+    amount: number
+    paymentMethod: string
+    date?: Date | string
+    description?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    cashbox?: CashboxCreateNestedOneWithoutPartnerMovementsInput
+    bank?: BankCreateNestedOneWithoutPartnerMovementsInput
+    cashTransaction?: CashTransactionCreateNestedOneWithoutPartnerMovementInput
+    bankTransaction?: BankTransactionCreateNestedOneWithoutPartnerMovementInput
+    distributionLine?: PartnerProfitDistributionLineCreateNestedOneWithoutPayoutsInput
+  }
+
+  export type PartnerMovementUncheckedCreateWithoutPartnerInput = {
+    id?: string
+    type: string
+    amount: number
+    paymentMethod: string
+    cashboxId?: string | null
+    bankId?: string | null
+    cashTransactionId?: string | null
+    bankTransactionId?: string | null
+    distributionLineId?: string | null
+    date?: Date | string
+    description?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type PartnerMovementCreateOrConnectWithoutPartnerInput = {
+    where: PartnerMovementWhereUniqueInput
+    create: XOR<PartnerMovementCreateWithoutPartnerInput, PartnerMovementUncheckedCreateWithoutPartnerInput>
+  }
+
+  export type PartnerMovementCreateManyPartnerInputEnvelope = {
+    data: PartnerMovementCreateManyPartnerInput | PartnerMovementCreateManyPartnerInput[]
+  }
+
+  export type PartnerProfitDistributionLineCreateWithoutPartnerInput = {
+    id?: string
+    sharePercent: number
+    amount: number
+    paidAmount?: number
+    createdAt?: Date | string
+    distribution: PartnerProfitDistributionCreateNestedOneWithoutLinesInput
+    payouts?: PartnerMovementCreateNestedManyWithoutDistributionLineInput
+  }
+
+  export type PartnerProfitDistributionLineUncheckedCreateWithoutPartnerInput = {
+    id?: string
+    distributionId: string
+    sharePercent: number
+    amount: number
+    paidAmount?: number
+    createdAt?: Date | string
+    payouts?: PartnerMovementUncheckedCreateNestedManyWithoutDistributionLineInput
+  }
+
+  export type PartnerProfitDistributionLineCreateOrConnectWithoutPartnerInput = {
+    where: PartnerProfitDistributionLineWhereUniqueInput
+    create: XOR<PartnerProfitDistributionLineCreateWithoutPartnerInput, PartnerProfitDistributionLineUncheckedCreateWithoutPartnerInput>
+  }
+
+  export type PartnerProfitDistributionLineCreateManyPartnerInputEnvelope = {
+    data: PartnerProfitDistributionLineCreateManyPartnerInput | PartnerProfitDistributionLineCreateManyPartnerInput[]
+  }
+
+  export type PartnerMovementUpsertWithWhereUniqueWithoutPartnerInput = {
+    where: PartnerMovementWhereUniqueInput
+    update: XOR<PartnerMovementUpdateWithoutPartnerInput, PartnerMovementUncheckedUpdateWithoutPartnerInput>
+    create: XOR<PartnerMovementCreateWithoutPartnerInput, PartnerMovementUncheckedCreateWithoutPartnerInput>
+  }
+
+  export type PartnerMovementUpdateWithWhereUniqueWithoutPartnerInput = {
+    where: PartnerMovementWhereUniqueInput
+    data: XOR<PartnerMovementUpdateWithoutPartnerInput, PartnerMovementUncheckedUpdateWithoutPartnerInput>
+  }
+
+  export type PartnerMovementUpdateManyWithWhereWithoutPartnerInput = {
+    where: PartnerMovementScalarWhereInput
+    data: XOR<PartnerMovementUpdateManyMutationInput, PartnerMovementUncheckedUpdateManyWithoutPartnerInput>
+  }
+
+  export type PartnerProfitDistributionLineUpsertWithWhereUniqueWithoutPartnerInput = {
+    where: PartnerProfitDistributionLineWhereUniqueInput
+    update: XOR<PartnerProfitDistributionLineUpdateWithoutPartnerInput, PartnerProfitDistributionLineUncheckedUpdateWithoutPartnerInput>
+    create: XOR<PartnerProfitDistributionLineCreateWithoutPartnerInput, PartnerProfitDistributionLineUncheckedCreateWithoutPartnerInput>
+  }
+
+  export type PartnerProfitDistributionLineUpdateWithWhereUniqueWithoutPartnerInput = {
+    where: PartnerProfitDistributionLineWhereUniqueInput
+    data: XOR<PartnerProfitDistributionLineUpdateWithoutPartnerInput, PartnerProfitDistributionLineUncheckedUpdateWithoutPartnerInput>
+  }
+
+  export type PartnerProfitDistributionLineUpdateManyWithWhereWithoutPartnerInput = {
+    where: PartnerProfitDistributionLineScalarWhereInput
+    data: XOR<PartnerProfitDistributionLineUpdateManyMutationInput, PartnerProfitDistributionLineUncheckedUpdateManyWithoutPartnerInput>
+  }
+
+  export type PartnerProfitDistributionLineScalarWhereInput = {
+    AND?: PartnerProfitDistributionLineScalarWhereInput | PartnerProfitDistributionLineScalarWhereInput[]
+    OR?: PartnerProfitDistributionLineScalarWhereInput[]
+    NOT?: PartnerProfitDistributionLineScalarWhereInput | PartnerProfitDistributionLineScalarWhereInput[]
+    id?: StringFilter<"PartnerProfitDistributionLine"> | string
+    distributionId?: StringFilter<"PartnerProfitDistributionLine"> | string
+    partnerId?: StringFilter<"PartnerProfitDistributionLine"> | string
+    sharePercent?: FloatFilter<"PartnerProfitDistributionLine"> | number
+    amount?: FloatFilter<"PartnerProfitDistributionLine"> | number
+    paidAmount?: FloatFilter<"PartnerProfitDistributionLine"> | number
+    createdAt?: DateTimeFilter<"PartnerProfitDistributionLine"> | Date | string
+  }
+
+  export type PartnerCreateWithoutMovementsInput = {
+    id?: string
+    name: string
+    sharePercent?: number
+    active?: boolean
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    distributionLines?: PartnerProfitDistributionLineCreateNestedManyWithoutPartnerInput
+  }
+
+  export type PartnerUncheckedCreateWithoutMovementsInput = {
+    id?: string
+    name: string
+    sharePercent?: number
+    active?: boolean
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    distributionLines?: PartnerProfitDistributionLineUncheckedCreateNestedManyWithoutPartnerInput
+  }
+
+  export type PartnerCreateOrConnectWithoutMovementsInput = {
+    where: PartnerWhereUniqueInput
+    create: XOR<PartnerCreateWithoutMovementsInput, PartnerUncheckedCreateWithoutMovementsInput>
+  }
+
+  export type CashboxCreateWithoutPartnerMovementsInput = {
+    id?: string
+    name: string
+    balance?: number
+    active?: boolean
+    createdAt?: Date | string
+    branch?: BranchCreateNestedOneWithoutCashboxesInput
+    transactions?: CashTransactionCreateNestedManyWithoutCashboxInput
+    shifts?: CashShiftCreateNestedManyWithoutCashboxInput
+    expenses?: ExpenseCreateNestedManyWithoutCashboxInput
+    revenues?: RevenueCreateNestedManyWithoutCashboxInput
+    invoicePayments?: InvoicePaymentCreateNestedManyWithoutCashboxInput
+  }
+
+  export type CashboxUncheckedCreateWithoutPartnerMovementsInput = {
+    id?: string
+    name: string
+    branchId?: string | null
+    balance?: number
+    active?: boolean
+    createdAt?: Date | string
+    transactions?: CashTransactionUncheckedCreateNestedManyWithoutCashboxInput
+    shifts?: CashShiftUncheckedCreateNestedManyWithoutCashboxInput
+    expenses?: ExpenseUncheckedCreateNestedManyWithoutCashboxInput
+    revenues?: RevenueUncheckedCreateNestedManyWithoutCashboxInput
+    invoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutCashboxInput
+  }
+
+  export type CashboxCreateOrConnectWithoutPartnerMovementsInput = {
+    where: CashboxWhereUniqueInput
+    create: XOR<CashboxCreateWithoutPartnerMovementsInput, CashboxUncheckedCreateWithoutPartnerMovementsInput>
+  }
+
+  export type BankCreateWithoutPartnerMovementsInput = {
+    id?: string
+    bankName: string
+    accountNumber: string
+    iban?: string | null
+    currency?: string
+    openingBalance?: number
+    currentBalance?: number
+    active?: boolean
+    createdAt?: Date | string
+    transactions?: BankTransactionCreateNestedManyWithoutBankInput
+    reconciliations?: BankReconciliationCreateNestedManyWithoutBankInput
+    expenses?: ExpenseCreateNestedManyWithoutBankInput
+    revenues?: RevenueCreateNestedManyWithoutBankInput
+    cheques?: ChequeCreateNestedManyWithoutBankInput
+  }
+
+  export type BankUncheckedCreateWithoutPartnerMovementsInput = {
+    id?: string
+    bankName: string
+    accountNumber: string
+    iban?: string | null
+    currency?: string
+    openingBalance?: number
+    currentBalance?: number
+    active?: boolean
+    createdAt?: Date | string
+    transactions?: BankTransactionUncheckedCreateNestedManyWithoutBankInput
+    reconciliations?: BankReconciliationUncheckedCreateNestedManyWithoutBankInput
+    expenses?: ExpenseUncheckedCreateNestedManyWithoutBankInput
+    revenues?: RevenueUncheckedCreateNestedManyWithoutBankInput
+    cheques?: ChequeUncheckedCreateNestedManyWithoutBankInput
+  }
+
+  export type BankCreateOrConnectWithoutPartnerMovementsInput = {
+    where: BankWhereUniqueInput
+    create: XOR<BankCreateWithoutPartnerMovementsInput, BankUncheckedCreateWithoutPartnerMovementsInput>
+  }
+
+  export type CashTransactionCreateWithoutPartnerMovementInput = {
+    id?: string
+    type: string
+    amount: number
+    date?: Date | string
+    referenceType?: string | null
+    referenceId?: string | null
+    partyType?: string | null
+    partyName?: string | null
+    description?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    cashbox: CashboxCreateNestedOneWithoutTransactionsInput
+    customer?: CustomerCreateNestedOneWithoutCashTransactionsInput
+    supplier?: SupplierCreateNestedOneWithoutCashTransactionsInput
+    invoicePayments?: InvoicePaymentCreateNestedManyWithoutCashTransactionInput
+  }
+
+  export type CashTransactionUncheckedCreateWithoutPartnerMovementInput = {
+    id?: string
+    cashboxId: string
+    type: string
+    amount: number
+    date?: Date | string
+    referenceType?: string | null
+    referenceId?: string | null
+    partyType?: string | null
+    partyName?: string | null
+    customerId?: string | null
+    supplierId?: string | null
+    description?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    invoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutCashTransactionInput
+  }
+
+  export type CashTransactionCreateOrConnectWithoutPartnerMovementInput = {
+    where: CashTransactionWhereUniqueInput
+    create: XOR<CashTransactionCreateWithoutPartnerMovementInput, CashTransactionUncheckedCreateWithoutPartnerMovementInput>
+  }
+
+  export type BankTransactionCreateWithoutPartnerMovementInput = {
+    id?: string
+    type: string
+    amount: number
+    date?: Date | string
+    referenceNumber?: string | null
+    description?: string | null
+    createdById?: string | null
+    reconciledAt?: Date | string | null
+    reconciledById?: string | null
+    statementReference?: string | null
+    createdAt?: Date | string
+    bank: BankCreateNestedOneWithoutTransactionsInput
+    cheque?: ChequeCreateNestedOneWithoutBankTransactionsInput
+    reconciliationLine?: BankStatementLineCreateNestedOneWithoutMatchedTransactionInput
+    invoicePayments?: InvoicePaymentCreateNestedManyWithoutBankTransactionInput
+  }
+
+  export type BankTransactionUncheckedCreateWithoutPartnerMovementInput = {
+    id?: string
+    bankId: string
+    type: string
+    amount: number
+    date?: Date | string
+    referenceNumber?: string | null
+    description?: string | null
+    createdById?: string | null
+    reconciledAt?: Date | string | null
+    reconciledById?: string | null
+    statementReference?: string | null
+    chequeId?: string | null
+    createdAt?: Date | string
+    reconciliationLine?: BankStatementLineUncheckedCreateNestedOneWithoutMatchedTransactionInput
+    invoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutBankTransactionInput
+  }
+
+  export type BankTransactionCreateOrConnectWithoutPartnerMovementInput = {
+    where: BankTransactionWhereUniqueInput
+    create: XOR<BankTransactionCreateWithoutPartnerMovementInput, BankTransactionUncheckedCreateWithoutPartnerMovementInput>
+  }
+
+  export type PartnerProfitDistributionLineCreateWithoutPayoutsInput = {
+    id?: string
+    sharePercent: number
+    amount: number
+    paidAmount?: number
+    createdAt?: Date | string
+    distribution: PartnerProfitDistributionCreateNestedOneWithoutLinesInput
+    partner: PartnerCreateNestedOneWithoutDistributionLinesInput
+  }
+
+  export type PartnerProfitDistributionLineUncheckedCreateWithoutPayoutsInput = {
+    id?: string
+    distributionId: string
+    partnerId: string
+    sharePercent: number
+    amount: number
+    paidAmount?: number
+    createdAt?: Date | string
+  }
+
+  export type PartnerProfitDistributionLineCreateOrConnectWithoutPayoutsInput = {
+    where: PartnerProfitDistributionLineWhereUniqueInput
+    create: XOR<PartnerProfitDistributionLineCreateWithoutPayoutsInput, PartnerProfitDistributionLineUncheckedCreateWithoutPayoutsInput>
+  }
+
+  export type PartnerUpsertWithoutMovementsInput = {
+    update: XOR<PartnerUpdateWithoutMovementsInput, PartnerUncheckedUpdateWithoutMovementsInput>
+    create: XOR<PartnerCreateWithoutMovementsInput, PartnerUncheckedCreateWithoutMovementsInput>
+    where?: PartnerWhereInput
+  }
+
+  export type PartnerUpdateToOneWithWhereWithoutMovementsInput = {
+    where?: PartnerWhereInput
+    data: XOR<PartnerUpdateWithoutMovementsInput, PartnerUncheckedUpdateWithoutMovementsInput>
+  }
+
+  export type PartnerUpdateWithoutMovementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    sharePercent?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    distributionLines?: PartnerProfitDistributionLineUpdateManyWithoutPartnerNestedInput
+  }
+
+  export type PartnerUncheckedUpdateWithoutMovementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    sharePercent?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    distributionLines?: PartnerProfitDistributionLineUncheckedUpdateManyWithoutPartnerNestedInput
+  }
+
+  export type CashboxUpsertWithoutPartnerMovementsInput = {
+    update: XOR<CashboxUpdateWithoutPartnerMovementsInput, CashboxUncheckedUpdateWithoutPartnerMovementsInput>
+    create: XOR<CashboxCreateWithoutPartnerMovementsInput, CashboxUncheckedCreateWithoutPartnerMovementsInput>
+    where?: CashboxWhereInput
+  }
+
+  export type CashboxUpdateToOneWithWhereWithoutPartnerMovementsInput = {
+    where?: CashboxWhereInput
+    data: XOR<CashboxUpdateWithoutPartnerMovementsInput, CashboxUncheckedUpdateWithoutPartnerMovementsInput>
+  }
+
+  export type CashboxUpdateWithoutPartnerMovementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    balance?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branch?: BranchUpdateOneWithoutCashboxesNestedInput
+    transactions?: CashTransactionUpdateManyWithoutCashboxNestedInput
+    shifts?: CashShiftUpdateManyWithoutCashboxNestedInput
+    expenses?: ExpenseUpdateManyWithoutCashboxNestedInput
+    revenues?: RevenueUpdateManyWithoutCashboxNestedInput
+    invoicePayments?: InvoicePaymentUpdateManyWithoutCashboxNestedInput
+  }
+
+  export type CashboxUncheckedUpdateWithoutPartnerMovementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    balance?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    transactions?: CashTransactionUncheckedUpdateManyWithoutCashboxNestedInput
+    shifts?: CashShiftUncheckedUpdateManyWithoutCashboxNestedInput
+    expenses?: ExpenseUncheckedUpdateManyWithoutCashboxNestedInput
+    revenues?: RevenueUncheckedUpdateManyWithoutCashboxNestedInput
+    invoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutCashboxNestedInput
+  }
+
+  export type BankUpsertWithoutPartnerMovementsInput = {
+    update: XOR<BankUpdateWithoutPartnerMovementsInput, BankUncheckedUpdateWithoutPartnerMovementsInput>
+    create: XOR<BankCreateWithoutPartnerMovementsInput, BankUncheckedCreateWithoutPartnerMovementsInput>
+    where?: BankWhereInput
+  }
+
+  export type BankUpdateToOneWithWhereWithoutPartnerMovementsInput = {
+    where?: BankWhereInput
+    data: XOR<BankUpdateWithoutPartnerMovementsInput, BankUncheckedUpdateWithoutPartnerMovementsInput>
+  }
+
+  export type BankUpdateWithoutPartnerMovementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    bankName?: StringFieldUpdateOperationsInput | string
+    accountNumber?: StringFieldUpdateOperationsInput | string
+    iban?: NullableStringFieldUpdateOperationsInput | string | null
+    currency?: StringFieldUpdateOperationsInput | string
+    openingBalance?: FloatFieldUpdateOperationsInput | number
+    currentBalance?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    transactions?: BankTransactionUpdateManyWithoutBankNestedInput
+    reconciliations?: BankReconciliationUpdateManyWithoutBankNestedInput
+    expenses?: ExpenseUpdateManyWithoutBankNestedInput
+    revenues?: RevenueUpdateManyWithoutBankNestedInput
+    cheques?: ChequeUpdateManyWithoutBankNestedInput
+  }
+
+  export type BankUncheckedUpdateWithoutPartnerMovementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    bankName?: StringFieldUpdateOperationsInput | string
+    accountNumber?: StringFieldUpdateOperationsInput | string
+    iban?: NullableStringFieldUpdateOperationsInput | string | null
+    currency?: StringFieldUpdateOperationsInput | string
+    openingBalance?: FloatFieldUpdateOperationsInput | number
+    currentBalance?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    transactions?: BankTransactionUncheckedUpdateManyWithoutBankNestedInput
+    reconciliations?: BankReconciliationUncheckedUpdateManyWithoutBankNestedInput
+    expenses?: ExpenseUncheckedUpdateManyWithoutBankNestedInput
+    revenues?: RevenueUncheckedUpdateManyWithoutBankNestedInput
+    cheques?: ChequeUncheckedUpdateManyWithoutBankNestedInput
+  }
+
+  export type CashTransactionUpsertWithoutPartnerMovementInput = {
+    update: XOR<CashTransactionUpdateWithoutPartnerMovementInput, CashTransactionUncheckedUpdateWithoutPartnerMovementInput>
+    create: XOR<CashTransactionCreateWithoutPartnerMovementInput, CashTransactionUncheckedCreateWithoutPartnerMovementInput>
+    where?: CashTransactionWhereInput
+  }
+
+  export type CashTransactionUpdateToOneWithWhereWithoutPartnerMovementInput = {
+    where?: CashTransactionWhereInput
+    data: XOR<CashTransactionUpdateWithoutPartnerMovementInput, CashTransactionUncheckedUpdateWithoutPartnerMovementInput>
+  }
+
+  export type CashTransactionUpdateWithoutPartnerMovementInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    referenceType?: NullableStringFieldUpdateOperationsInput | string | null
+    referenceId?: NullableStringFieldUpdateOperationsInput | string | null
+    partyType?: NullableStringFieldUpdateOperationsInput | string | null
+    partyName?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    cashbox?: CashboxUpdateOneRequiredWithoutTransactionsNestedInput
+    customer?: CustomerUpdateOneWithoutCashTransactionsNestedInput
+    supplier?: SupplierUpdateOneWithoutCashTransactionsNestedInput
+    invoicePayments?: InvoicePaymentUpdateManyWithoutCashTransactionNestedInput
+  }
+
+  export type CashTransactionUncheckedUpdateWithoutPartnerMovementInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    cashboxId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    referenceType?: NullableStringFieldUpdateOperationsInput | string | null
+    referenceId?: NullableStringFieldUpdateOperationsInput | string | null
+    partyType?: NullableStringFieldUpdateOperationsInput | string | null
+    partyName?: NullableStringFieldUpdateOperationsInput | string | null
+    customerId?: NullableStringFieldUpdateOperationsInput | string | null
+    supplierId?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    invoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutCashTransactionNestedInput
+  }
+
+  export type BankTransactionUpsertWithoutPartnerMovementInput = {
+    update: XOR<BankTransactionUpdateWithoutPartnerMovementInput, BankTransactionUncheckedUpdateWithoutPartnerMovementInput>
+    create: XOR<BankTransactionCreateWithoutPartnerMovementInput, BankTransactionUncheckedCreateWithoutPartnerMovementInput>
+    where?: BankTransactionWhereInput
+  }
+
+  export type BankTransactionUpdateToOneWithWhereWithoutPartnerMovementInput = {
+    where?: BankTransactionWhereInput
+    data: XOR<BankTransactionUpdateWithoutPartnerMovementInput, BankTransactionUncheckedUpdateWithoutPartnerMovementInput>
+  }
+
+  export type BankTransactionUpdateWithoutPartnerMovementInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    referenceNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    reconciledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reconciledById?: NullableStringFieldUpdateOperationsInput | string | null
+    statementReference?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bank?: BankUpdateOneRequiredWithoutTransactionsNestedInput
+    cheque?: ChequeUpdateOneWithoutBankTransactionsNestedInput
+    reconciliationLine?: BankStatementLineUpdateOneWithoutMatchedTransactionNestedInput
+    invoicePayments?: InvoicePaymentUpdateManyWithoutBankTransactionNestedInput
+  }
+
+  export type BankTransactionUncheckedUpdateWithoutPartnerMovementInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    bankId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    referenceNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    reconciledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reconciledById?: NullableStringFieldUpdateOperationsInput | string | null
+    statementReference?: NullableStringFieldUpdateOperationsInput | string | null
+    chequeId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reconciliationLine?: BankStatementLineUncheckedUpdateOneWithoutMatchedTransactionNestedInput
+    invoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutBankTransactionNestedInput
+  }
+
+  export type PartnerProfitDistributionLineUpsertWithoutPayoutsInput = {
+    update: XOR<PartnerProfitDistributionLineUpdateWithoutPayoutsInput, PartnerProfitDistributionLineUncheckedUpdateWithoutPayoutsInput>
+    create: XOR<PartnerProfitDistributionLineCreateWithoutPayoutsInput, PartnerProfitDistributionLineUncheckedCreateWithoutPayoutsInput>
+    where?: PartnerProfitDistributionLineWhereInput
+  }
+
+  export type PartnerProfitDistributionLineUpdateToOneWithWhereWithoutPayoutsInput = {
+    where?: PartnerProfitDistributionLineWhereInput
+    data: XOR<PartnerProfitDistributionLineUpdateWithoutPayoutsInput, PartnerProfitDistributionLineUncheckedUpdateWithoutPayoutsInput>
+  }
+
+  export type PartnerProfitDistributionLineUpdateWithoutPayoutsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sharePercent?: FloatFieldUpdateOperationsInput | number
+    amount?: FloatFieldUpdateOperationsInput | number
+    paidAmount?: FloatFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    distribution?: PartnerProfitDistributionUpdateOneRequiredWithoutLinesNestedInput
+    partner?: PartnerUpdateOneRequiredWithoutDistributionLinesNestedInput
+  }
+
+  export type PartnerProfitDistributionLineUncheckedUpdateWithoutPayoutsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    distributionId?: StringFieldUpdateOperationsInput | string
+    partnerId?: StringFieldUpdateOperationsInput | string
+    sharePercent?: FloatFieldUpdateOperationsInput | number
+    amount?: FloatFieldUpdateOperationsInput | number
+    paidAmount?: FloatFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerProfitDistributionLineCreateWithoutDistributionInput = {
+    id?: string
+    sharePercent: number
+    amount: number
+    paidAmount?: number
+    createdAt?: Date | string
+    partner: PartnerCreateNestedOneWithoutDistributionLinesInput
+    payouts?: PartnerMovementCreateNestedManyWithoutDistributionLineInput
+  }
+
+  export type PartnerProfitDistributionLineUncheckedCreateWithoutDistributionInput = {
+    id?: string
+    partnerId: string
+    sharePercent: number
+    amount: number
+    paidAmount?: number
+    createdAt?: Date | string
+    payouts?: PartnerMovementUncheckedCreateNestedManyWithoutDistributionLineInput
+  }
+
+  export type PartnerProfitDistributionLineCreateOrConnectWithoutDistributionInput = {
+    where: PartnerProfitDistributionLineWhereUniqueInput
+    create: XOR<PartnerProfitDistributionLineCreateWithoutDistributionInput, PartnerProfitDistributionLineUncheckedCreateWithoutDistributionInput>
+  }
+
+  export type PartnerProfitDistributionLineCreateManyDistributionInputEnvelope = {
+    data: PartnerProfitDistributionLineCreateManyDistributionInput | PartnerProfitDistributionLineCreateManyDistributionInput[]
+  }
+
+  export type PartnerProfitDistributionLineUpsertWithWhereUniqueWithoutDistributionInput = {
+    where: PartnerProfitDistributionLineWhereUniqueInput
+    update: XOR<PartnerProfitDistributionLineUpdateWithoutDistributionInput, PartnerProfitDistributionLineUncheckedUpdateWithoutDistributionInput>
+    create: XOR<PartnerProfitDistributionLineCreateWithoutDistributionInput, PartnerProfitDistributionLineUncheckedCreateWithoutDistributionInput>
+  }
+
+  export type PartnerProfitDistributionLineUpdateWithWhereUniqueWithoutDistributionInput = {
+    where: PartnerProfitDistributionLineWhereUniqueInput
+    data: XOR<PartnerProfitDistributionLineUpdateWithoutDistributionInput, PartnerProfitDistributionLineUncheckedUpdateWithoutDistributionInput>
+  }
+
+  export type PartnerProfitDistributionLineUpdateManyWithWhereWithoutDistributionInput = {
+    where: PartnerProfitDistributionLineScalarWhereInput
+    data: XOR<PartnerProfitDistributionLineUpdateManyMutationInput, PartnerProfitDistributionLineUncheckedUpdateManyWithoutDistributionInput>
+  }
+
+  export type PartnerProfitDistributionCreateWithoutLinesInput = {
+    id?: string
+    periodStart: Date | string
+    periodEnd: Date | string
+    profitAmount: number
+    status?: string
+    notes?: string | null
+    createdById?: string | null
+    approvedById?: string | null
+    approvedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type PartnerProfitDistributionUncheckedCreateWithoutLinesInput = {
+    id?: string
+    periodStart: Date | string
+    periodEnd: Date | string
+    profitAmount: number
+    status?: string
+    notes?: string | null
+    createdById?: string | null
+    approvedById?: string | null
+    approvedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type PartnerProfitDistributionCreateOrConnectWithoutLinesInput = {
+    where: PartnerProfitDistributionWhereUniqueInput
+    create: XOR<PartnerProfitDistributionCreateWithoutLinesInput, PartnerProfitDistributionUncheckedCreateWithoutLinesInput>
+  }
+
+  export type PartnerCreateWithoutDistributionLinesInput = {
+    id?: string
+    name: string
+    sharePercent?: number
+    active?: boolean
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    movements?: PartnerMovementCreateNestedManyWithoutPartnerInput
+  }
+
+  export type PartnerUncheckedCreateWithoutDistributionLinesInput = {
+    id?: string
+    name: string
+    sharePercent?: number
+    active?: boolean
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    movements?: PartnerMovementUncheckedCreateNestedManyWithoutPartnerInput
+  }
+
+  export type PartnerCreateOrConnectWithoutDistributionLinesInput = {
+    where: PartnerWhereUniqueInput
+    create: XOR<PartnerCreateWithoutDistributionLinesInput, PartnerUncheckedCreateWithoutDistributionLinesInput>
+  }
+
+  export type PartnerMovementCreateWithoutDistributionLineInput = {
+    id?: string
+    type: string
+    amount: number
+    paymentMethod: string
+    date?: Date | string
+    description?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    partner: PartnerCreateNestedOneWithoutMovementsInput
+    cashbox?: CashboxCreateNestedOneWithoutPartnerMovementsInput
+    bank?: BankCreateNestedOneWithoutPartnerMovementsInput
+    cashTransaction?: CashTransactionCreateNestedOneWithoutPartnerMovementInput
+    bankTransaction?: BankTransactionCreateNestedOneWithoutPartnerMovementInput
+  }
+
+  export type PartnerMovementUncheckedCreateWithoutDistributionLineInput = {
+    id?: string
+    partnerId: string
+    type: string
+    amount: number
+    paymentMethod: string
+    cashboxId?: string | null
+    bankId?: string | null
+    cashTransactionId?: string | null
+    bankTransactionId?: string | null
+    date?: Date | string
+    description?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type PartnerMovementCreateOrConnectWithoutDistributionLineInput = {
+    where: PartnerMovementWhereUniqueInput
+    create: XOR<PartnerMovementCreateWithoutDistributionLineInput, PartnerMovementUncheckedCreateWithoutDistributionLineInput>
+  }
+
+  export type PartnerMovementCreateManyDistributionLineInputEnvelope = {
+    data: PartnerMovementCreateManyDistributionLineInput | PartnerMovementCreateManyDistributionLineInput[]
+  }
+
+  export type PartnerProfitDistributionUpsertWithoutLinesInput = {
+    update: XOR<PartnerProfitDistributionUpdateWithoutLinesInput, PartnerProfitDistributionUncheckedUpdateWithoutLinesInput>
+    create: XOR<PartnerProfitDistributionCreateWithoutLinesInput, PartnerProfitDistributionUncheckedCreateWithoutLinesInput>
+    where?: PartnerProfitDistributionWhereInput
+  }
+
+  export type PartnerProfitDistributionUpdateToOneWithWhereWithoutLinesInput = {
+    where?: PartnerProfitDistributionWhereInput
+    data: XOR<PartnerProfitDistributionUpdateWithoutLinesInput, PartnerProfitDistributionUncheckedUpdateWithoutLinesInput>
+  }
+
+  export type PartnerProfitDistributionUpdateWithoutLinesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    periodEnd?: DateTimeFieldUpdateOperationsInput | Date | string
+    profitAmount?: FloatFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerProfitDistributionUncheckedUpdateWithoutLinesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    periodEnd?: DateTimeFieldUpdateOperationsInput | Date | string
+    profitAmount?: FloatFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerUpsertWithoutDistributionLinesInput = {
+    update: XOR<PartnerUpdateWithoutDistributionLinesInput, PartnerUncheckedUpdateWithoutDistributionLinesInput>
+    create: XOR<PartnerCreateWithoutDistributionLinesInput, PartnerUncheckedCreateWithoutDistributionLinesInput>
+    where?: PartnerWhereInput
+  }
+
+  export type PartnerUpdateToOneWithWhereWithoutDistributionLinesInput = {
+    where?: PartnerWhereInput
+    data: XOR<PartnerUpdateWithoutDistributionLinesInput, PartnerUncheckedUpdateWithoutDistributionLinesInput>
+  }
+
+  export type PartnerUpdateWithoutDistributionLinesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    sharePercent?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    movements?: PartnerMovementUpdateManyWithoutPartnerNestedInput
+  }
+
+  export type PartnerUncheckedUpdateWithoutDistributionLinesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    sharePercent?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    movements?: PartnerMovementUncheckedUpdateManyWithoutPartnerNestedInput
+  }
+
+  export type PartnerMovementUpsertWithWhereUniqueWithoutDistributionLineInput = {
+    where: PartnerMovementWhereUniqueInput
+    update: XOR<PartnerMovementUpdateWithoutDistributionLineInput, PartnerMovementUncheckedUpdateWithoutDistributionLineInput>
+    create: XOR<PartnerMovementCreateWithoutDistributionLineInput, PartnerMovementUncheckedCreateWithoutDistributionLineInput>
+  }
+
+  export type PartnerMovementUpdateWithWhereUniqueWithoutDistributionLineInput = {
+    where: PartnerMovementWhereUniqueInput
+    data: XOR<PartnerMovementUpdateWithoutDistributionLineInput, PartnerMovementUncheckedUpdateWithoutDistributionLineInput>
+  }
+
+  export type PartnerMovementUpdateManyWithWhereWithoutDistributionLineInput = {
+    where: PartnerMovementScalarWhereInput
+    data: XOR<PartnerMovementUpdateManyMutationInput, PartnerMovementUncheckedUpdateManyWithoutDistributionLineInput>
+  }
+
   export type BankCreateWithoutReconciliationsInput = {
     id?: string
     bankName: string
@@ -159233,6 +172008,8 @@ export namespace Prisma {
     transactions?: BankTransactionCreateNestedManyWithoutBankInput
     expenses?: ExpenseCreateNestedManyWithoutBankInput
     revenues?: RevenueCreateNestedManyWithoutBankInput
+    cheques?: ChequeCreateNestedManyWithoutBankInput
+    partnerMovements?: PartnerMovementCreateNestedManyWithoutBankInput
   }
 
   export type BankUncheckedCreateWithoutReconciliationsInput = {
@@ -159248,6 +172025,8 @@ export namespace Prisma {
     transactions?: BankTransactionUncheckedCreateNestedManyWithoutBankInput
     expenses?: ExpenseUncheckedCreateNestedManyWithoutBankInput
     revenues?: RevenueUncheckedCreateNestedManyWithoutBankInput
+    cheques?: ChequeUncheckedCreateNestedManyWithoutBankInput
+    partnerMovements?: PartnerMovementUncheckedCreateNestedManyWithoutBankInput
   }
 
   export type BankCreateOrConnectWithoutReconciliationsInput = {
@@ -159312,6 +172091,8 @@ export namespace Prisma {
     transactions?: BankTransactionUpdateManyWithoutBankNestedInput
     expenses?: ExpenseUpdateManyWithoutBankNestedInput
     revenues?: RevenueUpdateManyWithoutBankNestedInput
+    cheques?: ChequeUpdateManyWithoutBankNestedInput
+    partnerMovements?: PartnerMovementUpdateManyWithoutBankNestedInput
   }
 
   export type BankUncheckedUpdateWithoutReconciliationsInput = {
@@ -159327,6 +172108,8 @@ export namespace Prisma {
     transactions?: BankTransactionUncheckedUpdateManyWithoutBankNestedInput
     expenses?: ExpenseUncheckedUpdateManyWithoutBankNestedInput
     revenues?: RevenueUncheckedUpdateManyWithoutBankNestedInput
+    cheques?: ChequeUncheckedUpdateManyWithoutBankNestedInput
+    partnerMovements?: PartnerMovementUncheckedUpdateManyWithoutBankNestedInput
   }
 
   export type BankStatementLineUpsertWithWhereUniqueWithoutReconciliationInput = {
@@ -159403,6 +172186,9 @@ export namespace Prisma {
     statementReference?: string | null
     createdAt?: Date | string
     bank: BankCreateNestedOneWithoutTransactionsInput
+    cheque?: ChequeCreateNestedOneWithoutBankTransactionsInput
+    invoicePayments?: InvoicePaymentCreateNestedManyWithoutBankTransactionInput
+    partnerMovement?: PartnerMovementCreateNestedOneWithoutBankTransactionInput
   }
 
   export type BankTransactionUncheckedCreateWithoutReconciliationLineInput = {
@@ -159417,7 +172203,10 @@ export namespace Prisma {
     reconciledAt?: Date | string | null
     reconciledById?: string | null
     statementReference?: string | null
+    chequeId?: string | null
     createdAt?: Date | string
+    invoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutBankTransactionInput
+    partnerMovement?: PartnerMovementUncheckedCreateNestedOneWithoutBankTransactionInput
   }
 
   export type BankTransactionCreateOrConnectWithoutReconciliationLineInput = {
@@ -159484,6 +172273,9 @@ export namespace Prisma {
     statementReference?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bank?: BankUpdateOneRequiredWithoutTransactionsNestedInput
+    cheque?: ChequeUpdateOneWithoutBankTransactionsNestedInput
+    invoicePayments?: InvoicePaymentUpdateManyWithoutBankTransactionNestedInput
+    partnerMovement?: PartnerMovementUpdateOneWithoutBankTransactionNestedInput
   }
 
   export type BankTransactionUncheckedUpdateWithoutReconciliationLineInput = {
@@ -159498,7 +172290,10 @@ export namespace Prisma {
     reconciledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     reconciledById?: NullableStringFieldUpdateOperationsInput | string | null
     statementReference?: NullableStringFieldUpdateOperationsInput | string | null
+    chequeId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    invoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutBankTransactionNestedInput
+    partnerMovement?: PartnerMovementUncheckedUpdateOneWithoutBankTransactionNestedInput
   }
 
   export type ExpenseCreateWithoutCategoryInput = {
@@ -159592,6 +172387,7 @@ export namespace Prisma {
     shifts?: CashShiftCreateNestedManyWithoutCashboxInput
     revenues?: RevenueCreateNestedManyWithoutCashboxInput
     invoicePayments?: InvoicePaymentCreateNestedManyWithoutCashboxInput
+    partnerMovements?: PartnerMovementCreateNestedManyWithoutCashboxInput
   }
 
   export type CashboxUncheckedCreateWithoutExpensesInput = {
@@ -159605,6 +172401,7 @@ export namespace Prisma {
     shifts?: CashShiftUncheckedCreateNestedManyWithoutCashboxInput
     revenues?: RevenueUncheckedCreateNestedManyWithoutCashboxInput
     invoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutCashboxInput
+    partnerMovements?: PartnerMovementUncheckedCreateNestedManyWithoutCashboxInput
   }
 
   export type CashboxCreateOrConnectWithoutExpensesInput = {
@@ -159625,6 +172422,8 @@ export namespace Prisma {
     transactions?: BankTransactionCreateNestedManyWithoutBankInput
     reconciliations?: BankReconciliationCreateNestedManyWithoutBankInput
     revenues?: RevenueCreateNestedManyWithoutBankInput
+    cheques?: ChequeCreateNestedManyWithoutBankInput
+    partnerMovements?: PartnerMovementCreateNestedManyWithoutBankInput
   }
 
   export type BankUncheckedCreateWithoutExpensesInput = {
@@ -159640,6 +172439,8 @@ export namespace Prisma {
     transactions?: BankTransactionUncheckedCreateNestedManyWithoutBankInput
     reconciliations?: BankReconciliationUncheckedCreateNestedManyWithoutBankInput
     revenues?: RevenueUncheckedCreateNestedManyWithoutBankInput
+    cheques?: ChequeUncheckedCreateNestedManyWithoutBankInput
+    partnerMovements?: PartnerMovementUncheckedCreateNestedManyWithoutBankInput
   }
 
   export type BankCreateOrConnectWithoutExpensesInput = {
@@ -159696,6 +172497,7 @@ export namespace Prisma {
     shifts?: CashShiftUpdateManyWithoutCashboxNestedInput
     revenues?: RevenueUpdateManyWithoutCashboxNestedInput
     invoicePayments?: InvoicePaymentUpdateManyWithoutCashboxNestedInput
+    partnerMovements?: PartnerMovementUpdateManyWithoutCashboxNestedInput
   }
 
   export type CashboxUncheckedUpdateWithoutExpensesInput = {
@@ -159709,6 +172511,7 @@ export namespace Prisma {
     shifts?: CashShiftUncheckedUpdateManyWithoutCashboxNestedInput
     revenues?: RevenueUncheckedUpdateManyWithoutCashboxNestedInput
     invoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutCashboxNestedInput
+    partnerMovements?: PartnerMovementUncheckedUpdateManyWithoutCashboxNestedInput
   }
 
   export type BankUpsertWithoutExpensesInput = {
@@ -159735,6 +172538,8 @@ export namespace Prisma {
     transactions?: BankTransactionUpdateManyWithoutBankNestedInput
     reconciliations?: BankReconciliationUpdateManyWithoutBankNestedInput
     revenues?: RevenueUpdateManyWithoutBankNestedInput
+    cheques?: ChequeUpdateManyWithoutBankNestedInput
+    partnerMovements?: PartnerMovementUpdateManyWithoutBankNestedInput
   }
 
   export type BankUncheckedUpdateWithoutExpensesInput = {
@@ -159750,6 +172555,8 @@ export namespace Prisma {
     transactions?: BankTransactionUncheckedUpdateManyWithoutBankNestedInput
     reconciliations?: BankReconciliationUncheckedUpdateManyWithoutBankNestedInput
     revenues?: RevenueUncheckedUpdateManyWithoutBankNestedInput
+    cheques?: ChequeUncheckedUpdateManyWithoutBankNestedInput
+    partnerMovements?: PartnerMovementUncheckedUpdateManyWithoutBankNestedInput
   }
 
   export type RevenueCreateWithoutCategoryInput = {
@@ -159837,6 +172644,7 @@ export namespace Prisma {
     shifts?: CashShiftCreateNestedManyWithoutCashboxInput
     expenses?: ExpenseCreateNestedManyWithoutCashboxInput
     invoicePayments?: InvoicePaymentCreateNestedManyWithoutCashboxInput
+    partnerMovements?: PartnerMovementCreateNestedManyWithoutCashboxInput
   }
 
   export type CashboxUncheckedCreateWithoutRevenuesInput = {
@@ -159850,6 +172658,7 @@ export namespace Prisma {
     shifts?: CashShiftUncheckedCreateNestedManyWithoutCashboxInput
     expenses?: ExpenseUncheckedCreateNestedManyWithoutCashboxInput
     invoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutCashboxInput
+    partnerMovements?: PartnerMovementUncheckedCreateNestedManyWithoutCashboxInput
   }
 
   export type CashboxCreateOrConnectWithoutRevenuesInput = {
@@ -159870,6 +172679,8 @@ export namespace Prisma {
     transactions?: BankTransactionCreateNestedManyWithoutBankInput
     reconciliations?: BankReconciliationCreateNestedManyWithoutBankInput
     expenses?: ExpenseCreateNestedManyWithoutBankInput
+    cheques?: ChequeCreateNestedManyWithoutBankInput
+    partnerMovements?: PartnerMovementCreateNestedManyWithoutBankInput
   }
 
   export type BankUncheckedCreateWithoutRevenuesInput = {
@@ -159885,6 +172696,8 @@ export namespace Prisma {
     transactions?: BankTransactionUncheckedCreateNestedManyWithoutBankInput
     reconciliations?: BankReconciliationUncheckedCreateNestedManyWithoutBankInput
     expenses?: ExpenseUncheckedCreateNestedManyWithoutBankInput
+    cheques?: ChequeUncheckedCreateNestedManyWithoutBankInput
+    partnerMovements?: PartnerMovementUncheckedCreateNestedManyWithoutBankInput
   }
 
   export type BankCreateOrConnectWithoutRevenuesInput = {
@@ -159941,6 +172754,7 @@ export namespace Prisma {
     shifts?: CashShiftUpdateManyWithoutCashboxNestedInput
     expenses?: ExpenseUpdateManyWithoutCashboxNestedInput
     invoicePayments?: InvoicePaymentUpdateManyWithoutCashboxNestedInput
+    partnerMovements?: PartnerMovementUpdateManyWithoutCashboxNestedInput
   }
 
   export type CashboxUncheckedUpdateWithoutRevenuesInput = {
@@ -159954,6 +172768,7 @@ export namespace Prisma {
     shifts?: CashShiftUncheckedUpdateManyWithoutCashboxNestedInput
     expenses?: ExpenseUncheckedUpdateManyWithoutCashboxNestedInput
     invoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutCashboxNestedInput
+    partnerMovements?: PartnerMovementUncheckedUpdateManyWithoutCashboxNestedInput
   }
 
   export type BankUpsertWithoutRevenuesInput = {
@@ -159980,6 +172795,8 @@ export namespace Prisma {
     transactions?: BankTransactionUpdateManyWithoutBankNestedInput
     reconciliations?: BankReconciliationUpdateManyWithoutBankNestedInput
     expenses?: ExpenseUpdateManyWithoutBankNestedInput
+    cheques?: ChequeUpdateManyWithoutBankNestedInput
+    partnerMovements?: PartnerMovementUpdateManyWithoutBankNestedInput
   }
 
   export type BankUncheckedUpdateWithoutRevenuesInput = {
@@ -159995,6 +172812,8 @@ export namespace Prisma {
     transactions?: BankTransactionUncheckedUpdateManyWithoutBankNestedInput
     reconciliations?: BankReconciliationUncheckedUpdateManyWithoutBankNestedInput
     expenses?: ExpenseUncheckedUpdateManyWithoutBankNestedInput
+    cheques?: ChequeUncheckedUpdateManyWithoutBankNestedInput
+    partnerMovements?: PartnerMovementUncheckedUpdateManyWithoutBankNestedInput
   }
 
   export type JournalEntryLineCreateManyAccountInput = {
@@ -160248,6 +173067,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -160358,6 +173178,7 @@ export namespace Prisma {
     expenses?: ExpenseUpdateManyWithoutCashboxNestedInput
     revenues?: RevenueUpdateManyWithoutCashboxNestedInput
     invoicePayments?: InvoicePaymentUpdateManyWithoutCashboxNestedInput
+    partnerMovements?: PartnerMovementUpdateManyWithoutCashboxNestedInput
   }
 
   export type CashboxUncheckedUpdateWithoutBranchInput = {
@@ -160371,6 +173192,7 @@ export namespace Prisma {
     expenses?: ExpenseUncheckedUpdateManyWithoutCashboxNestedInput
     revenues?: RevenueUncheckedUpdateManyWithoutCashboxNestedInput
     invoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutCashboxNestedInput
+    partnerMovements?: PartnerMovementUncheckedUpdateManyWithoutCashboxNestedInput
   }
 
   export type CashboxUncheckedUpdateManyWithoutBranchInput = {
@@ -160654,6 +173476,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -160689,6 +173512,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -160719,6 +173543,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -161994,6 +174819,7 @@ export namespace Prisma {
     cashbox?: CashboxUpdateOneRequiredWithoutTransactionsNestedInput
     customer?: CustomerUpdateOneWithoutCashTransactionsNestedInput
     invoicePayments?: InvoicePaymentUpdateManyWithoutCashTransactionNestedInput
+    partnerMovement?: PartnerMovementUpdateOneWithoutCashTransactionNestedInput
   }
 
   export type CashTransactionUncheckedUpdateWithoutSupplierInput = {
@@ -162011,6 +174837,7 @@ export namespace Prisma {
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     invoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutCashTransactionNestedInput
+    partnerMovement?: PartnerMovementUncheckedUpdateOneWithoutCashTransactionNestedInput
   }
 
   export type CashTransactionUncheckedUpdateManyWithoutSupplierInput = {
@@ -162099,6 +174926,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -162377,6 +175205,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -162412,6 +175241,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -162442,6 +175272,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -162513,6 +175344,7 @@ export namespace Prisma {
     cashbox?: CashboxUpdateOneRequiredWithoutTransactionsNestedInput
     supplier?: SupplierUpdateOneWithoutCashTransactionsNestedInput
     invoicePayments?: InvoicePaymentUpdateManyWithoutCashTransactionNestedInput
+    partnerMovement?: PartnerMovementUpdateOneWithoutCashTransactionNestedInput
   }
 
   export type CashTransactionUncheckedUpdateWithoutCustomerInput = {
@@ -162530,6 +175362,7 @@ export namespace Prisma {
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     invoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutCashTransactionNestedInput
+    partnerMovement?: PartnerMovementUncheckedUpdateOneWithoutCashTransactionNestedInput
   }
 
   export type CashTransactionUncheckedUpdateManyWithoutCustomerInput = {
@@ -162736,6 +175569,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -162907,6 +175741,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -162942,6 +175777,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -162972,6 +175808,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -163511,6 +176348,7 @@ export namespace Prisma {
     paymentMethod?: string
     cashPaid?: number
     cardPaid?: number
+    bankPaid?: number
     status?: string
     notes?: string | null
     createdById?: string | null
@@ -163888,6 +176726,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -163923,6 +176762,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -163953,6 +176793,7 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashPaid?: FloatFieldUpdateOperationsInput | number
     cardPaid?: FloatFieldUpdateOperationsInput | number
+    bankPaid?: FloatFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -165073,6 +177914,9 @@ export namespace Prisma {
     paymentMethod: string
     cashboxId?: string | null
     cashTransactionId?: string | null
+    bankTransactionId?: string | null
+    chequeId?: string | null
+    status?: string
     notes?: string | null
     createdAt?: Date | string
   }
@@ -165179,10 +178023,13 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     amount?: FloatFieldUpdateOperationsInput | number
     paymentMethod?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     cashbox?: CashboxUpdateOneWithoutInvoicePaymentsNestedInput
     cashTransaction?: CashTransactionUpdateOneWithoutInvoicePaymentsNestedInput
+    bankTransaction?: BankTransactionUpdateOneWithoutInvoicePaymentsNestedInput
+    cheque?: ChequeUpdateOneWithoutInvoicePaymentsNestedInput
   }
 
   export type InvoicePaymentUncheckedUpdateWithoutInvoiceInput = {
@@ -165191,6 +178038,9 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashboxId?: NullableStringFieldUpdateOperationsInput | string | null
     cashTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    chequeId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -165201,6 +178051,9 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashboxId?: NullableStringFieldUpdateOperationsInput | string | null
     cashTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    chequeId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -166113,7 +178966,26 @@ export namespace Prisma {
     amount: number
     paymentMethod: string
     cashTransactionId?: string | null
+    bankTransactionId?: string | null
+    chequeId?: string | null
+    status?: string
     notes?: string | null
+    createdAt?: Date | string
+  }
+
+  export type PartnerMovementCreateManyCashboxInput = {
+    id?: string
+    partnerId: string
+    type: string
+    amount: number
+    paymentMethod: string
+    bankId?: string | null
+    cashTransactionId?: string | null
+    bankTransactionId?: string | null
+    distributionLineId?: string | null
+    date?: Date | string
+    description?: string | null
+    createdById?: string | null
     createdAt?: Date | string
   }
 
@@ -166132,6 +179004,7 @@ export namespace Prisma {
     customer?: CustomerUpdateOneWithoutCashTransactionsNestedInput
     supplier?: SupplierUpdateOneWithoutCashTransactionsNestedInput
     invoicePayments?: InvoicePaymentUpdateManyWithoutCashTransactionNestedInput
+    partnerMovement?: PartnerMovementUpdateOneWithoutCashTransactionNestedInput
   }
 
   export type CashTransactionUncheckedUpdateWithoutCashboxInput = {
@@ -166149,6 +179022,7 @@ export namespace Prisma {
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     invoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutCashTransactionNestedInput
+    partnerMovement?: PartnerMovementUncheckedUpdateOneWithoutCashTransactionNestedInput
   }
 
   export type CashTransactionUncheckedUpdateManyWithoutCashboxInput = {
@@ -166327,10 +179201,13 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     amount?: FloatFieldUpdateOperationsInput | number
     paymentMethod?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     invoice?: SalesInvoiceUpdateOneRequiredWithoutPaymentsNestedInput
     cashTransaction?: CashTransactionUpdateOneWithoutInvoicePaymentsNestedInput
+    bankTransaction?: BankTransactionUpdateOneWithoutInvoicePaymentsNestedInput
+    cheque?: ChequeUpdateOneWithoutInvoicePaymentsNestedInput
   }
 
   export type InvoicePaymentUncheckedUpdateWithoutCashboxInput = {
@@ -166339,6 +179216,9 @@ export namespace Prisma {
     amount?: FloatFieldUpdateOperationsInput | number
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    chequeId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -166349,7 +179229,58 @@ export namespace Prisma {
     amount?: FloatFieldUpdateOperationsInput | number
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    chequeId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerMovementUpdateWithoutCashboxInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    partner?: PartnerUpdateOneRequiredWithoutMovementsNestedInput
+    bank?: BankUpdateOneWithoutPartnerMovementsNestedInput
+    cashTransaction?: CashTransactionUpdateOneWithoutPartnerMovementNestedInput
+    bankTransaction?: BankTransactionUpdateOneWithoutPartnerMovementNestedInput
+    distributionLine?: PartnerProfitDistributionLineUpdateOneWithoutPayoutsNestedInput
+  }
+
+  export type PartnerMovementUncheckedUpdateWithoutCashboxInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    partnerId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    bankId?: NullableStringFieldUpdateOperationsInput | string | null
+    cashTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    distributionLineId?: NullableStringFieldUpdateOperationsInput | string | null
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerMovementUncheckedUpdateManyWithoutCashboxInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    partnerId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    bankId?: NullableStringFieldUpdateOperationsInput | string | null
+    cashTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    distributionLineId?: NullableStringFieldUpdateOperationsInput | string | null
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -166359,6 +179290,9 @@ export namespace Prisma {
     amount: number
     paymentMethod: string
     cashboxId?: string | null
+    bankTransactionId?: string | null
+    chequeId?: string | null
+    status?: string
     notes?: string | null
     createdAt?: Date | string
   }
@@ -166367,10 +179301,13 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     amount?: FloatFieldUpdateOperationsInput | number
     paymentMethod?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     invoice?: SalesInvoiceUpdateOneRequiredWithoutPaymentsNestedInput
     cashbox?: CashboxUpdateOneWithoutInvoicePaymentsNestedInput
+    bankTransaction?: BankTransactionUpdateOneWithoutInvoicePaymentsNestedInput
+    cheque?: ChequeUpdateOneWithoutInvoicePaymentsNestedInput
   }
 
   export type InvoicePaymentUncheckedUpdateWithoutCashTransactionInput = {
@@ -166379,6 +179316,9 @@ export namespace Prisma {
     amount?: FloatFieldUpdateOperationsInput | number
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashboxId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    chequeId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -166389,6 +179329,9 @@ export namespace Prisma {
     amount?: FloatFieldUpdateOperationsInput | number
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashboxId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    chequeId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -166404,6 +179347,7 @@ export namespace Prisma {
     reconciledAt?: Date | string | null
     reconciledById?: string | null
     statementReference?: string | null
+    chequeId?: string | null
     createdAt?: Date | string
   }
 
@@ -166449,6 +179393,42 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type ChequeCreateManyBankInput = {
+    id?: string
+    chequeNumber: string
+    type: string
+    amount: number
+    dueDate: Date | string
+    invoiceType: string
+    invoiceId: string
+    invoiceNumber: string
+    partyName: string
+    status?: string
+    notes?: string | null
+    bounceReason?: string | null
+    createdById?: string | null
+    clearedAt?: Date | string | null
+    bouncedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PartnerMovementCreateManyBankInput = {
+    id?: string
+    partnerId: string
+    type: string
+    amount: number
+    paymentMethod: string
+    cashboxId?: string | null
+    cashTransactionId?: string | null
+    bankTransactionId?: string | null
+    distributionLineId?: string | null
+    date?: Date | string
+    description?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+  }
+
   export type BankTransactionUpdateWithoutBankInput = {
     id?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -166461,7 +179441,10 @@ export namespace Prisma {
     reconciledById?: NullableStringFieldUpdateOperationsInput | string | null
     statementReference?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    cheque?: ChequeUpdateOneWithoutBankTransactionsNestedInput
     reconciliationLine?: BankStatementLineUpdateOneWithoutMatchedTransactionNestedInput
+    invoicePayments?: InvoicePaymentUpdateManyWithoutBankTransactionNestedInput
+    partnerMovement?: PartnerMovementUpdateOneWithoutBankTransactionNestedInput
   }
 
   export type BankTransactionUncheckedUpdateWithoutBankInput = {
@@ -166475,8 +179458,11 @@ export namespace Prisma {
     reconciledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     reconciledById?: NullableStringFieldUpdateOperationsInput | string | null
     statementReference?: NullableStringFieldUpdateOperationsInput | string | null
+    chequeId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     reconciliationLine?: BankStatementLineUncheckedUpdateOneWithoutMatchedTransactionNestedInput
+    invoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutBankTransactionNestedInput
+    partnerMovement?: PartnerMovementUncheckedUpdateOneWithoutBankTransactionNestedInput
   }
 
   export type BankTransactionUncheckedUpdateManyWithoutBankInput = {
@@ -166490,6 +179476,7 @@ export namespace Prisma {
     reconciledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     reconciledById?: NullableStringFieldUpdateOperationsInput | string | null
     statementReference?: NullableStringFieldUpdateOperationsInput | string | null
+    chequeId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -166616,6 +179603,492 @@ export namespace Prisma {
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     paymentMethod?: StringFieldUpdateOperationsInput | string
     cashboxId?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ChequeUpdateWithoutBankInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    chequeNumber?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    dueDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    invoiceType?: StringFieldUpdateOperationsInput | string
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: StringFieldUpdateOperationsInput | string
+    partyName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    bounceReason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    clearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bouncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bankTransactions?: BankTransactionUpdateManyWithoutChequeNestedInput
+    invoicePayments?: InvoicePaymentUpdateManyWithoutChequeNestedInput
+  }
+
+  export type ChequeUncheckedUpdateWithoutBankInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    chequeNumber?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    dueDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    invoiceType?: StringFieldUpdateOperationsInput | string
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: StringFieldUpdateOperationsInput | string
+    partyName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    bounceReason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    clearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bouncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bankTransactions?: BankTransactionUncheckedUpdateManyWithoutChequeNestedInput
+    invoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutChequeNestedInput
+  }
+
+  export type ChequeUncheckedUpdateManyWithoutBankInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    chequeNumber?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    dueDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    invoiceType?: StringFieldUpdateOperationsInput | string
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: StringFieldUpdateOperationsInput | string
+    partyName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    bounceReason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    clearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bouncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerMovementUpdateWithoutBankInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    partner?: PartnerUpdateOneRequiredWithoutMovementsNestedInput
+    cashbox?: CashboxUpdateOneWithoutPartnerMovementsNestedInput
+    cashTransaction?: CashTransactionUpdateOneWithoutPartnerMovementNestedInput
+    bankTransaction?: BankTransactionUpdateOneWithoutPartnerMovementNestedInput
+    distributionLine?: PartnerProfitDistributionLineUpdateOneWithoutPayoutsNestedInput
+  }
+
+  export type PartnerMovementUncheckedUpdateWithoutBankInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    partnerId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    cashboxId?: NullableStringFieldUpdateOperationsInput | string | null
+    cashTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    distributionLineId?: NullableStringFieldUpdateOperationsInput | string | null
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerMovementUncheckedUpdateManyWithoutBankInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    partnerId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    cashboxId?: NullableStringFieldUpdateOperationsInput | string | null
+    cashTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    distributionLineId?: NullableStringFieldUpdateOperationsInput | string | null
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InvoicePaymentCreateManyBankTransactionInput = {
+    id?: string
+    invoiceId: string
+    amount: number
+    paymentMethod: string
+    cashboxId?: string | null
+    cashTransactionId?: string | null
+    chequeId?: string | null
+    status?: string
+    notes?: string | null
+    createdAt?: Date | string
+  }
+
+  export type InvoicePaymentUpdateWithoutBankTransactionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    invoice?: SalesInvoiceUpdateOneRequiredWithoutPaymentsNestedInput
+    cashbox?: CashboxUpdateOneWithoutInvoicePaymentsNestedInput
+    cashTransaction?: CashTransactionUpdateOneWithoutInvoicePaymentsNestedInput
+    cheque?: ChequeUpdateOneWithoutInvoicePaymentsNestedInput
+  }
+
+  export type InvoicePaymentUncheckedUpdateWithoutBankTransactionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    cashboxId?: NullableStringFieldUpdateOperationsInput | string | null
+    cashTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    chequeId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InvoicePaymentUncheckedUpdateManyWithoutBankTransactionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    cashboxId?: NullableStringFieldUpdateOperationsInput | string | null
+    cashTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    chequeId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BankTransactionCreateManyChequeInput = {
+    id?: string
+    bankId: string
+    type: string
+    amount: number
+    date?: Date | string
+    referenceNumber?: string | null
+    description?: string | null
+    createdById?: string | null
+    reconciledAt?: Date | string | null
+    reconciledById?: string | null
+    statementReference?: string | null
+    createdAt?: Date | string
+  }
+
+  export type InvoicePaymentCreateManyChequeInput = {
+    id?: string
+    invoiceId: string
+    amount: number
+    paymentMethod: string
+    cashboxId?: string | null
+    cashTransactionId?: string | null
+    bankTransactionId?: string | null
+    status?: string
+    notes?: string | null
+    createdAt?: Date | string
+  }
+
+  export type BankTransactionUpdateWithoutChequeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    referenceNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    reconciledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reconciledById?: NullableStringFieldUpdateOperationsInput | string | null
+    statementReference?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bank?: BankUpdateOneRequiredWithoutTransactionsNestedInput
+    reconciliationLine?: BankStatementLineUpdateOneWithoutMatchedTransactionNestedInput
+    invoicePayments?: InvoicePaymentUpdateManyWithoutBankTransactionNestedInput
+    partnerMovement?: PartnerMovementUpdateOneWithoutBankTransactionNestedInput
+  }
+
+  export type BankTransactionUncheckedUpdateWithoutChequeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    bankId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    referenceNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    reconciledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reconciledById?: NullableStringFieldUpdateOperationsInput | string | null
+    statementReference?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reconciliationLine?: BankStatementLineUncheckedUpdateOneWithoutMatchedTransactionNestedInput
+    invoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutBankTransactionNestedInput
+    partnerMovement?: PartnerMovementUncheckedUpdateOneWithoutBankTransactionNestedInput
+  }
+
+  export type BankTransactionUncheckedUpdateManyWithoutChequeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    bankId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    referenceNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    reconciledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reconciledById?: NullableStringFieldUpdateOperationsInput | string | null
+    statementReference?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InvoicePaymentUpdateWithoutChequeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    invoice?: SalesInvoiceUpdateOneRequiredWithoutPaymentsNestedInput
+    cashbox?: CashboxUpdateOneWithoutInvoicePaymentsNestedInput
+    cashTransaction?: CashTransactionUpdateOneWithoutInvoicePaymentsNestedInput
+    bankTransaction?: BankTransactionUpdateOneWithoutInvoicePaymentsNestedInput
+  }
+
+  export type InvoicePaymentUncheckedUpdateWithoutChequeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    cashboxId?: NullableStringFieldUpdateOperationsInput | string | null
+    cashTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InvoicePaymentUncheckedUpdateManyWithoutChequeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    cashboxId?: NullableStringFieldUpdateOperationsInput | string | null
+    cashTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerMovementCreateManyPartnerInput = {
+    id?: string
+    type: string
+    amount: number
+    paymentMethod: string
+    cashboxId?: string | null
+    bankId?: string | null
+    cashTransactionId?: string | null
+    bankTransactionId?: string | null
+    distributionLineId?: string | null
+    date?: Date | string
+    description?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type PartnerProfitDistributionLineCreateManyPartnerInput = {
+    id?: string
+    distributionId: string
+    sharePercent: number
+    amount: number
+    paidAmount?: number
+    createdAt?: Date | string
+  }
+
+  export type PartnerMovementUpdateWithoutPartnerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    cashbox?: CashboxUpdateOneWithoutPartnerMovementsNestedInput
+    bank?: BankUpdateOneWithoutPartnerMovementsNestedInput
+    cashTransaction?: CashTransactionUpdateOneWithoutPartnerMovementNestedInput
+    bankTransaction?: BankTransactionUpdateOneWithoutPartnerMovementNestedInput
+    distributionLine?: PartnerProfitDistributionLineUpdateOneWithoutPayoutsNestedInput
+  }
+
+  export type PartnerMovementUncheckedUpdateWithoutPartnerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    cashboxId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankId?: NullableStringFieldUpdateOperationsInput | string | null
+    cashTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    distributionLineId?: NullableStringFieldUpdateOperationsInput | string | null
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerMovementUncheckedUpdateManyWithoutPartnerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    cashboxId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankId?: NullableStringFieldUpdateOperationsInput | string | null
+    cashTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    distributionLineId?: NullableStringFieldUpdateOperationsInput | string | null
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerProfitDistributionLineUpdateWithoutPartnerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sharePercent?: FloatFieldUpdateOperationsInput | number
+    amount?: FloatFieldUpdateOperationsInput | number
+    paidAmount?: FloatFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    distribution?: PartnerProfitDistributionUpdateOneRequiredWithoutLinesNestedInput
+    payouts?: PartnerMovementUpdateManyWithoutDistributionLineNestedInput
+  }
+
+  export type PartnerProfitDistributionLineUncheckedUpdateWithoutPartnerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    distributionId?: StringFieldUpdateOperationsInput | string
+    sharePercent?: FloatFieldUpdateOperationsInput | number
+    amount?: FloatFieldUpdateOperationsInput | number
+    paidAmount?: FloatFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    payouts?: PartnerMovementUncheckedUpdateManyWithoutDistributionLineNestedInput
+  }
+
+  export type PartnerProfitDistributionLineUncheckedUpdateManyWithoutPartnerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    distributionId?: StringFieldUpdateOperationsInput | string
+    sharePercent?: FloatFieldUpdateOperationsInput | number
+    amount?: FloatFieldUpdateOperationsInput | number
+    paidAmount?: FloatFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerProfitDistributionLineCreateManyDistributionInput = {
+    id?: string
+    partnerId: string
+    sharePercent: number
+    amount: number
+    paidAmount?: number
+    createdAt?: Date | string
+  }
+
+  export type PartnerProfitDistributionLineUpdateWithoutDistributionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sharePercent?: FloatFieldUpdateOperationsInput | number
+    amount?: FloatFieldUpdateOperationsInput | number
+    paidAmount?: FloatFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    partner?: PartnerUpdateOneRequiredWithoutDistributionLinesNestedInput
+    payouts?: PartnerMovementUpdateManyWithoutDistributionLineNestedInput
+  }
+
+  export type PartnerProfitDistributionLineUncheckedUpdateWithoutDistributionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    partnerId?: StringFieldUpdateOperationsInput | string
+    sharePercent?: FloatFieldUpdateOperationsInput | number
+    amount?: FloatFieldUpdateOperationsInput | number
+    paidAmount?: FloatFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    payouts?: PartnerMovementUncheckedUpdateManyWithoutDistributionLineNestedInput
+  }
+
+  export type PartnerProfitDistributionLineUncheckedUpdateManyWithoutDistributionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    partnerId?: StringFieldUpdateOperationsInput | string
+    sharePercent?: FloatFieldUpdateOperationsInput | number
+    amount?: FloatFieldUpdateOperationsInput | number
+    paidAmount?: FloatFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerMovementCreateManyDistributionLineInput = {
+    id?: string
+    partnerId: string
+    type: string
+    amount: number
+    paymentMethod: string
+    cashboxId?: string | null
+    bankId?: string | null
+    cashTransactionId?: string | null
+    bankTransactionId?: string | null
+    date?: Date | string
+    description?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type PartnerMovementUpdateWithoutDistributionLineInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    partner?: PartnerUpdateOneRequiredWithoutMovementsNestedInput
+    cashbox?: CashboxUpdateOneWithoutPartnerMovementsNestedInput
+    bank?: BankUpdateOneWithoutPartnerMovementsNestedInput
+    cashTransaction?: CashTransactionUpdateOneWithoutPartnerMovementNestedInput
+    bankTransaction?: BankTransactionUpdateOneWithoutPartnerMovementNestedInput
+  }
+
+  export type PartnerMovementUncheckedUpdateWithoutDistributionLineInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    partnerId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    cashboxId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankId?: NullableStringFieldUpdateOperationsInput | string | null
+    cashTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerMovementUncheckedUpdateManyWithoutDistributionLineInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    partnerId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    cashboxId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankId?: NullableStringFieldUpdateOperationsInput | string | null
+    cashTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string

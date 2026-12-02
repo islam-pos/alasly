@@ -1,10 +1,12 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma';
 import { calculateProfitTotals } from '../services/profitCalculations';
+import { AuthenticatedRequest } from '../middleware/auth';
+import { canViewCostData } from '../services/costDataAccess';
 
 const router = Router();
 
-router.get('/stats', async (req, res) => {
+router.get('/stats', async (req: AuthenticatedRequest, res) => {
   try {
     const now = new Date();
     const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -104,7 +106,7 @@ router.get('/stats', async (req, res) => {
     const totalSalesNum = salesMonth._sum.grandTotal || 0;
     const totalExpNum = expensesMonth._sum.totalAmount || 0;
 
-    res.json({
+    const stats = {
       salesToday: salesToday._sum.grandTotal || 0,
       todayInvoicesCount: salesToday._count.id || 0,
       salesMonth: totalSalesNum,
@@ -117,7 +119,13 @@ router.get('/stats', async (req, res) => {
       customerReceivables,
       supplierPayables,
       inventoryValue,
-    });
+    };
+    if (!canViewCostData(req)) {
+      delete (stats as Partial<typeof stats>).sparePartsCost;
+      delete (stats as Partial<typeof stats>).netProfit;
+      delete (stats as Partial<typeof stats>).inventoryValue;
+    }
+    res.json(stats);
   } catch (error: any) {
     console.error('Stats error:', error);
     res.status(500).json({ error: error.message });

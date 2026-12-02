@@ -26,8 +26,13 @@ import {
   type SupplierOfferSummary,
 } from '../services/customerShortageRequests';
 import { supplierItemKey } from '../services/supplierPriceComparison';
+import { calculatePosPaymentAllocation } from '../services/posPaymentAllocation';
+import { canViewCostData, hideSalesInvoiceCostFields } from '../services/costDataAccess';
 
 const router = Router();
+
+const presentSalesInvoice = (invoice: any, req: AuthenticatedRequest) =>
+  canViewCostData(req) ? invoice : hideSalesInvoiceCostFields(invoice);
 
 class PosQuickPurchaseError extends Error {}
 class CustomerShortageRequestError extends Error {
@@ -90,11 +95,15 @@ router.post('/invoices/:id/payments', async (req: AuthenticatedRequest, res) => 
   const amount = Number.isFinite(requestedAmount) ? Math.round(requestedAmount * 100) / 100 : Number.NaN;
   const paymentMethod = req.body?.paymentMethod;
   const cashboxId = typeof req.body?.cashboxId === 'string' ? req.body.cashboxId : null;
+  const bankId = typeof req.body?.bankId === 'string' ? req.body.bankId : null;
   if (!Number.isFinite(amount) || amount <= 0 || !['CASH', 'CARD', 'BANK'].includes(paymentMethod)) {
     return res.status(400).json({ error: 'قيمة التحصيل وطريقة الدفع غير صالحتين' });
   }
   if (paymentMethod === 'CASH' && !cashboxId) {
     return res.status(400).json({ error: 'اختر الخزينة لاستلام المبلغ النقدي' });
+  }
+  if (paymentMethod === 'BANK' && !bankId) {
+    return res.status(400).json({ error: 'اختر الحساب البنكي لاستلام التحويل' });
   }
 
   try {
@@ -116,10 +125,15 @@ router.post('/invoices/:id/payments', async (req: AuthenticatedRequest, res) => 
           cashbox.branchId !== req.user?.branchId
         ) throw new Error('لا تملك صلاحية التحصيل على خزينة فرع آخر');
       }
+      const bankAccount = paymentMethod === 'BANK'
+        ? await tx.bank.findFirst({ where: { id: bankId!, active: true }, select: { id: true } })
+        : null;
+      if (paymentMethod === 'BANK' && !bankAccount) throw new Error('الحساب البنكي غير موجود أو غير نشط');
 
       const remainingAmount = Math.round(Math.max(0, invoice.remainingAmount - amount) * 100) / 100;
       const nextStatus = remainingAmount === 0 ? 'PAID' : 'PARTIALLY_PAID';
       let cashTransactionId: string | null = null;
+      let bankTransactionId: string | null = null;
       if (paymentMethod === 'CASH') {
         const cashTransaction = await tx.cashTransaction.create({
           data: {
@@ -140,19 +154,41 @@ router.post('/invoices/:id/payments', async (req: AuthenticatedRequest, res) => 
         });
         cashTransactionId = cashTransaction.id;
       }
+      if (paymentMethod === 'BANK' && bankAccount) {
+        await tx.bank.update({
+          where: { id: bankAccount.id },
+          data: { currentBalance: { increment: amount } },
+        });
+        const bankTransaction = await tx.bankTransaction.create({
+          data: {
+            bankId: bankAccount.id,
+            type: 'DEPOSIT',
+            amount,
+            referenceNumber: invoice.invoiceNumber,
+            description: `تحصيل تحويل لفاتورة ${invoice.invoiceNumber}`,
+            createdById: req.user?.id,
+          },
+        });
+        bankTransactionId = bankTransaction.id;
+      }
       const createdPayment = await tx.invoicePayment.create({
         data: {
           invoiceId: invoice.id,
           amount,
           paymentMethod,
-          cashboxId,
+          cashboxId: paymentMethod === 'CASH' ? cashboxId : null,
           cashTransactionId,
+          bankTransactionId,
           notes: typeof req.body?.notes === 'string' ? req.body.notes.slice(0, 500) : null,
         },
       });
       await tx.salesInvoice.update({
         where: { id: invoice.id },
-        data: { remainingAmount, status: nextStatus },
+        data: {
+          paidAmount: { increment: amount },
+          remainingAmount,
+          status: nextStatus,
+        },
       });
       await tx.customer.update({
         where: { id: invoice.customerId },
@@ -213,7 +249,7 @@ router.get('/invoices', async (req: AuthenticatedRequest, res) => {
       },
       orderBy: { createdAt: 'desc' },
     });
-    res.json(invoices);
+    res.json(invoices.map((invoice) => presentSalesInvoice(invoice, req)));
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
@@ -239,7 +275,7 @@ router.get('/invoices/:id', async (req: AuthenticatedRequest, res) => {
       },
     });
     if (!invoice) return res.status(404).json({ error: 'الفاتورة غير موجودة' });
-    res.json(invoice);
+    res.json(presentSalesInvoice(invoice, req));
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
@@ -1216,8 +1252,22 @@ router.post('/pos/quick-purchase', async (req: AuthenticatedRequest, res) => {
   }
 });
 
+router.get('/pos/payment-banks', async (_req: AuthenticatedRequest, res) => {
+  try {
+    const banks = await prisma.bank.findMany({
+      where: { active: true },
+      select: { id: true, bankName: true },
+      orderBy: { bankName: 'asc' },
+    });
+    res.json({ data: banks });
+  } catch (error) {
+    console.error('Failed to load POS payment banks:', error);
+    res.status(500).json({ error: 'تعذر تحميل حسابات إنستاباي المتاحة' });
+  }
+});
+
 // --- Fast POS Checkout ---
-router.post('/pos', async (req, res) => {
+router.post('/pos', async (req: AuthenticatedRequest, res) => {
   try {
     const {
       customerId,
@@ -1229,6 +1279,8 @@ router.post('/pos', async (req, res) => {
       paymentMethod = 'CASH',
       cashPaid = 0,
       cardPaid = 0,
+      bankPaid = 0,
+      bankId,
       notes,
       trialIssueId,
     } = req.body;
@@ -1309,36 +1361,29 @@ router.post('/pos', async (req, res) => {
     const disc = parseFloat(discount) || 0;
     const taxable = Math.max(0, subtotal - disc);
     const taxAmount = 0;
-    const grandTotal = taxable;
+    const grandTotal = Math.round((taxable + Number.EPSILON) * 100) / 100;
 
-    let paid = 0;
-    let cash = parseFloat(cashPaid) || 0;
-    let card = parseFloat(cardPaid) || 0;
-
-    if (paymentMethod === 'CASH') {
-      paid = grandTotal;
-      cash = grandTotal;
-      card = 0;
-    } else if (paymentMethod === 'CARD') {
-      paid = grandTotal;
-      card = grandTotal;
-      cash = 0;
-    } else if (paymentMethod === 'SPLIT') {
-      if (cash < 0 || card < 0 || cash + card > grandTotal + 0.01) {
-        return res.status(400).json({ error: 'مبالغ الدفع النقدي والبطاقة تتجاوز إجمالي الفاتورة أو تحتوي على قيمة غير صالحة' });
-      }
-      paid = cash + card;
-    } else if (paymentMethod === 'CREDIT') {
-      paid = 0;
-      cash = 0;
-      card = 0;
-    } else {
-      return res.status(400).json({ error: 'طريقة الدفع غير صالحة' });
+    const allocation = calculatePosPaymentAllocation({
+      grandTotal,
+      paymentMethod,
+      cashPaid,
+      cardPaid,
+      bankPaid,
+    });
+    if (!allocation) {
+      return res.status(400).json({ error: 'مبالغ الدفع غير صالحة أو تتجاوز إجمالي الفاتورة' });
     }
-
-    const remainingAmount = Math.max(0, grandTotal - paid);
+    if (allocation.bank > 0 && (typeof bankId !== 'string' || !bankId.trim())) {
+      return res.status(400).json({ error: 'اختر حساب إنستاباي لاستلام المبلغ' });
+    }
+    const { cash, card, bank, paid, remainingAmount } = allocation;
 
     const invoice = await withInvoiceTransaction(prisma, async (tx) => {
+      const bankAccount = bank > 0
+        ? await tx.bank.findFirst({ where: { id: bankId, active: true }, select: { id: true } })
+        : null;
+      if (bank > 0 && !bankAccount) throw new Error('حساب إنستاباي غير موجود أو غير نشط');
+
       const invoiceNumber = await nextInvoiceNumber(tx, 'POS');
       // 1. Create Invoice
       const inv = await tx.salesInvoice.create({
@@ -1358,6 +1403,7 @@ router.post('/pos', async (req, res) => {
           paymentMethod,
           cashPaid: cash,
           cardPaid: card,
+          bankPaid: bank,
           status: remainingAmount === 0 ? 'PAID' : paid > 0 ? 'PARTIALLY_PAID' : 'POSTED',
           notes: notes || null,
           items: {
@@ -1446,6 +1492,7 @@ router.post('/pos', async (req, res) => {
       const accountingLines = [
         ...(cash > 0 ? [{ accountCode: '1000', debit: cash, label: 'تحصيل نقدي' }] : []),
         ...(card > 0 ? [{ accountCode: '1010', debit: card, label: 'تحصيل بطاقة' }] : []),
+        ...(bank > 0 ? [{ accountCode: '1020', debit: bank, label: 'تحصيل إنستاباي' }] : []),
         ...(remainingAmount > 0 ? [{
           accountCode: '1100',
           debit: remainingAmount,
@@ -1501,6 +1548,32 @@ router.post('/pos', async (req, res) => {
         }
       }
 
+      if (bank > 0 && bankAccount) {
+        await tx.bank.update({
+          where: { id: bankAccount.id },
+          data: { currentBalance: { increment: bank } },
+        });
+        const bankTransaction = await tx.bankTransaction.create({
+          data: {
+            bankId: bankAccount.id,
+            type: 'DEPOSIT',
+            amount: bank,
+            referenceNumber: invoiceNumber,
+            description: `تحصيل إنستاباي لفاتورة مبيعات POS رقم ${invoiceNumber}`,
+            createdById: req.user?.id,
+          },
+        });
+        await tx.invoicePayment.create({
+          data: {
+            invoiceId: inv.id,
+            amount: bank,
+            paymentMethod: 'BANK',
+            bankTransactionId: bankTransaction.id,
+            notes: 'تحصيل إنستاباي عند البيع',
+          },
+        });
+      }
+
       if (trialIssue) {
         const completedIssue = await tx.trialIssue.updateMany({
           where: { id: trialIssue.id, status: 'READY_FOR_INVOICE' },
@@ -1534,7 +1607,10 @@ router.post('/pos', async (req, res) => {
       }
     }
 
-    res.status(201).json({ ...invoice, whatsappNotification });
+    res.status(201).json({
+      ...presentSalesInvoice(invoice, req),
+      whatsappNotification,
+    });
   } catch (err: any) {
     console.error('POS Checkout error:', err);
     res.status(400).json({ error: err.message });
@@ -1623,7 +1699,7 @@ router.post('/quotations', async (req: AuthenticatedRequest, res) => {
       entityId: quotation.id,
       details: `إنشاء عرض السعر ${quotation.invoiceNumber} بإجمالي ${grandTotal} ج.م`,
     });
-    res.status(201).json(quotation);
+    res.status(201).json(presentSalesInvoice(quotation, req));
   } catch (error: any) {
     console.error('Sales quotation creation failed:', error);
     res.status(400).json({ error: error.message || 'تعذر إنشاء عرض السعر' });
@@ -1822,7 +1898,7 @@ router.post('/invoices/:id/convert-quotation', async (req: AuthenticatedRequest,
         details: `تحويل عرض السعر إلى الفاتورة ${result.invoice.invoiceNumber}`,
       });
     }
-    res.status(result.alreadyConverted ? 200 : 201).json(result.invoice);
+    res.status(result.alreadyConverted ? 200 : 201).json(presentSalesInvoice(result.invoice, req));
   } catch (error: any) {
     console.error('Sales quotation conversion failed:', error);
     res.status(400).json({ error: error.message || 'تعذر تحويل عرض السعر إلى فاتورة' });

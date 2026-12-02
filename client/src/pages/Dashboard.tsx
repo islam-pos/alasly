@@ -34,8 +34,16 @@ import {
   Legend,
 } from 'recharts';
 import { api } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 export const Dashboard: React.FC = () => {
+  const { hasPermission } = useAuth();
+  const canViewCostData = [
+    'manage_item_prices',
+    'manage_purchases',
+    'view_profits',
+    'manage_accounting',
+  ].some(hasPermission);
   const [stats, setStats] = useState<any>(null);
   const [charts, setCharts] = useState<any>(null);
   const [alerts, setAlerts] = useState<any[]>([]);
@@ -173,19 +181,20 @@ export const Dashboard: React.FC = () => {
           <div className="text-[11px] text-slate-400 mt-1">فواتير أوامر الإصلاح</div>
         </div>
 
-        {/* Card 4: Spare Parts Cost */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-xs font-bold text-slate-500">تكلفة قطع الغيار</span>
-            <div className="p-2 rounded-xl bg-purple-50 text-purple-600">
-              <Package className="w-4 h-4" />
+        {canViewCostData && (
+          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+            <div className="flex items-center justify-between text-slate-400 mb-2">
+              <span className="text-xs font-bold text-slate-500">تكلفة قطع الغيار</span>
+              <div className="p-2 rounded-xl bg-purple-50 text-purple-600">
+                <Package className="w-4 h-4" />
+              </div>
             </div>
+            <div className="text-xl font-black text-slate-900">
+              {stats?.sparePartsCost?.toLocaleString() || 0} <span className="text-xs font-normal text-slate-500">ج.م</span>
+            </div>
+            <div className="text-[11px] text-slate-400 mt-1">تكلفة البضاعة المباعة COGS</div>
           </div>
-          <div className="text-xl font-black text-slate-900">
-            {stats?.sparePartsCost?.toLocaleString() || 0} <span className="text-xs font-normal text-slate-500">ج.م</span>
-          </div>
-          <div className="text-[11px] text-slate-400 mt-1">تكلفة البضاعة المباعة COGS</div>
-        </div>
+        )}
 
         {/* Card 5: Expenses */}
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
@@ -201,19 +210,20 @@ export const Dashboard: React.FC = () => {
           <div className="text-[11px] text-slate-400 mt-1">تشغيلية، إيجار وكهرباء</div>
         </div>
 
-        {/* Card 6: Net Profit */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-xs font-bold text-slate-500">صافي الأرباح</span>
-            <div className="p-2 rounded-xl bg-teal-50 text-teal-600">
-              <TrendingUp className="w-4 h-4" />
+        {canViewCostData && (
+          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+            <div className="flex items-center justify-between text-slate-400 mb-2">
+              <span className="text-xs font-bold text-slate-500">صافي الأرباح</span>
+              <div className="p-2 rounded-xl bg-teal-50 text-teal-600">
+                <TrendingUp className="w-4 h-4" />
+              </div>
             </div>
+            <div className="text-xl font-black text-emerald-600">
+              {stats?.netProfit?.toLocaleString() || 0} <span className="text-xs font-normal text-slate-500">ج.م</span>
+            </div>
+            <div className="text-[11px] text-teal-600 font-semibold mt-1">صافي بعد التكاليف والمصروفات</div>
           </div>
-          <div className="text-xl font-black text-emerald-600">
-            {stats?.netProfit?.toLocaleString() || 0} <span className="text-xs font-normal text-slate-500">ج.م</span>
-          </div>
-          <div className="text-[11px] text-teal-600 font-semibold mt-1">صافي بعد التكاليف والمصروفات</div>
-        </div>
+        )}
 
         {/* Card 7: Vehicles in Workshop */}
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
@@ -285,19 +295,20 @@ export const Dashboard: React.FC = () => {
           <div className="text-[11px] text-red-700 font-medium mt-1">ذمم دائنة (AP)</div>
         </div>
 
-        {/* Card 12: Current Inventory Value */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-xs font-bold text-slate-500">قيمة المخزون الحالي</span>
-            <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600">
-              <Package className="w-4 h-4" />
+        {canViewCostData && (
+          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+            <div className="flex items-center justify-between text-slate-400 mb-2">
+              <span className="text-xs font-bold text-slate-500">قيمة المخزون الحالي</span>
+              <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600">
+                <Package className="w-4 h-4" />
+              </div>
             </div>
+            <div className="text-xl font-black text-slate-900">
+              {Math.round(stats?.inventoryValue || 0).toLocaleString()} <span className="text-xs font-normal text-slate-500">ج.م</span>
+            </div>
+            <div className="text-[11px] text-slate-400 mt-1">بالتكلفة في الـ 3 مستودعات</div>
           </div>
-          <div className="text-xl font-black text-slate-900">
-            {Math.round(stats?.inventoryValue || 0).toLocaleString()} <span className="text-xs font-normal text-slate-500">ج.م</span>
-          </div>
-          <div className="text-[11px] text-slate-400 mt-1">بالتكلفة في الـ 3 مستودعات</div>
-        </div>
+        )}
       </div>
 
       {/* 4. Interactive Charts Section (Section 3) */}

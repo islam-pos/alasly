@@ -495,7 +495,7 @@ const apiClient = {
     return fetch(`${BASE_URL}/sales/invoices?${query.toString()}`, { headers: getHeaders() }).then((res) => handleResponse<any>(res));
   },
 
-  postInvoicePayment: (invoiceId: string, data: { amount: number; paymentMethod: string; cashboxId?: string; notes?: string }) =>
+  postInvoicePayment: (invoiceId: string, data: { amount: number; paymentMethod: string; cashboxId?: string; bankId?: string; notes?: string }) =>
     fetch(`${BASE_URL}/sales/invoices/${encodeURIComponent(invoiceId)}/payments`, {
       method: 'POST',
       headers: getHeaders(),
@@ -514,6 +514,10 @@ const apiClient = {
       headers: getHeaders(),
       body: JSON.stringify(data),
     }).then((res) => handleResponse<any>(res)),
+
+  getPosPaymentBanks: () =>
+    fetch(`${BASE_URL}/sales/pos/payment-banks`, { headers: getHeaders() })
+      .then((res) => handleResponse<{ data: { id: string; bankName: string }[] }>(res)),
 
   createPosInventoryItem: (data: any) =>
     fetch(`${BASE_URL}/sales/pos/items`, {
@@ -939,6 +943,38 @@ const apiClient = {
   getBanks: () =>
     fetch(`${BASE_URL}/financials/banks`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
 
+  getCheques: () =>
+    fetch(`${BASE_URL}/financials/cheques`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
+
+  getChequeOptions: () =>
+    fetch(`${BASE_URL}/financials/cheques/options`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
+
+  createCheque: (data: any) =>
+    fetch(`${BASE_URL}/financials/cheques`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  clearCheque: (id: string) =>
+    fetch(`${BASE_URL}/financials/cheques/${encodeURIComponent(id)}/clear`, {
+      method: 'POST',
+      headers: getHeaders(),
+    }).then((res) => handleResponse<any>(res)),
+
+  bounceCheque: (id: string, reason: string) =>
+    fetch(`${BASE_URL}/financials/cheques/${encodeURIComponent(id)}/bounce`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ reason }),
+    }).then((res) => handleResponse<any>(res)),
+
+  cancelCheque: (id: string) =>
+    fetch(`${BASE_URL}/financials/cheques/${encodeURIComponent(id)}/cancel`, {
+      method: 'POST',
+      headers: getHeaders(),
+    }).then((res) => handleResponse<any>(res)),
+
   getCashboxes: () =>
     fetch(`${BASE_URL}/financials/cashboxes`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
 
@@ -995,6 +1031,66 @@ const apiClient = {
 
   getAccountingTrialBalance: () =>
     fetch(`${BASE_URL}/accounting/trial-balance`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
+
+  getZakat: () =>
+    fetch(`${BASE_URL}/accounting/zakat`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
+
+  createZakatSnapshot: (data: any) =>
+    fetch(`${BASE_URL}/accounting/zakat/snapshots`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  getPartners: () =>
+    fetch(`${BASE_URL}/accounting/partners`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
+
+  createPartner: (data: any) =>
+    fetch(`${BASE_URL}/accounting/partners`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  updatePartner: (id: string, data: any) =>
+    fetch(`${BASE_URL}/accounting/partners/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  createPartnerMovement: (partnerId: string, data: any) =>
+    fetch(`${BASE_URL}/accounting/partners/${encodeURIComponent(partnerId)}/movements`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  createPartnerDistribution: (data: any) =>
+    fetch(`${BASE_URL}/accounting/partners/distributions`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  approvePartnerDistribution: (id: string) =>
+    fetch(`${BASE_URL}/accounting/partners/distributions/${encodeURIComponent(id)}/approve`, {
+      method: 'POST',
+      headers: getHeaders(),
+    }).then((res) => handleResponse<any>(res)),
+
+  cancelPartnerDistribution: (id: string) =>
+    fetch(`${BASE_URL}/accounting/partners/distributions/${encodeURIComponent(id)}/cancel`, {
+      method: 'POST',
+      headers: getHeaders(),
+    }).then((res) => handleResponse<any>(res)),
+
+  payoutPartnerDistribution: (lineId: string, data: any) =>
+    fetch(`${BASE_URL}/accounting/partners/distribution-lines/${encodeURIComponent(lineId)}/payout`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
 
   getAccountingLedger: (accountId: string) =>
     fetch(`${BASE_URL}/accounting/ledger/${encodeURIComponent(accountId)}`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
@@ -1287,6 +1383,12 @@ export const api = Object.assign(apiClient, {
     getCashShifts: apiClient.getCashShifts,
     closeCashShift: apiClient.closeCashShift,
     getBanks: apiClient.getBanks,
+    getCheques: apiClient.getCheques,
+    getChequeOptions: apiClient.getChequeOptions,
+    createCheque: apiClient.createCheque,
+    clearCheque: apiClient.clearCheque,
+    bounceCheque: apiClient.bounceCheque,
+    cancelCheque: apiClient.cancelCheque,
     importBankStatement: apiClient.importBankStatement,
     getBankReconciliation: apiClient.getBankReconciliation,
     matchBankStatementLine: apiClient.matchBankStatementLine,
@@ -1299,6 +1401,16 @@ export const api = Object.assign(apiClient, {
     getJournals: apiClient.getAccountingJournals,
     getEntries: apiClient.getAccountingEntries,
     getTrialBalance: apiClient.getAccountingTrialBalance,
+    getZakat: apiClient.getZakat,
+    createZakatSnapshot: apiClient.createZakatSnapshot,
+    getPartners: apiClient.getPartners,
+    createPartner: apiClient.createPartner,
+    updatePartner: apiClient.updatePartner,
+    createPartnerMovement: apiClient.createPartnerMovement,
+    createPartnerDistribution: apiClient.createPartnerDistribution,
+    approvePartnerDistribution: apiClient.approvePartnerDistribution,
+    cancelPartnerDistribution: apiClient.cancelPartnerDistribution,
+    payoutPartnerDistribution: apiClient.payoutPartnerDistribution,
     getLedger: apiClient.getAccountingLedger,
     createEntry: apiClient.createAccountingEntry,
     reverseEntry: apiClient.reverseAccountingEntry,

@@ -536,6 +536,224 @@ const migrations: { id: string; apply: () => Promise<void> }[] = [
       `;
     },
   },
+  {
+    id: '0012-pos-instapay-payments',
+    apply: async () => {
+      await ensureColumn('SalesInvoice', 'bankPaid', 'REAL NOT NULL DEFAULT 0');
+      await ensureColumn(
+        'InvoicePayment',
+        'bankTransactionId',
+        'TEXT REFERENCES "BankTransaction"("id") ON DELETE SET NULL ON UPDATE CASCADE',
+      );
+    },
+  },
+  {
+    id: '0013-cheque-register',
+    apply: async () => {
+      await prisma.$executeRaw`
+        CREATE TABLE IF NOT EXISTS "Cheque" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "chequeNumber" TEXT NOT NULL,
+          "type" TEXT NOT NULL,
+          "amount" REAL NOT NULL,
+          "dueDate" DATETIME NOT NULL,
+          "bankId" TEXT NOT NULL,
+          "invoiceType" TEXT NOT NULL,
+          "invoiceId" TEXT NOT NULL,
+          "invoiceNumber" TEXT NOT NULL,
+          "partyName" TEXT NOT NULL,
+          "status" TEXT NOT NULL DEFAULT 'PENDING',
+          "notes" TEXT,
+          "bounceReason" TEXT,
+          "createdById" TEXT,
+          "clearedAt" DATETIME,
+          "bouncedAt" DATETIME,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "Cheque_bankId_fkey"
+            FOREIGN KEY ("bankId") REFERENCES "Bank"("id") ON DELETE RESTRICT ON UPDATE CASCADE
+        )
+      `;
+      await prisma.$executeRaw`
+        CREATE UNIQUE INDEX IF NOT EXISTS "Cheque_bankId_chequeNumber_key"
+        ON "Cheque"("bankId", "chequeNumber")
+      `;
+      await prisma.$executeRaw`
+        CREATE INDEX IF NOT EXISTS "Cheque_status_dueDate_idx"
+        ON "Cheque"("status", "dueDate")
+      `;
+      await prisma.$executeRaw`
+        CREATE INDEX IF NOT EXISTS "Cheque_invoiceType_invoiceId_idx"
+        ON "Cheque"("invoiceType", "invoiceId")
+      `;
+      await ensureColumn(
+        'BankTransaction',
+        'chequeId',
+        'TEXT REFERENCES "Cheque"("id") ON DELETE SET NULL ON UPDATE CASCADE',
+      );
+      await ensureColumn(
+        'InvoicePayment',
+        'chequeId',
+        'TEXT REFERENCES "Cheque"("id") ON DELETE SET NULL ON UPDATE CASCADE',
+      );
+      await ensureColumn('InvoicePayment', 'status', "TEXT NOT NULL DEFAULT 'POSTED'");
+    },
+  },
+  {
+    id: '0014-zakat-snapshots',
+    apply: async () => {
+      await prisma.$executeRaw`
+        CREATE TABLE IF NOT EXISTS "ZakatSnapshot" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "asOfDate" DATETIME NOT NULL,
+          "cashAmount" REAL NOT NULL,
+          "bankAmount" REAL NOT NULL,
+          "inventoryAmount" REAL NOT NULL,
+          "receivablesAmount" REAL NOT NULL,
+          "liabilitiesAmount" REAL NOT NULL,
+          "goldPricePerGram" REAL NOT NULL,
+          "grossAssets" REAL NOT NULL,
+          "netAssets" REAL NOT NULL,
+          "nisabAmount" REAL NOT NULL,
+          "zakatRate" REAL NOT NULL DEFAULT 0.025,
+          "zakatAmount" REAL NOT NULL,
+          "notes" TEXT,
+          "createdById" TEXT,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+      `;
+      await prisma.$executeRaw`
+        CREATE INDEX IF NOT EXISTS "ZakatSnapshot_asOfDate_idx"
+        ON "ZakatSnapshot"("asOfDate")
+      `;
+    },
+  },
+  {
+    id: '0015-partner-accounts',
+    apply: async () => {
+      await prisma.$executeRaw`
+        CREATE TABLE IF NOT EXISTS "Partner" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "name" TEXT NOT NULL,
+          "sharePercent" REAL NOT NULL DEFAULT 0,
+          "active" BOOLEAN NOT NULL DEFAULT true,
+          "notes" TEXT,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+      `;
+      await prisma.$executeRaw`
+        CREATE INDEX IF NOT EXISTS "Partner_active_name_idx" ON "Partner"("active", "name")
+      `;
+      await prisma.$executeRaw`
+        CREATE TABLE IF NOT EXISTS "PartnerProfitDistribution" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "periodStart" DATETIME NOT NULL,
+          "periodEnd" DATETIME NOT NULL,
+          "profitAmount" REAL NOT NULL,
+          "status" TEXT NOT NULL DEFAULT 'DRAFT',
+          "notes" TEXT,
+          "createdById" TEXT,
+          "approvedById" TEXT,
+          "approvedAt" DATETIME,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+      `;
+      await prisma.$executeRaw`
+        CREATE UNIQUE INDEX IF NOT EXISTS "PartnerProfitDistribution_periodStart_periodEnd_key"
+        ON "PartnerProfitDistribution"("periodStart", "periodEnd")
+      `;
+      await prisma.$executeRaw`
+        CREATE INDEX IF NOT EXISTS "PartnerProfitDistribution_status_periodStart_idx"
+        ON "PartnerProfitDistribution"("status", "periodStart")
+      `;
+      await prisma.$executeRaw`
+        CREATE TABLE IF NOT EXISTS "PartnerProfitDistributionLine" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "distributionId" TEXT NOT NULL,
+          "partnerId" TEXT NOT NULL,
+          "sharePercent" REAL NOT NULL,
+          "amount" REAL NOT NULL,
+          "paidAmount" REAL NOT NULL DEFAULT 0,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "PartnerProfitDistributionLine_distributionId_fkey"
+            FOREIGN KEY ("distributionId") REFERENCES "PartnerProfitDistribution"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+          CONSTRAINT "PartnerProfitDistributionLine_partnerId_fkey"
+            FOREIGN KEY ("partnerId") REFERENCES "Partner"("id") ON DELETE RESTRICT ON UPDATE CASCADE
+        )
+      `;
+      await prisma.$executeRaw`
+        CREATE UNIQUE INDEX IF NOT EXISTS "PartnerProfitDistributionLine_distributionId_partnerId_key"
+        ON "PartnerProfitDistributionLine"("distributionId", "partnerId")
+      `;
+      await prisma.$executeRaw`
+        CREATE INDEX IF NOT EXISTS "PartnerProfitDistributionLine_partnerId_createdAt_idx"
+        ON "PartnerProfitDistributionLine"("partnerId", "createdAt")
+      `;
+      await prisma.$executeRaw`
+        CREATE TABLE IF NOT EXISTS "PartnerMovement" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "partnerId" TEXT NOT NULL,
+          "type" TEXT NOT NULL,
+          "amount" REAL NOT NULL,
+          "paymentMethod" TEXT NOT NULL,
+          "cashboxId" TEXT,
+          "bankId" TEXT,
+          "cashTransactionId" TEXT,
+          "bankTransactionId" TEXT,
+          "distributionLineId" TEXT,
+          "date" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "description" TEXT,
+          "createdById" TEXT,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "PartnerMovement_partnerId_fkey"
+            FOREIGN KEY ("partnerId") REFERENCES "Partner"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+          CONSTRAINT "PartnerMovement_cashboxId_fkey"
+            FOREIGN KEY ("cashboxId") REFERENCES "Cashbox"("id") ON DELETE SET NULL ON UPDATE CASCADE,
+          CONSTRAINT "PartnerMovement_bankId_fkey"
+            FOREIGN KEY ("bankId") REFERENCES "Bank"("id") ON DELETE SET NULL ON UPDATE CASCADE,
+          CONSTRAINT "PartnerMovement_cashTransactionId_fkey"
+            FOREIGN KEY ("cashTransactionId") REFERENCES "CashTransaction"("id") ON DELETE SET NULL ON UPDATE CASCADE,
+          CONSTRAINT "PartnerMovement_bankTransactionId_fkey"
+            FOREIGN KEY ("bankTransactionId") REFERENCES "BankTransaction"("id") ON DELETE SET NULL ON UPDATE CASCADE,
+          CONSTRAINT "PartnerMovement_distributionLineId_fkey"
+            FOREIGN KEY ("distributionLineId") REFERENCES "PartnerProfitDistributionLine"("id") ON DELETE SET NULL ON UPDATE CASCADE
+        )
+      `;
+      await prisma.$executeRaw`
+        CREATE UNIQUE INDEX IF NOT EXISTS "PartnerMovement_cashTransactionId_key"
+        ON "PartnerMovement"("cashTransactionId")
+      `;
+      await prisma.$executeRaw`
+        CREATE UNIQUE INDEX IF NOT EXISTS "PartnerMovement_bankTransactionId_key"
+        ON "PartnerMovement"("bankTransactionId")
+      `;
+      await prisma.$executeRaw`
+        CREATE INDEX IF NOT EXISTS "PartnerMovement_partnerId_date_idx"
+        ON "PartnerMovement"("partnerId", "date")
+      `;
+      await prisma.$executeRaw`
+        CREATE INDEX IF NOT EXISTS "PartnerMovement_type_date_idx"
+        ON "PartnerMovement"("type", "date")
+      `;
+      await prisma.$executeRaw`
+        CREATE INDEX IF NOT EXISTS "PartnerMovement_distributionLineId_idx"
+        ON "PartnerMovement"("distributionLineId")
+      `;
+      const partnerAccounts = [
+        ['acc-1250', '1250', 'قروض للشركاء', 'Partner Loans Receivable', 'ASSET'],
+        ['acc-2010', '2010', 'مستحقات وقروض الشركاء', 'Partner Loans and Distributions Payable', 'LIABILITY'],
+        ['acc-3010', '3010', 'رأس مال الشركاء', 'Partner Capital', 'EQUITY'],
+        ['acc-3020', '3020', 'أرباح محتجزة للتوزيع', 'Retained Earnings for Distribution', 'EQUITY'],
+      ] as const;
+      for (const [id, code, nameAr, nameEn, type] of partnerAccounts) {
+        await prisma.$executeRaw`
+          INSERT OR IGNORE INTO "Account" ("id", "code", "nameAr", "nameEn", "type", "isSystem", "createdAt", "updatedAt")
+          VALUES (${id}, ${code}, ${nameAr}, ${nameEn}, ${type}, true, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+        `;
+      }
+    },
+  },
 ];
 
 const runMigrations = async () => {

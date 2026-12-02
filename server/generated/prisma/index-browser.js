@@ -771,6 +771,7 @@ exports.Prisma.SalesInvoiceScalarFieldEnum = {
   paymentMethod: 'paymentMethod',
   cashPaid: 'cashPaid',
   cardPaid: 'cardPaid',
+  bankPaid: 'bankPaid',
   status: 'status',
   notes: 'notes',
   createdById: 'createdById',
@@ -784,6 +785,9 @@ exports.Prisma.InvoicePaymentScalarFieldEnum = {
   paymentMethod: 'paymentMethod',
   cashboxId: 'cashboxId',
   cashTransactionId: 'cashTransactionId',
+  bankTransactionId: 'bankTransactionId',
+  chequeId: 'chequeId',
+  status: 'status',
   notes: 'notes',
   createdAt: 'createdAt'
 };
@@ -1217,6 +1221,97 @@ exports.Prisma.BankTransactionScalarFieldEnum = {
   reconciledAt: 'reconciledAt',
   reconciledById: 'reconciledById',
   statementReference: 'statementReference',
+  chequeId: 'chequeId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.ChequeScalarFieldEnum = {
+  id: 'id',
+  chequeNumber: 'chequeNumber',
+  type: 'type',
+  amount: 'amount',
+  dueDate: 'dueDate',
+  bankId: 'bankId',
+  invoiceType: 'invoiceType',
+  invoiceId: 'invoiceId',
+  invoiceNumber: 'invoiceNumber',
+  partyName: 'partyName',
+  status: 'status',
+  notes: 'notes',
+  bounceReason: 'bounceReason',
+  createdById: 'createdById',
+  clearedAt: 'clearedAt',
+  bouncedAt: 'bouncedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ZakatSnapshotScalarFieldEnum = {
+  id: 'id',
+  asOfDate: 'asOfDate',
+  cashAmount: 'cashAmount',
+  bankAmount: 'bankAmount',
+  inventoryAmount: 'inventoryAmount',
+  receivablesAmount: 'receivablesAmount',
+  liabilitiesAmount: 'liabilitiesAmount',
+  goldPricePerGram: 'goldPricePerGram',
+  grossAssets: 'grossAssets',
+  netAssets: 'netAssets',
+  nisabAmount: 'nisabAmount',
+  zakatRate: 'zakatRate',
+  zakatAmount: 'zakatAmount',
+  notes: 'notes',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.PartnerScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  sharePercent: 'sharePercent',
+  active: 'active',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PartnerMovementScalarFieldEnum = {
+  id: 'id',
+  partnerId: 'partnerId',
+  type: 'type',
+  amount: 'amount',
+  paymentMethod: 'paymentMethod',
+  cashboxId: 'cashboxId',
+  bankId: 'bankId',
+  cashTransactionId: 'cashTransactionId',
+  bankTransactionId: 'bankTransactionId',
+  distributionLineId: 'distributionLineId',
+  date: 'date',
+  description: 'description',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.PartnerProfitDistributionScalarFieldEnum = {
+  id: 'id',
+  periodStart: 'periodStart',
+  periodEnd: 'periodEnd',
+  profitAmount: 'profitAmount',
+  status: 'status',
+  notes: 'notes',
+  createdById: 'createdById',
+  approvedById: 'approvedById',
+  approvedAt: 'approvedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.PartnerProfitDistributionLineScalarFieldEnum = {
+  id: 'id',
+  distributionId: 'distributionId',
+  partnerId: 'partnerId',
+  sharePercent: 'sharePercent',
+  amount: 'amount',
+  paidAmount: 'paidAmount',
   createdAt: 'createdAt'
 };
 
@@ -1383,6 +1478,12 @@ exports.Prisma.ModelName = {
   CashShift: 'CashShift',
   Bank: 'Bank',
   BankTransaction: 'BankTransaction',
+  Cheque: 'Cheque',
+  ZakatSnapshot: 'ZakatSnapshot',
+  Partner: 'Partner',
+  PartnerMovement: 'PartnerMovement',
+  PartnerProfitDistribution: 'PartnerProfitDistribution',
+  PartnerProfitDistributionLine: 'PartnerProfitDistributionLine',
   BankReconciliation: 'BankReconciliation',
   BankStatementLine: 'BankStatementLine',
   ExpenseCategory: 'ExpenseCategory',

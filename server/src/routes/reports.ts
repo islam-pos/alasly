@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { prisma } from '../lib/prisma';
 import { AuthenticatedRequest } from '../middleware/auth';
 import { branchWhere } from '../services/branchScope';
+import { canViewCostData, hideSalesInvoiceCostFields } from '../services/costDataAccess';
 
 const router = Router();
 
@@ -43,8 +44,9 @@ router.get('/sales', async (req: AuthenticatedRequest, res) => {
     const totalPaid = invoices.reduce((sum, inv) => sum + inv.paidAmount, 0);
     const totalRemaining = invoices.reduce((sum, inv) => sum + inv.remainingAmount, 0);
 
+    const canViewCosts = canViewCostData(req);
     res.json({
-      invoices,
+      invoices: canViewCosts ? invoices : invoices.map(hideSalesInvoiceCostFields),
       summary: {
         count: invoices.length,
         totalSales,
@@ -85,6 +87,7 @@ router.get('/inventory', async (req: AuthenticatedRequest, res) => {
     let totalValuationSell = 0;
     let lowStockCount = 0;
 
+    const canViewCosts = canViewCostData(req);
     const itemsList = items.map((it) => {
       const qty = it.stockBalances.reduce((sum, b) => sum + b.quantity, 0);
       totalStockQty += qty;
@@ -104,10 +107,9 @@ router.get('/inventory', async (req: AuthenticatedRequest, res) => {
         unit: it.unit.name,
         quantity: qty,
         minStock: it.minStock,
-        avgCost: it.avgCost,
         sellPrice: it.sellPrice,
-        costValue: costVal,
         sellValue: sellVal,
+        ...(canViewCosts ? { avgCost: it.avgCost, costValue: costVal } : {}),
         isLow,
       };
     });
@@ -117,10 +119,12 @@ router.get('/inventory', async (req: AuthenticatedRequest, res) => {
       summary: {
         totalItemsCount,
         totalStockQty,
-        totalValuationCost: Math.round(totalValuationCost),
         totalValuationSell: Math.round(totalValuationSell),
-        expectedProfit: Math.round(totalValuationSell - totalValuationCost),
         lowStockCount,
+        ...(canViewCosts ? {
+          totalValuationCost: Math.round(totalValuationCost),
+          expectedProfit: Math.round(totalValuationSell - totalValuationCost),
+        } : {}),
       },
     });
   } catch (err: any) {

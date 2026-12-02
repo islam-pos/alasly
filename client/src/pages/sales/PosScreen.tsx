@@ -112,6 +112,9 @@ export const PosScreen: React.FC = () => {
   const [paymentMethod, setPaymentMethod] = useState<'CASH' | 'CARD' | 'CREDIT' | 'SPLIT'>('CASH');
   const [cashPaid, setCashPaid] = useState<number>(0);
   const [cardPaid, setCardPaid] = useState<number>(0);
+  const [bankPaid, setBankPaid] = useState<number>(0);
+  const [paymentBanks, setPaymentBanks] = useState<{ id: string; bankName: string }[]>([]);
+  const [paymentBankId, setPaymentBankId] = useState('');
   const [completedInvoice, setCompletedInvoice] = useState<any>(null);
   const [company, setCompany] = useState<any>(null);
   const [loading, setLoading] = useState(false);
@@ -844,7 +847,8 @@ export const PosScreen: React.FC = () => {
   // Calculation
   const subtotal = cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
   const taxable = Math.max(0, subtotal - discount);
-  const grandTotal = taxable;
+  const grandTotal = Math.round((taxable + Number.EPSILON) * 100) / 100;
+  const splitTotalPaid = cashPaid + cardPaid + bankPaid;
   const smartUpsells = getSmartUpsellSuggestions(
     items,
     cart.filter((item) => item.itemId).map((item) => ({ itemId: item.itemId, name: item.name, sku: item.sku })),
@@ -856,18 +860,32 @@ export const PosScreen: React.FC = () => {
   const selectedTrialIssue = activeTrialIssues.find((issue) => issue.id === selectedTrialIssueId);
 
   // Open payment modal
-  const openPaymentModal = () => {
+  const openPaymentModal = async () => {
     if (cart.length === 0) {
       error('السلة فارغة!');
       return;
     }
     setCashPaid(grandTotal);
     setCardPaid(0);
+    setBankPaid(0);
+    setPaymentBankId('');
+    try {
+      const response = await api.getPosPaymentBanks();
+      setPaymentBanks(response.data);
+      if (response.data.length === 1) setPaymentBankId(response.data[0].id);
+    } catch (err: any) {
+      setPaymentBanks([]);
+      error(err.message || 'تعذر تحميل حسابات إنستاباي');
+    }
     setPaymentModalOpen(true);
   };
 
   // Process checkout
   const handleCheckout = async () => {
+    if (paymentMethod === 'SPLIT' && bankPaid > 0 && !paymentBankId) {
+      error('اختر حساب إنستاباي لاستلام المبلغ');
+      return;
+    }
     setLoading(true);
     try {
       const payload = {
@@ -883,6 +901,8 @@ export const PosScreen: React.FC = () => {
         paymentMethod,
         cashPaid: paymentMethod === 'CASH' ? grandTotal : paymentMethod === 'SPLIT' ? cashPaid : 0,
         cardPaid: paymentMethod === 'CARD' ? grandTotal : paymentMethod === 'SPLIT' ? cardPaid : 0,
+        bankPaid: paymentMethod === 'SPLIT' ? bankPaid : 0,
+        ...(paymentMethod === 'SPLIT' && bankPaid > 0 ? { bankId: paymentBankId } : {}),
         ...(trialIssueInvoiceId ? { trialIssueId: trialIssueInvoiceId } : {}),
         notes: 'عملية بيع سريعة عبر نقطة البيع POS',
       };
@@ -1617,11 +1637,14 @@ export const PosScreen: React.FC = () => {
                   <label className="block text-slate-600 font-bold mb-1">المدفوع نقداً (كاش):</label>
                   <input
                     type="number"
+                    min="0"
+                    max={grandTotal}
+                    step="0.01"
                     value={cashPaid}
                     onChange={(e) => {
                       const val = parseFloat(e.target.value) || 0;
                       setCashPaid(val);
-                      setCardPaid(Math.max(0, grandTotal - val));
+                      setCardPaid(Math.max(0, grandTotal - val - bankPaid));
                     }}
                     className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-bold"
                   />
@@ -1630,17 +1653,60 @@ export const PosScreen: React.FC = () => {
                   <label className="block text-slate-600 font-bold mb-1">المدفوع شبكة (بطاقة):</label>
                   <input
                     type="number"
+                    min="0"
+                    max={grandTotal}
+                    step="0.01"
                     value={cardPaid}
                     onChange={(e) => setCardPaid(parseFloat(e.target.value) || 0)}
                     className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-bold"
                   />
+                </div>
+                <div>
+                  <label className="block text-slate-600 font-bold mb-1">المدفوع إنستاباي:</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max={grandTotal}
+                    step="0.01"
+                    value={bankPaid}
+                    onChange={(e) => {
+                      const val = parseFloat(e.target.value) || 0;
+                      setBankPaid(val);
+                      setCardPaid(Math.max(0, grandTotal - cashPaid - val));
+                    }}
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-bold"
+                  />
+                  {bankPaid > 0 && (
+                    <select
+                      required
+                      value={paymentBankId}
+                      onChange={(e) => setPaymentBankId(e.target.value)}
+                      className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-bold"
+                    >
+                      <option value="">اختر حساب إنستاباي</option>
+                      {paymentBanks.map((bank) => (
+                        <option key={bank.id} value={bank.id}>{bank.bankName}</option>
+                      ))}
+                    </select>
+                  )}
+                  {paymentBanks.length === 0 && (
+                    <p className="mt-1 text-[10px] text-amber-700">لا توجد حسابات بنكية نشطة متاحة؛ لن يمكن تسجيل إنستاباي.</p>
+                  )}
+                </div>
+                <div className="flex items-center justify-between border-t border-slate-200 pt-2 font-bold">
+                  <span className={splitTotalPaid > grandTotal ? 'text-rose-700' : 'text-slate-600'}>
+                    {splitTotalPaid > grandTotal ? 'الدفعات تتجاوز الإجمالي:' : 'المتبقي آجلًا على العميل:'}
+                  </span>
+                  <span className={splitTotalPaid > grandTotal ? 'text-rose-700' : 'text-amber-700'}>
+                    {Math.abs(grandTotal - splitTotalPaid).toLocaleString()} ج.م
+                  </span>
                 </div>
               </div>
             )}
 
             <button
               onClick={handleCheckout}
-              disabled={loading}
+              disabled={loading || (paymentMethod === 'SPLIT' && (splitTotalPaid > grandTotal || (bankPaid > 0 && !paymentBankId)))}
               className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-600/25 transition-all text-sm flex items-center justify-center gap-2"
             >
               {loading ? (
@@ -2133,6 +2199,34 @@ export const PosScreen: React.FC = () => {
                 <span className="text-slate-500">طريقة الدفع:</span>
                 <span className="font-bold">{completedInvoice.paymentMethod}</span>
               </div>
+              {completedInvoice.paymentMethod === 'SPLIT' && (
+                <div className="space-y-1 border-t border-slate-100 pt-2 text-xs">
+                  {Number(completedInvoice.cashPaid) > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">نقدي</span>
+                      <span>{Number(completedInvoice.cashPaid).toLocaleString()} ج.م</span>
+                    </div>
+                  )}
+                  {Number(completedInvoice.cardPaid) > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">بطاقة</span>
+                      <span>{Number(completedInvoice.cardPaid).toLocaleString()} ج.م</span>
+                    </div>
+                  )}
+                  {Number(completedInvoice.bankPaid) > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">إنستاباي</span>
+                      <span>{Number(completedInvoice.bankPaid).toLocaleString()} ج.م</span>
+                    </div>
+                  )}
+                  {Number(completedInvoice.remainingAmount) > 0 && (
+                    <div className="flex justify-between font-bold text-amber-700">
+                      <span>آجل على العميل</span>
+                      <span>{Number(completedInvoice.remainingAmount).toLocaleString()} ج.م</span>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="flex gap-2 pt-2">

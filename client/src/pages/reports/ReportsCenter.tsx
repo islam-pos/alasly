@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
+import { useAuth } from '../../context/AuthContext';
 import { exportToExcel, exportToPdf, formatExportDate } from '../../utils/exports';
 
 const toDateInputValue = (date: Date) => {
@@ -17,6 +18,13 @@ const toDateInputValue = (date: Date) => {
 
 export const ReportsCenter: React.FC = () => {
   const { showToast } = useToast();
+  const { hasPermission } = useAuth();
+  const canViewCostData = [
+    'manage_item_prices',
+    'manage_purchases',
+    'view_profits',
+    'manage_accounting',
+  ].some(hasPermission);
   const [activeReport, setActiveReport] = useState<'sales' | 'inventory' | 'workshop'>('sales');
   const [loading, setLoading] = useState(false);
 
@@ -78,10 +86,22 @@ export const ReportsCenter: React.FC = () => {
       };
     }
     if (activeReport === 'inventory') {
+      const headers = ['الصنف', 'الباركود', 'التصنيف', 'الكمية', 'حد الطلب'];
+      if (canViewCostData) headers.push('سعر التكلفة');
+      headers.push('سعر البيع');
+      if (canViewCostData) headers.push('قيمة التكلفة');
+      headers.push('قيمة البيع');
       return {
         title: 'تقرير تقييم المخزون والأصناف',
-        headers: ['الصنف', 'الباركود', 'التصنيف', 'الكمية', 'حد الطلب', 'سعر التكلفة', 'سعر البيع', 'قيمة التكلفة', 'قيمة البيع'],
-        rows: inventoryReport.items.map((it: any) => [it.name, it.barcode || '', it.category, it.quantity, it.minStock, it.avgCost, it.sellPrice, it.costValue, it.sellValue]),
+        headers,
+        rows: inventoryReport.items.map((it: any) => {
+          const row = [it.name, it.barcode || '', it.category, it.quantity, it.minStock];
+          if (canViewCostData) row.push(it.avgCost);
+          row.push(it.sellPrice);
+          if (canViewCostData) row.push(it.costValue);
+          row.push(it.sellValue);
+          return row;
+        }),
       };
     }
     return {
@@ -290,18 +310,18 @@ export const ReportsCenter: React.FC = () => {
               <span className="text-xs text-slate-500 font-semibold">إجمالي عدد القطع بالمخزن</span>
               <div className="text-2xl font-black text-slate-900 mt-1">{inventoryReport.summary?.totalStockQty?.toLocaleString() || 0} وحدة</div>
             </div>
-            <div className="bg-white p-4 rounded-xl border border-slate-200">
+            {canViewCostData && <div className="bg-white p-4 rounded-xl border border-slate-200">
               <span className="text-xs text-slate-500 font-semibold">القيمة الإجمالية بسعر التكلفة</span>
               <div className="text-2xl font-black text-blue-700 mt-1">{(inventoryReport.summary?.totalValuationCost || 0).toLocaleString()} ج.م</div>
-            </div>
+            </div>}
             <div className="bg-white p-4 rounded-xl border border-slate-200">
               <span className="text-xs text-slate-500 font-semibold">القيمة التقديرية بسعر البيع</span>
               <div className="text-2xl font-black text-emerald-600 mt-1">{(inventoryReport.summary?.totalValuationSell || 0).toLocaleString()} ج.م</div>
             </div>
-            <div className="bg-white p-4 rounded-xl border border-slate-200">
+            {canViewCostData && <div className="bg-white p-4 rounded-xl border border-slate-200">
               <span className="text-xs text-slate-500 font-semibold">الربح المتوقع عند البيع</span>
               <div className="text-2xl font-black text-purple-700 mt-1">{(inventoryReport.summary?.expectedProfit || 0).toLocaleString()} ج.م</div>
-            </div>
+            </div>}
           </div>
 
           {/* Table */}
@@ -312,9 +332,9 @@ export const ReportsCenter: React.FC = () => {
                   <th className="py-3 px-4">الصنف</th>
                   <th className="py-3 px-4">التصنيف</th>
                   <th className="py-3 px-4 text-center">الرصيد المتاح</th>
-                  <th className="py-3 px-4 text-left">متوسط التكلفة</th>
+                  {canViewCostData && <th className="py-3 px-4 text-left">متوسط التكلفة</th>}
                   <th className="py-3 px-4 text-left">سعر البيع</th>
-                  <th className="py-3 px-4 text-left">إجمالي التكلفة</th>
+                  {canViewCostData && <th className="py-3 px-4 text-left">إجمالي التكلفة</th>}
                   <th className="py-3 px-4 text-left font-bold text-slate-900">إجمالي البيع</th>
                   <th className="py-3 px-4 text-center">حالة المخزون</th>
                 </tr>
@@ -328,9 +348,9 @@ export const ReportsCenter: React.FC = () => {
                     </td>
                     <td className="py-3 px-4 text-xs text-slate-600">{it.category}</td>
                     <td className="py-3 px-4 text-center font-mono font-bold text-slate-800">{it.quantity} {it.unit}</td>
-                    <td className="py-3 px-4 text-left font-mono">{it.avgCost?.toLocaleString()} ج.م</td>
+                    {canViewCostData && <td className="py-3 px-4 text-left font-mono">{it.avgCost?.toLocaleString()} ج.م</td>}
                     <td className="py-3 px-4 text-left font-mono font-semibold text-slate-800">{it.sellPrice?.toLocaleString()} ج.م</td>
-                    <td className="py-3 px-4 text-left font-mono text-blue-700">{it.costValue?.toLocaleString()} ج.م</td>
+                    {canViewCostData && <td className="py-3 px-4 text-left font-mono text-blue-700">{it.costValue?.toLocaleString()} ج.م</td>}
                     <td className="py-3 px-4 text-left font-mono font-bold text-emerald-700">{it.sellValue?.toLocaleString()} ج.م</td>
                     <td className="py-3 px-4 text-center">
                       <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${

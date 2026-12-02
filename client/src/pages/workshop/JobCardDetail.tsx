@@ -1490,8 +1490,15 @@ export const JobCardDetail: React.FC = () => {
                       <div className="divide-y rounded-xl border">
                         {jobCard.salesInvoice.payments.map((payment: any) => (
                           <div key={payment.id} className="flex justify-between gap-3 p-3">
-                            <span>{new Date(payment.createdAt).toLocaleString('ar-EG')} · {payment.paymentMethod === 'CASH' ? 'نقدي' : 'بطاقة'}</span>
-                            <b>{payment.amount.toLocaleString()} ج.م</b>
+                            <span>
+                              {new Date(payment.createdAt).toLocaleString('ar-EG')} · {
+                                payment.paymentMethod === 'CASH' ? 'نقدي'
+                                  : payment.paymentMethod === 'CHEQUE' ? 'شيك'
+                                    : payment.paymentMethod === 'BANK' ? 'تحويل بنكي' : 'بطاقة'
+                              }
+                              {payment.status === 'REVERSED' && <b className="mr-2 text-rose-700">مرتجع</b>}
+                            </span>
+                            <b className={payment.status === 'REVERSED' ? 'text-rose-700 line-through' : ''}>{payment.amount.toLocaleString()} ج.م</b>
                           </div>
                         ))}
                       </div>

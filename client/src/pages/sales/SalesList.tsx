@@ -47,6 +47,8 @@ export const SalesList: React.FC = () => {
   const [paymentMethod, setPaymentMethod] = useState<'CASH' | 'CARD' | 'BANK'>('CASH');
   const [paymentCashboxId, setPaymentCashboxId] = useState('');
   const [cashboxes, setCashboxes] = useState<any[]>([]);
+  const [paymentBanks, setPaymentBanks] = useState<{ id: string; bankName: string }[]>([]);
+  const [paymentBankId, setPaymentBankId] = useState('');
   const [savingPayment, setSavingPayment] = useState(false);
   const [agingOpen, setAgingOpen] = useState(false);
   const [agingLoading, setAgingLoading] = useState(false);
@@ -86,6 +88,7 @@ export const SalesList: React.FC = () => {
     setPaymentInvoice(invoice);
     setPaymentAmount(String(invoice.remainingAmount || ''));
     setPaymentMethod('CASH');
+    setPaymentBankId('');
     try {
       const response = await api.getCashboxes();
       const activeCashboxes = (response.data || []).filter((cashbox: any) => cashbox.active);
@@ -93,6 +96,14 @@ export const SalesList: React.FC = () => {
       setPaymentCashboxId(activeCashboxes[0]?.id || '');
     } catch (loadError: any) {
       error(loadError.message || 'تعذر تحميل الخزائن');
+    }
+    try {
+      const response = await api.getPosPaymentBanks();
+      setPaymentBanks(response.data);
+      if (response.data.length === 1) setPaymentBankId(response.data[0].id);
+    } catch (loadError: any) {
+      setPaymentBanks([]);
+      error(loadError.message || 'تعذر تحميل الحسابات البنكية');
     }
   };
 
@@ -110,6 +121,7 @@ export const SalesList: React.FC = () => {
         amount,
         paymentMethod,
         ...(paymentMethod === 'CASH' ? { cashboxId: paymentCashboxId } : {}),
+        ...(paymentMethod === 'BANK' ? { bankId: paymentBankId } : {}),
       });
       success('تم تسجيل التحصيل وتحديث رصيد العميل');
       setPaymentInvoice(null);
@@ -798,6 +810,15 @@ export const SalesList: React.FC = () => {
                 <select required value={paymentCashboxId} onChange={(event) => setPaymentCashboxId(event.target.value)} className="mt-1 w-full rounded-xl border px-3 py-2.5 text-sm">
                   <option value="">اختر الخزينة</option>
                   {cashboxes.map((cashbox) => <option key={cashbox.id} value={cashbox.id}>{cashbox.name}</option>)}
+                </select>
+              </label>
+            )}
+            {paymentMethod === 'BANK' && (
+              <label className="block text-xs font-bold text-slate-700">
+                حساب التحويل / إنستاباي
+                <select required value={paymentBankId} onChange={(event) => setPaymentBankId(event.target.value)} className="mt-1 w-full rounded-xl border px-3 py-2.5 text-sm">
+                  <option value="">اختر الحساب البنكي</option>
+                  {paymentBanks.map((bank) => <option key={bank.id} value={bank.id}>{bank.bankName}</option>)}
                 </select>
               </label>
             )}

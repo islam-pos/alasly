@@ -4,6 +4,7 @@ import { AuthenticatedRequest } from '../middleware/auth';
 import { prisma } from '../lib/prisma';
 import { logAudit } from '../middleware/audit';
 import { postJournalEntry } from '../services/accounting';
+import { getChequePostingLines, getChequeReversalLines } from '../services/chequeAccounting';
 import { findUniqueBankTransactionMatch, isStatementDirection, parseBankStatementCsv } from '../services/bankReconciliation';
 
 const router = Router();
@@ -706,6 +707,377 @@ router.post('/banks/transactions', async (req, res) => {
     res.status(201).json(transaction);
   } catch (err: any) {
     res.status(400).json({ error: err.message });
+  }
+});
+
+router.get('/cheques', async (_req, res) => {
+  try {
+    const cheques = await prisma.cheque.findMany({
+      include: { bank: { select: { id: true, bankName: true, accountNumber: true } } },
+      orderBy: [{ dueDate: 'asc' }, { createdAt: 'desc' }],
+    });
+    res.json(cheques);
+  } catch (error) {
+    console.error('Failed to load cheque register:', error);
+    res.status(500).json({ error: 'تعذر تحميل دفتر الشيكات' });
+  }
+});
+
+router.get('/cheques/options', async (_req, res) => {
+  try {
+    const [salesInvoices, purchaseInvoices, banks] = await Promise.all([
+      prisma.salesInvoice.findMany({
+        where: { status: { in: ['POSTED', 'PARTIALLY_PAID'] }, remainingAmount: { gt: 0 } },
+        select: {
+          id: true, invoiceNumber: true, remainingAmount: true,
+          customer: { select: { id: true, name: true } },
+        },
+        orderBy: { date: 'desc' },
+        take: 500,
+      }),
+      prisma.purchaseInvoice.findMany({
+        where: { status: { in: ['POSTED', 'PARTIALLY_PAID'] }, remainingAmount: { gt: 0 } },
+        select: {
+          id: true, invoiceNumber: true, remainingAmount: true,
+          supplier: { select: { id: true, name: true } },
+        },
+        orderBy: { date: 'desc' },
+        take: 500,
+      }),
+      prisma.bank.findMany({
+        where: { active: true },
+        select: { id: true, bankName: true, accountNumber: true, currentBalance: true },
+        orderBy: { bankName: 'asc' },
+      }),
+    ]);
+    res.json({ salesInvoices, purchaseInvoices, banks });
+  } catch (error) {
+    console.error('Failed to load cheque options:', error);
+    res.status(500).json({ error: 'تعذر تحميل خيارات دفتر الشيكات' });
+  }
+});
+
+router.post('/cheques', async (req, res) => {
+  const { type, bankId, chequeNumber, dueDate, invoiceId, amount, notes } = req.body;
+  const amountValue = Math.round(Number(amount) * 100) / 100;
+  const dateValue = new Date(dueDate);
+  if (!['RECEIVED', 'ISSUED'].includes(type)
+    || typeof bankId !== 'string' || !bankId
+    || typeof chequeNumber !== 'string' || !chequeNumber.trim()
+    || typeof invoiceId !== 'string' || !invoiceId
+    || !Number.isFinite(amountValue) || amountValue <= 0
+    || !Number.isFinite(dateValue.getTime())
+    || (notes !== undefined && notes !== null && typeof notes !== 'string')) {
+    return res.status(400).json({ error: 'أدخل بيانات شيك صحيحة' });
+  }
+
+  try {
+    const cheque = await prisma.$transaction(async (tx) => {
+      const bank = await tx.bank.findFirst({ where: { id: bankId, active: true } });
+      if (!bank) throw new Error('الحساب البنكي غير موجود أو غير نشط');
+
+      if (type === 'RECEIVED') {
+        const invoice = await tx.salesInvoice.findUnique({
+          where: { id: invoiceId },
+          include: { customer: { select: { name: true } } },
+        });
+        if (!invoice || !['POSTED', 'PARTIALLY_PAID'].includes(invoice.status) || invoice.remainingAmount <= 0) {
+          throw new Error('الفاتورة غير متاحة للتحصيل بشيك');
+        }
+        if (amountValue > invoice.remainingAmount) throw new Error('قيمة الشيك تتجاوز المبلغ المتبقي على الفاتورة');
+        return tx.cheque.create({
+          data: {
+            type, bankId, chequeNumber: chequeNumber.trim(), dueDate: dateValue, amount: amountValue,
+            invoiceType: 'SALES', invoiceId: invoice.id, invoiceNumber: invoice.invoiceNumber,
+            partyName: invoice.customer?.name || 'عميل نقدي', notes: notes?.trim() || null,
+            createdById: (req as AuthenticatedRequest).user?.id,
+          },
+          include: { bank: { select: { id: true, bankName: true, accountNumber: true } } },
+        });
+      }
+
+      const invoice = await tx.purchaseInvoice.findUnique({
+        where: { id: invoiceId },
+        include: { supplier: { select: { name: true } } },
+      });
+      if (!invoice || !['POSTED', 'PARTIALLY_PAID'].includes(invoice.status) || invoice.remainingAmount <= 0) {
+        throw new Error('فاتورة المورد غير متاحة للسداد بشيك');
+      }
+      if (amountValue > invoice.remainingAmount) throw new Error('قيمة الشيك تتجاوز المبلغ المتبقي للمورد');
+      return tx.cheque.create({
+        data: {
+          type, bankId, chequeNumber: chequeNumber.trim(), dueDate: dateValue, amount: amountValue,
+          invoiceType: 'PURCHASE', invoiceId: invoice.id, invoiceNumber: invoice.invoiceNumber,
+          partyName: invoice.supplier.name, notes: notes?.trim() || null,
+          createdById: (req as AuthenticatedRequest).user?.id,
+        },
+        include: { bank: { select: { id: true, bankName: true, accountNumber: true } } },
+      });
+    });
+    await logAudit({
+      userId: (req as AuthenticatedRequest).user?.id,
+      action: 'CREATE_CHEQUE',
+      entity: 'Cheque',
+      entityId: cheque.id,
+      details: `تسجيل شيك ${cheque.type === 'RECEIVED' ? 'وارد' : 'صادر'} رقم ${cheque.chequeNumber} بمبلغ ${cheque.amount} ج.م`,
+      ipAddress: req.ip,
+    });
+    res.status(201).json(cheque);
+  } catch (error: any) {
+    if (error.code === 'P2002') return res.status(409).json({ error: 'رقم الشيك مسجل بالفعل على هذا الحساب' });
+    res.status(400).json({ error: error.message || 'تعذر تسجيل الشيك' });
+  }
+});
+
+router.post('/cheques/:id/clear', async (req, res) => {
+  try {
+    const cheque = await prisma.$transaction(async (tx) => {
+      const record = await tx.cheque.findUnique({ where: { id: req.params.id } });
+      if (!record) throw new Error('الشيك غير موجود');
+      if (record.type !== 'RECEIVED' && record.type !== 'ISSUED') throw new Error('نوع الشيك غير صالح');
+      if (record.status !== 'PENDING') throw new Error('لا يمكن ترحيل هذا الشيك؛ حالته ليست معلّقة');
+      const claimed = await tx.cheque.updateMany({
+        where: { id: record.id, status: 'PENDING' },
+        data: { status: 'CLEARED', clearedAt: new Date() },
+      });
+      if (claimed.count !== 1) throw new Error('تم تحديث حالة الشيك من مستخدم آخر');
+
+      const bank = await tx.bank.findUnique({ where: { id: record.bankId } });
+      if (!bank) throw new Error('الحساب البنكي المرتبط بالشيك غير موجود');
+      if (record.type === 'RECEIVED') {
+        const invoice = await tx.salesInvoice.findUnique({ where: { id: record.invoiceId } });
+        if (!invoice || !['POSTED', 'PARTIALLY_PAID'].includes(invoice.status) || invoice.remainingAmount < record.amount) {
+          throw new Error('المتبقي على فاتورة العميل لا يسمح بترحيل الشيك');
+        }
+      } else {
+        const invoice = await tx.purchaseInvoice.findUnique({ where: { id: record.invoiceId } });
+        if (!invoice || !['POSTED', 'PARTIALLY_PAID'].includes(invoice.status) || invoice.remainingAmount < record.amount) {
+          throw new Error('المتبقي على فاتورة المورد لا يسمح بترحيل الشيك');
+        }
+        const debit = await tx.bank.updateMany({
+          where: { id: bank.id, currentBalance: { gte: record.amount } },
+          data: { currentBalance: { decrement: record.amount } },
+        });
+        if (debit.count !== 1) throw new Error('رصيد الحساب البنكي لا يكفي لصرف الشيك');
+      }
+      if (record.type === 'RECEIVED') {
+        await tx.bank.update({ where: { id: bank.id }, data: { currentBalance: { increment: record.amount } } });
+      }
+
+      const bankTransaction = await tx.bankTransaction.create({
+        data: {
+          bankId: bank.id,
+          type: record.type === 'RECEIVED' ? 'DEPOSIT' : 'WITHDRAWAL',
+          amount: record.amount,
+          date: new Date(),
+          referenceNumber: record.chequeNumber,
+          description: `${record.type === 'RECEIVED' ? 'تحصيل شيك وارد' : 'صرف شيك صادر'} لفاتورة ${record.invoiceNumber}`,
+          chequeId: record.id,
+          createdById: (req as AuthenticatedRequest).user?.id,
+        },
+      });
+
+      let partnerId: string | null = null;
+      if (record.type === 'RECEIVED') {
+        const invoice = await tx.salesInvoice.findUnique({ where: { id: record.invoiceId } });
+        if (!invoice) throw new Error('فاتورة العميل غير موجودة');
+        partnerId = invoice.customerId;
+        const remainingAmount = Math.round((invoice.remainingAmount - record.amount) * 100) / 100;
+        const paidAmount = Math.round((invoice.paidAmount + record.amount) * 100) / 100;
+        await tx.salesInvoice.update({
+          where: { id: invoice.id },
+          data: { paidAmount, remainingAmount, status: remainingAmount === 0 ? 'PAID' : 'PARTIALLY_PAID' },
+        });
+        if (invoice.customerId) {
+          await tx.customer.update({
+            where: { id: invoice.customerId },
+            data: { currentBalance: { decrement: record.amount } },
+          });
+        }
+        await tx.invoicePayment.create({
+          data: {
+            invoiceId: invoice.id,
+            amount: record.amount,
+            paymentMethod: 'CHEQUE',
+            bankTransactionId: bankTransaction.id,
+            chequeId: record.id,
+            notes: `شيك رقم ${record.chequeNumber}`,
+          },
+        });
+      } else {
+        const invoice = await tx.purchaseInvoice.findUnique({ where: { id: record.invoiceId } });
+        if (!invoice) throw new Error('فاتورة المورد غير موجودة');
+        partnerId = invoice.supplierId;
+        const remainingAmount = Math.round((invoice.remainingAmount - record.amount) * 100) / 100;
+        const paidAmount = Math.round((invoice.paidAmount + record.amount) * 100) / 100;
+        await tx.purchaseInvoice.update({
+          where: { id: invoice.id },
+          data: { paidAmount, remainingAmount, status: remainingAmount === 0 ? 'PAID' : 'PARTIALLY_PAID' },
+        });
+        await tx.supplier.update({
+          where: { id: invoice.supplierId },
+          data: { currentBalance: { decrement: record.amount } },
+        });
+      }
+
+      const received = record.type === 'RECEIVED';
+      await postJournalEntry(tx, {
+        journalCode: 'BNK',
+        memo: `${received ? 'تحصيل' : 'صرف'} الشيك رقم ${record.chequeNumber}`,
+        referenceType: 'ChequeCleared',
+        referenceId: record.id,
+        lines: getChequePostingLines(record.type, record.amount, partnerId),
+      });
+      return tx.cheque.findUnique({
+        where: { id: record.id },
+        include: { bank: { select: { id: true, bankName: true, accountNumber: true } } },
+      });
+    });
+    await logAudit({
+      userId: (req as AuthenticatedRequest).user?.id,
+      action: 'CLEAR_CHEQUE',
+      entity: 'Cheque',
+      entityId: cheque?.id,
+      details: `ترحيل الشيك رقم ${cheque?.chequeNumber} بمبلغ ${cheque?.amount} ج.م`,
+      ipAddress: req.ip,
+    });
+    res.json(cheque);
+  } catch (error: any) {
+    res.status(400).json({ error: error.message || 'تعذر ترحيل الشيك' });
+  }
+});
+
+router.post('/cheques/:id/bounce', async (req, res) => {
+  const reason = typeof req.body.reason === 'string' ? req.body.reason.trim() : '';
+  if (!reason) return res.status(400).json({ error: 'اكتب سبب ارتداد الشيك' });
+  try {
+    const cheque = await prisma.$transaction(async (tx) => {
+      const record = await tx.cheque.findUnique({ where: { id: req.params.id } });
+      if (!record || !['PENDING', 'CLEARED'].includes(record.status)) {
+        throw new Error('الشيك غير موجود أو لا يمكن تسجيل ارتداده بهذه الحالة');
+      }
+      if (record.type !== 'RECEIVED' && record.type !== 'ISSUED') throw new Error('نوع الشيك غير صالح');
+      const previousStatus = record.status;
+      const claimed = await tx.cheque.updateMany({
+        where: { id: record.id, status: previousStatus },
+        data: { status: 'BOUNCED', bouncedAt: new Date(), bounceReason: reason },
+      });
+      if (claimed.count !== 1) throw new Error('تم تحديث حالة الشيك من مستخدم آخر');
+      if (previousStatus === 'PENDING') {
+        return tx.cheque.findUnique({
+          where: { id: record.id },
+          include: { bank: { select: { id: true, bankName: true, accountNumber: true } } },
+        });
+      }
+
+      const bank = await tx.bank.findUnique({ where: { id: record.bankId } });
+      if (!bank) throw new Error('الحساب البنكي المرتبط بالشيك غير موجود');
+      const received = record.type === 'RECEIVED';
+      await tx.bank.update({
+        where: { id: bank.id },
+        data: { currentBalance: received ? { decrement: record.amount } : { increment: record.amount } },
+      });
+      const bankTransaction = await tx.bankTransaction.create({
+        data: {
+          bankId: bank.id,
+          type: received ? 'WITHDRAWAL' : 'DEPOSIT',
+          amount: record.amount,
+          date: new Date(),
+          referenceNumber: record.chequeNumber,
+          description: `عكس شيك مرتد رقم ${record.chequeNumber}: ${reason}`,
+          chequeId: record.id,
+          createdById: (req as AuthenticatedRequest).user?.id,
+        },
+      });
+
+      let partnerId: string | null = null;
+      if (received) {
+        const invoice = await tx.salesInvoice.findUnique({ where: { id: record.invoiceId } });
+        if (!invoice || invoice.paidAmount < record.amount) throw new Error('تعذر عكس دفعة الشيك على فاتورة العميل');
+        partnerId = invoice.customerId;
+        const remainingAmount = Math.round((invoice.remainingAmount + record.amount) * 100) / 100;
+        const paidAmount = Math.round((invoice.paidAmount - record.amount) * 100) / 100;
+        await tx.salesInvoice.update({
+          where: { id: invoice.id },
+          data: {
+            paidAmount, remainingAmount,
+            status: invoice.status === 'RETURNED' ? invoice.status : paidAmount === 0 ? 'POSTED' : 'PARTIALLY_PAID',
+          },
+        });
+        if (invoice.customerId) {
+          await tx.customer.update({
+            where: { id: invoice.customerId },
+            data: { currentBalance: { increment: record.amount } },
+          });
+        }
+        await tx.invoicePayment.updateMany({
+          where: { chequeId: record.id },
+          data: { status: 'REVERSED' },
+        });
+      } else {
+        const invoice = await tx.purchaseInvoice.findUnique({ where: { id: record.invoiceId } });
+        if (!invoice || invoice.paidAmount < record.amount) throw new Error('تعذر عكس دفعة الشيك على فاتورة المورد');
+        partnerId = invoice.supplierId;
+        const remainingAmount = Math.round((invoice.remainingAmount + record.amount) * 100) / 100;
+        const paidAmount = Math.round((invoice.paidAmount - record.amount) * 100) / 100;
+        await tx.purchaseInvoice.update({
+          where: { id: invoice.id },
+          data: { paidAmount, remainingAmount, status: paidAmount === 0 ? 'POSTED' : 'PARTIALLY_PAID' },
+        });
+        await tx.supplier.update({
+          where: { id: invoice.supplierId },
+          data: { currentBalance: { increment: record.amount } },
+        });
+      }
+
+      await postJournalEntry(tx, {
+        journalCode: 'BNK',
+        memo: `عكس الشيك المرتد رقم ${record.chequeNumber}`,
+        referenceType: 'ChequeBounce',
+        referenceId: record.id,
+        lines: getChequeReversalLines(record.type, record.amount, partnerId),
+      });
+      return tx.cheque.findUnique({
+        where: { id: record.id },
+        include: { bank: { select: { id: true, bankName: true, accountNumber: true } } },
+      });
+    });
+    await logAudit({
+      userId: (req as AuthenticatedRequest).user?.id,
+      action: 'BOUNCE_CHEQUE',
+      entity: 'Cheque',
+      entityId: cheque?.id,
+      details: `ارتداد الشيك رقم ${cheque?.chequeNumber}: ${reason}`,
+      ipAddress: req.ip,
+    });
+    res.json(cheque);
+  } catch (error: any) {
+    res.status(400).json({ error: error.message || 'تعذر تسجيل ارتداد الشيك' });
+  }
+});
+
+router.post('/cheques/:id/cancel', async (req, res) => {
+  try {
+    const result = await prisma.cheque.updateMany({
+      where: { id: req.params.id, status: 'PENDING' },
+      data: { status: 'CANCELLED' },
+    });
+    if (result.count !== 1) return res.status(409).json({ error: 'لا يمكن إلغاء الشيك؛ يجب أن يكون معلّقًا' });
+    const cheque = await prisma.cheque.findUnique({
+      where: { id: req.params.id },
+      include: { bank: { select: { id: true, bankName: true, accountNumber: true } } },
+    });
+    await logAudit({
+      userId: (req as AuthenticatedRequest).user?.id,
+      action: 'CANCEL_CHEQUE',
+      entity: 'Cheque',
+      entityId: cheque?.id,
+      details: `إلغاء الشيك رقم ${cheque?.chequeNumber}`,
+      ipAddress: req.ip,
+    });
+    res.json(cheque);
+  } catch (error: any) {
+    res.status(400).json({ error: error.message || 'تعذر إلغاء الشيك' });
   }
 });
 

@@ -10,6 +10,12 @@ import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
 import { PrintModal, CashVoucherPrint } from '../../components/common/PrintTemplates';
 import { exportToExcel, exportToPdf, formatExportDate } from '../../utils/exports';
+import { PartnersPanel } from './PartnersPanel';
+
+const toDateInputValue = (date: Date) => {
+  const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+  return localDate.toISOString().slice(0, 10);
+};
 
 export const FinancialsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -18,7 +24,8 @@ export const FinancialsScreen: React.FC = () => {
   const canManageExpenses = hasPermission('manage_expenses');
   const canManageCashbox = hasPermission('manage_cashbox');
   const canManageBanks = hasPermission('manage_banks');
-  const [activeTab, setActiveTab] = useState<'expenses' | 'revenues' | 'cashbox' | 'shifts' | 'banks'>('expenses');
+  const canManageAccounting = hasPermission('manage_accounting');
+  const [activeTab, setActiveTab] = useState<'expenses' | 'revenues' | 'cashbox' | 'shifts' | 'banks' | 'cheques' | 'zakat' | 'partners'>('expenses');
 
   // Data states
   const [expenses, setExpenses] = useState<any[]>([]);
@@ -26,6 +33,25 @@ export const FinancialsScreen: React.FC = () => {
   const [cashTransactions, setCashTransactions] = useState<any[]>([]);
   const [shifts, setShifts] = useState<any[]>([]);
   const [banks, setBanks] = useState<any[]>([]);
+  const [cheques, setCheques] = useState<any[]>([]);
+  const [zakatHistory, setZakatHistory] = useState<any[]>([]);
+  const [zakatPreview, setZakatPreview] = useState<any>(null);
+  const [savingZakat, setSavingZakat] = useState(false);
+  const [zakatForm, setZakatForm] = useState({
+    asOfDate: toDateInputValue(new Date()),
+    cashAmount: '0',
+    bankAmount: '0',
+    inventoryAmount: '0',
+    receivablesAmount: '0',
+    liabilitiesAmount: '0',
+    goldPricePerGram: '',
+    notes: '',
+  });
+  const [chequeOptions, setChequeOptions] = useState<any>({ salesInvoices: [], purchaseInvoices: [], banks: [] });
+  const [isChequeModalOpen, setIsChequeModalOpen] = useState(false);
+  const [bounceTarget, setBounceTarget] = useState<any>(null);
+  const [bounceReason, setBounceReason] = useState('');
+  const [processingChequeId, setProcessingChequeId] = useState<string | null>(null);
   const [selectedReconciliation, setSelectedReconciliation] = useState<any>(null);
   const [statementBusyBankId, setStatementBusyBankId] = useState<string | null>(null);
   const [matchingLineId, setMatchingLineId] = useState<string | null>(null);
@@ -33,6 +59,15 @@ export const FinancialsScreen: React.FC = () => {
   const [cashboxes, setCashboxes] = useState<any[]>([]);
   const [expenseCategories, setExpenseCategories] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [chequeForm, setChequeForm] = useState({
+    type: 'RECEIVED',
+    bankId: '',
+    invoiceId: '',
+    chequeNumber: '',
+    dueDate: new Date().toISOString().slice(0, 10),
+    amount: '',
+    notes: '',
+  });
 
   // Print voucher modal
   const [selectedVoucherForPrint, setSelectedVoucherForPrint] = useState<any>(null);
@@ -83,12 +118,14 @@ export const FinancialsScreen: React.FC = () => {
     try {
       setLoading(true);
       const empty = { data: [] };
-      const [eRes, rRes, cRes, sRes, bRes, cbRes, expCatRes] = await Promise.all([
+      const [eRes, rRes, cRes, sRes, bRes, chRes, zRes, cbRes, expCatRes] = await Promise.all([
         canManageExpenses ? api.financials.getExpenses() : Promise.resolve(empty),
         canManageExpenses ? api.financials.getRevenues() : Promise.resolve(empty),
         canManageCashbox ? api.financials.getCashTransactions() : Promise.resolve(empty),
         canManageCashbox ? api.financials.getCashShifts() : Promise.resolve(empty),
         canManageBanks ? api.financials.getBanks() : Promise.resolve(empty),
+        canManageBanks ? api.financials.getCheques() : Promise.resolve(empty),
+        canManageAccounting ? api.accounting.getZakat() : Promise.resolve({ data: { preview: null, history: [] } }),
         canManageCashbox ? api.financials.getCashboxes() : Promise.resolve(empty),
         canManageExpenses ? api.financials.getExpenseCategories() : Promise.resolve(empty)
       ]);
@@ -97,6 +134,21 @@ export const FinancialsScreen: React.FC = () => {
       setCashTransactions(cRes.data);
       setShifts(sRes.data);
       setBanks(bRes.data);
+      setCheques(chRes.data);
+      setZakatPreview(zRes.data.preview);
+      setZakatHistory(zRes.data.history);
+      if (zRes.data.preview) {
+        setZakatForm((current) => ({
+          ...current,
+          asOfDate: toDateInputValue(new Date(zRes.data.preview.asOfDate)),
+          cashAmount: String(zRes.data.preview.cashAmount),
+          bankAmount: String(zRes.data.preview.bankAmount),
+          inventoryAmount: String(zRes.data.preview.inventoryAmount),
+          receivablesAmount: String(zRes.data.preview.receivablesAmount),
+          liabilitiesAmount: String(zRes.data.preview.liabilitiesAmount),
+          goldPricePerGram: current.goldPricePerGram || String(zRes.data.history[0]?.goldPricePerGram || ''),
+        }));
+      }
       setCashboxes(cbRes.data);
       setExpenseCategories(expCatRes.data);
     } catch (err: any) {
@@ -174,6 +226,113 @@ export const FinancialsScreen: React.FC = () => {
     }
   };
 
+  const saveZakatSnapshot = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setSavingZakat(true);
+    try {
+      await api.accounting.createZakatSnapshot({
+        ...zakatForm,
+        cashAmount: Number(zakatForm.cashAmount),
+        bankAmount: Number(zakatForm.bankAmount),
+        inventoryAmount: Number(zakatForm.inventoryAmount),
+        receivablesAmount: Number(zakatForm.receivablesAmount),
+        liabilitiesAmount: Number(zakatForm.liabilitiesAmount),
+        goldPricePerGram: Number(zakatForm.goldPricePerGram),
+      });
+      showToast('تم حفظ لقطة الزكاة والحساب', 'success');
+      await loadData();
+    } catch (err: any) {
+      showToast(err.response?.data?.error || err.message || 'تعذر حفظ حساب الزكاة', 'error');
+    } finally {
+      setSavingZakat(false);
+    }
+  };
+
+  const openChequeModal = async () => {
+    try {
+      const response = await api.financials.getChequeOptions();
+      const options = response.data;
+      setChequeOptions(options);
+      setChequeForm({
+        type: 'RECEIVED',
+        bankId: options.banks[0]?.id || '',
+        invoiceId: '',
+        chequeNumber: '',
+        dueDate: new Date().toISOString().slice(0, 10),
+        amount: '',
+        notes: '',
+      });
+      setIsChequeModalOpen(true);
+    } catch (err: any) {
+      showToast(err.response?.data?.error || err.message || 'تعذر تحميل بيانات تسجيل الشيك', 'error');
+    }
+  };
+
+  const submitCheque = async (event: React.FormEvent) => {
+    event.preventDefault();
+    try {
+      await api.financials.createCheque({
+        ...chequeForm,
+        amount: Number(chequeForm.amount),
+      });
+      showToast('تم تسجيل الشيك دون التأثير على الأرصدة', 'success');
+      setIsChequeModalOpen(false);
+      await loadData();
+    } catch (err: any) {
+      showToast(err.response?.data?.error || err.message || 'تعذر تسجيل الشيك', 'error');
+    }
+  };
+
+  const clearCheque = async (cheque: any) => {
+    if (!window.confirm(`سيتم ترحيل الشيك رقم ${cheque.chequeNumber} وتحديث أرصدة البنك والفاتورة. هل تريد المتابعة؟`)) return;
+    setProcessingChequeId(cheque.id);
+    try {
+      await api.financials.clearCheque(cheque.id);
+      showToast('تم ترحيل الشيك وتحديث الأرصدة', 'success');
+      await loadData();
+    } catch (err: any) {
+      showToast(err.response?.data?.error || err.message || 'تعذر ترحيل الشيك', 'error');
+    } finally {
+      setProcessingChequeId(null);
+    }
+  };
+
+  const submitChequeBounce = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!bounceTarget) return;
+    setProcessingChequeId(bounceTarget.id);
+    try {
+      await api.financials.bounceCheque(bounceTarget.id, bounceReason);
+      showToast(
+        bounceTarget.status === 'PENDING'
+          ? 'تم تسجيل ارتداد الشيك دون ترحيل أثر مالي'
+          : 'تم عكس أثر الشيك وإعادة المديونية',
+        'success',
+      );
+      setBounceTarget(null);
+      setBounceReason('');
+      await loadData();
+    } catch (err: any) {
+      showToast(err.response?.data?.error || err.message || 'تعذر تسجيل ارتداد الشيك', 'error');
+    } finally {
+      setProcessingChequeId(null);
+    }
+  };
+
+  const cancelCheque = async (cheque: any) => {
+    if (!window.confirm(`إلغاء الشيك رقم ${cheque.chequeNumber}؟ لن يتغير أي رصيد.`)) return;
+    setProcessingChequeId(cheque.id);
+    try {
+      await api.financials.cancelCheque(cheque.id);
+      showToast('تم إلغاء الشيك المعلق', 'success');
+      await loadData();
+    } catch (err: any) {
+      showToast(err.response?.data?.error || err.message || 'تعذر إلغاء الشيك', 'error');
+    } finally {
+      setProcessingChequeId(null);
+    }
+  };
+
   const downloadBankStatementTemplate = () => {
     const csv = '\uFEFFDate,Description,Reference,Debit,Credit\r\n2026-10-15,Card settlement,TX-123,,1250.00\r\n';
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -190,10 +349,14 @@ export const FinancialsScreen: React.FC = () => {
     else if ((requestedTab === 'cash' || requestedTab === 'cashbox') && canManageCashbox) setActiveTab('cashbox');
     else if (requestedTab === 'shifts' && canManageCashbox) setActiveTab('shifts');
     else if (requestedTab === 'banks' && canManageBanks) setActiveTab('banks');
+    else if (requestedTab === 'cheques' && canManageBanks) setActiveTab('cheques');
+    else if (requestedTab === 'zakat' && canManageAccounting) setActiveTab('zakat');
+    else if (requestedTab === 'partners' && canManageAccounting) setActiveTab('partners');
     else if (canManageExpenses) setActiveTab('expenses');
     else if (canManageCashbox) setActiveTab('cashbox');
     else if (canManageBanks) setActiveTab('banks');
-  }, [searchParams, canManageExpenses, canManageCashbox, canManageBanks]);
+    else if (canManageAccounting) setActiveTab('zakat');
+  }, [searchParams, canManageExpenses, canManageCashbox, canManageBanks, canManageAccounting]);
 
   // Top KPIs
   const totalCashboxBalance = cashboxes.reduce((sum, cb) => sum + (cb.balance || 0), 0);
@@ -211,7 +374,9 @@ export const FinancialsScreen: React.FC = () => {
             ? cashTransactions.map((record) => [record.type, formatExportDate(record.date), record.partyName || '', record.description || '', record.amount, record.cashbox?.name || ''])
             : activeTab === 'shifts'
               ? shifts.map((record) => [record.shiftNumber, formatExportDate(record.startTime), record.cashierName || '', record.status, record.expectedCash, record.actualCash])
-              : banks.map((record) => [record.bankName, record.accountNumber || '', record.currentBalance]);
+              : activeTab === 'cheques'
+                ? cheques.map((record) => [record.chequeNumber, record.type === 'RECEIVED' ? 'وارد' : 'صادر', record.invoiceNumber, record.partyName, record.bank?.bankName || '', record.amount, record.status])
+                : banks.map((record) => [record.bankName, record.accountNumber || '', record.currentBalance]);
     const headers =
       activeTab === 'expenses'
         ? ['رقم السند', 'التاريخ', 'التصنيف', 'المستفيد', 'المبلغ', 'طريقة الدفع']
@@ -221,7 +386,9 @@ export const FinancialsScreen: React.FC = () => {
             ? ['النوع', 'التاريخ', 'الطرف', 'الوصف', 'المبلغ', 'الصندوق']
             : activeTab === 'shifts'
               ? ['رقم الوردية', 'التاريخ', 'الكاشير', 'الحالة', 'المتوقع', 'الفعلي']
-              : ['البنك', 'رقم الحساب', 'الرصيد'];
+              : activeTab === 'cheques'
+                ? ['رقم الشيك', 'النوع', 'رقم الفاتورة', 'الطرف', 'البنك', 'المبلغ', 'الحالة']
+                : ['البنك', 'رقم الحساب', 'الرصيد'];
     const title = `السجلات المالية - ${activeTab}`;
     if (format === 'excel') {
       exportToExcel(title, records.map((row) => Object.fromEntries(headers.map((header, index) => [header, row[index] ?? '']))));
@@ -307,6 +474,22 @@ export const FinancialsScreen: React.FC = () => {
     }
   };
 
+  const chequeInvoices = chequeForm.type === 'RECEIVED'
+    ? chequeOptions.salesInvoices
+    : chequeOptions.purchaseInvoices;
+  const zakatGrossAssets = Math.round(([
+    zakatForm.cashAmount,
+    zakatForm.bankAmount,
+    zakatForm.inventoryAmount,
+    zakatForm.receivablesAmount,
+  ].reduce((total, amount) => total + (Number(amount) || 0), 0) + Number.EPSILON) * 100) / 100;
+  const zakatNetAssets = Math.round((Math.max(0, zakatGrossAssets - (Number(zakatForm.liabilitiesAmount) || 0)) + Number.EPSILON) * 100) / 100;
+  const zakatNisab = Math.round(((Number(zakatForm.goldPricePerGram) || 0) * 85 + Number.EPSILON) * 100) / 100;
+  const zakatAmount = zakatNisab > 0 && zakatNetAssets >= zakatNisab
+    ? Math.round((zakatNetAssets * 0.025 + Number.EPSILON) * 100) / 100
+    : 0;
+  const canExportActiveTab = activeTab !== 'zakat' && activeTab !== 'partners';
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -321,18 +504,18 @@ export const FinancialsScreen: React.FC = () => {
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <button
+          {canExportActiveTab && <button
             onClick={() => exportFinancialRecords('excel')}
             className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2.5 rounded-xl font-bold text-sm"
           >
             Excel
-          </button>
-          <button
+          </button>}
+          {canExportActiveTab && <button
             onClick={() => exportFinancialRecords('pdf')}
             className="flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white px-3 py-2.5 rounded-xl font-bold text-sm"
           >
             PDF
-          </button>
+          </button>}
           {canManageCashbox && <button
             onClick={() => setIsVoucherModalOpen(true)}
             className="flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white px-4 py-2.5 rounded-xl font-bold text-sm shadow-sm transition"
@@ -450,6 +633,33 @@ export const FinancialsScreen: React.FC = () => {
         >
           <Building2 className="w-4 h-4" />
           الحسابات المصرفية ({banks.length})
+        </button>}
+        {canManageBanks && <button
+          onClick={() => setActiveTab('cheques')}
+          className={`pb-4 px-4 font-bold text-sm border-b-2 flex items-center gap-2 whitespace-nowrap transition ${
+            activeTab === 'cheques' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <Receipt className="w-4 h-4" />
+          دفتر الشيكات ({cheques.length})
+        </button>}
+        {canManageAccounting && <button
+          onClick={() => setActiveTab('zakat')}
+          className={`pb-4 px-4 font-bold text-sm border-b-2 flex items-center gap-2 whitespace-nowrap transition ${
+            activeTab === 'zakat' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <DollarSign className="w-4 h-4" />
+          حاسبة الزكاة
+        </button>}
+        {canManageAccounting && <button
+          onClick={() => setActiveTab('partners')}
+          className={`pb-4 px-4 font-bold text-sm border-b-2 flex items-center gap-2 whitespace-nowrap transition ${
+            activeTab === 'partners' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <Building2 className="w-4 h-4" />
+          حسابات الشركاء
         </button>}
       </div>
 
@@ -905,6 +1115,355 @@ export const FinancialsScreen: React.FC = () => {
               )}
             </section>
           )}
+        </div>
+      )}
+
+      {activeTab === 'cheques' && canManageBanks && (
+        <div className="bg-white rounded-b-2xl border border-slate-200 border-t-0 p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-black text-slate-900">دفتر الشيكات</h2>
+              <p className="text-xs text-slate-500">الشيك المعلق لا يغيّر رصيد البنك أو الفاتورة حتى ترحيله.</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void openChequeModal()}
+              className="flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-800"
+            >
+              <Plus className="w-4 h-4" />
+              تسجيل شيك
+            </button>
+          </div>
+
+          <div className="overflow-x-auto rounded-xl border">
+            <table className="w-full text-right text-sm">
+              <thead className="bg-slate-50 text-xs font-bold text-slate-600">
+                <tr>
+                  <th className="p-3">رقم الشيك / الاستحقاق</th>
+                  <th className="p-3">النوع والطرف</th>
+                  <th className="p-3">الفاتورة</th>
+                  <th className="p-3">الحساب البنكي</th>
+                  <th className="p-3 text-left">المبلغ</th>
+                  <th className="p-3">الحالة</th>
+                  <th className="p-3">الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {cheques.length === 0 ? (
+                  <tr><td colSpan={7} className="p-8 text-center text-slate-400">لا توجد شيكات مسجلة</td></tr>
+                ) : cheques.map((cheque) => (
+                  <tr key={cheque.id}>
+                    <td className="p-3">
+                      <span className="font-bold">{cheque.chequeNumber}</span>
+                      <span className="block text-xs text-slate-500">{new Date(cheque.dueDate).toLocaleDateString('ar-EG')}</span>
+                    </td>
+                    <td className="p-3">
+                      <span className="font-bold">{cheque.type === 'RECEIVED' ? 'وارد' : 'صادر'}</span>
+                      <span className="block text-xs text-slate-500">{cheque.partyName}</span>
+                    </td>
+                    <td className="p-3">{cheque.invoiceNumber}</td>
+                    <td className="p-3">{cheque.bank?.bankName || '-'}</td>
+                    <td className="p-3 text-left font-mono font-bold">{Number(cheque.amount).toLocaleString('ar-EG')} ج.م</td>
+                    <td className="p-3">
+                      <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                        cheque.status === 'CLEARED' ? 'bg-emerald-100 text-emerald-800'
+                          : cheque.status === 'PENDING' ? 'bg-amber-100 text-amber-800'
+                            : cheque.status === 'BOUNCED' ? 'bg-rose-100 text-rose-800'
+                              : 'bg-slate-100 text-slate-600'
+                      }`}>
+                        {cheque.status === 'CLEARED' ? 'مُرحّل'
+                          : cheque.status === 'PENDING' ? 'معلّق'
+                            : cheque.status === 'BOUNCED' ? 'مرتد'
+                              : 'ملغي'}
+                      </span>
+                      {cheque.bounceReason && <span className="mt-1 block max-w-48 text-xs text-rose-700">{cheque.bounceReason}</span>}
+                    </td>
+                    <td className="p-3">
+                      <div className="flex flex-wrap gap-1.5">
+                        {cheque.status === 'PENDING' && <>
+                          <button
+                            type="button"
+                            disabled={processingChequeId === cheque.id}
+                            onClick={() => void clearCheque(cheque)}
+                            className="rounded-lg bg-emerald-700 px-2.5 py-1.5 text-xs font-bold text-white disabled:opacity-50"
+                          >
+                            ترحيل
+                          </button>
+                          <button
+                            type="button"
+                            disabled={processingChequeId === cheque.id}
+                            onClick={() => { setBounceTarget(cheque); setBounceReason(''); }}
+                            className="rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-bold text-rose-700 disabled:opacity-50"
+                          >
+                            تسجيل ارتداد
+                          </button>
+                          <button
+                            type="button"
+                            disabled={processingChequeId === cheque.id}
+                            onClick={() => void cancelCheque(cheque)}
+                            className="rounded-lg border px-2.5 py-1.5 text-xs font-bold text-slate-600 disabled:opacity-50"
+                          >
+                            إلغاء
+                          </button>
+                        </>}
+                        {cheque.status === 'CLEARED' && (
+                          <button
+                            type="button"
+                            disabled={processingChequeId === cheque.id}
+                            onClick={() => { setBounceTarget(cheque); setBounceReason(''); }}
+                            className="rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-bold text-rose-700 disabled:opacity-50"
+                          >
+                            تسجيل ارتداد
+                          </button>
+                        )}
+                        {cheque.status === 'BOUNCED' && cheque.clearedAt && (
+                          <span className="text-xs text-slate-500">تم عكس الأثر المالي</span>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'zakat' && canManageAccounting && (
+        <div className="bg-white rounded-b-2xl border border-slate-200 border-t-0 p-6 space-y-6">
+          <div>
+            <h2 className="text-lg font-black text-slate-900">حاسبة زكاة المال</h2>
+            <p className="mt-1 text-xs leading-6 text-slate-500">
+              تقدير للمراجعة وليس فتوى أو قيدًا محاسبيًا. تُجمع الأرصدة الحالية؛ قيمة المخزون السوقية تقديرية من سعر البيع المسجل،
+              وتُعامل أرصدة الموردين الحالية كالتزامات قصيرة الأجل. لا يتحقق النظام من مرور الحول.
+            </p>
+          </div>
+
+          {zakatPreview?.unpricedInventoryItemCount > 0 && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+              يوجد {zakatPreview.unpricedInventoryItemCount} رصيد مخزون ({zakatPreview.unpricedInventoryQuantity} قطعة) بلا سعر بيع؛
+              لم تدخل قيمتها تلقائيًا. راجع قيمة المخزون يدويًا قبل حفظ اللقطة.
+            </div>
+          )}
+
+          <form onSubmit={saveZakatSnapshot} className="space-y-5">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {([
+                { key: 'cashAmount', label: 'أرصدة الصناديق النقدية' },
+                { key: 'bankAmount', label: 'أرصدة الحسابات البنكية' },
+                { key: 'inventoryAmount', label: 'المخزون بسعر السوق التقديري' },
+                { key: 'receivablesAmount', label: 'الديون المرجوة وأرصدة الموردين الدائنة' },
+                { key: 'liabilitiesAmount', label: 'الالتزامات قصيرة الأجل' },
+              ] as const).map((field) => (
+                <label key={field.key} className="text-xs font-bold text-slate-600">
+                  {field.label}
+                  <input
+                    required
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={zakatForm[field.key]}
+                    onChange={(event) => setZakatForm((current) => ({ ...current, [field.key]: event.target.value }))}
+                    className="mt-1 w-full rounded-xl border px-3 py-2.5 text-sm font-normal text-slate-900"
+                  />
+                </label>
+              ))}
+              <label className="text-xs font-bold text-slate-600">
+                سعر جرام الذهب (ج.م)
+                <input
+                  required
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  value={zakatForm.goldPricePerGram}
+                  onChange={(event) => setZakatForm((current) => ({ ...current, goldPricePerGram: event.target.value }))}
+                  className="mt-1 w-full rounded-xl border px-3 py-2.5 text-sm font-normal text-slate-900"
+                />
+                <span className="mt-1 block font-normal">النصاب المحسوب = قيمة 85 جرامًا</span>
+              </label>
+              <label className="text-xs font-bold text-slate-600">
+                تاريخ اللقطة
+                <input
+                  required
+                  type="date"
+                  max={toDateInputValue(new Date())}
+                  value={zakatForm.asOfDate}
+                  onChange={(event) => setZakatForm((current) => ({ ...current, asOfDate: event.target.value }))}
+                  className="mt-1 w-full rounded-xl border px-3 py-2.5 text-sm font-normal text-slate-900"
+                />
+                <span className="mt-1 block font-normal">التاريخ لا يعيد بناء أرصدة تاريخية.</span>
+              </label>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-xl border bg-slate-50 p-4">
+                <span className="text-xs text-slate-500">صافي الوعاء بعد الالتزامات</span>
+                <strong className="mt-1 block text-lg font-black text-slate-900">{zakatNetAssets.toLocaleString('ar-EG')} ج.م</strong>
+              </div>
+              <div className="rounded-xl border bg-slate-50 p-4">
+                <span className="text-xs text-slate-500">النصاب (85 جرام ذهب)</span>
+                <strong className="mt-1 block text-lg font-black text-slate-900">{zakatNisab.toLocaleString('ar-EG')} ج.م</strong>
+              </div>
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                <span className="text-xs text-emerald-700">المبلغ التقديري (2.5%)</span>
+                <strong className="mt-1 block text-lg font-black text-emerald-800">
+                  {zakatAmount.toLocaleString('ar-EG', { maximumFractionDigits: 2 })} ج.م
+                </strong>
+              </div>
+            </div>
+
+            <label className="block text-xs font-bold text-slate-600">
+              ملاحظات المراجعة
+              <textarea
+                value={zakatForm.notes}
+                onChange={(event) => setZakatForm((current) => ({ ...current, notes: event.target.value }))}
+                rows={2}
+                maxLength={1000}
+                className="mt-1 w-full rounded-xl border px-3 py-2.5 text-sm font-normal text-slate-900"
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={savingZakat || Number(zakatForm.goldPricePerGram) <= 0}
+              className="rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+            >
+              {savingZakat ? 'جارٍ حفظ اللقطة...' : 'حفظ لقطة الزكاة'}
+            </button>
+          </form>
+
+          <section className="space-y-3 border-t pt-5">
+            <h3 className="font-bold text-slate-900">اللقطات المحفوظة</h3>
+            <div className="overflow-x-auto rounded-xl border">
+              <table className="w-full text-right text-sm">
+                <thead className="bg-slate-50 text-xs font-bold text-slate-600">
+                  <tr>
+                    <th className="p-3">التاريخ</th>
+                    <th className="p-3">صافي الوعاء</th>
+                    <th className="p-3">النصاب</th>
+                    <th className="p-3">الزكاة التقديرية</th>
+                    <th className="p-3">سعر جرام الذهب</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {zakatHistory.length === 0 ? (
+                    <tr><td colSpan={5} className="p-6 text-center text-slate-400">لم تُحفظ لقطات سابقة</td></tr>
+                  ) : zakatHistory.map((snapshot) => (
+                    <tr key={snapshot.id}>
+                      <td className="p-3">{new Date(snapshot.asOfDate).toLocaleDateString('ar-EG')}</td>
+                      <td className="p-3">{Number(snapshot.netAssets).toLocaleString('ar-EG')} ج.م</td>
+                      <td className="p-3">{Number(snapshot.nisabAmount).toLocaleString('ar-EG')} ج.م</td>
+                      <td className="p-3 font-bold text-emerald-800">{Number(snapshot.zakatAmount).toLocaleString('ar-EG')} ج.م</td>
+                      <td className="p-3">{Number(snapshot.goldPricePerGram).toLocaleString('ar-EG')} ج.م</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {activeTab === 'partners' && canManageAccounting && <PartnersPanel />}
+
+      {isChequeModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+            <h3 className="mb-1 text-lg font-black text-slate-900">تسجيل شيك</h3>
+            <p className="mb-5 text-xs text-slate-500">سيظل الشيك معلقاً دون أي أثر على الأرصدة حتى ترحيله.</p>
+            <form onSubmit={submitCheque} className="space-y-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="text-xs font-bold text-slate-600">
+                  نوع الشيك
+                  <select
+                    required
+                    value={chequeForm.type}
+                    onChange={(event) => setChequeForm({ ...chequeForm, type: event.target.value, invoiceId: '', amount: '' })}
+                    className="mt-1 w-full rounded-xl border bg-white px-3 py-2.5 text-sm font-normal text-slate-900"
+                  >
+                    <option value="RECEIVED">وارد من عميل</option>
+                    <option value="ISSUED">صادر لمورد</option>
+                  </select>
+                </label>
+                <label className="text-xs font-bold text-slate-600">
+                  الحساب البنكي
+                  <select
+                    required
+                    value={chequeForm.bankId}
+                    onChange={(event) => setChequeForm({ ...chequeForm, bankId: event.target.value })}
+                    className="mt-1 w-full rounded-xl border bg-white px-3 py-2.5 text-sm font-normal text-slate-900"
+                  >
+                    <option value="">اختر الحساب</option>
+                    {chequeOptions.banks.map((bank: any) => (
+                      <option key={bank.id} value={bank.id}>{bank.bankName} · {bank.accountNumber}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <label className="block text-xs font-bold text-slate-600">
+                الفاتورة والطرف
+                <select
+                  required
+                  value={chequeForm.invoiceId}
+                  onChange={(event) => {
+                    const invoice = chequeInvoices.find((candidate: any) => candidate.id === event.target.value);
+                    setChequeForm({ ...chequeForm, invoiceId: event.target.value, amount: invoice ? String(invoice.remainingAmount) : '' });
+                  }}
+                  className="mt-1 w-full rounded-xl border bg-white px-3 py-2.5 text-sm font-normal text-slate-900"
+                >
+                  <option value="">اختر الفاتورة</option>
+                  {chequeInvoices.map((invoice: any) => (
+                    <option key={invoice.id} value={invoice.id}>
+                      {invoice.invoiceNumber} · {chequeForm.type === 'RECEIVED' ? invoice.customer?.name || 'عميل نقدي' : invoice.supplier?.name} · متبقي {Number(invoice.remainingAmount).toLocaleString('ar-EG')} ج.م
+                    </option>
+                  ))}
+                </select>
+                {chequeInvoices.length === 0 && <span className="mt-1 block font-normal text-amber-700">لا توجد فواتير مفتوحة متاحة لهذا النوع.</span>}
+              </label>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <label className="text-xs font-bold text-slate-600">
+                  رقم الشيك
+                  <input required value={chequeForm.chequeNumber} onChange={(event) => setChequeForm({ ...chequeForm, chequeNumber: event.target.value })} className="mt-1 w-full rounded-xl border px-3 py-2.5 text-sm font-normal" />
+                </label>
+                <label className="text-xs font-bold text-slate-600">
+                  تاريخ الاستحقاق
+                  <input required type="date" value={chequeForm.dueDate} onChange={(event) => setChequeForm({ ...chequeForm, dueDate: event.target.value })} className="mt-1 w-full rounded-xl border px-3 py-2.5 text-sm font-normal" />
+                </label>
+                <label className="text-xs font-bold text-slate-600">
+                  قيمة الشيك
+                  <input required type="number" min="0.01" step="0.01" max={chequeInvoices.find((invoice: any) => invoice.id === chequeForm.invoiceId)?.remainingAmount} value={chequeForm.amount} onChange={(event) => setChequeForm({ ...chequeForm, amount: event.target.value })} className="mt-1 w-full rounded-xl border px-3 py-2.5 text-sm font-normal" />
+                </label>
+              </div>
+              <label className="block text-xs font-bold text-slate-600">
+                ملاحظات
+                <input value={chequeForm.notes} onChange={(event) => setChequeForm({ ...chequeForm, notes: event.target.value })} className="mt-1 w-full rounded-xl border px-3 py-2.5 text-sm font-normal" />
+              </label>
+              <div className="flex justify-end gap-2 border-t pt-4">
+                <button type="button" onClick={() => setIsChequeModalOpen(false)} className="rounded-xl border px-4 py-2 text-sm font-bold">إلغاء</button>
+                <button type="submit" disabled={!chequeOptions.banks.length || !chequeForm.invoiceId} className="rounded-xl bg-blue-700 px-5 py-2 text-sm font-bold text-white disabled:opacity-50">حفظ كشيك معلق</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {bounceTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <form onSubmit={submitChequeBounce} className="w-full max-w-md space-y-4 rounded-2xl border bg-white p-6 shadow-xl">
+            <h3 className="text-lg font-black text-slate-900">تسجيل ارتداد الشيك {bounceTarget.chequeNumber}</h3>
+            <p className="text-sm text-slate-600">
+              {bounceTarget.status === 'PENDING'
+                ? 'سيتم تسجيل الارتداد دون أي ترحيل مالي.'
+                : 'سيتم عكس الحركة البنكية والقيد المحاسبي وإعادة المديونية.'}
+            </p>
+            <label className="block text-xs font-bold text-slate-600">
+              سبب الارتداد
+              <input autoFocus required value={bounceReason} onChange={(event) => setBounceReason(event.target.value)} className="mt-1 w-full rounded-xl border px-3 py-2.5 text-sm font-normal" />
+            </label>
+            <div className="flex justify-end gap-2 border-t pt-4">
+              <button type="button" onClick={() => setBounceTarget(null)} className="rounded-xl border px-4 py-2 text-sm font-bold">إلغاء</button>
+              <button type="submit" disabled={processingChequeId === bounceTarget.id} className="rounded-xl bg-rose-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">تأكيد الارتداد</button>
+            </div>
+          </form>
         </div>
       )}
 
