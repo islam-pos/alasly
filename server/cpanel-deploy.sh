@@ -18,6 +18,16 @@ if [[ ! -d "$application_root/server" || ! -d "$application_root/client" ]]; the
   exit 1
 fi
 
+reuse_runtime_dependencies=0
+if [[ -d "$application_root/server/node_modules" \
+  && -f "$application_root/server/node_modules/.package-lock.json" \
+  && -f "$application_root/server/package.json" \
+  && -f "$application_root/server/package-lock.json" ]] \
+  && cmp -s "$repository_root/server/package.json" "$application_root/server/package.json" \
+  && cmp -s "$repository_root/server/package-lock.json" "$application_root/server/package-lock.json"; then
+  reuse_runtime_dependencies=1
+fi
+
 . "$node_environment"
 
 install_dependencies() {
@@ -95,7 +105,12 @@ cp -f "$repository_root/server/package.json" "$application_root/server/package.j
 cp -f "$repository_root/server/package-lock.json" "$application_root/server/package-lock.json"
 cp -f "$repository_root/server/tsconfig.json" "$application_root/server/tsconfig.json"
 cp -f "$repository_root/server/prisma/schema.prisma" "$application_root/server/prisma/schema.prisma"
-npm install --omit=dev --no-audit --no-fund --prefix "$application_root/server"
+if [[ "$reuse_runtime_dependencies" -eq 1 ]]; then
+  echo "Reusing production dependencies; package manifests are unchanged"
+else
+  echo "Installing production runtime dependencies"
+  npm install --omit=dev --no-audit --no-fund --prefix "$application_root/server"
+fi
 if [[ -n "$seed_database" && "$seed_database" != "$application_root/server/prisma/autocare.db" ]]; then
   seed_destination_tmp="$application_root/server/prisma/autocare.db.tmp.$$"
   cp "$seed_database" "$seed_destination_tmp"
