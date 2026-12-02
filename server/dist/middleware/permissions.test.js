@@ -1,0 +1,24 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const strict_1 = __importDefault(require("node:assert/strict"));
+const node_test_1 = __importDefault(require("node:test"));
+const permissions_1 = require("./permissions");
+(0, node_test_1.default)('workshop employee lookup requires workshop access and does not expose the full HR endpoint', () => {
+    strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/master/workshop-employees', 'GET'), ['manage_workshop']);
+    strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/master/employees', 'GET'), ['manage_employees']);
+});
+(0, node_test_1.default)('assistant has no business-data permission requirement beyond global authentication', () => {
+    strict_1.default.equal((0, permissions_1.getRequiredPermissions)('/assistant/chat', 'POST'), null);
+});
+(0, node_test_1.default)('mechanic trial issues are limited to point-of-sale access', () => {
+    strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/sales/pos/trial-issues', 'POST'), ['pos_access', 'manage_sales']);
+    strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/sales/pos/payment-banks', 'GET'), ['pos_access', 'manage_sales']);
+    strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/financials/cheques', 'GET'), ['manage_banks']);
+});
+(0, node_test_1.default)('zakat and partner accounting require accounting permission', () => {
+    strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/accounting/zakat', 'GET'), ['manage_accounting']);
+    strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/accounting/partners/distributions', 'POST'), ['manage_accounting']);
+});

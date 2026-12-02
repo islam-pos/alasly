@@ -31,3 +31,5 @@ client/ios/DerivedData/
 client/tsconfig.tsbuildinfo
 !/client/dist/
 !/client/dist/**
+!/server/dist/
+!/server/dist/**

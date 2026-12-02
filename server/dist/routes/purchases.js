@@ -1,0 +1,579 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const prisma_1 = require("../lib/prisma");
+const audit_1 = require("../middleware/audit");
+const whatsapp_1 = require("../services/whatsapp");
+const whatsappQr_1 = require("../services/whatsappQr");
+const documentNumbers_1 = require("../services/documentNumbers");
+const accounting_1 = require("../services/accounting");
+const branchScope_1 = require("../services/branchScope");
+const supplierPriceComparison_1 = require("../services/supplierPriceComparison");
+const customerShortageRequests_1 = require("../services/customerShortageRequests");
+const router = (0, express_1.Router)();
+router.get('/supplier-price-comparisons', async (_req, res) => {
+    try {
+        const comparisons = await prisma_1.prisma.supplierPriceComparison.findMany({
+            orderBy: { createdAt: 'desc' },
+            take: 100,
+        });
+        res.json(comparisons.map((comparison) => ({
+            ...comparison,
+            sourceFiles: JSON.parse(comparison.sourceFiles),
+            offers: JSON.parse(comparison.offers),
+            comparison: JSON.parse(comparison.comparison),
+        })));
+    }
+    catch (error) {
+        console.error('Failed to load supplier price comparisons:', error);
+        res.status(500).json({ error: 'تعذر تحميل سجل مقارنات الموردين' });
+    }
+});
+router.get('/supplier-price-comparisons/:id', async (req, res) => {
+    try {
+        const comparison = await prisma_1.prisma.supplierPriceComparison.findUnique({ where: { id: req.params.id } });
+        if (!comparison)
+            return res.status(404).json({ error: 'مقارنة الأسعار غير موجودة' });
+        res.json({
+            ...comparison,
+            sourceFiles: JSON.parse(comparison.sourceFiles),
+            offers: JSON.parse(comparison.offers),
+            comparison: JSON.parse(comparison.comparison),
+        });
+    }
+    catch (error) {
+        console.error('Failed to load supplier price comparison:', error);
+        res.status(500).json({ error: 'تعذر تحميل مقارنة الأسعار' });
+    }
+});
+router.post('/supplier-price-comparisons', async (req, res) => {
+    const title = typeof req.body?.title === 'string' ? req.body.title.trim() : '';
+    const sourceFiles = req.body?.sourceFiles;
+    if (!title || title.length > 120 || !Array.isArray(sourceFiles)
+        || sourceFiles.length < 1 || sourceFiles.length > 20
+        || sourceFiles.some((file) => typeof file !== 'string' || file.length > 255)) {
+        return res.status(400).json({ error: 'اسم المقارنة وملفات الموردين غير صالحة' });
+    }
+    try {
+        const offers = (0, supplierPriceComparison_1.normalizeSupplierPriceOffers)(req.body?.offers);
+        const comparison = (0, supplierPriceComparison_1.compareSupplierPriceOffers)(offers);
+        const created = await prisma_1.prisma.supplierPriceComparison.create({
+            data: {
+                title,
+                sourceFiles: JSON.stringify(sourceFiles),
+                offerCount: offers.length,
+                offers: JSON.stringify(offers),
+                comparison: JSON.stringify(comparison),
+                createdById: req.user?.id || null,
+            },
+        });
+        await (0, audit_1.logAudit)({
+            userId: req.user?.id,
+            action: 'CREATE',
+            entity: 'SupplierPriceComparison',
+            entityId: created.id,
+            details: `حفظ مقارنة أسعار الموردين ${title} (${offers.length} عرضًا)`,
+            ipAddress: req.ip,
+        });
+        res.status(201).json({
+            ...created,
+            sourceFiles: JSON.parse(created.sourceFiles),
+            offers: JSON.parse(created.offers),
+            comparison: JSON.parse(created.comparison),
+        });
+    }
+    catch (error) {
+        const message = error instanceof Error ? error.message : 'تعذر حفظ مقارنة أسعار الموردين';
+        res.status(400).json({ error: message });
+    }
+});
+router.get('/items/:itemId/price-history', async (req, res) => {
+    try {
+        const item = await prisma_1.prisma.item.findUnique({
+            where: { id: req.params.itemId },
+            select: { id: true, nameAr: true, sku: true },
+        });
+        if (!item)
+            return res.status(404).json({ error: 'الصنف غير موجود' });
+        const history = await prisma_1.prisma.purchaseInvoiceItem.findMany({
+            where: {
+                itemId: item.id,
+                invoice: {
+                    ...(0, branchScope_1.branchWhere)(req),
+                    status: { notIn: ['DRAFT', 'CANCELLED'] },
+                },
+            },
+            include: {
+                invoice: {
+                    select: {
+                        invoiceNumber: true,
+                        date: true,
+                        supplier: { select: { id: true, name: true } },
+                    },
+                },
+            },
+            orderBy: { createdAt: 'desc' },
+            take: 50,
+        });
+        res.json({ item, prices: history.map(({ invoice, quantity, unitPrice }) => ({
+                supplier: invoice.supplier,
+                invoiceNumber: invoice.invoiceNumber,
+                date: invoice.date,
+                quantity,
+                unitPrice,
+            })) });
+    }
+    catch (error) {
+        console.error('Failed to load supplier price history:', error);
+        res.status(500).json({ error: 'تعذر تحميل مقارنة أسعار الموردين' });
+    }
+});
+// --- Purchase Requests ---
+router.get('/requests', async (req, res) => {
+    try {
+        const requests = await prisma_1.prisma.purchaseRequest.findMany({
+            include: {
+                supplier: true,
+                warehouse: true,
+                items: { include: { item: true } },
+            },
+            orderBy: { createdAt: 'desc' },
+        });
+        res.json(requests);
+    }
+    catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+router.post('/requests', async (req, res) => {
+    try {
+        const { items, ...data } = req.body;
+        const requestType = data.requestType === 'PURCHASE' ? 'PURCHASE' : 'SHORTAGE';
+        if (!Array.isArray(items) || items.length === 0) {
+            return res.status(400).json({ error: 'أضف صنفًا واحدًا على الأقل إلى الطلب' });
+        }
+        if (items.some((item) => !item.itemId || !Number.isInteger(Number(item.quantity)) || Number(item.quantity) <= 0)) {
+            return res.status(400).json({ error: 'بيانات أصناف طلب النواقص غير صالحة' });
+        }
+        const count = await prisma_1.prisma.purchaseRequest.count();
+        const requestNumber = `PR-${new Date().getFullYear()}-${String(count + 1).padStart(3, '0')}`;
+        const request = await prisma_1.prisma.purchaseRequest.create({
+            data: {
+                ...data,
+                requestType,
+                requestNumber,
+                items: {
+                    create: items.map((i) => ({
+                        itemId: i.itemId,
+                        quantity: parseInt(i.quantity),
+                        estimatedPrice: parseFloat(i.estimatedPrice) || 0,
+                        notes: i.notes || null,
+                    })),
+                },
+            },
+            include: { items: { include: { item: true } }, supplier: true },
+        });
+        await (0, audit_1.logAudit)({ action: 'CREATE', entity: 'PurchaseRequest', entityId: request.id, details: `إنشاء طلب شراء ${requestNumber}` });
+        try {
+            const integration = await prisma_1.prisma.notificationIntegration.findUnique({ where: { id: 1 } });
+            const whatsapp = await (0, whatsappQr_1.getWhatsappQrStatus)();
+            if (integration?.whatsappPhone && whatsapp.connected) {
+                await (0, whatsappQr_1.sendWhatsappQrMessage)(integration.whatsappPhone, `تنبيه من نظام Alasly: تم إنشاء ${requestType === 'PURCHASE' ? 'طلب شراء' : 'طلب نواقص'} ${request.requestNumber} بواسطة المستخدم الحالي. عدد الأصناف: ${request.items.length}. افتح قسم المشتريات للمراجعة.`);
+            }
+        }
+        catch (notificationError) {
+            console.error('Manager purchase request WhatsApp notification failed:', notificationError);
+        }
+        let whatsappNotification = {
+            sent: false,
+            reason: 'no_supplier_or_opt_in',
+        };
+        if (request.supplier?.whatsappOptIn && request.supplier.whatsappNumber) {
+            try {
+                whatsappNotification = await (0, whatsapp_1.sendShortageRequest)(request, request.supplier);
+            }
+            catch (whatsappError) {
+                console.error(`WhatsApp shortage request send failed for ${request.requestNumber}:`, whatsappError);
+                whatsappNotification = { sent: false, error: whatsappError.message || 'تعذر إرسال طلب النواقص عبر واتساب' };
+            }
+        }
+        res.status(201).json({ ...request, whatsappNotification });
+    }
+    catch (err) {
+        res.status(400).json({ error: err.message });
+    }
+});
+// --- Purchase Invoices ---
+router.get('/invoices', async (req, res) => {
+    try {
+        const invoices = await prisma_1.prisma.purchaseInvoice.findMany({
+            where: (0, branchScope_1.branchWhere)(req),
+            include: {
+                supplier: true,
+                warehouse: true,
+                items: { include: { item: true } },
+            },
+            orderBy: { createdAt: 'desc' },
+        });
+        res.json(invoices);
+    }
+    catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+router.post('/invoices', async (req, res) => {
+    try {
+        const { items, ...data } = req.body;
+        if (!Array.isArray(items) || items.length === 0 ||
+            typeof data.supplierId !== 'string' || typeof data.warehouseId !== 'string' ||
+            items.some((item) => typeof item?.itemId !== 'string' ||
+                !Number.isInteger(Number(item.quantity)) || Number(item.quantity) <= 0 ||
+                !Number.isFinite(Number(item.unitPrice)) || Number(item.unitPrice) < 0))
+            return res.status(400).json({ error: 'بيانات فاتورة المشتريات غير صالحة' });
+        const subtotal = items.reduce((sum, it) => sum + (parseFloat(it.unitPrice) * parseInt(it.quantity)), 0);
+        const discount = parseFloat(data.discount) || 0;
+        if (!Number.isFinite(discount) || discount < 0 || discount > subtotal) {
+            return res.status(400).json({ error: 'قيمة الخصم غير صالحة' });
+        }
+        const taxableAmount = Math.max(0, subtotal - discount);
+        const taxAmount = 0;
+        const grandTotal = taxableAmount;
+        const paidAmount = parseFloat(data.paidAmount) || 0;
+        if (!Number.isFinite(paidAmount) || paidAmount < 0 || paidAmount > grandTotal) {
+            return res.status(400).json({ error: 'المبلغ المدفوع يجب ألا يتجاوز إجمالي الفاتورة' });
+        }
+        const remainingAmount = Math.max(0, grandTotal - paidAmount);
+        const invoice = await (0, documentNumbers_1.withInvoiceTransaction)(prisma_1.prisma, async (tx) => {
+            const invoiceNumber = await (0, documentNumbers_1.nextInvoiceNumber)(tx, 'PINV');
+            return tx.purchaseInvoice.create({
+                data: {
+                    invoiceNumber,
+                    supplierInvoiceNumber: data.supplierInvoiceNumber || null,
+                    supplierId: data.supplierId,
+                    warehouseId: data.warehouseId,
+                    branchId: data.branchId || null,
+                    subtotal,
+                    discount,
+                    taxAmount,
+                    grandTotal,
+                    paidAmount,
+                    remainingAmount,
+                    paymentMethod: data.paymentMethod || 'CREDIT',
+                    status: 'DRAFT',
+                    notes: data.notes || null,
+                    createdById: req.user?.id,
+                    items: {
+                        create: items.map((it) => {
+                            const itemTotal = parseFloat(it.unitPrice) * parseInt(it.quantity);
+                            return {
+                                itemId: it.itemId,
+                                quantity: parseInt(it.quantity),
+                                unitPrice: parseFloat(it.unitPrice),
+                                taxRate: 0,
+                                taxAmount: 0,
+                                total: itemTotal,
+                            };
+                        }),
+                    },
+                },
+                include: { supplier: true, warehouse: true, items: { include: { item: true } } },
+            });
+        });
+        await (0, audit_1.logAudit)({
+            userId: req.user?.id,
+            action: 'CREATE',
+            entity: 'PurchaseInvoice',
+            entityId: invoice.id,
+            details: `إنشاء مسودة فاتورة مشتريات ${invoice.invoiceNumber}`,
+            ipAddress: req.ip,
+        });
+        res.status(201).json(invoice);
+    }
+    catch (err) {
+        console.error('Purchase invoice error:', err);
+        res.status(400).json({ error: err.message });
+    }
+});
+router.post('/invoices/:id/approve', async (req, res) => {
+    try {
+        const invoice = await prisma_1.prisma.$transaction(async (tx) => {
+            const draft = await tx.purchaseInvoice.findFirst({
+                where: { id: req.params.id, ...(0, branchScope_1.branchWhere)(req) },
+                include: { items: true },
+            });
+            router.post('/invoices/:id/reject', async (req, res) => {
+                const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+                if (!reason || reason.length > 500)
+                    return res.status(400).json({ error: 'سبب رفض الفاتورة مطلوب وبحد أقصى 500 حرف' });
+                try {
+                    const invoice = await prisma_1.prisma.purchaseInvoice.findFirst({
+                        where: { id: req.params.id, ...(0, branchScope_1.branchWhere)(req) },
+                    });
+                    if (!invoice)
+                        return res.status(404).json({ error: 'فاتورة المشتريات غير موجودة' });
+                    if (invoice.status !== 'DRAFT')
+                        return res.status(400).json({ error: 'لا يمكن رفض إلا فاتورة بانتظار الاعتماد' });
+                    if (invoice.createdById === req.user?.id)
+                        return res.status(400).json({ error: 'لا يمكن رفض فاتورة أنشأتها بنفسك' });
+                    const rejected = await prisma_1.prisma.purchaseInvoice.update({
+                        where: { id: invoice.id },
+                        data: {
+                            status: 'CANCELLED',
+                            notes: [invoice.notes, `رفض: ${reason}`].filter(Boolean).join('\n').slice(0, 2000),
+                        },
+                        include: { supplier: true, warehouse: true, items: { include: { item: true } } },
+                    });
+                    await (0, audit_1.logAudit)({
+                        userId: req.user?.id,
+                        action: 'REJECT',
+                        entity: 'PurchaseInvoice',
+                        entityId: invoice.id,
+                        details: `رفض فاتورة مشتريات ${invoice.invoiceNumber}: ${reason}`,
+                        ipAddress: req.ip,
+                    });
+                    res.json(rejected);
+                }
+                catch (error) {
+                    console.error('Failed to reject purchase invoice:', error);
+                    res.status(500).json({ error: 'تعذر رفض فاتورة المشتريات' });
+                }
+            });
+            if (!draft)
+                throw new Error('فاتورة المشتريات غير موجودة');
+            if (draft.status !== 'DRAFT')
+                throw new Error('الفاتورة ليست مسودة بانتظار الاعتماد');
+            if (draft.createdById === req.user?.id)
+                throw new Error('لا يمكن اعتماد فاتورة أنشأتها بنفسك');
+            if (draft.paidAmount < 0 || draft.paidAmount > draft.grandTotal)
+                throw new Error('المبلغ المدفوع المسجل غير صالح');
+            const remainingAmount = Math.max(0, draft.grandTotal - draft.paidAmount);
+            for (const item of draft.items) {
+                const currentBalance = await tx.stockBalance.findUnique({
+                    where: { itemId_warehouseId: { itemId: item.itemId, warehouseId: draft.warehouseId } },
+                });
+                const previousQty = currentBalance?.quantity || 0;
+                if (currentBalance) {
+                    await tx.stockBalance.update({
+                        where: { id: currentBalance.id },
+                        data: { quantity: previousQty + item.quantity },
+                    });
+                }
+                else {
+                    await tx.stockBalance.create({
+                        data: { itemId: item.itemId, warehouseId: draft.warehouseId, quantity: item.quantity },
+                    });
+                }
+                await tx.stockTransaction.create({
+                    data: {
+                        itemId: item.itemId,
+                        warehouseId: draft.warehouseId,
+                        type: 'PURCHASE',
+                        quantity: item.quantity,
+                        unitCost: item.unitPrice,
+                        totalCost: item.quantity * item.unitPrice,
+                        referenceType: 'PurchaseInvoice',
+                        referenceId: draft.id,
+                        notes: `شراء بموجب فاتورة مشتريات ${draft.invoiceNumber}`,
+                    },
+                });
+                const stockItem = await tx.item.findUnique({ where: { id: item.itemId } });
+                if (!stockItem)
+                    throw new Error(`الصنف ${item.itemId} لم يعد موجوداً`);
+                const newAverage = previousQty + item.quantity > 0
+                    ? ((previousQty * stockItem.avgCost) + (item.quantity * item.unitPrice)) / (previousQty + item.quantity)
+                    : item.unitPrice;
+                await tx.item.update({
+                    where: { id: item.itemId },
+                    data: { purchasePrice: item.unitPrice, avgCost: Math.round(newAverage * 100) / 100 },
+                });
+                await (0, customerShortageRequests_1.markCustomerShortageRequestsReady)(tx, {
+                    itemId: item.itemId,
+                    itemName: stockItem.nameAr,
+                    partNumber: stockItem.partNumber,
+                    warehouseId: draft.warehouseId,
+                    branchId: draft.branchId || req.user?.branchId || null,
+                    purchaseInvoiceId: draft.id,
+                });
+            }
+            if (remainingAmount > 0) {
+                await tx.supplier.update({
+                    where: { id: draft.supplierId },
+                    data: { currentBalance: { increment: remainingAmount } },
+                });
+            }
+            const paymentMethod = draft.paymentMethod || 'CREDIT';
+            await (0, accounting_1.postJournalEntry)(tx, {
+                journalCode: 'PUR',
+                memo: `فاتورة مشتريات ${draft.invoiceNumber}`,
+                referenceType: 'PurchaseInvoice',
+                referenceId: draft.id,
+                branchId: draft.branchId,
+                lines: [
+                    ...(draft.grandTotal > 0 ? [{ accountCode: '1200', debit: draft.grandTotal, label: 'إضافة مشتريات إلى المخزون' }] : []),
+                    ...(remainingAmount > 0 ? [{
+                            accountCode: '2000',
+                            credit: remainingAmount,
+                            label: 'ذمم المورد',
+                            partnerType: 'SUPPLIER',
+                            partnerId: draft.supplierId,
+                        }] : []),
+                    ...(draft.paidAmount > 0 ? [{
+                            accountCode: paymentMethod === 'CASH' ? '1000' : paymentMethod === 'CARD' ? '1010' : paymentMethod === 'BANK' ? '1020' : '2990',
+                            credit: draft.paidAmount,
+                            label: `سداد مشتريات - ${paymentMethod}`,
+                        }] : []),
+                ],
+            });
+            return tx.purchaseInvoice.update({
+                where: { id: draft.id },
+                data: {
+                    remainingAmount,
+                    status: remainingAmount === 0 ? 'PAID' : draft.paidAmount > 0 ? 'PARTIALLY_PAID' : 'POSTED',
+                    approvedById: req.user?.id,
+                    approvedAt: new Date(),
+                },
+                include: { supplier: true, warehouse: true, items: { include: { item: true } } },
+            });
+        });
+        await (0, audit_1.logAudit)({
+            userId: req.user?.id,
+            action: 'APPROVE',
+            entity: 'PurchaseInvoice',
+            entityId: invoice.id,
+            details: `اعتماد فاتورة مشتريات ${invoice.invoiceNumber} بمبلغ ${invoice.grandTotal} ج.م`,
+            ipAddress: req.ip,
+        });
+        let whatsappNotification = {
+            sent: false,
+            reason: 'no_supplier_or_opt_in',
+        };
+        if (invoice.supplier.whatsappOptIn && invoice.supplier.whatsappNumber) {
+            try {
+                const company = await prisma_1.prisma.companySetting.findFirst();
+                if (!company)
+                    throw new Error('بيانات المنشأة غير موجودة لإنشاء ملف الفاتورة');
+                whatsappNotification = await (0, whatsapp_1.sendInvoicePdf)('supplier', invoice, company, invoice.supplier);
+            }
+            catch (error) {
+                console.error(`WhatsApp supplier invoice send failed for ${invoice.invoiceNumber}:`, error);
+                whatsappNotification = { sent: false, error: error.message || 'تعذر إرسال الفاتورة عبر واتساب' };
+            }
+        }
+        res.json({ ...invoice, whatsappNotification });
+    }
+    catch (error) {
+        const message = error instanceof Error ? error.message : 'تعذر اعتماد فاتورة المشتريات';
+        res.status(message === 'فاتورة المشتريات غير موجودة' ? 404 : 400).json({ error: message });
+    }
+});
+// --- Supplier Statement of Account ---
+router.get('/suppliers/statement', async (_req, res) => {
+    try {
+        const suppliers = await prisma_1.prisma.supplier.findMany({
+            orderBy: { name: 'asc' },
+            include: {
+                purchaseInvoices: { orderBy: { date: 'asc' } },
+                purchaseReturns: { orderBy: { date: 'asc' } },
+                cashTransactions: { where: { type: 'PAYMENT' }, orderBy: { date: 'asc' }, include: { cashbox: true } },
+            },
+        });
+        res.json({
+            suppliers: suppliers.map((supplier) => {
+                const { purchaseInvoices, purchaseReturns, cashTransactions, ...supplierDetails } = supplier;
+                return {
+                    ...supplierDetails,
+                    statement: [
+                        ...purchaseInvoices.map((invoice) => ({
+                            id: invoice.id,
+                            date: invoice.date,
+                            number: invoice.invoiceNumber,
+                            type: 'فاتورة مشتريات',
+                            debit: invoice.remainingAmount,
+                            credit: 0,
+                            notes: invoice.notes,
+                        })),
+                        ...purchaseReturns.map((purchaseReturn) => ({
+                            id: purchaseReturn.id,
+                            date: purchaseReturn.date,
+                            number: purchaseReturn.returnNumber,
+                            type: 'مرتجع مشتريات',
+                            debit: 0,
+                            credit: purchaseReturn.totalAmount,
+                            notes: purchaseReturn.reason,
+                        })),
+                        ...cashTransactions.map((transaction) => ({
+                            id: transaction.id,
+                            date: transaction.date,
+                            number: transaction.referenceId || transaction.id,
+                            type: 'سند صرف',
+                            debit: 0,
+                            credit: transaction.amount,
+                            notes: transaction.description,
+                        })),
+                    ].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()),
+                };
+            }),
+        });
+    }
+    catch (err) {
+        console.error('Failed to load supplier statements:', err);
+        res.status(500).json({ error: 'تعذر تحميل كشوف حساب الموردين' });
+    }
+});
+router.get('/suppliers/:id/statement', async (req, res) => {
+    try {
+        const supplier = await prisma_1.prisma.supplier.findUnique({
+            where: { id: req.params.id },
+            include: {
+                purchaseInvoices: { orderBy: { date: 'desc' } },
+                purchaseReturns: { orderBy: { date: 'desc' } },
+                cashTransactions: { where: { type: 'PAYMENT' }, orderBy: { date: 'desc' } },
+            },
+        });
+        if (!supplier)
+            return res.status(404).json({ error: 'المورد غير موجود' });
+        const { purchaseInvoices, purchaseReturns, cashTransactions, ...supplierDetails } = supplier;
+        const transactions = [
+            ...purchaseInvoices.map((invoice) => ({
+                id: invoice.id,
+                date: invoice.date,
+                number: invoice.invoiceNumber,
+                type: 'فاتورة مشتريات',
+                debit: invoice.remainingAmount,
+                credit: 0,
+                notes: invoice.notes,
+            })),
+            ...purchaseReturns.map((purchaseReturn) => ({
+                id: purchaseReturn.id,
+                date: purchaseReturn.date,
+                number: purchaseReturn.returnNumber,
+                type: 'مرتجع مشتريات',
+                debit: 0,
+                credit: purchaseReturn.totalAmount,
+                notes: purchaseReturn.reason,
+            })),
+            ...cashTransactions.map((transaction) => ({
+                id: transaction.id,
+                date: transaction.date,
+                number: transaction.referenceId || transaction.id,
+                type: 'سند صرف',
+                debit: 0,
+                credit: transaction.amount,
+                notes: transaction.description,
+            })),
+        ].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+        res.json({
+            supplier: { ...supplierDetails, statement: transactions },
+            invoicesCount: purchaseInvoices.length,
+            totalPurchases: purchaseInvoices.reduce((sum, i) => sum + i.grandTotal, 0),
+            totalPaid: purchaseInvoices.reduce((sum, i) => sum + i.paidAmount, 0)
+                + cashTransactions.reduce((sum, transaction) => sum + transaction.amount, 0),
+            totalRemaining: supplier.currentBalance,
+            transactions,
+        });
+    }
+    catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+exports.default = router;

@@ -30,28 +30,17 @@ fi
 
 . "$node_environment"
 
-install_dependencies() {
-  local project_root="$1"
-  local installed_lock="$project_root/node_modules/.package-lock.json"
-
-  if [[ -f "$installed_lock" \
-    && ! "$project_root/package.json" -nt "$installed_lock" \
-    && ! "$project_root/package-lock.json" -nt "$installed_lock" ]]; then
-    echo "Reusing installed dependencies for $project_root"
-    return
-  fi
-
-  echo "Installing build dependencies for $project_root"
-  npm ci --prefix "$project_root" --include=dev --no-audit --no-fund
-}
-
-install_dependencies "$repository_root/server"
-
 if [[ ! -f "$repository_root/server/generated/prisma/index.js" \
   || ! -f "$repository_root/server/generated/prisma/libquery_engine-debian-openssl-1.0.x.so.node" ]]; then
   echo "The committed Prisma client or its cPanel Linux engine is missing; regenerate and commit it before deploying." >&2
   exit 1
 fi
+for required_build_file in index.js migrate.js restoreBackup.js bootstrapUsers.js resetAdminPassword.js; do
+  if [[ ! -s "$repository_root/server/dist/$required_build_file" ]]; then
+    echo "The committed server build is incomplete: $repository_root/server/dist/$required_build_file is missing. Build and commit server/dist before deploying." >&2
+    exit 1
+  fi
+done
 
 seed_destination_tmp=""
 cleanup_seed_database() {
@@ -80,8 +69,7 @@ else
   echo "Keeping the existing live database; no starter database is needed"
 fi
 
-echo "Building server with the committed Prisma client"
-npm --prefix "$repository_root/server" run build
+echo "Using the committed server build from $repository_root/server/dist"
 if [[ ! -f "$client_dist/index.html" ]]; then
   echo "The prebuilt client is missing or invalid: $client_dist/index.html" >&2
   exit 1
