@@ -77816,7 +77816,9 @@ export namespace Prisma {
     currentOdometer: number | null
     fuelLevel: string | null
     technicianId: string | null
+    technicianName: string | null
     serviceAdvisorId: string | null
+    serviceAdvisorName: string | null
     branchId: string | null
     customerComplaint: string | null
     intakeNotes: string | null
@@ -77851,7 +77853,9 @@ export namespace Prisma {
     currentOdometer: number | null
     fuelLevel: string | null
     technicianId: string | null
+    technicianName: string | null
     serviceAdvisorId: string | null
+    serviceAdvisorName: string | null
     branchId: string | null
     customerComplaint: string | null
     intakeNotes: string | null
@@ -77886,7 +77890,9 @@ export namespace Prisma {
     currentOdometer: number
     fuelLevel: number
     technicianId: number
+    technicianName: number
     serviceAdvisorId: number
+    serviceAdvisorName: number
     branchId: number
     customerComplaint: number
     intakeNotes: number
@@ -77949,7 +77955,9 @@ export namespace Prisma {
     currentOdometer?: true
     fuelLevel?: true
     technicianId?: true
+    technicianName?: true
     serviceAdvisorId?: true
+    serviceAdvisorName?: true
     branchId?: true
     customerComplaint?: true
     intakeNotes?: true
@@ -77984,7 +77992,9 @@ export namespace Prisma {
     currentOdometer?: true
     fuelLevel?: true
     technicianId?: true
+    technicianName?: true
     serviceAdvisorId?: true
+    serviceAdvisorName?: true
     branchId?: true
     customerComplaint?: true
     intakeNotes?: true
@@ -78019,7 +78029,9 @@ export namespace Prisma {
     currentOdometer?: true
     fuelLevel?: true
     technicianId?: true
+    technicianName?: true
     serviceAdvisorId?: true
+    serviceAdvisorName?: true
     branchId?: true
     customerComplaint?: true
     intakeNotes?: true
@@ -78141,7 +78153,9 @@ export namespace Prisma {
     currentOdometer: number
     fuelLevel: string | null
     technicianId: string | null
+    technicianName: string | null
     serviceAdvisorId: string | null
+    serviceAdvisorName: string | null
     branchId: string | null
     customerComplaint: string
     intakeNotes: string | null
@@ -78195,7 +78209,9 @@ export namespace Prisma {
     currentOdometer?: boolean
     fuelLevel?: boolean
     technicianId?: boolean
+    technicianName?: boolean
     serviceAdvisorId?: boolean
+    serviceAdvisorName?: boolean
     branchId?: boolean
     customerComplaint?: boolean
     intakeNotes?: boolean
@@ -78246,7 +78262,9 @@ export namespace Prisma {
     currentOdometer?: boolean
     fuelLevel?: boolean
     technicianId?: boolean
+    technicianName?: boolean
     serviceAdvisorId?: boolean
+    serviceAdvisorName?: boolean
     branchId?: boolean
     customerComplaint?: boolean
     intakeNotes?: boolean
@@ -78286,7 +78304,9 @@ export namespace Prisma {
     currentOdometer?: boolean
     fuelLevel?: boolean
     technicianId?: boolean
+    technicianName?: boolean
     serviceAdvisorId?: boolean
+    serviceAdvisorName?: boolean
     branchId?: boolean
     customerComplaint?: boolean
     intakeNotes?: boolean
@@ -78326,7 +78346,9 @@ export namespace Prisma {
     currentOdometer?: boolean
     fuelLevel?: boolean
     technicianId?: boolean
+    technicianName?: boolean
     serviceAdvisorId?: boolean
+    serviceAdvisorName?: boolean
     branchId?: boolean
     customerComplaint?: boolean
     intakeNotes?: boolean
@@ -78353,7 +78375,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type RepairOrderOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "orderNumber" | "customerId" | "vehicleId" | "currentOdometer" | "fuelLevel" | "technicianId" | "serviceAdvisorId" | "branchId" | "customerComplaint" | "intakeNotes" | "estimatedCompletion" | "actualCompletion" | "status" | "totalParts" | "totalLabor" | "discount" | "taxAmount" | "grandTotal" | "paidAmount" | "remainingAmount" | "notes" | "deliveryOdometer" | "deliveredAt" | "handoverCustomerName" | "handoverSignatureData" | "handoverChecklist" | "warrantyMonths" | "warrantyTerms" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["repairOrder"]>
+  export type RepairOrderOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "orderNumber" | "customerId" | "vehicleId" | "currentOdometer" | "fuelLevel" | "technicianId" | "technicianName" | "serviceAdvisorId" | "serviceAdvisorName" | "branchId" | "customerComplaint" | "intakeNotes" | "estimatedCompletion" | "actualCompletion" | "status" | "totalParts" | "totalLabor" | "discount" | "taxAmount" | "grandTotal" | "paidAmount" | "remainingAmount" | "notes" | "deliveryOdometer" | "deliveredAt" | "handoverCustomerName" | "handoverSignatureData" | "handoverChecklist" | "warrantyMonths" | "warrantyTerms" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["repairOrder"]>
   export type RepairOrderInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     customer?: boolean | CustomerDefaultArgs<ExtArgs>
     vehicle?: boolean | VehicleDefaultArgs<ExtArgs>
@@ -78414,7 +78436,9 @@ export namespace Prisma {
       currentOdometer: number
       fuelLevel: string | null
       technicianId: string | null
+      technicianName: string | null
       serviceAdvisorId: string | null
+      serviceAdvisorName: string | null
       branchId: string | null
       customerComplaint: string
       intakeNotes: string | null
@@ -78884,7 +78908,9 @@ export namespace Prisma {
     readonly currentOdometer: FieldRef<"RepairOrder", 'Int'>
     readonly fuelLevel: FieldRef<"RepairOrder", 'String'>
     readonly technicianId: FieldRef<"RepairOrder", 'String'>
+    readonly technicianName: FieldRef<"RepairOrder", 'String'>
     readonly serviceAdvisorId: FieldRef<"RepairOrder", 'String'>
+    readonly serviceAdvisorName: FieldRef<"RepairOrder", 'String'>
     readonly branchId: FieldRef<"RepairOrder", 'String'>
     readonly customerComplaint: FieldRef<"RepairOrder", 'String'>
     readonly intakeNotes: FieldRef<"RepairOrder", 'String'>
@@ -119227,7 +119253,9 @@ export namespace Prisma {
     currentOdometer: 'currentOdometer',
     fuelLevel: 'fuelLevel',
     technicianId: 'technicianId',
+    technicianName: 'technicianName',
     serviceAdvisorId: 'serviceAdvisorId',
+    serviceAdvisorName: 'serviceAdvisorName',
     branchId: 'branchId',
     customerComplaint: 'customerComplaint',
     intakeNotes: 'intakeNotes',
@@ -125001,7 +125029,9 @@ export namespace Prisma {
     currentOdometer?: IntFilter<"RepairOrder"> | number
     fuelLevel?: StringNullableFilter<"RepairOrder"> | string | null
     technicianId?: StringNullableFilter<"RepairOrder"> | string | null
+    technicianName?: StringNullableFilter<"RepairOrder"> | string | null
     serviceAdvisorId?: StringNullableFilter<"RepairOrder"> | string | null
+    serviceAdvisorName?: StringNullableFilter<"RepairOrder"> | string | null
     branchId?: StringNullableFilter<"RepairOrder"> | string | null
     customerComplaint?: StringFilter<"RepairOrder"> | string
     intakeNotes?: StringNullableFilter<"RepairOrder"> | string | null
@@ -125051,7 +125081,9 @@ export namespace Prisma {
     currentOdometer?: SortOrder
     fuelLevel?: SortOrderInput | SortOrder
     technicianId?: SortOrderInput | SortOrder
+    technicianName?: SortOrderInput | SortOrder
     serviceAdvisorId?: SortOrderInput | SortOrder
+    serviceAdvisorName?: SortOrderInput | SortOrder
     branchId?: SortOrderInput | SortOrder
     customerComplaint?: SortOrder
     intakeNotes?: SortOrderInput | SortOrder
@@ -125104,7 +125136,9 @@ export namespace Prisma {
     currentOdometer?: IntFilter<"RepairOrder"> | number
     fuelLevel?: StringNullableFilter<"RepairOrder"> | string | null
     technicianId?: StringNullableFilter<"RepairOrder"> | string | null
+    technicianName?: StringNullableFilter<"RepairOrder"> | string | null
     serviceAdvisorId?: StringNullableFilter<"RepairOrder"> | string | null
+    serviceAdvisorName?: StringNullableFilter<"RepairOrder"> | string | null
     branchId?: StringNullableFilter<"RepairOrder"> | string | null
     customerComplaint?: StringFilter<"RepairOrder"> | string
     intakeNotes?: StringNullableFilter<"RepairOrder"> | string | null
@@ -125154,7 +125188,9 @@ export namespace Prisma {
     currentOdometer?: SortOrder
     fuelLevel?: SortOrderInput | SortOrder
     technicianId?: SortOrderInput | SortOrder
+    technicianName?: SortOrderInput | SortOrder
     serviceAdvisorId?: SortOrderInput | SortOrder
+    serviceAdvisorName?: SortOrderInput | SortOrder
     branchId?: SortOrderInput | SortOrder
     customerComplaint?: SortOrder
     intakeNotes?: SortOrderInput | SortOrder
@@ -125197,7 +125233,9 @@ export namespace Prisma {
     currentOdometer?: IntWithAggregatesFilter<"RepairOrder"> | number
     fuelLevel?: StringNullableWithAggregatesFilter<"RepairOrder"> | string | null
     technicianId?: StringNullableWithAggregatesFilter<"RepairOrder"> | string | null
+    technicianName?: StringNullableWithAggregatesFilter<"RepairOrder"> | string | null
     serviceAdvisorId?: StringNullableWithAggregatesFilter<"RepairOrder"> | string | null
+    serviceAdvisorName?: StringNullableWithAggregatesFilter<"RepairOrder"> | string | null
     branchId?: StringNullableWithAggregatesFilter<"RepairOrder"> | string | null
     customerComplaint?: StringWithAggregatesFilter<"RepairOrder"> | string
     intakeNotes?: StringNullableWithAggregatesFilter<"RepairOrder"> | string | null
@@ -133920,6 +133958,8 @@ export namespace Prisma {
     orderNumber: string
     currentOdometer: number
     fuelLevel?: string | null
+    technicianName?: string | null
+    serviceAdvisorName?: string | null
     customerComplaint: string
     intakeNotes?: string | null
     estimatedCompletion?: Date | string | null
@@ -133968,7 +134008,9 @@ export namespace Prisma {
     currentOdometer: number
     fuelLevel?: string | null
     technicianId?: string | null
+    technicianName?: string | null
     serviceAdvisorId?: string | null
+    serviceAdvisorName?: string | null
     branchId?: string | null
     customerComplaint: string
     intakeNotes?: string | null
@@ -134010,6 +134052,8 @@ export namespace Prisma {
     orderNumber?: StringFieldUpdateOperationsInput | string
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
     estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -134058,7 +134102,9 @@ export namespace Prisma {
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
     serviceAdvisorId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
@@ -134103,7 +134149,9 @@ export namespace Prisma {
     currentOdometer: number
     fuelLevel?: string | null
     technicianId?: string | null
+    technicianName?: string | null
     serviceAdvisorId?: string | null
+    serviceAdvisorName?: string | null
     branchId?: string | null
     customerComplaint: string
     intakeNotes?: string | null
@@ -134135,6 +134183,8 @@ export namespace Prisma {
     orderNumber?: StringFieldUpdateOperationsInput | string
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
     estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -134168,7 +134218,9 @@ export namespace Prisma {
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
     serviceAdvisorId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
@@ -141182,7 +141234,9 @@ export namespace Prisma {
     currentOdometer?: SortOrder
     fuelLevel?: SortOrder
     technicianId?: SortOrder
+    technicianName?: SortOrder
     serviceAdvisorId?: SortOrder
+    serviceAdvisorName?: SortOrder
     branchId?: SortOrder
     customerComplaint?: SortOrder
     intakeNotes?: SortOrder
@@ -141230,7 +141284,9 @@ export namespace Prisma {
     currentOdometer?: SortOrder
     fuelLevel?: SortOrder
     technicianId?: SortOrder
+    technicianName?: SortOrder
     serviceAdvisorId?: SortOrder
+    serviceAdvisorName?: SortOrder
     branchId?: SortOrder
     customerComplaint?: SortOrder
     intakeNotes?: SortOrder
@@ -141265,7 +141321,9 @@ export namespace Prisma {
     currentOdometer?: SortOrder
     fuelLevel?: SortOrder
     technicianId?: SortOrder
+    technicianName?: SortOrder
     serviceAdvisorId?: SortOrder
+    serviceAdvisorName?: SortOrder
     branchId?: SortOrder
     customerComplaint?: SortOrder
     intakeNotes?: SortOrder
@@ -150860,6 +150918,8 @@ export namespace Prisma {
     orderNumber: string
     currentOdometer: number
     fuelLevel?: string | null
+    technicianName?: string | null
+    serviceAdvisorName?: string | null
     customerComplaint: string
     intakeNotes?: string | null
     estimatedCompletion?: Date | string | null
@@ -150907,7 +150967,9 @@ export namespace Prisma {
     currentOdometer: number
     fuelLevel?: string | null
     technicianId?: string | null
+    technicianName?: string | null
     serviceAdvisorId?: string | null
+    serviceAdvisorName?: string | null
     customerComplaint: string
     intakeNotes?: string | null
     estimatedCompletion?: Date | string | null
@@ -151284,7 +151346,9 @@ export namespace Prisma {
     currentOdometer?: IntFilter<"RepairOrder"> | number
     fuelLevel?: StringNullableFilter<"RepairOrder"> | string | null
     technicianId?: StringNullableFilter<"RepairOrder"> | string | null
+    technicianName?: StringNullableFilter<"RepairOrder"> | string | null
     serviceAdvisorId?: StringNullableFilter<"RepairOrder"> | string | null
+    serviceAdvisorName?: StringNullableFilter<"RepairOrder"> | string | null
     branchId?: StringNullableFilter<"RepairOrder"> | string | null
     customerComplaint?: StringFilter<"RepairOrder"> | string
     intakeNotes?: StringNullableFilter<"RepairOrder"> | string | null
@@ -152430,6 +152494,8 @@ export namespace Prisma {
     orderNumber: string
     currentOdometer: number
     fuelLevel?: string | null
+    technicianName?: string | null
+    serviceAdvisorName?: string | null
     customerComplaint: string
     intakeNotes?: string | null
     estimatedCompletion?: Date | string | null
@@ -152476,7 +152542,9 @@ export namespace Prisma {
     vehicleId: string
     currentOdometer: number
     fuelLevel?: string | null
+    technicianName?: string | null
     serviceAdvisorId?: string | null
+    serviceAdvisorName?: string | null
     branchId?: string | null
     customerComplaint: string
     intakeNotes?: string | null
@@ -152527,6 +152595,8 @@ export namespace Prisma {
     orderNumber: string
     currentOdometer: number
     fuelLevel?: string | null
+    technicianName?: string | null
+    serviceAdvisorName?: string | null
     customerComplaint: string
     intakeNotes?: string | null
     estimatedCompletion?: Date | string | null
@@ -152574,6 +152644,8 @@ export namespace Prisma {
     currentOdometer: number
     fuelLevel?: string | null
     technicianId?: string | null
+    technicianName?: string | null
+    serviceAdvisorName?: string | null
     branchId?: string | null
     customerComplaint: string
     intakeNotes?: string | null
@@ -153221,6 +153293,8 @@ export namespace Prisma {
     orderNumber: string
     currentOdometer: number
     fuelLevel?: string | null
+    technicianName?: string | null
+    serviceAdvisorName?: string | null
     customerComplaint: string
     intakeNotes?: string | null
     estimatedCompletion?: Date | string | null
@@ -153268,7 +153342,9 @@ export namespace Prisma {
     currentOdometer: number
     fuelLevel?: string | null
     technicianId?: string | null
+    technicianName?: string | null
     serviceAdvisorId?: string | null
+    serviceAdvisorName?: string | null
     branchId?: string | null
     customerComplaint: string
     intakeNotes?: string | null
@@ -153386,6 +153462,8 @@ export namespace Prisma {
     orderNumber?: StringFieldUpdateOperationsInput | string
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
     estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -153433,7 +153511,9 @@ export namespace Prisma {
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
     serviceAdvisorId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
@@ -154133,6 +154213,8 @@ export namespace Prisma {
     orderNumber: string
     currentOdometer: number
     fuelLevel?: string | null
+    technicianName?: string | null
+    serviceAdvisorName?: string | null
     customerComplaint: string
     intakeNotes?: string | null
     estimatedCompletion?: Date | string | null
@@ -154179,7 +154261,9 @@ export namespace Prisma {
     currentOdometer: number
     fuelLevel?: string | null
     technicianId?: string | null
+    technicianName?: string | null
     serviceAdvisorId?: string | null
+    serviceAdvisorName?: string | null
     branchId?: string | null
     customerComplaint: string
     intakeNotes?: string | null
@@ -154834,6 +154918,8 @@ export namespace Prisma {
     orderNumber: string
     currentOdometer: number
     fuelLevel?: string | null
+    technicianName?: string | null
+    serviceAdvisorName?: string | null
     customerComplaint: string
     intakeNotes?: string | null
     estimatedCompletion?: Date | string | null
@@ -154880,7 +154966,9 @@ export namespace Prisma {
     currentOdometer: number
     fuelLevel?: string | null
     technicianId?: string | null
+    technicianName?: string | null
     serviceAdvisorId?: string | null
+    serviceAdvisorName?: string | null
     branchId?: string | null
     customerComplaint: string
     intakeNotes?: string | null
@@ -160756,6 +160844,8 @@ export namespace Prisma {
     orderNumber: string
     currentOdometer: number
     fuelLevel?: string | null
+    technicianName?: string | null
+    serviceAdvisorName?: string | null
     customerComplaint: string
     intakeNotes?: string | null
     estimatedCompletion?: Date | string | null
@@ -160803,7 +160893,9 @@ export namespace Prisma {
     currentOdometer: number
     fuelLevel?: string | null
     technicianId?: string | null
+    technicianName?: string | null
     serviceAdvisorId?: string | null
+    serviceAdvisorName?: string | null
     branchId?: string | null
     customerComplaint: string
     intakeNotes?: string | null
@@ -161362,6 +161454,8 @@ export namespace Prisma {
     orderNumber?: StringFieldUpdateOperationsInput | string
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
     estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -161409,7 +161503,9 @@ export namespace Prisma {
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
     serviceAdvisorId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
@@ -165508,6 +165604,8 @@ export namespace Prisma {
     orderNumber: string
     currentOdometer: number
     fuelLevel?: string | null
+    technicianName?: string | null
+    serviceAdvisorName?: string | null
     customerComplaint: string
     intakeNotes?: string | null
     estimatedCompletion?: Date | string | null
@@ -165555,7 +165653,9 @@ export namespace Prisma {
     currentOdometer: number
     fuelLevel?: string | null
     technicianId?: string | null
+    technicianName?: string | null
     serviceAdvisorId?: string | null
+    serviceAdvisorName?: string | null
     branchId?: string | null
     customerComplaint: string
     intakeNotes?: string | null
@@ -165612,6 +165712,8 @@ export namespace Prisma {
     orderNumber?: StringFieldUpdateOperationsInput | string
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
     estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -165659,7 +165761,9 @@ export namespace Prisma {
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
     serviceAdvisorId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
@@ -165700,6 +165804,8 @@ export namespace Prisma {
     orderNumber: string
     currentOdometer: number
     fuelLevel?: string | null
+    technicianName?: string | null
+    serviceAdvisorName?: string | null
     customerComplaint: string
     intakeNotes?: string | null
     estimatedCompletion?: Date | string | null
@@ -165747,7 +165853,9 @@ export namespace Prisma {
     currentOdometer: number
     fuelLevel?: string | null
     technicianId?: string | null
+    technicianName?: string | null
     serviceAdvisorId?: string | null
+    serviceAdvisorName?: string | null
     branchId?: string | null
     customerComplaint: string
     intakeNotes?: string | null
@@ -165804,6 +165912,8 @@ export namespace Prisma {
     orderNumber?: StringFieldUpdateOperationsInput | string
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
     estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -165851,7 +165961,9 @@ export namespace Prisma {
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
     serviceAdvisorId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
@@ -165892,6 +166004,8 @@ export namespace Prisma {
     orderNumber: string
     currentOdometer: number
     fuelLevel?: string | null
+    technicianName?: string | null
+    serviceAdvisorName?: string | null
     customerComplaint: string
     intakeNotes?: string | null
     estimatedCompletion?: Date | string | null
@@ -165939,7 +166053,9 @@ export namespace Prisma {
     currentOdometer: number
     fuelLevel?: string | null
     technicianId?: string | null
+    technicianName?: string | null
     serviceAdvisorId?: string | null
+    serviceAdvisorName?: string | null
     branchId?: string | null
     customerComplaint: string
     intakeNotes?: string | null
@@ -166025,6 +166141,8 @@ export namespace Prisma {
     orderNumber?: StringFieldUpdateOperationsInput | string
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
     estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -166072,7 +166190,9 @@ export namespace Prisma {
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
     serviceAdvisorId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
@@ -166429,6 +166549,8 @@ export namespace Prisma {
     orderNumber: string
     currentOdometer: number
     fuelLevel?: string | null
+    technicianName?: string | null
+    serviceAdvisorName?: string | null
     customerComplaint: string
     intakeNotes?: string | null
     estimatedCompletion?: Date | string | null
@@ -166476,7 +166598,9 @@ export namespace Prisma {
     currentOdometer: number
     fuelLevel?: string | null
     technicianId?: string | null
+    technicianName?: string | null
     serviceAdvisorId?: string | null
+    serviceAdvisorName?: string | null
     branchId?: string | null
     customerComplaint: string
     intakeNotes?: string | null
@@ -166679,6 +166803,8 @@ export namespace Prisma {
     orderNumber?: StringFieldUpdateOperationsInput | string
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
     estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -166726,7 +166852,9 @@ export namespace Prisma {
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
     serviceAdvisorId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
@@ -166925,6 +167053,8 @@ export namespace Prisma {
     orderNumber: string
     currentOdometer: number
     fuelLevel?: string | null
+    technicianName?: string | null
+    serviceAdvisorName?: string | null
     customerComplaint: string
     intakeNotes?: string | null
     estimatedCompletion?: Date | string | null
@@ -166972,7 +167102,9 @@ export namespace Prisma {
     currentOdometer: number
     fuelLevel?: string | null
     technicianId?: string | null
+    technicianName?: string | null
     serviceAdvisorId?: string | null
+    serviceAdvisorName?: string | null
     branchId?: string | null
     customerComplaint: string
     intakeNotes?: string | null
@@ -167111,6 +167243,8 @@ export namespace Prisma {
     orderNumber?: StringFieldUpdateOperationsInput | string
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
     estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -167158,7 +167292,9 @@ export namespace Prisma {
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
     serviceAdvisorId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
@@ -167352,6 +167488,8 @@ export namespace Prisma {
     orderNumber: string
     currentOdometer: number
     fuelLevel?: string | null
+    technicianName?: string | null
+    serviceAdvisorName?: string | null
     customerComplaint: string
     intakeNotes?: string | null
     estimatedCompletion?: Date | string | null
@@ -167399,7 +167537,9 @@ export namespace Prisma {
     currentOdometer: number
     fuelLevel?: string | null
     technicianId?: string | null
+    technicianName?: string | null
     serviceAdvisorId?: string | null
+    serviceAdvisorName?: string | null
     branchId?: string | null
     customerComplaint: string
     intakeNotes?: string | null
@@ -167511,6 +167651,8 @@ export namespace Prisma {
     orderNumber?: StringFieldUpdateOperationsInput | string
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
     estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -167558,7 +167700,9 @@ export namespace Prisma {
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
     serviceAdvisorId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
@@ -167660,6 +167804,8 @@ export namespace Prisma {
     orderNumber: string
     currentOdometer: number
     fuelLevel?: string | null
+    technicianName?: string | null
+    serviceAdvisorName?: string | null
     customerComplaint: string
     intakeNotes?: string | null
     estimatedCompletion?: Date | string | null
@@ -167707,7 +167853,9 @@ export namespace Prisma {
     currentOdometer: number
     fuelLevel?: string | null
     technicianId?: string | null
+    technicianName?: string | null
     serviceAdvisorId?: string | null
+    serviceAdvisorName?: string | null
     branchId?: string | null
     customerComplaint: string
     intakeNotes?: string | null
@@ -167764,6 +167912,8 @@ export namespace Prisma {
     orderNumber?: StringFieldUpdateOperationsInput | string
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
     estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -167811,7 +167961,9 @@ export namespace Prisma {
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
     serviceAdvisorId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
@@ -167852,6 +168004,8 @@ export namespace Prisma {
     orderNumber: string
     currentOdometer: number
     fuelLevel?: string | null
+    technicianName?: string | null
+    serviceAdvisorName?: string | null
     customerComplaint: string
     intakeNotes?: string | null
     estimatedCompletion?: Date | string | null
@@ -167899,7 +168053,9 @@ export namespace Prisma {
     currentOdometer: number
     fuelLevel?: string | null
     technicianId?: string | null
+    technicianName?: string | null
     serviceAdvisorId?: string | null
+    serviceAdvisorName?: string | null
     branchId?: string | null
     customerComplaint: string
     intakeNotes?: string | null
@@ -167956,6 +168112,8 @@ export namespace Prisma {
     orderNumber?: StringFieldUpdateOperationsInput | string
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
     estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -168003,7 +168161,9 @@ export namespace Prisma {
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
     serviceAdvisorId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
@@ -173054,7 +173214,9 @@ export namespace Prisma {
     currentOdometer: number
     fuelLevel?: string | null
     technicianId?: string | null
+    technicianName?: string | null
     serviceAdvisorId?: string | null
+    serviceAdvisorName?: string | null
     customerComplaint: string
     intakeNotes?: string | null
     estimatedCompletion?: Date | string | null
@@ -173377,6 +173539,8 @@ export namespace Prisma {
     orderNumber?: StringFieldUpdateOperationsInput | string
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
     estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -173424,7 +173588,9 @@ export namespace Prisma {
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
     serviceAdvisorId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
     estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -173468,7 +173634,9 @@ export namespace Prisma {
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
     serviceAdvisorId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
     estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -174020,7 +174188,9 @@ export namespace Prisma {
     vehicleId: string
     currentOdometer: number
     fuelLevel?: string | null
+    technicianName?: string | null
     serviceAdvisorId?: string | null
+    serviceAdvisorName?: string | null
     branchId?: string | null
     customerComplaint: string
     intakeNotes?: string | null
@@ -174055,6 +174225,8 @@ export namespace Prisma {
     currentOdometer: number
     fuelLevel?: string | null
     technicianId?: string | null
+    technicianName?: string | null
+    serviceAdvisorName?: string | null
     branchId?: string | null
     customerComplaint: string
     intakeNotes?: string | null
@@ -174265,6 +174437,8 @@ export namespace Prisma {
     orderNumber?: StringFieldUpdateOperationsInput | string
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
     estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -174311,7 +174485,9 @@ export namespace Prisma {
     vehicleId?: StringFieldUpdateOperationsInput | string
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
     serviceAdvisorId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
@@ -174355,7 +174531,9 @@ export namespace Prisma {
     vehicleId?: StringFieldUpdateOperationsInput | string
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
     serviceAdvisorId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
@@ -174387,6 +174565,8 @@ export namespace Prisma {
     orderNumber?: StringFieldUpdateOperationsInput | string
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
     estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -174434,6 +174614,8 @@ export namespace Prisma {
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
@@ -174478,6 +174660,8 @@ export namespace Prisma {
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
@@ -174912,7 +175096,9 @@ export namespace Prisma {
     currentOdometer: number
     fuelLevel?: string | null
     technicianId?: string | null
+    technicianName?: string | null
     serviceAdvisorId?: string | null
+    serviceAdvisorName?: string | null
     branchId?: string | null
     customerComplaint: string
     intakeNotes?: string | null
@@ -175106,6 +175292,8 @@ export namespace Prisma {
     orderNumber?: StringFieldUpdateOperationsInput | string
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
     estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -175152,7 +175340,9 @@ export namespace Prisma {
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
     serviceAdvisorId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
@@ -175196,7 +175386,9 @@ export namespace Prisma {
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
     serviceAdvisorId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
@@ -175555,7 +175747,9 @@ export namespace Prisma {
     currentOdometer: number
     fuelLevel?: string | null
     technicianId?: string | null
+    technicianName?: string | null
     serviceAdvisorId?: string | null
+    serviceAdvisorName?: string | null
     branchId?: string | null
     customerComplaint: string
     intakeNotes?: string | null
@@ -175642,6 +175836,8 @@ export namespace Prisma {
     orderNumber?: StringFieldUpdateOperationsInput | string
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
     estimatedCompletion?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -175688,7 +175884,9 @@ export namespace Prisma {
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
     serviceAdvisorId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null
@@ -175732,7 +175930,9 @@ export namespace Prisma {
     currentOdometer?: IntFieldUpdateOperationsInput | number
     fuelLevel?: NullableStringFieldUpdateOperationsInput | string | null
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianName?: NullableStringFieldUpdateOperationsInput | string | null
     serviceAdvisorId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceAdvisorName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     customerComplaint?: StringFieldUpdateOperationsInput | string
     intakeNotes?: NullableStringFieldUpdateOperationsInput | string | null

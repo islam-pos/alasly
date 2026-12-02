@@ -16,10 +16,11 @@ test('parseAssistantMessages enforces message and conversation limits', () => {
   assert.equal(parseAssistantMessages(Array.from({ length: 13 }, () => ({ role: 'user', content: 'سؤال' }))), null);
 });
 
-test('local help gives workflow guidance without needing an external provider', () => {
+test('local help gives workflow and navigation guidance without needing an external provider', () => {
   assert.match(answerLocalHelp('كيف أسجل بيع POS؟'), /شاشة POS/);
   assert.match(answerLocalHelp('كيف أعلق فاتورة لخدمة عميل آخر؟'), /الفاتورة الحالية مؤقتًا/);
   assert.match(answerLocalHelp('كيف أضيف بند حر؟'), /الرصيد الافتتاحي الفعلي/);
+  assert.match(answerLocalHelp('فين أجد شاشة المشتريات؟'), /\/purchases/);
   assert.match(answerLocalHelp('عايز أفتح أمر إصلاح'), /أوامر الإصلاح/);
   assert.match(answerLocalHelp('كيف أضيف صيانة دورية للسيارة؟'), /أمر إصلاح/);
   assert.match(answerLocalHelp('ازاي اعمل نسخة احتياطية'), /النسخ الاحتياطي/);

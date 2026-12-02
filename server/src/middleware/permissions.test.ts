@@ -7,8 +7,11 @@ test('workshop employee lookup requires workshop access and does not expose the 
   assert.deepEqual(getRequiredPermissions('/master/employees', 'GET'), ['manage_employees']);
 });
 
-test('assistant has no business-data permission requirement beyond global authentication', () => {
+test('assistant chat needs no data permission while inventory search requires inventory access', () => {
   assert.equal(getRequiredPermissions('/assistant/chat', 'POST'), null);
+  assert.deepEqual(getRequiredPermissions('/assistant/inventory-search', 'POST'), ['manage_inventory']);
+  assert.deepEqual(getRequiredPermissions('/assistant/repair-customers', 'GET'), ['manage_workshop']);
+  assert.deepEqual(getRequiredPermissions('/assistant/repair-vehicles', 'GET'), ['manage_workshop']);
 });
 
 test('mechanic trial issues are limited to point-of-sale access', () => {

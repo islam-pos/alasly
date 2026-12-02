@@ -248,7 +248,7 @@ export const VehicleProfile: React.FC = () => {
                         <strong>الشكوى:</strong> {ro.customerComplaint}
                       </p>
                       <div className="text-[11px] text-slate-500 flex items-center gap-4">
-                        <span>الفني: {ro.technician?.name || 'فني الورشة'}</span>
+                        <span>الفني: {ro.technician?.name || ro.technicianName || 'فني الورشة'}</span>
                         <span>•</span>
                         <span>الإجمالي: <strong className="text-slate-900">{ro.grandTotal} ج.م</strong></span>
                       </div>

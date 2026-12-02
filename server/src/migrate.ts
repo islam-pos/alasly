@@ -769,6 +769,13 @@ const migrations: { id: string; apply: () => Promise<void> }[] = [
       await ensureColumn('Attendance', 'checkOutDevice', 'TEXT');
     },
   },
+  {
+    id: '0018-repair-order-assignee-names',
+    apply: async () => {
+      await ensureColumn('RepairOrder', 'technicianName', 'TEXT');
+      await ensureColumn('RepairOrder', 'serviceAdvisorName', 'TEXT');
+    },
+  },
 ];
 
 const runMigrations = async () => {

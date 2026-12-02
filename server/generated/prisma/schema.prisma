@@ -1007,8 +1007,10 @@ model RepairOrder {
   fuelLevel             String?               @default("50%") // 0%, 25%, 50%, 75%, 100%
   technicianId          String?
   technician            Employee?             @relation("TechnicianRepairs", fields: [technicianId], references: [id])
+  technicianName        String?
   serviceAdvisorId      String?
   serviceAdvisor        Employee?             @relation("ServiceAdvisorRepairs", fields: [serviceAdvisorId], references: [id])
+  serviceAdvisorName    String?
   branchId              String?
   branch                Branch?               @relation(fields: [branchId], references: [id])
   customerComplaint     String
