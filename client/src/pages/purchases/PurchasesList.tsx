@@ -24,6 +24,36 @@ import { useAuth } from '../../context/AuthContext';
 import { exportToExcel, exportToPdf, formatExportDate } from '../../utils/exports';
 import { SearchableSelect } from '../../components/common/SearchableSelect';
 
+type SupplierDraft = {
+  name: string;
+  company: string;
+  phone: string;
+  mobile: string;
+  email: string;
+  address: string;
+  whatsappNumber: string;
+  whatsappOptIn: boolean;
+  taxNumber: string;
+  paymentTermsDays: string;
+  creditLimit: string;
+  notes: string;
+};
+
+const createSupplierDraft = (name: string): SupplierDraft => ({
+  name,
+  company: '',
+  phone: '',
+  mobile: '',
+  email: '',
+  address: '',
+  whatsappNumber: '',
+  whatsappOptIn: false,
+  taxNumber: '',
+  paymentTermsDays: '30',
+  creditLimit: '0',
+  notes: '',
+});
+
 export const PurchasesList: React.FC = () => {
   const [invoices, setInvoices] = useState<any[]>([]);
   const [purchaseRequests, setPurchaseRequests] = useState<any[]>([]);
@@ -46,6 +76,8 @@ export const PurchasesList: React.FC = () => {
 
   // New Invoice Form
   const [selectedSupplierId, setSelectedSupplierId] = useState('');
+  const [newSupplierDraft, setNewSupplierDraft] = useState<SupplierDraft | null>(null);
+  const [creatingSupplier, setCreatingSupplier] = useState(false);
   const [selectedWarehouseId, setSelectedWarehouseId] = useState('');
   const [supplierInvoiceNo, setSupplierInvoiceNo] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('CREDIT');
@@ -53,8 +85,10 @@ export const PurchasesList: React.FC = () => {
   const [invoiceItems, setInvoiceItems] = useState<any[]>([
     { itemId: '', quantity: 10, unitPrice: 0 },
   ]);
+  const [autoFocusItemRow, setAutoFocusItemRow] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const supplierEmailRef = useRef<HTMLInputElement>(null);
   const scannerControlsRef = useRef<{ stop: () => void } | null>(null);
   const barcodeReadRef = useRef(false);
 
@@ -97,32 +131,70 @@ export const PurchasesList: React.FC = () => {
   };
 
   const handleAddItemRow = () => {
+    setAutoFocusItemRow(invoiceItems.length);
     setInvoiceItems((prev) => [...prev, { itemId: '', quantity: 1, unitPrice: 0 }]);
   };
 
-  const handleSupplierCustom = async (name: string) => {
+  const handleSupplierCustom = (name: string) => {
     const trimmedName = name.trim();
     if (!trimmedName) return;
     const existing = suppliers.find((supplier) =>
-      supplier.name.toLocaleLowerCase() === trimmedName.toLocaleLowerCase());
+      supplier.name.trim().toLocaleLowerCase() === trimmedName.toLocaleLowerCase());
     if (existing) {
       setSelectedSupplierId(existing.id);
+      setNewSupplierDraft(null);
       return;
     }
+    setSelectedSupplierId('');
+    setNewSupplierDraft(createSupplierDraft(trimmedName));
+  };
+
+  const handleCreateSupplier = async () => {
+    if (!newSupplierDraft) return;
+    const name = newSupplierDraft.name.trim();
+    const phone = newSupplierDraft.phone.trim();
+    const paymentTermsDays = Number(newSupplierDraft.paymentTermsDays);
+    const creditLimit = Number(newSupplierDraft.creditLimit);
+    if (!name || !phone) {
+      error('اسم المورد ورقم الهاتف مطلوبان');
+      return;
+    }
+    if (supplierEmailRef.current && !supplierEmailRef.current.validity.valid) {
+      error('أدخل بريدًا إلكترونيًا صحيحًا أو اترك الحقل فارغًا');
+      supplierEmailRef.current.focus();
+      return;
+    }
+    if (!Number.isInteger(paymentTermsDays) || paymentTermsDays < 0 || !Number.isFinite(creditLimit) || creditLimit < 0) {
+      error('تحقق من مدة السداد وحد الائتمان');
+      return;
+    }
+
+    setCreatingSupplier(true);
     try {
       const response = await api.createSupplier({
-        name: trimmedName,
-        phone: '-',
-        paymentTermsDays: 30,
-        creditLimit: 0,
+        name,
+        company: newSupplierDraft.company.trim() || null,
+        phone,
+        mobile: newSupplierDraft.mobile.trim() || null,
+        email: newSupplierDraft.email.trim() || null,
+        address: newSupplierDraft.address.trim() || null,
+        whatsappNumber: newSupplierDraft.whatsappNumber.trim() || null,
+        whatsappOptIn: newSupplierDraft.whatsappOptIn,
+        taxNumber: newSupplierDraft.taxNumber.trim() || null,
+        paymentTermsDays,
+        creditLimit,
+        notes: newSupplierDraft.notes.trim() || null,
         alsoCustomer: false,
       });
       const supplier = response.data;
       setSuppliers((current) => [supplier, ...current]);
       setSelectedSupplierId(supplier.id);
+      setNewSupplierDraft(null);
       success(`تمت إضافة المورد ${supplier.name}`);
     } catch (err: any) {
       error(err.message || 'تعذر إضافة المورد');
+    } finally {
+      setCreatingSupplier(false);
     }
   };
 
@@ -163,6 +235,7 @@ export const PurchasesList: React.FC = () => {
         }
         return next;
       });
+      if (idx === invoiceItems.length - 1) setAutoFocusItemRow(idx + 1);
       success(`تمت إضافة الصنف ${item.nameAr}`);
     } catch (err: any) {
       error(err.message || 'تعذر إضافة الصنف');
@@ -206,6 +279,7 @@ export const PurchasesList: React.FC = () => {
       handleItemChange(idx, 'itemId', value);
       return;
     }
+    if (idx === invoiceItems.length - 1) setAutoFocusItemRow(idx + 1);
     setInvoiceItems((current) => {
       const next = current.map((row, rowIndex) =>
         rowIndex === idx
@@ -747,10 +821,13 @@ export const PurchasesList: React.FC = () => {
                     options={suppliers.map((supplier) => ({
                       value: supplier.id,
                       label: supplier.name,
-                      searchText: `${supplier.code || ''} ${supplier.company || ''} ${supplier.phone || ''}`,
+                      searchText: `${supplier.code || ''} ${supplier.company || ''} ${supplier.phone || ''} ${supplier.mobile || ''} ${supplier.email || ''} ${supplier.taxNumber || ''}`,
                     }))}
                     value={selectedSupplierId}
-                    onChange={handleSupplierChange}
+                    onChange={(value) => {
+                      handleSupplierChange(value);
+                      setNewSupplierDraft(null);
+                    }}
                     onCommit={handleSupplierCustom}
                     placeholder="اكتب أو اختر اسم المورد"
                     allowCustom
@@ -785,6 +862,69 @@ export const PurchasesList: React.FC = () => {
                   />
                 </div>
               </div>
+
+              {newSupplierDraft && (
+                <section aria-label="بيانات المورد الجديد" className="space-y-3 rounded-2xl border border-brand-200 bg-brand-50/50 p-4">
+                  <div>
+                    <h4 className="font-black text-slate-900">استكمال بيانات المورد الجديد</h4>
+                    <p className="mt-1 text-[11px] text-slate-500">الاسم: {newSupplierDraft.name} — أدخل رقم الهاتف لإضافته، ويمكنك استكمال بقية البيانات الآن.</p>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <label className="space-y-1">
+                      <span className="block font-bold text-slate-700">الشركة التجارية</span>
+                      <input type="text" value={newSupplierDraft.company} onChange={(event) => setNewSupplierDraft({ ...newSupplierDraft, company: event.target.value })} className="w-full rounded-xl border border-slate-200 bg-white p-2.5" />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="block font-bold text-slate-700">رقم الهاتف *</span>
+                      <input type="tel" required value={newSupplierDraft.phone} onChange={(event) => setNewSupplierDraft({ ...newSupplierDraft, phone: event.target.value })} className="w-full rounded-xl border border-slate-200 bg-white p-2.5" />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="block font-bold text-slate-700">رقم الهاتف الإضافي</span>
+                      <input type="tel" value={newSupplierDraft.mobile} onChange={(event) => setNewSupplierDraft({ ...newSupplierDraft, mobile: event.target.value })} className="w-full rounded-xl border border-slate-200 bg-white p-2.5" />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="block font-bold text-slate-700">البريد الإلكتروني</span>
+                      <input ref={supplierEmailRef} type="email" value={newSupplierDraft.email} onChange={(event) => setNewSupplierDraft({ ...newSupplierDraft, email: event.target.value })} className="w-full rounded-xl border border-slate-200 bg-white p-2.5" />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="block font-bold text-slate-700">رقم واتساب</span>
+                      <input type="tel" dir="ltr" value={newSupplierDraft.whatsappNumber} onChange={(event) => setNewSupplierDraft({ ...newSupplierDraft, whatsappNumber: event.target.value })} className="w-full rounded-xl border border-slate-200 bg-white p-2.5 font-mono" />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="block font-bold text-slate-700">الرقم الضريبي</span>
+                      <input type="text" value={newSupplierDraft.taxNumber} onChange={(event) => setNewSupplierDraft({ ...newSupplierDraft, taxNumber: event.target.value })} className="w-full rounded-xl border border-slate-200 bg-white p-2.5 font-mono" />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="block font-bold text-slate-700">مدة السداد (أيام)</span>
+                      <input type="number" min="0" step="1" value={newSupplierDraft.paymentTermsDays} onChange={(event) => setNewSupplierDraft({ ...newSupplierDraft, paymentTermsDays: event.target.value })} className="w-full rounded-xl border border-slate-200 bg-white p-2.5 font-mono" />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="block font-bold text-slate-700">حد الائتمان (ج.م)</span>
+                      <input type="number" min="0" step="0.01" value={newSupplierDraft.creditLimit} onChange={(event) => setNewSupplierDraft({ ...newSupplierDraft, creditLimit: event.target.value })} className="w-full rounded-xl border border-slate-200 bg-white p-2.5 font-mono" />
+                    </label>
+                    <label className="space-y-1 sm:col-span-2">
+                      <span className="block font-bold text-slate-700">العنوان</span>
+                      <input type="text" value={newSupplierDraft.address} onChange={(event) => setNewSupplierDraft({ ...newSupplierDraft, address: event.target.value })} className="w-full rounded-xl border border-slate-200 bg-white p-2.5" />
+                    </label>
+                    <label className="space-y-1 sm:col-span-2">
+                      <span className="block font-bold text-slate-700">ملاحظات</span>
+                      <textarea rows={2} value={newSupplierDraft.notes} onChange={(event) => setNewSupplierDraft({ ...newSupplierDraft, notes: event.target.value })} className="w-full rounded-xl border border-slate-200 bg-white p-2.5" />
+                    </label>
+                  </div>
+                  <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 font-semibold text-slate-700">
+                    <input type="checkbox" checked={newSupplierDraft.whatsappOptIn} onChange={(event) => setNewSupplierDraft({ ...newSupplierDraft, whatsappOptIn: event.target.checked })} className="h-4 w-4" />
+                    وافق المورد على استلام طلبات الشراء والفواتير عبر واتساب
+                  </label>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => void handleCreateSupplier()} disabled={creatingSupplier} className="rounded-xl bg-brand-600 px-4 py-2 font-bold text-white disabled:opacity-50">
+                      {creatingSupplier ? 'جارٍ حفظ المورد...' : 'حفظ المورد واختياره'}
+                    </button>
+                    <button type="button" onClick={() => setNewSupplierDraft(null)} disabled={creatingSupplier} className="rounded-xl bg-white px-4 py-2 font-bold text-slate-600 disabled:opacity-50">
+                      إلغاء
+                    </button>
+                  </div>
+                </section>
+              )}
 
               {/* Items Rows */}
               <div className="space-y-2">
@@ -835,10 +975,14 @@ export const PurchasesList: React.FC = () => {
                         options={items.map((item) => ({
                           value: item.id,
                           label: item.nameAr,
-                          searchText: `${item.sku || ''} ${item.barcode || ''} ${item.partNumber || ''}`,
+                          searchText: `${item.nameEn || ''} ${item.sku || ''} ${item.barcode || ''} ${item.partNumber || ''} ${item.manufacturer || ''}`,
                         }))}
                         onChange={(value) => handleExistingItemChange(idx, value)}
                         onCommit={(value) => handleCustomItem(idx, value)}
+                        autoFocus={autoFocusItemRow === idx}
+                        onInputFocus={() => {
+                          if (autoFocusItemRow === idx) setAutoFocusItemRow(null);
+                        }}
                         placeholder="اكتب واقترح أو اختر الصنف"
                         allowCustom
                         allowClear

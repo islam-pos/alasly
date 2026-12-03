@@ -16,6 +16,8 @@ type SearchableSelectProps = {
   allowClear?: boolean;
   allowCustom?: boolean;
   onCommit?: (value: string) => void;
+  autoFocus?: boolean;
+  onInputFocus?: () => void;
 };
 
 export const SearchableSelect: React.FC<SearchableSelectProps> = ({
@@ -27,6 +29,8 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   allowClear = false,
   allowCustom = false,
   onCommit,
+  autoFocus = false,
+  onInputFocus,
 }) => {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
@@ -68,8 +72,10 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
           aria-autocomplete="list"
           aria-expanded={open}
           aria-controls={listId}
+          autoFocus={autoFocus}
           value={open ? query : displayValue}
           onFocus={() => {
+            onInputFocus?.();
             setQuery('');
             setOpen(true);
           }}
