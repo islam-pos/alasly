@@ -1534,7 +1534,7 @@ router.post('/job-cards/:id/invoice', async (req, res) => {
             ];
             await (0, accounting_1.postJournalEntry)(tx, {
                 journalCode: 'SAL',
-                memo: `فاتورة صيانة ${invoice.invoiceNumber}`,
+                memo: `فاتورة صيانة ${inv.invoiceNumber}`,
                 referenceType: 'SalesInvoice',
                 referenceId: inv.id,
                 branchId: jobCard.branchId || null,

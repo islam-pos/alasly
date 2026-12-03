@@ -129,6 +129,12 @@ export const PurchasesList: React.FC = () => {
   const handleCustomItem = async (idx: number, name: string) => {
     const trimmedName = name.trim();
     if (!trimmedName) return;
+    const existing = items.find((item) =>
+      item.nameAr.trim().toLocaleLowerCase() === trimmedName.toLocaleLowerCase());
+    if (existing) {
+      handleExistingItemChange(idx, existing.id);
+      return;
+    }
     if (!categories.length || !units.length) {
       error('يلزم وجود تصنيف ووحدة على الأقل لإنشاء صنف جديد');
       return;

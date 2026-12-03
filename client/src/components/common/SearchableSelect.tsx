@@ -125,8 +125,23 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
             >
               {option.label}
             </button>
-          )) : (
+          )) : !allowCustom || !onCommit || !query.trim() ? (
             <p className="px-3 py-2 text-xs text-slate-500">لا توجد نتائج مطابقة</p>
+          ) : null}
+          {allowCustom && onCommit && query.trim() && (
+            <button
+              type="button"
+              role="option"
+              aria-selected="false"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                onCommit(query.trim());
+                setOpen(false);
+              }}
+              className="block w-full rounded-lg px-3 py-2 text-right text-xs font-bold text-brand-700 hover:bg-brand-50"
+            >
+              إضافة «{query.trim()}» كعنصر جديد
+            </button>
           )}
         </div>
       )}

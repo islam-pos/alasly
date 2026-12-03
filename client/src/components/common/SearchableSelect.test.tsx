@@ -49,4 +49,26 @@ describe('SearchableSelect', () => {
     expect(onChange).toHaveBeenCalledWith('60%');
     expect(input).toHaveProperty('value', '60%');
   });
+
+  it('offers an explicit action to commit a custom value', () => {
+    const onCommit = vi.fn();
+    render(
+      <SearchableSelect
+        options={[]}
+        value=""
+        onChange={vi.fn()}
+        onCommit={onCommit}
+        placeholder="ابحث أو أنشئ صنفًا"
+        allowCustom
+      />,
+    );
+
+    const input = screen.getByRole('combobox');
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: 'فلتر جديد' } });
+    fireEvent.click(screen.getByRole('option', { name: 'إضافة «فلتر جديد» كعنصر جديد' }));
+
+    expect(onCommit).toHaveBeenCalledWith('فلتر جديد');
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+  });
 });
