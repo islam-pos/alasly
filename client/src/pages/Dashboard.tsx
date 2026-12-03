@@ -140,7 +140,8 @@ export const Dashboard: React.FC = () => {
       {/* 3. The 12 Main Stat Cards (Section 3) */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6 gap-3 sm:gap-4">
         {/* Card 1: Sales Today */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+        <Link to="/sales" aria-label="فتح المبيعات - مبيعات اليوم" className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+        <div className="h-full bg-white p-4 rounded-2xl border border-slate-200 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
           <div className="flex items-center justify-between text-slate-400 mb-2">
             <span className="text-xs font-bold text-slate-500">مبيعات اليوم</span>
             <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600">
@@ -152,9 +153,11 @@ export const Dashboard: React.FC = () => {
           </div>
           <div className="text-[11px] text-slate-400 mt-1">عدد الفواتير اليوم: {stats?.todayInvoicesCount || 0}</div>
         </div>
+        </Link>
 
         {/* Card 2: Sales Month */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+        <Link to="/reports" aria-label="فتح التقارير - مبيعات الشهر" className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+        <div className="h-full bg-white p-4 rounded-2xl border border-slate-200 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
           <div className="flex items-center justify-between text-slate-400 mb-2">
             <span className="text-xs font-bold text-slate-500">مبيعات الشهر</span>
             <div className="p-2 rounded-xl bg-brand-50 text-brand-600">
@@ -166,9 +169,11 @@ export const Dashboard: React.FC = () => {
           </div>
           <div className="text-[11px] text-emerald-600 font-semibold mt-1">شامل القطع والصيانة</div>
         </div>
+        </Link>
 
         {/* Card 3: Maintenance Revenue */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+        <Link to="/workshop/job-cards" aria-label="فتح أوامر الإصلاح - إيرادات الصيانة" className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+        <div className="h-full bg-white p-4 rounded-2xl border border-slate-200 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
           <div className="flex items-center justify-between text-slate-400 mb-2">
             <span className="text-xs font-bold text-slate-500">إيرادات الصيانة</span>
             <div className="p-2 rounded-xl bg-amber-50 text-amber-600">
@@ -180,9 +185,11 @@ export const Dashboard: React.FC = () => {
           </div>
           <div className="text-[11px] text-slate-400 mt-1">فواتير أوامر الإصلاح</div>
         </div>
+        </Link>
 
         {canViewCostData && (
-          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+          <Link to="/profits" aria-label="فتح الأرباح - تكلفة قطع الغيار" className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+          <div className="h-full bg-white p-4 rounded-2xl border border-slate-200 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
             <div className="flex items-center justify-between text-slate-400 mb-2">
               <span className="text-xs font-bold text-slate-500">تكلفة قطع الغيار</span>
               <div className="p-2 rounded-xl bg-purple-50 text-purple-600">
@@ -194,10 +201,12 @@ export const Dashboard: React.FC = () => {
             </div>
             <div className="text-[11px] text-slate-400 mt-1">تكلفة البضاعة المباعة COGS</div>
           </div>
+          </Link>
         )}
 
         {/* Card 5: Expenses */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+        <Link to="/financials?tab=expenses" aria-label="فتح المصروفات الشهرية" className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+        <div className="h-full bg-white p-4 rounded-2xl border border-slate-200 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
           <div className="flex items-center justify-between text-slate-400 mb-2">
             <span className="text-xs font-bold text-slate-500">المصروفات الشهرية</span>
             <div className="p-2 rounded-xl bg-rose-50 text-rose-600">
@@ -209,9 +218,11 @@ export const Dashboard: React.FC = () => {
           </div>
           <div className="text-[11px] text-slate-400 mt-1">تشغيلية، إيجار وكهرباء</div>
         </div>
+        </Link>
 
         {canViewCostData && (
-          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+          <Link to="/profits" aria-label="فتح لوحة الأرباح - صافي الأرباح" className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+          <div className="h-full bg-white p-4 rounded-2xl border border-slate-200 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
             <div className="flex items-center justify-between text-slate-400 mb-2">
               <span className="text-xs font-bold text-slate-500">صافي الأرباح</span>
               <div className="p-2 rounded-xl bg-teal-50 text-teal-600">
@@ -223,10 +234,12 @@ export const Dashboard: React.FC = () => {
             </div>
             <div className="text-[11px] text-teal-600 font-semibold mt-1">صافي بعد التكاليف والمصروفات</div>
           </div>
+          </Link>
         )}
 
         {/* Card 7: Vehicles in Workshop */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+        <Link to="/workshop/job-cards" aria-label="فتح أوامر الإصلاح - السيارات داخل الورشة" className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+        <div className="h-full bg-white p-4 rounded-2xl border border-slate-200 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
           <div className="flex items-center justify-between text-slate-400 mb-2">
             <span className="text-xs font-bold text-slate-500">سيارات داخل الورشة</span>
             <div className="p-2 rounded-xl bg-indigo-50 text-indigo-600">
@@ -238,9 +251,11 @@ export const Dashboard: React.FC = () => {
           </div>
           <div className="text-[11px] text-slate-400 mt-1">على الرافعات وقيد العمل</div>
         </div>
+        </Link>
 
         {/* Card 8: Open Job Cards */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+        <Link to="/workshop/job-cards" aria-label="فتح أوامر الإصلاح المفتوحة" className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+        <div className="h-full bg-white p-4 rounded-2xl border border-slate-200 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
           <div className="flex items-center justify-between text-slate-400 mb-2">
             <span className="text-xs font-bold text-slate-500">أوامر إصلاح مفتوحة</span>
             <div className="p-2 rounded-xl bg-amber-50 text-amber-600">
@@ -252,9 +267,11 @@ export const Dashboard: React.FC = () => {
           </div>
           <div className="text-[11px] text-amber-700 font-medium mt-1">بانتظار فحص أو تسليم</div>
         </div>
+        </Link>
 
         {/* Card 9: Today Invoices */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+        <Link to="/sales" aria-label="فتح فواتير اليوم" className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+        <div className="h-full bg-white p-4 rounded-2xl border border-slate-200 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
           <div className="flex items-center justify-between text-slate-400 mb-2">
             <span className="text-xs font-bold text-slate-500">فواتير اليوم</span>
             <div className="p-2 rounded-xl bg-blue-50 text-blue-600">
@@ -266,9 +283,11 @@ export const Dashboard: React.FC = () => {
           </div>
           <div className="text-[11px] text-slate-400 mt-1">مبيعات وصيانة صادرة</div>
         </div>
+        </Link>
 
         {/* Card 10: Customer Receivables */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+        <Link to="/customers" aria-label="فتح العملاء - المستحقات" className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+        <div className="h-full bg-white p-4 rounded-2xl border border-slate-200 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
           <div className="flex items-center justify-between text-slate-400 mb-2">
             <span className="text-xs font-bold text-slate-500">مستحقات على العملاء</span>
             <div className="p-2 rounded-xl bg-orange-50 text-orange-600">
@@ -280,9 +299,11 @@ export const Dashboard: React.FC = () => {
           </div>
           <div className="text-[11px] text-orange-700 font-medium mt-1">ذمم مدينة (AR)</div>
         </div>
+        </Link>
 
         {/* Card 11: Supplier Payables */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+        <Link to="/suppliers" aria-label="فتح الموردين - المستحقات" className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+        <div className="h-full bg-white p-4 rounded-2xl border border-slate-200 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
           <div className="flex items-center justify-between text-slate-400 mb-2">
             <span className="text-xs font-bold text-slate-500">مستحقات للموردين</span>
             <div className="p-2 rounded-xl bg-red-50 text-red-600">
@@ -294,9 +315,11 @@ export const Dashboard: React.FC = () => {
           </div>
           <div className="text-[11px] text-red-700 font-medium mt-1">ذمم دائنة (AP)</div>
         </div>
+        </Link>
 
         {canViewCostData && (
-          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+          <Link to="/warehouses" aria-label="فتح المخزون الحالي" className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+          <div className="h-full bg-white p-4 rounded-2xl border border-slate-200 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
             <div className="flex items-center justify-between text-slate-400 mb-2">
               <span className="text-xs font-bold text-slate-500">قيمة المخزون الحالي</span>
               <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600">
@@ -308,6 +331,7 @@ export const Dashboard: React.FC = () => {
             </div>
             <div className="text-[11px] text-slate-400 mt-1">بالتكلفة في الـ 3 مستودعات</div>
           </div>
+          </Link>
         )}
       </div>
 
