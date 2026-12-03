@@ -315,39 +315,6 @@ router.post('/invoices/:id/approve', async (req: AuthenticatedRequest, res) => {
         where: { id: req.params.id, ...branchWhere(req) },
         include: { items: true },
       });
-
-      router.post('/invoices/:id/reject', async (req: AuthenticatedRequest, res) => {
-        const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
-        if (!reason || reason.length > 500) return res.status(400).json({ error: 'سبب رفض الفاتورة مطلوب وبحد أقصى 500 حرف' });
-        try {
-          const invoice = await prisma.purchaseInvoice.findFirst({
-            where: { id: req.params.id, ...branchWhere(req) },
-          });
-          if (!invoice) return res.status(404).json({ error: 'فاتورة المشتريات غير موجودة' });
-          if (invoice.status !== 'DRAFT') return res.status(400).json({ error: 'لا يمكن رفض إلا فاتورة بانتظار الاعتماد' });
-          if (invoice.createdById === req.user?.id) return res.status(400).json({ error: 'لا يمكن رفض فاتورة أنشأتها بنفسك' });
-          const rejected = await prisma.purchaseInvoice.update({
-            where: { id: invoice.id },
-            data: {
-              status: 'CANCELLED',
-              notes: [invoice.notes, `رفض: ${reason}`].filter(Boolean).join('\n').slice(0, 2000),
-            },
-            include: { supplier: true, warehouse: true, items: { include: { item: true } } },
-          });
-          await logAudit({
-            userId: req.user?.id,
-            action: 'REJECT',
-            entity: 'PurchaseInvoice',
-            entityId: invoice.id,
-            details: `رفض فاتورة مشتريات ${invoice.invoiceNumber}: ${reason}`,
-            ipAddress: req.ip,
-          });
-          res.json(rejected);
-        } catch (error) {
-          console.error('Failed to reject purchase invoice:', error);
-          res.status(500).json({ error: 'تعذر رفض فاتورة المشتريات' });
-        }
-      });
       if (!draft) throw new Error('فاتورة المشتريات غير موجودة');
       if (draft.status !== 'DRAFT') throw new Error('الفاتورة ليست مسودة بانتظار الاعتماد');
       if (draft.createdById === req.user?.id) throw new Error('لا يمكن اعتماد فاتورة أنشأتها بنفسك');
@@ -468,6 +435,41 @@ router.post('/invoices/:id/approve', async (req: AuthenticatedRequest, res) => {
   } catch (error) {
     const message = error instanceof Error ? error.message : 'تعذر اعتماد فاتورة المشتريات';
     res.status(message === 'فاتورة المشتريات غير موجودة' ? 404 : 400).json({ error: message });
+  }
+});
+
+router.post('/invoices/:id/reject', async (req: AuthenticatedRequest, res) => {
+  const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+  if (!reason || reason.length > 500) {
+    return res.status(400).json({ error: 'سبب رفض الفاتورة مطلوب وبحد أقصى 500 حرف' });
+  }
+  try {
+    const invoice = await prisma.purchaseInvoice.findFirst({
+      where: { id: req.params.id, ...branchWhere(req) },
+    });
+    if (!invoice) return res.status(404).json({ error: 'فاتورة المشتريات غير موجودة' });
+    if (invoice.status !== 'DRAFT') return res.status(400).json({ error: 'لا يمكن رفض إلا فاتورة بانتظار الاعتماد' });
+    if (invoice.createdById === req.user?.id) return res.status(400).json({ error: 'لا يمكن رفض فاتورة أنشأتها بنفسك' });
+    const rejected = await prisma.purchaseInvoice.update({
+      where: { id: invoice.id },
+      data: {
+        status: 'CANCELLED',
+        notes: [invoice.notes, `رفض: ${reason}`].filter(Boolean).join('\n').slice(0, 2000),
+      },
+      include: { supplier: true, warehouse: true, items: { include: { item: true } } },
+    });
+    await logAudit({
+      userId: req.user?.id,
+      action: 'REJECT',
+      entity: 'PurchaseInvoice',
+      entityId: invoice.id,
+      details: `رفض فاتورة مشتريات ${invoice.invoiceNumber}: ${reason}`,
+      ipAddress: req.ip,
+    });
+    res.json(rejected);
+  } catch (error) {
+    console.error('Failed to reject purchase invoice:', error);
+    res.status(500).json({ error: 'تعذر رفض فاتورة المشتريات' });
   }
 });
 
