@@ -22,6 +22,7 @@ import { api } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
 import { exportToExcel, exportToPdf, formatExportDate } from '../../utils/exports';
+import { SearchableSelect } from '../../components/common/SearchableSelect';
 
 export const PurchasesList: React.FC = () => {
   const [invoices, setInvoices] = useState<any[]>([]);
@@ -29,6 +30,8 @@ export const PurchasesList: React.FC = () => {
   const [suppliers, setSuppliers] = useState<any[]>([]);
   const [warehouses, setWarehouses] = useState<any[]>([]);
   const [items, setItems] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [units, setUnits] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
@@ -69,19 +72,22 @@ export const PurchasesList: React.FC = () => {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [invRes, supRes, whRes, itRes, requestRes] = await Promise.all([
+      const [invRes, supRes, whRes, itRes, requestRes, catRes, unitRes] = await Promise.all([
         api.getPurchaseInvoices(),
         api.getSuppliers(),
         api.getWarehouses(),
         api.getItems(),
         api.getPurchaseRequests(),
+        api.getCategories(),
+        api.getUnits(),
       ]);
       setInvoices(invRes.data);
       setSuppliers(supRes.data);
       setWarehouses(whRes.data);
       setItems(itRes.data);
       setPurchaseRequests(requestRes.data);
-      if (supRes.data.length > 0) setSelectedSupplierId(supRes.data[0].id);
+      setCategories(catRes.data);
+      setUnits(unitRes.data);
       if (whRes.data.length > 0) setSelectedWarehouseId(whRes.data[0].id);
     } catch (err) {
       console.error(err);
@@ -92,6 +98,69 @@ export const PurchasesList: React.FC = () => {
 
   const handleAddItemRow = () => {
     setInvoiceItems((prev) => [...prev, { itemId: '', quantity: 1, unitPrice: 0 }]);
+  };
+
+  const handleSupplierCustom = async (name: string) => {
+    const trimmedName = name.trim();
+    if (!trimmedName) return;
+    const existing = suppliers.find((supplier) =>
+      supplier.name.toLocaleLowerCase() === trimmedName.toLocaleLowerCase());
+    if (existing) {
+      setSelectedSupplierId(existing.id);
+      return;
+    }
+    try {
+      const response = await api.createSupplier({
+        name: trimmedName,
+        phone: '-',
+        paymentTermsDays: 30,
+        creditLimit: 0,
+        alsoCustomer: false,
+      });
+      const supplier = response.data;
+      setSuppliers((current) => [supplier, ...current]);
+      setSelectedSupplierId(supplier.id);
+      success(`تمت إضافة المورد ${supplier.name}`);
+    } catch (err: any) {
+      error(err.message || 'تعذر إضافة المورد');
+    }
+  };
+
+  const handleCustomItem = async (idx: number, name: string) => {
+    const trimmedName = name.trim();
+    if (!trimmedName) return;
+    if (!categories.length || !units.length) {
+      error('يلزم وجود تصنيف ووحدة على الأقل لإنشاء صنف جديد');
+      return;
+    }
+    try {
+      const response = await api.createItem({
+        nameAr: trimmedName,
+        nameEn: trimmedName,
+        categoryId: categories[0].id,
+        unitId: units[0].id,
+        purchasePrice: 0,
+        sellPrice: 0,
+        initialWarehouseId: selectedWarehouseId || undefined,
+        initialStock: 0,
+      });
+      const item = response.data;
+      setItems((current) => [item, ...current]);
+      setInvoiceItems((current) => {
+        const next = current.map((row, rowIndex) =>
+          rowIndex === idx
+            ? { ...row, itemId: item.id, unitPrice: item.purchasePrice || 0 }
+            : row
+        );
+        if (idx === current.length - 1) {
+          next.push({ itemId: '', quantity: 1, unitPrice: 0 });
+        }
+        return next;
+      });
+      success(`تمت إضافة الصنف ${item.nameAr}`);
+    } catch (err: any) {
+      error(err.message || 'تعذر إضافة الصنف');
+    }
   };
 
   const handleRemoveItemRow = (idx: number) => {
@@ -113,6 +182,35 @@ export const PurchasesList: React.FC = () => {
         return { ...row, [field]: val };
       })
     );
+  };
+
+  const handleSupplierChange = (value: string) => {
+    const existing = suppliers.find((supplier) => supplier.id === value);
+    if (existing) {
+      setSelectedSupplierId(existing.id);
+      return;
+    }
+    if (suppliers.some((supplier) => supplier.name === value)) return;
+    setSelectedSupplierId('');
+  };
+
+  const handleExistingItemChange = (idx: number, value: string) => {
+    const existing = items.find((item) => item.id === value);
+    if (!existing) {
+      handleItemChange(idx, 'itemId', value);
+      return;
+    }
+    setInvoiceItems((current) => {
+      const next = current.map((row, rowIndex) =>
+        rowIndex === idx
+          ? { ...row, itemId: existing.id, unitPrice: existing.purchasePrice || 0 }
+          : row
+      );
+      if (idx === current.length - 1) {
+        next.push({ itemId: '', quantity: 1, unitPrice: 0 });
+      }
+      return next;
+    });
   };
 
   const handleBarcodeValue = async (value: string) => {
@@ -639,18 +737,19 @@ export const PurchasesList: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">المورد *</label>
-                  <select
+                  <SearchableSelect
+                    options={suppliers.map((supplier) => ({
+                      value: supplier.id,
+                      label: supplier.name,
+                      searchText: `${supplier.code || ''} ${supplier.company || ''} ${supplier.phone || ''}`,
+                    }))}
                     value={selectedSupplierId}
-                    onChange={(e) => setSelectedSupplierId(e.target.value)}
-                    required
-                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold"
-                  >
-                    {suppliers.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={handleSupplierChange}
+                    onCommit={handleSupplierCustom}
+                    placeholder="اكتب أو اختر اسم المورد"
+                    allowCustom
+                    allowClear
+                  />
                 </div>
 
                 <div>
@@ -724,19 +823,21 @@ export const PurchasesList: React.FC = () => {
                 </div>
                 {invoiceItems.map((row, idx) => (
                   <div key={idx} className="flex items-center gap-2">
-                    <select
-                      value={row.itemId}
-                      onChange={(e) => handleItemChange(idx, 'itemId', e.target.value)}
-                      required
-                      className="flex-1 p-2 bg-slate-50 border border-slate-200 rounded-xl font-bold"
-                    >
-                      <option value="">-- اختر قطعة الغيار --</option>
-                      {items.map((it) => (
-                        <option key={it.id} value={it.id}>
-                          {it.nameAr} ({it.sku})
-                        </option>
-                      ))}
-                    </select>
+                    <div className="flex-1">
+                      <SearchableSelect
+                        value={row.itemId}
+                        options={items.map((item) => ({
+                          value: item.id,
+                          label: item.nameAr,
+                          searchText: `${item.sku || ''} ${item.barcode || ''} ${item.partNumber || ''}`,
+                        }))}
+                        onChange={(value) => handleExistingItemChange(idx, value)}
+                        onCommit={(value) => handleCustomItem(idx, value)}
+                        placeholder="اكتب واقترح أو اختر الصنف"
+                        allowCustom
+                        allowClear
+                      />
+                    </div>
 
                     <input
                       type="number"

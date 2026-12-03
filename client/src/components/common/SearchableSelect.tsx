@@ -15,6 +15,7 @@ type SearchableSelectProps = {
   disabled?: boolean;
   allowClear?: boolean;
   allowCustom?: boolean;
+  onCommit?: (value: string) => void;
 };
 
 export const SearchableSelect: React.FC<SearchableSelectProps> = ({
@@ -25,6 +26,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   disabled = false,
   allowClear = false,
   allowCustom = false,
+  onCommit,
 }) => {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
@@ -49,6 +51,10 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
     } else if (event.key === 'Enter' && open && filteredOptions.length > 0) {
       event.preventDefault();
       selectOption(filteredOptions[0]);
+    } else if (event.key === 'Enter' && allowCustom && query.trim()) {
+      event.preventDefault();
+      onCommit?.(query.trim());
+      setOpen(false);
     }
   };
 
