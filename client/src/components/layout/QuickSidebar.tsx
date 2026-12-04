@@ -76,6 +76,7 @@ export const QuickSidebar: React.FC = () => {
     { label: 'فتح أمر إصلاح', to: '/workshop/job-cards?action=new', icon: Wrench, color: 'text-amber-600 bg-amber-50' },
     { label: 'فاتورة صيانة', to: '/sales?type=MAINTENANCE', icon: Receipt, color: 'text-blue-600 bg-blue-50' },
     { label: 'فاتورة مشتريات', to: '/purchases?action=new', icon: FileSpreadsheet, color: 'text-indigo-600 bg-indigo-50' },
+    { label: 'كشكول النواقص', to: '/purchases?tab=shortages', icon: PackageMinus, color: 'text-amber-600 bg-amber-50' },
     { label: 'صرف قطع للورشة', to: '/warehouses?action=issue', icon: PackageMinus, color: 'text-rose-600 bg-rose-50' },
     { label: 'سند قبض', to: '/financials?action=receipt', icon: ArrowDownLeft, color: 'text-teal-600 bg-teal-50' },
     { label: 'سند صرف', to: '/financials?action=payment', icon: ArrowUpRight, color: 'text-orange-600 bg-orange-50' },

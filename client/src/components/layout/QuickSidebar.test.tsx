@@ -16,27 +16,30 @@ vi.mock('../../context/AuthContext', () => ({
 }));
 
 beforeEach(() => {
+  hasPermissionMock.mockReturnValue(true);
   vi.spyOn(api.master, 'getCompany').mockResolvedValue({ data: {} });
 });
+
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
 });
 
 describe('QuickSidebar account shortcuts', () => {
-  it('links customer and supplier accounts to their existing pages', () => {
-    hasPermissionMock.mockReturnValue(true);
+  it('links account and shortage shortcuts to their existing pages', () => {
     render(<MemoryRouter><QuickSidebar /></MemoryRouter>);
 
     expect(screen.getByRole('link', { name: 'حسابات العملاء' }).getAttribute('href')).toBe('/customers');
     expect(screen.getByRole('link', { name: 'حسابات الموردين' }).getAttribute('href')).toBe('/suppliers');
+    expect(screen.getByRole('link', { name: 'كشكول النواقص' }).getAttribute('href')).toBe('/purchases?tab=shortages');
   });
 
-  it('shows account shortcuts only to users with the matching permissions', () => {
+  it('shows account and shortage shortcuts only to users with matching permissions', () => {
     hasPermissionMock.mockImplementation((permission: string) => permission === 'manage_sales');
     render(<MemoryRouter><QuickSidebar /></MemoryRouter>);
 
     expect(screen.getByRole('link', { name: 'حسابات العملاء' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'حسابات الموردين' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'كشكول النواقص' })).toBeNull();
   });
 });
