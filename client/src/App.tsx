@@ -35,6 +35,7 @@ import { OfflineStatusBanner } from './components/layout/OfflineStatusBanner';
 import { OperationalHub } from './pages/OperationalHub';
 import { CustomerPortal } from './pages/CustomerPortal';
 import { AiAssistantWidget } from './components/layout/AiAssistantWidget';
+import { InvoiceHub } from './pages/invoices/InvoiceHub';
 
 const LoadingScreen: React.FC = () => (
   <div className="min-h-screen flex items-center justify-center bg-slate-50" role="status">
@@ -97,6 +98,7 @@ const AppRoutes: React.FC = () => {
       <Route path="/customer-portal/:token" element={<CustomerPortal />} />
       <Route element={<ProtectedLayout />}>
         <Route index element={<PermissionGate permission="view_dashboard"><Dashboard /></PermissionGate>} />
+        <Route path="invoices" element={<PermissionGate permission={['manage_sales', 'manage_purchases']}><InvoiceHub /></PermissionGate>} />
         <Route path="items" element={<PermissionGate permission="manage_items"><ItemsCatalog /></PermissionGate>} />
         <Route path="items/cross-reference" element={<PermissionGate permission={['manage_items', 'manage_inventory', 'manage_sales', 'manage_purchases', 'manage_workshop', 'pos_access', 'issue_parts']}><ItemCrossReference /></PermissionGate>} />
         <Route path="customers" element={<PermissionGate permission={['manage_sales', 'manage_workshop', 'manage_purchases']}><CustomersVehicles /></PermissionGate>} />

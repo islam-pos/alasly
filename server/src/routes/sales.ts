@@ -1906,7 +1906,27 @@ router.post('/invoices/:id/convert-quotation', async (req: AuthenticatedRequest,
 });
 
 // --- Sales Returns ---
-router.post('/returns', async (req, res) => {
+router.get('/returns', async (req: AuthenticatedRequest, res) => {
+  try {
+    const returns = await prisma.salesReturn.findMany({
+      where: { salesInvoice: { is: branchWhere(req) } },
+      include: {
+        customer: { select: { id: true, name: true } },
+        salesInvoice: {
+          select: { id: true, invoiceNumber: true, date: true, invoiceType: true },
+        },
+        items: { include: { item: { select: { id: true, nameAr: true, sku: true } } } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    res.json(returns);
+  } catch (error) {
+    console.error('Failed to load sales returns:', error);
+    res.status(500).json({ error: 'تعذر تحميل مرتجعات المبيعات' });
+  }
+});
+
+router.post('/returns', async (req: AuthenticatedRequest, res) => {
   try {
     const { salesInvoiceId, items, reason } = req.body;
     if (typeof salesInvoiceId !== 'string' || !salesInvoiceId || !Array.isArray(items)) {
@@ -1917,9 +1937,9 @@ router.post('/returns', async (req, res) => {
       quantity: Number(item?.quantity),
     }));
 
-    const returnRecord = await prisma.$transaction(async (tx) => {
-      const originalInvoice = await tx.salesInvoice.findUnique({
-        where: { id: salesInvoiceId },
+    const returnRecord = await withInvoiceTransaction(prisma, async (tx) => {
+      const originalInvoice = await tx.salesInvoice.findFirst({
+        where: { id: salesInvoiceId, ...branchWhere(req) },
         include: {
           items: true,
           returns: { where: { status: 'POSTED' }, include: { items: true } },
@@ -1939,14 +1959,14 @@ router.post('/returns', async (req, res) => {
         existingReturns: originalInvoice.returns.flatMap((salesReturn) => salesReturn.items),
         requestedItems,
       });
-      const count = await tx.salesReturn.count();
-      const returnNumber = `RET-${new Date().getFullYear()}-${String(count + 1).padStart(3, '0')}`;
+      const returnNumber = await nextInvoiceNumber(tx, 'RET');
 
       const ret = await tx.salesReturn.create({
         data: {
           returnNumber,
           salesInvoiceId,
           customerId: originalInvoice.customerId,
+          createdById: req.user?.id,
           subtotal: snapshot.subtotal,
           discount: snapshot.discount,
           taxAmount: snapshot.taxAmount,

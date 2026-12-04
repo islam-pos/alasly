@@ -1,8 +1,12 @@
 import type { Prisma, PrismaClient } from '../lib/prisma-client';
 
-type InvoiceSeries = 'POS' | 'MINV' | 'PINV' | 'QUO';
+type InvoiceSeries = 'POS' | 'MINV' | 'PINV' | 'QUO' | 'RET' | 'PRET';
 
 let invoiceTransactionQueue: Promise<void> = Promise.resolve();
+
+const getCairoYear = () => Number(
+  new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Cairo', year: 'numeric' }).format(new Date()),
+);
 
 export const withInvoiceTransaction = async <T>(
   prisma: PrismaClient,
@@ -24,7 +28,7 @@ export const withInvoiceTransaction = async <T>(
 export const nextInvoiceNumber = async (
   tx: Prisma.TransactionClient,
   series: InvoiceSeries,
-  year = new Date().getFullYear(),
+  year = getCairoYear(),
 ) => {
   const key = `${series}-${year}`;
   const prefix = `${series}-${year}-`;
@@ -42,7 +46,36 @@ export const nextInvoiceNumber = async (
           WHERE "invoiceNumber" LIKE ${pattern}
         ), 0) + 1
       )
-      ON CONFLICT("key") DO UPDATE SET "lastValue" = "NumberSequence"."lastValue" + 1
+      ON CONFLICT("key") DO UPDATE SET
+        "lastValue" = MAX("NumberSequence"."lastValue" + 1, excluded."lastValue")
+    `;
+  } else if (series === 'PRET') {
+    await tx.$executeRaw`
+      INSERT INTO "NumberSequence" ("key", "lastValue")
+      VALUES (
+        ${key},
+        COALESCE((
+          SELECT MAX(CAST(substr("returnNumber", ${suffixStart}) AS INTEGER))
+          FROM "PurchaseReturn"
+          WHERE "returnNumber" LIKE ${pattern}
+        ), 0) + 1
+      )
+      ON CONFLICT("key") DO UPDATE SET
+        "lastValue" = MAX("NumberSequence"."lastValue" + 1, excluded."lastValue")
+    `;
+  } else if (series === 'RET') {
+    await tx.$executeRaw`
+      INSERT INTO "NumberSequence" ("key", "lastValue")
+      VALUES (
+        ${key},
+        COALESCE((
+          SELECT MAX(CAST(substr("returnNumber", ${suffixStart}) AS INTEGER))
+          FROM "SalesReturn"
+          WHERE "returnNumber" LIKE ${pattern}
+        ), 0) + 1
+      )
+      ON CONFLICT("key") DO UPDATE SET
+        "lastValue" = MAX("NumberSequence"."lastValue" + 1, excluded."lastValue")
     `;
   } else {
     await tx.$executeRaw`
@@ -55,10 +88,11 @@ export const nextInvoiceNumber = async (
           WHERE "invoiceNumber" LIKE ${pattern}
         ), 0) + 1
       )
-      ON CONFLICT("key") DO UPDATE SET "lastValue" = "NumberSequence"."lastValue" + 1
+      ON CONFLICT("key") DO UPDATE SET
+        "lastValue" = MAX("NumberSequence"."lastValue" + 1, excluded."lastValue")
     `;
   }
 
   const sequence = await tx.numberSequence.findUniqueOrThrow({ where: { key } });
-  return `${prefix}${String(sequence.lastValue).padStart(series === 'PINV' ? 3 : 4, '0')}`;
+  return `${prefix}${String(sequence.lastValue).padStart(3, '0')}`;
 };

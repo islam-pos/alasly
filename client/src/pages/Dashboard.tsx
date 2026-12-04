@@ -97,6 +97,15 @@ export const Dashboard: React.FC = () => {
             <Wrench className="w-4 h-4" />
             <span>فتح أمر إصلاح جديد</span>
           </Link>
+          {hasPermission('manage_purchases') && (
+            <Link
+              to="/purchases?tab=shortages"
+              className="flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-black text-amber-900 shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-100"
+            >
+              <Package className="w-4 h-4" />
+              <span>طلبات النواقص</span>
+            </Link>
+          )}
           <Link
             to="/pos"
             className="flex items-center gap-1.5 rounded-xl bg-emerald-400 px-4 py-2.5 text-xs font-black text-emerald-950 shadow-lg transition-all hover:-translate-y-0.5 hover:bg-emerald-300"

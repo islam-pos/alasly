@@ -28,12 +28,12 @@ vi.mock('../../context/ToastContext', () => ({
 
 afterEach(cleanup);
 
-const renderPurchaseForm = async () => {
+const renderPurchaseForm = async (purchaseRequests: any[] = [], warehouses = [{ id: 'warehouse-1', name: 'المخزن الرئيسي' }]) => {
   vi.mocked(api.getPurchaseInvoices).mockResolvedValue({ data: [] });
   vi.mocked(api.getSuppliers).mockResolvedValue({ data: [] });
-  vi.mocked(api.getWarehouses).mockResolvedValue({ data: [{ id: 'warehouse-1', name: 'المخزن الرئيسي' }] });
+  vi.mocked(api.getWarehouses).mockResolvedValue({ data: warehouses });
   vi.mocked(api.getItems).mockResolvedValue({ data: [] });
-  vi.mocked(api.getPurchaseRequests).mockResolvedValue({ data: [] });
+  vi.mocked(api.getPurchaseRequests).mockResolvedValue({ data: purchaseRequests });
   vi.mocked(api.getCategories).mockResolvedValue({ data: [{ id: 'category-1' }] });
   vi.mocked(api.getUnits).mockResolvedValue({ data: [{ id: 'unit-1' }] });
 
@@ -92,5 +92,55 @@ describe('PurchasesList invoice entry', () => {
       expect(itemInputs).toHaveLength(2);
       expect(document.activeElement).toBe(itemInputs[1]);
     });
+  });
+
+  it('groups shortage requests into supplier columns and excludes non-shortage requests', async () => {
+    await renderPurchaseForm([
+      {
+        id: 'request-1',
+        requestType: 'SHORTAGE',
+        requestNumber: 'PR-001',
+        supplier: { id: 'supplier-1', name: 'مورد قطع الغيار' },
+        warehouse: { name: 'المخزن الرئيسي' },
+        items: [{ id: 'item-1' }],
+        createdAt: '2026-01-02T10:00:00.000Z',
+        status: 'PENDING',
+        supplierResponse: 'ACCEPTED',
+      },
+      {
+        id: 'request-2',
+        requestType: 'SHORTAGE',
+        requestNumber: 'PR-002',
+        supplier: { id: 'supplier-1', name: 'مورد قطع الغيار' },
+        warehouse: { name: 'المخزن الرئيسي' },
+        items: [{ id: 'item-2' }, { id: 'item-3' }],
+        createdAt: '2026-01-03T10:00:00.000Z',
+        status: 'PENDING',
+        supplierResponse: null,
+      },
+      {
+        id: 'request-3',
+        requestType: 'PURCHASE',
+        requestNumber: 'PO-001',
+        supplier: { id: 'supplier-2', name: 'مورد آخر' },
+        warehouse: { name: 'المخزن الرئيسي' },
+        items: [],
+        createdAt: '2026-01-04T10:00:00.000Z',
+        status: 'PENDING',
+      },
+    ]);
+
+    expect(screen.getByRole('heading', { name: 'مورد قطع الغيار' })).toBeTruthy();
+    expect(screen.getByText('2 طلب')).toBeTruthy();
+    expect(screen.getByText('PR-001')).toBeTruthy();
+    expect(screen.getByText('PR-002')).toBeTruthy();
+    expect(screen.queryByText('PO-001')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'مورد آخر' })).toBeNull();
+  });
+
+  it('shows an explicit empty warehouse option when no warehouses exist', async () => {
+    await renderPurchaseForm([], []);
+
+    expect(screen.getByRole('option', { name: 'لا توجد مستودعات مسجلة' })).toBeTruthy();
   });
 });

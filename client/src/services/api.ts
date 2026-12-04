@@ -467,6 +467,16 @@ const apiClient = {
   getPurchaseInvoices: () =>
     fetch(`${BASE_URL}/purchases/invoices`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
 
+  getPurchaseReturns: () =>
+    fetch(`${BASE_URL}/purchases/returns`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
+
+  createPurchaseReturn: (data: any) =>
+    fetch(`${BASE_URL}/purchases/returns`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
   getSupplierPriceComparisons: () =>
     fetch(`${BASE_URL}/purchases/supplier-price-comparisons`, { headers: getHeaders() })
       .then((res) => handleResponse<any>(res)),
@@ -649,6 +659,9 @@ const apiClient = {
       headers: getHeaders(),
       body: JSON.stringify(data),
     }).then((res) => handleResponse<any>(res)),
+
+  getSalesReturns: () =>
+    fetch(`${BASE_URL}/sales/returns`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
 
   getCustomerStatement: (id: string) =>
     fetch(`${BASE_URL}/sales/customers/${id}/statement`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { BrowserMultiFormatReader } from '@zxing/browser';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ShoppingCart,
   Search,
@@ -17,12 +17,14 @@ import {
   Check,
   Download,
   Printer,
+  RotateCcw,
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
 import { exportToExcel, exportToPdf, formatExportDate } from '../../utils/exports';
 import { SearchableSelect } from '../../components/common/SearchableSelect';
+import { PurchaseReturnsList } from '../invoices/InvoiceReturns';
 
 type SupplierDraft = {
   name: string;
@@ -93,15 +95,22 @@ export const PurchasesList: React.FC = () => {
   const barcodeReadRef = useRef(false);
 
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const { success, error } = useToast();
   const { user } = useAuth();
 
   useEffect(() => {
-    loadData();
+    if (searchParams.get('tab') !== 'returns') loadData();
     if (searchParams.get('action') === 'new') {
       setModalOpen(true);
     }
   }, [searchParams]);
+
+  useEffect(() => {
+    if (!loading && searchParams.get('tab') === 'shortages') {
+      document.getElementById('purchase-shortage-requests')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [loading, searchParams]);
 
   const loadData = async () => {
     setLoading(true);
@@ -122,9 +131,14 @@ export const PurchasesList: React.FC = () => {
       setPurchaseRequests(requestRes.data);
       setCategories(catRes.data);
       setUnits(unitRes.data);
-      if (whRes.data.length > 0) setSelectedWarehouseId(whRes.data[0].id);
+      setSelectedWarehouseId((current) =>
+        whRes.data.some((warehouse: any) => warehouse.id === current)
+          ? current
+          : whRes.data[0]?.id || '',
+      );
     } catch (err) {
       console.error(err);
+      error(err instanceof Error ? err.message : 'تعذر تحميل بيانات المشتريات');
     } finally {
       setLoading(false);
     }
@@ -372,6 +386,16 @@ export const PurchasesList: React.FC = () => {
     setModalOpen(false);
   };
 
+  const openInvoiceModal = () => {
+    setSelectedSupplierId('');
+    setNewSupplierDraft(null);
+    setSupplierInvoiceNo('');
+    setPaymentMethod('CREDIT');
+    setPaidAmount(0);
+    setInvoiceItems([{ itemId: '', quantity: 10, unitPrice: 0 }]);
+    setModalOpen(true);
+  };
+
   const subtotal = invoiceItems.reduce(
     (sum, it) => sum + (parseFloat(it.unitPrice) || 0) * (parseInt(it.quantity) || 0),
     0
@@ -404,8 +428,12 @@ export const PurchasesList: React.FC = () => {
 
       success(`تم حفظ الفاتورة ${createdInvoice.invoiceNumber} كمسودة؛ المخزون والحسابات لن يتغيرا قبل اعتماد مستخدم آخر`);
       setModalOpen(false);
+      setSelectedSupplierId('');
+      setNewSupplierDraft(null);
       setInvoiceItems([{ itemId: '', quantity: 10, unitPrice: 0 }]);
       setSupplierInvoiceNo('');
+      setPaymentMethod('CREDIT');
+      setPaidAmount(0);
       loadData();
     } catch (err: any) {
       error(err.message || 'فشل اعتماد فاتورة المشتريات');
@@ -444,6 +472,22 @@ export const PurchasesList: React.FC = () => {
   const lowStockItems = items.filter((item) =>
     item.isLowStock || (Number(item.totalQuantity) || 0) <= (Number(item.minStock) || 0),
   );
+
+  const shortageRequestsBySupplier = new Map<string, { name: string; requests: any[] }>();
+  purchaseRequests
+    .filter((request) => (request.requestType || 'SHORTAGE') === 'SHORTAGE')
+    .forEach((request) => {
+      const supplierId = request.supplier?.id || 'unassigned';
+      const group = shortageRequestsBySupplier.get(supplierId);
+      if (group) {
+        group.requests.push(request);
+      } else {
+        shortageRequestsBySupplier.set(supplierId, {
+          name: request.supplier?.name || 'مورد غير محدد',
+          requests: [request],
+        });
+      }
+    });
 
   const openShortageRequest = () => {
     setShortageQuantities(Object.fromEntries(lowStockItems.map((item) => [
@@ -533,6 +577,8 @@ export const PurchasesList: React.FC = () => {
     }
   };
 
+  if (searchParams.get('tab') === 'returns') return <PurchaseReturnsList />;
+
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
@@ -562,7 +608,7 @@ export const PurchasesList: React.FC = () => {
             <Printer className="h-4 w-4" /> PDF
           </button>
           <button
-            onClick={() => setModalOpen(true)}
+            onClick={openInvoiceModal}
             className="flex items-center gap-2 px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold shadow-md shadow-brand-500/20"
           >
             <Plus className="w-4 h-4" />
@@ -639,16 +685,28 @@ export const PurchasesList: React.FC = () => {
                       {new Date(inv.date).toLocaleDateString('ar-SA')}
                     </td>
                     <td className="p-3.5">
-                      {inv.status === 'DRAFT' && inv.createdById !== user?.id && (
-                        <div className="flex gap-1">
-                          <button onClick={() => handleApproveInvoice(inv.id)} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white">
-                            اعتماد
+                      <div className="flex items-center gap-1">
+                        {inv.status === 'DRAFT' && inv.createdById !== user?.id && (
+                          <>
+                            <button onClick={() => handleApproveInvoice(inv.id)} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white">
+                              اعتماد
+                            </button>
+                            <button onClick={() => handleRejectInvoice(inv.id)} className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white">
+                              رفض
+                            </button>
+                          </>
+                        )}
+                        {!['DRAFT', 'CANCELLED'].includes(inv.status) && (
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/purchases?tab=returns&invoiceId=${encodeURIComponent(inv.id)}`)}
+                            className="rounded-lg bg-amber-50 p-1.5 text-amber-700 hover:bg-amber-100"
+                            title="إرجاع أصناف للمورد"
+                          >
+                            <RotateCcw className="h-4 w-4" />
                           </button>
-                          <button onClick={() => handleRejectInvoice(inv.id)} className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white">
-                            رفض
-                          </button>
-                        </div>
-                      )}
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -756,46 +814,60 @@ export const PurchasesList: React.FC = () => {
         </div>
       )}
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <section id="purchase-shortage-requests" className="scroll-mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="border-b bg-slate-50 px-4 py-3">
-          <h2 className="text-sm font-bold text-slate-800">طلبات النواقص المرسلة للموردين</h2>
+          <h2 className="text-sm font-bold text-slate-800">طلبات النواقص حسب المورد</h2>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-right text-xs">
-            <thead className="text-slate-500">
-              <tr>
-                <th className="p-3">رقم الطلب</th>
-                <th className="p-3">المورد</th>
-                <th className="p-3">المخزن</th>
-                <th className="p-3">عدد الأصناف</th>
-                <th className="p-3">حالة الطلب</th>
-                <th className="p-3">رد المورد</th>
-                <th className="p-3">تاريخ الطلب</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {purchaseRequests.slice(0, 20).map((request) => (
-                <tr key={request.id}>
-                  <td className="p-3 font-mono font-bold">{request.requestNumber}</td>
-                  <td className="p-3">{request.supplier?.name || 'غير محدد'}</td>
-                  <td className="p-3">{request.warehouse?.name || '-'}</td>
-                  <td className="p-3">{request.items?.length || 0}</td>
-                  <td className="p-3">{request.status}</td>
-                  <td className="p-3">
-                    {request.supplierResponse === 'ACCEPTED'
-                      ? 'وافق المورد'
-                      : request.supplierResponse === 'DECLINED'
-                        ? 'اعتذر المورد'
-                        : 'بانتظار رد المورد'}
-                  </td>
-                  <td className="p-3">{new Date(request.createdAt).toLocaleDateString('ar-EG')}</td>
-                </tr>
+        <div className="p-4">
+          {shortageRequestsBySupplier.size === 0 ? (
+            <p className="p-5 text-center text-xs text-slate-500">لا توجد طلبات نواقص مرسلة للموردين بعد.</p>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {Array.from(shortageRequestsBySupplier.entries()).map(([supplierId, group]) => (
+                <article key={supplierId} className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70">
+                  <div className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3">
+                    <h3 className="text-xs font-black text-slate-900">{group.name}</h3>
+                    <span className="rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-800">
+                      {group.requests.length} طلب
+                    </span>
+                  </div>
+                  <div className="divide-y divide-slate-200">
+                    {group.requests.map((request) => (
+                      <div key={request.id} className="space-y-2 p-3 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono font-black text-brand-700">{request.requestNumber}</span>
+                          <span className="text-[10px] text-slate-500">
+                            {new Date(request.createdAt).toLocaleDateString('ar-EG')}
+                          </span>
+                        </div>
+                        <p className="text-slate-600">
+                          {request.warehouse?.name || 'مخزن غير محدد'} · {request.items?.length || 0} أصناف
+                        </p>
+                        <div className="flex flex-wrap gap-2 text-[10px]">
+                          <span className="rounded-full bg-slate-200 px-2 py-1 font-bold text-slate-700">
+                            {request.status === 'PENDING' ? 'قيد الانتظار' : request.status}
+                          </span>
+                          <span className={`rounded-full px-2 py-1 font-bold ${
+                            request.supplierResponse === 'ACCEPTED'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : request.supplierResponse === 'DECLINED'
+                                ? 'bg-rose-100 text-rose-800'
+                                : 'bg-amber-100 text-amber-800'
+                          }`}>
+                            {request.supplierResponse === 'ACCEPTED'
+                              ? 'وافق المورد'
+                              : request.supplierResponse === 'DECLINED'
+                                ? 'اعتذر المورد'
+                                : 'بانتظار رد المورد'}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </article>
               ))}
-              {!purchaseRequests.length && (
-                <tr><td colSpan={7} className="p-5 text-center text-slate-500">لا توجد طلبات نواقص بعد.</td></tr>
-              )}
-            </tbody>
-          </table>
+            </div>
+          )}
         </div>
       </section>
 
@@ -836,13 +908,17 @@ export const PurchasesList: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">المستودع المستلم *</label>
+                  <label htmlFor="purchase-warehouse" className="block font-bold text-slate-700 mb-1">المستودع المستلم *</label>
                   <select
+                    id="purchase-warehouse"
                     value={selectedWarehouseId}
                     onChange={(e) => setSelectedWarehouseId(e.target.value)}
                     required
                     className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold"
                   >
+                    <option value="" disabled>
+                      {warehouses.length ? 'اختر المستودع' : 'لا توجد مستودعات مسجلة'}
+                    </option>
                     {warehouses.map((w) => (
                       <option key={w.id} value={w.id}>
                         {w.name}
@@ -852,7 +928,7 @@ export const PurchasesList: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">رقم فاتورة المورد</label>
+                  <label className="block font-bold text-slate-700 mb-1">رقم فاتورة المورد الخارجية (اختياري)</label>
                   <input
                     type="text"
                     value={supplierInvoiceNo}
@@ -860,6 +936,7 @@ export const PurchasesList: React.FC = () => {
                     placeholder="INV-XXXX"
                     className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold"
                   />
+                  <p className="mt-1 text-[10px] text-slate-500">رقم فاتورة النظام يُنشأ تلقائيًا بالتسلسل السنوي.</p>
                 </div>
               </div>
 

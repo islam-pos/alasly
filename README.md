@@ -85,7 +85,9 @@ The profit-and-loss report excludes invoice VAT from revenue, allocates invoice 
 
 The application does not currently submit tax invoices or receipts to the Egyptian Tax Authority (ETA). Printed invoices and WhatsApp PDFs are not ETA submissions. Production integration requires the taxpayer's ETA enrollment, the appropriate eInvoice/eReceipt profile and supported document types, and credentials from the taxpayer's ETA portal; these must be provided and tested in the ETA sandbox before enabling submission. See the [ETA integration toolkit](https://sdk.invoicing.eta.gov.eg/) for its current integration materials.
 
-System-generated POS, maintenance, and purchase invoice numbers each use their own sequential yearly series. Existing invoice numbers are respected when initializing a series, and allocation is serialized with invoice creation to avoid duplicates from concurrent requests. The supplier invoice number remains a separate optional field for the number printed on the supplier's original invoice.
+The left navigation's Invoices page links to sales invoices, purchase invoices, and both return registers. Sales and purchase returns can be created from their original invoice; posted purchase returns reduce available stock and supplier balance, and cannot exceed remaining invoice quantities or unreserved stock.
+
+System-generated POS, maintenance, purchase, and return document numbers each use their own sequential yearly series, formatted with at least three digits (starting at `001`). Each year's series starts independently; existing document numbers and sequence counters are reconciled during allocation, which is serialized with document creation to avoid duplicates from concurrent requests. The supplier invoice number remains a separate optional field for the number printed on the supplier's original invoice.
 
 ## Local builds
 

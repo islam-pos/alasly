@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import {
   Receipt,
   Search,
@@ -20,6 +20,7 @@ import { api } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import { exportToExcel, exportToPdf, formatExportDate } from '../../utils/exports';
 import { printSalesInvoice } from '../../utils/invoicePrint';
+import { SalesReturnsList } from '../invoices/InvoiceReturns';
 
 export const SalesList: React.FC = () => {
   const [invoices, setInvoices] = useState<any[]>([]);
@@ -28,8 +29,6 @@ export const SalesList: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedInvoice, setSelectedInvoice] = useState<any>(null);
   const [company, setCompany] = useState<any>(null);
-  const [returnModalOpen, setReturnModalOpen] = useState(false);
-  const [returnReason, setReturnReason] = useState('');
   const [quotationModalOpen, setQuotationModalOpen] = useState(false);
   const [quotationLoading, setQuotationLoading] = useState(false);
   const [quotationSaving, setQuotationSaving] = useState(false);
@@ -58,12 +57,13 @@ export const SalesList: React.FC = () => {
   const [conversionCardPaid, setConversionCardPaid] = useState(0);
 
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const { success, error } = useToast();
 
   useEffect(() => {
     const typeParam = searchParams.get('type');
     if (typeParam) setTypeFilter(typeParam);
-    loadInvoices();
+    if (searchParams.get('tab') !== 'returns') loadInvoices();
   }, [searchParams]);
 
   useEffect(() => {
@@ -246,38 +246,6 @@ export const SalesList: React.FC = () => {
     }
   };
 
-  const handleReturnInvoice = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedInvoice) return;
-
-    try {
-      const itemsToReturn = selectedInvoice.items
-        .filter((it: any) => it.itemType === 'PART' && it.itemId)
-        .map((it: any) => ({
-          itemId: it.itemId,
-          quantity: it.quantity,
-          unitPrice: it.unitPrice,
-        }));
-
-      if (itemsToReturn.length === 0) {
-        error('لا توجد قطع غيار قابلة للإرجاع في هذه الفاتورة');
-        return;
-      }
-
-      await api.createSalesReturn({
-        salesInvoiceId: selectedInvoice.id,
-        items: itemsToReturn,
-        reason: returnReason,
-      });
-
-      success('تم اعتماد مرتجع المبيعات وإعادة القطع للمخزون بنجاح!');
-      setReturnModalOpen(false);
-      loadInvoices();
-    } catch (err: any) {
-      error(err.message || 'فشل إتمام المرتجع');
-    }
-  };
-
   const filteredInvoices = invoices.filter((inv) => {
     const matchesType = typeFilter === 'ALL' || inv.invoiceType === typeFilter;
     const matchesQuery =
@@ -306,6 +274,8 @@ export const SalesList: React.FC = () => {
       exportToPdf('فواتير المبيعات', headers, rows);
     }
   };
+
+  if (searchParams.get('tab') === 'returns') return <SalesReturnsList />;
 
   const handlePrintInvoice = (invoice: any) => {
     try {
@@ -492,10 +462,7 @@ export const SalesList: React.FC = () => {
                     )}
                     {inv.invoiceType !== 'QUOTATION' && inv.status !== 'RETURNED' && (
                       <button
-                        onClick={() => {
-                          setSelectedInvoice(inv);
-                          setReturnModalOpen(true);
-                        }}
+                        onClick={() => navigate(`/sales?tab=returns&invoiceId=${encodeURIComponent(inv.id)}`)}
                         className="p-1.5 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-lg"
                         title="مرتجع مبيعات"
                       >
@@ -646,7 +613,7 @@ export const SalesList: React.FC = () => {
       )}
 
       {/* Invoice Detail Modal */}
-      {selectedInvoice && !returnModalOpen && (
+      {selectedInvoice && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -729,57 +696,6 @@ export const SalesList: React.FC = () => {
                 إغلاق
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Sales Return Modal (Section 8) */}
-      {returnModalOpen && selectedInvoice && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
-                <RotateCcw className="w-5 h-5 text-rose-600" />
-                <span>مرتجع مبيعات للفاتورة {selectedInvoice.invoiceNumber}</span>
-              </h3>
-              <button onClick={() => setReturnModalOpen(false)} className="text-slate-400">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleReturnInvoice} className="space-y-4 text-xs">
-              <p className="text-slate-500">
-                سيتم إرجاع كافة قطع الغيار الواردة بالفاتورة إلى المخزون وتعديل الأثر المالي تلقائياً.
-              </p>
-
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">سبب الإرجاع *</label>
-                <textarea
-                  rows={3}
-                  required
-                  value={returnReason}
-                  onChange={(e) => setReturnReason(e.target.value)}
-                  placeholder="مثلاً: القطعة غير مطابقة لرغبة العميل، تم الإرجاع بحالة سليمة..."
-                  className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-medium"
-                />
-              </div>
-
-              <div className="flex gap-2 pt-2">
-                <button
-                  type="submit"
-                  className="flex-1 py-3 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs shadow-md shadow-rose-600/20"
-                >
-                  تأكيد المرتجع وإعادة القطع للمخزن
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setReturnModalOpen(false)}
-                  className="px-4 py-3 bg-slate-100 font-bold rounded-xl text-xs"
-                >
-                  إلغاء
-                </button>
-              </div>
-            </form>
           </div>
         </div>
       )}

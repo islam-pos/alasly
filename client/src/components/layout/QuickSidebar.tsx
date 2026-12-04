@@ -69,6 +69,7 @@ export const QuickSidebar: React.FC = () => {
   }, []);
 
   const shortcuts = [
+    { label: 'الفواتير', to: '/invoices', icon: Receipt, color: 'text-brand-600 bg-brand-50' },
     { label: 'فاتورة بيع (POS)', to: '/pos', icon: ShoppingCart, color: 'text-emerald-600 bg-emerald-50' },
     { label: 'فتح أمر إصلاح', to: '/workshop/job-cards?action=new', icon: Wrench, color: 'text-amber-600 bg-amber-50' },
     { label: 'فاتورة صيانة', to: '/sales?type=MAINTENANCE', icon: Receipt, color: 'text-blue-600 bg-blue-50' },
@@ -82,6 +83,7 @@ export const QuickSidebar: React.FC = () => {
     { label: 'سيارات الورشة', to: '/workshop/job-cards?filter=in_shop', icon: Car, color: 'text-red-600 bg-red-50' },
   ];
   const visibleShortcuts = shortcuts.filter((shortcut) => {
+    if (shortcut.to.startsWith('/invoices')) return ['manage_sales', 'manage_purchases'].some(hasPermission);
     if (shortcut.to.startsWith('/pos')) return hasPermission('pos_access');
     if (shortcut.to.startsWith('/workshop')) return hasPermission('manage_workshop');
     if (shortcut.to.startsWith('/sales')) return hasPermission('manage_sales');

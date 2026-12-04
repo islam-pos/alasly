@@ -10,6 +10,7 @@ const accounting_1 = require("../services/accounting");
 const branchScope_1 = require("../services/branchScope");
 const supplierPriceComparison_1 = require("../services/supplierPriceComparison");
 const customerShortageRequests_1 = require("../services/customerShortageRequests");
+const purchaseReturns_1 = require("../services/purchaseReturns");
 const router = (0, express_1.Router)();
 router.get('/supplier-price-comparisons', async (_req, res) => {
     try {
@@ -219,6 +220,160 @@ router.get('/invoices', async (req, res) => {
     }
     catch (err) {
         res.status(500).json({ error: err.message });
+    }
+});
+router.get('/returns', async (req, res) => {
+    try {
+        const returns = await prisma_1.prisma.purchaseReturn.findMany({
+            where: { purchaseInvoice: { is: (0, branchScope_1.branchWhere)(req) } },
+            include: {
+                supplier: { select: { id: true, name: true } },
+                warehouse: { select: { id: true, name: true } },
+                purchaseInvoice: { select: { id: true, invoiceNumber: true, date: true } },
+                items: { include: { item: { select: { id: true, nameAr: true, sku: true } } } },
+            },
+            orderBy: { createdAt: 'desc' },
+        });
+        res.json(returns);
+    }
+    catch (error) {
+        console.error('Failed to load purchase returns:', error);
+        res.status(500).json({ error: 'تعذر تحميل مرتجعات المشتريات' });
+    }
+});
+router.post('/returns', async (req, res) => {
+    const purchaseInvoiceId = req.body?.purchaseInvoiceId;
+    const requestedItems = Array.isArray(req.body?.items)
+        ? req.body.items.map((item) => ({
+            itemId: typeof item?.itemId === 'string' ? item.itemId : '',
+            quantity: Number(item?.quantity),
+        }))
+        : [];
+    if (typeof purchaseInvoiceId !== 'string' || !purchaseInvoiceId
+        || requestedItems.length === 0
+        || requestedItems.some((item) => !item.itemId || !Number.isSafeInteger(item.quantity) || item.quantity <= 0)) {
+        return res.status(400).json({ error: 'بيانات مرتجع المشتريات غير صالحة' });
+    }
+    try {
+        const purchaseReturn = await (0, documentNumbers_1.withInvoiceTransaction)(prisma_1.prisma, async (tx) => {
+            const invoice = await tx.purchaseInvoice.findFirst({
+                where: { id: purchaseInvoiceId, ...(0, branchScope_1.branchWhere)(req) },
+                include: {
+                    items: true,
+                    returns: { where: { status: 'POSTED' }, include: { items: true } },
+                },
+            });
+            if (!invoice || ['DRAFT', 'CANCELLED'].includes(invoice.status)) {
+                throw new Error('فاتورة المشتريات غير موجودة أو غير معتمدة');
+            }
+            const snapshot = (0, purchaseReturns_1.buildPurchaseReturnSnapshot)({
+                invoiceSubtotal: invoice.subtotal,
+                invoiceDiscount: invoice.discount,
+                invoiceTaxAmount: invoice.taxAmount,
+                invoiceItems: invoice.items,
+                existingReturns: invoice.returns.flatMap((purchaseReturn) => purchaseReturn.items),
+                requestedItems,
+            });
+            const returnNumber = await (0, documentNumbers_1.nextInvoiceNumber)(tx, 'PRET');
+            const created = await tx.purchaseReturn.create({
+                data: {
+                    returnNumber,
+                    purchaseInvoiceId: invoice.id,
+                    supplierId: invoice.supplierId,
+                    warehouseId: invoice.warehouseId,
+                    subtotal: snapshot.subtotal,
+                    taxAmount: snapshot.taxAmount,
+                    totalAmount: snapshot.totalAmount,
+                    reason: typeof req.body?.reason === 'string' ? req.body.reason.trim() || null : null,
+                    createdById: req.user?.id,
+                    items: {
+                        create: snapshot.items,
+                    },
+                },
+            });
+            const returnedQuantities = new Map();
+            for (const item of snapshot.items) {
+                returnedQuantities.set(item.itemId, (returnedQuantities.get(item.itemId) || 0) + item.quantity);
+            }
+            for (const [itemId, quantity] of returnedQuantities) {
+                const stockBalance = await tx.stockBalance.findUnique({
+                    where: { itemId_warehouseId: { itemId, warehouseId: invoice.warehouseId } },
+                });
+                if (!stockBalance || stockBalance.quantity - stockBalance.reservedQty < quantity) {
+                    throw new Error('الكمية المتاحة في المستودع لا تكفي لإتمام المرتجع');
+                }
+                await tx.stockBalance.update({
+                    where: { id: stockBalance.id },
+                    data: { quantity: { decrement: quantity } },
+                });
+            }
+            for (const item of snapshot.items) {
+                await tx.stockTransaction.create({
+                    data: {
+                        itemId: item.itemId,
+                        warehouseId: invoice.warehouseId,
+                        type: 'PURCHASE_RETURN',
+                        quantity: -item.quantity,
+                        unitCost: item.unitPrice,
+                        totalCost: item.total,
+                        referenceType: 'PurchaseReturn',
+                        referenceId: created.id,
+                        notes: `مرتجع مشتريات ${returnNumber} للفاتورة ${invoice.invoiceNumber}`,
+                        createdById: req.user?.id,
+                    },
+                });
+            }
+            await tx.supplier.update({
+                where: { id: invoice.supplierId },
+                data: { currentBalance: { decrement: snapshot.totalAmount } },
+            });
+            if (snapshot.totalAmount > 0) {
+                await (0, accounting_1.postJournalEntry)(tx, {
+                    journalCode: 'PUR',
+                    memo: `مرتجع مشتريات ${returnNumber}`,
+                    referenceType: 'PurchaseReturn',
+                    referenceId: created.id,
+                    branchId: invoice.branchId,
+                    createdById: req.user?.id,
+                    lines: [
+                        {
+                            accountCode: '2000',
+                            debit: snapshot.totalAmount,
+                            label: 'خصم قيمة مرتجع المشتريات من ذمم المورد',
+                            partnerType: 'SUPPLIER',
+                            partnerId: invoice.supplierId,
+                        },
+                        {
+                            accountCode: '1200',
+                            credit: snapshot.totalAmount,
+                            label: 'إخراج قيمة المرتجع من المخزون',
+                        },
+                    ],
+                });
+            }
+            return tx.purchaseReturn.findUniqueOrThrow({
+                where: { id: created.id },
+                include: {
+                    supplier: { select: { id: true, name: true } },
+                    warehouse: { select: { id: true, name: true } },
+                    purchaseInvoice: { select: { id: true, invoiceNumber: true, date: true } },
+                    items: { include: { item: { select: { id: true, nameAr: true, sku: true } } } },
+                },
+            });
+        });
+        await (0, audit_1.logAudit)({
+            userId: req.user?.id,
+            action: 'POST',
+            entity: 'PurchaseReturn',
+            entityId: purchaseReturn.id,
+            details: `إصدار مرتجع مشتريات ${purchaseReturn.returnNumber} بمبلغ ${purchaseReturn.totalAmount} ج.م`,
+            ipAddress: req.ip,
+        });
+        res.status(201).json(purchaseReturn);
+    }
+    catch (error) {
+        const message = error instanceof Error ? error.message : 'تعذر إنشاء مرتجع المشتريات';
+        res.status(400).json({ error: message });
     }
 });
 router.post('/invoices', async (req, res) => {
