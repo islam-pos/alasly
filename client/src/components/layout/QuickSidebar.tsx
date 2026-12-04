@@ -17,6 +17,8 @@ import {
   Car,
   MessageCircle,
   Send,
+  Users,
+  Building2,
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -77,6 +79,8 @@ export const QuickSidebar: React.FC = () => {
     { label: 'صرف قطع للورشة', to: '/warehouses?action=issue', icon: PackageMinus, color: 'text-rose-600 bg-rose-50' },
     { label: 'سند قبض', to: '/financials?action=receipt', icon: ArrowDownLeft, color: 'text-teal-600 bg-teal-50' },
     { label: 'سند صرف', to: '/financials?action=payment', icon: ArrowUpRight, color: 'text-orange-600 bg-orange-50' },
+    { label: 'حسابات العملاء', to: '/customers', icon: Users, color: 'text-cyan-600 bg-cyan-50' },
+    { label: 'حسابات الموردين', to: '/suppliers', icon: Building2, color: 'text-purple-600 bg-purple-50' },
     { label: 'إضافة عميل', to: '/customers?action=new', icon: UserPlus, color: 'text-sky-600 bg-sky-50' },
     { label: 'إضافة صنف', to: '/items?action=new', icon: PackagePlus, color: 'text-violet-600 bg-violet-50' },
     { label: 'المخزون', to: '/warehouses', icon: Warehouse, color: 'text-slate-600 bg-slate-100' },
@@ -91,6 +95,7 @@ export const QuickSidebar: React.FC = () => {
     if (shortcut.to.startsWith('/warehouses')) return hasPermission('manage_inventory');
     if (shortcut.to.startsWith('/financials')) return hasPermission('manage_cashbox');
     if (shortcut.to.startsWith('/customers')) return ['manage_sales', 'manage_workshop', 'manage_purchases'].some(hasPermission);
+    if (shortcut.to.startsWith('/suppliers')) return ['manage_purchases', 'manage_expenses'].some(hasPermission);
     if (shortcut.to.startsWith('/items')) return hasPermission('manage_items');
     return true;
   });
