@@ -776,6 +776,12 @@ const migrations: { id: string; apply: () => Promise<void> }[] = [
       await ensureColumn('RepairOrder', 'serviceAdvisorName', 'TEXT');
     },
   },
+  {
+    id: '0019-purchase-request-type',
+    apply: async () => {
+      await ensureColumn('PurchaseRequest', 'requestType', "TEXT NOT NULL DEFAULT 'SHORTAGE'");
+    },
+  },
 ];
 
 const runMigrations = async () => {

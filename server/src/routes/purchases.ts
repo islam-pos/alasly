@@ -13,6 +13,7 @@ import {
 } from '../services/supplierPriceComparison';
 import { markCustomerShortageRequestsReady } from '../services/customerShortageRequests';
 import { buildPurchaseReturnSnapshot } from '../services/purchaseReturns';
+import { ensureDefaultPurchaseWarehouse } from '../services/purchaseInvoiceDefaults';
 
 const router = Router();
 
@@ -401,7 +402,7 @@ router.post('/invoices', async (req: AuthenticatedRequest, res) => {
     const { items, ...data } = req.body;
     if (
       !Array.isArray(items) || items.length === 0 ||
-      typeof data.supplierId !== 'string' || typeof data.warehouseId !== 'string' ||
+      typeof data.supplierId !== 'string' ||
       items.some((item: any) =>
         typeof item?.itemId !== 'string' ||
         !Number.isInteger(Number(item.quantity)) || Number(item.quantity) <= 0 ||
@@ -424,12 +425,13 @@ router.post('/invoices', async (req: AuthenticatedRequest, res) => {
 
     const invoice = await withInvoiceTransaction(prisma, async (tx) => {
       const invoiceNumber = await nextInvoiceNumber(tx, 'PINV');
+      const warehouse = await ensureDefaultPurchaseWarehouse(tx, req.user?.branchId);
       return tx.purchaseInvoice.create({
         data: {
           invoiceNumber,
           supplierInvoiceNumber: data.supplierInvoiceNumber || null,
           supplierId: data.supplierId,
-          warehouseId: data.warehouseId,
+          warehouseId: warehouse.id,
           branchId: data.branchId || null,
           subtotal,
           discount,

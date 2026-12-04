@@ -18,6 +18,7 @@ type SearchableSelectProps = {
   onCommit?: (value: string) => void;
   autoFocus?: boolean;
   onInputFocus?: () => void;
+  onInputBlur?: (query: string) => void;
 };
 
 export const SearchableSelect: React.FC<SearchableSelectProps> = ({
@@ -31,6 +32,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   onCommit,
   autoFocus = false,
   onInputFocus,
+  onInputBlur,
 }) => {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
@@ -80,6 +82,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
             setOpen(true);
           }}
           onBlur={() => {
+            onInputBlur?.(query.trim());
             setOpen(false);
             setQuery(displayValue);
           }}

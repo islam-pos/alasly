@@ -11,6 +11,7 @@ const branchScope_1 = require("../services/branchScope");
 const supplierPriceComparison_1 = require("../services/supplierPriceComparison");
 const customerShortageRequests_1 = require("../services/customerShortageRequests");
 const purchaseReturns_1 = require("../services/purchaseReturns");
+const purchaseInvoiceDefaults_1 = require("../services/purchaseInvoiceDefaults");
 const router = (0, express_1.Router)();
 router.get('/supplier-price-comparisons', async (_req, res) => {
     try {
@@ -380,7 +381,7 @@ router.post('/invoices', async (req, res) => {
     try {
         const { items, ...data } = req.body;
         if (!Array.isArray(items) || items.length === 0 ||
-            typeof data.supplierId !== 'string' || typeof data.warehouseId !== 'string' ||
+            typeof data.supplierId !== 'string' ||
             items.some((item) => typeof item?.itemId !== 'string' ||
                 !Number.isInteger(Number(item.quantity)) || Number(item.quantity) <= 0 ||
                 !Number.isFinite(Number(item.unitPrice)) || Number(item.unitPrice) < 0))
@@ -400,12 +401,13 @@ router.post('/invoices', async (req, res) => {
         const remainingAmount = Math.max(0, grandTotal - paidAmount);
         const invoice = await (0, documentNumbers_1.withInvoiceTransaction)(prisma_1.prisma, async (tx) => {
             const invoiceNumber = await (0, documentNumbers_1.nextInvoiceNumber)(tx, 'PINV');
+            const warehouse = await (0, purchaseInvoiceDefaults_1.ensureDefaultPurchaseWarehouse)(tx, req.user?.branchId);
             return tx.purchaseInvoice.create({
                 data: {
                     invoiceNumber,
                     supplierInvoiceNumber: data.supplierInvoiceNumber || null,
                     supplierId: data.supplierId,
-                    warehouseId: data.warehouseId,
+                    warehouseId: warehouse.id,
                     branchId: data.branchId || null,
                     subtotal,
                     discount,

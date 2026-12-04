@@ -28,9 +28,13 @@ vi.mock('../../context/ToastContext', () => ({
 
 afterEach(cleanup);
 
-const renderPurchaseForm = async (purchaseRequests: any[] = [], warehouses = [{ id: 'warehouse-1', name: 'المخزن الرئيسي' }]) => {
+const renderPurchaseForm = async (
+  purchaseRequests: any[] = [],
+  warehouses = [{ id: 'warehouse-1', name: 'المخزن الرئيسي' }],
+  suppliers: any[] = [],
+) => {
   vi.mocked(api.getPurchaseInvoices).mockResolvedValue({ data: [] });
-  vi.mocked(api.getSuppliers).mockResolvedValue({ data: [] });
+  vi.mocked(api.getSuppliers).mockResolvedValue({ data: suppliers });
   vi.mocked(api.getWarehouses).mockResolvedValue({ data: warehouses });
   vi.mocked(api.getItems).mockResolvedValue({ data: [] });
   vi.mocked(api.getPurchaseRequests).mockResolvedValue({ data: purchaseRequests });
@@ -38,40 +42,37 @@ const renderPurchaseForm = async (purchaseRequests: any[] = [], warehouses = [{ 
   vi.mocked(api.getUnits).mockResolvedValue({ data: [{ id: 'unit-1' }] });
 
   render(<MemoryRouter initialEntries={['/purchases?action=new']}><PurchasesList /></MemoryRouter>);
-  return screen.findByPlaceholderText('اكتب أو اختر اسم المورد');
+  return screen.findByPlaceholderText('اكتب للبحث ثم اختر المورد');
 };
 
 describe('PurchasesList invoice entry', () => {
-  it('creates a typed supplier with the entered details from the invoice form', async () => {
-    vi.mocked(api.createSupplier).mockResolvedValue({
-      data: { id: 'supplier-1', name: 'مورد جديد' },
-    });
-
-    const supplierInput = await renderPurchaseForm();
+  it('searches and selects an existing supplier without offering to register a new one', async () => {
+    const supplierInput = await renderPurchaseForm([], [], [
+      { id: 'supplier-1', name: 'مورد موجود' },
+    ]);
     fireEvent.focus(supplierInput);
-    fireEvent.change(supplierInput, { target: { value: 'مورد جديد' } });
-    fireEvent.click(screen.getByRole('option', { name: 'إضافة «مورد جديد» كعنصر جديد' }));
+    fireEvent.change(supplierInput, { target: { value: 'مورد موجود' } });
+    fireEvent.click(screen.getByRole('option', { name: 'مورد موجود' }));
 
-    const supplierDetails = screen.getByRole('region', { name: 'بيانات المورد الجديد' });
-    fireEvent.change(screen.getByLabelText('رقم الهاتف *'), { target: { value: '01012345678' } });
-    fireEvent.change(screen.getByLabelText('الشركة التجارية'), { target: { value: 'شركة تجريبية' } });
-    const emailInput = screen.getByLabelText('البريد الإلكتروني');
-    fireEvent.change(emailInput, { target: { value: 'not-an-email' } });
-    fireEvent.click(screen.getByRole('button', { name: 'حفظ المورد واختياره' }));
+    expect((supplierInput as HTMLInputElement).value).toBe('مورد موجود');
+    expect(screen.queryByRole('region', { name: 'بيانات المورد الجديد' })).toBeNull();
+    expect(screen.queryByRole('option', { name: /إضافة .* كعنصر جديد/ })).toBeNull();
     expect(api.createSupplier).not.toHaveBeenCalled();
+  });
 
-    fireEvent.change(emailInput, { target: { value: 'supplier@example.com' } });
-    fireEvent.click(screen.getByRole('button', { name: 'حفظ المورد واختياره' }));
+  it('resolves an exact typed supplier name without creating a supplier record', async () => {
+    const supplierInput = await renderPurchaseForm([], [], [
+      { id: 'supplier-1', name: 'مورد موجود' },
+    ]);
+    fireEvent.focus(supplierInput);
+    fireEvent.change(supplierInput, { target: { value: 'مورد موجود' } });
+    fireEvent.blur(supplierInput);
 
-    await waitFor(() => expect(api.createSupplier).toHaveBeenCalledWith(expect.objectContaining({
-      name: 'مورد جديد',
-      phone: '01012345678',
-      company: 'شركة تجريبية',
-      email: 'supplier@example.com',
-      paymentTermsDays: 30,
-      creditLimit: 0,
-    })));
-    await waitFor(() => expect(supplierDetails.isConnected).toBe(false));
+    await waitFor(() => {
+      expect((supplierInput as HTMLInputElement).value).toBe('مورد موجود');
+    });
+    expect(api.createSupplier).not.toHaveBeenCalled();
+    expect(screen.queryByRole('region', { name: 'بيانات المورد الجديد' })).toBeNull();
   });
 
   it('creates an item and focuses the automatically appended item row', async () => {
@@ -138,9 +139,10 @@ describe('PurchasesList invoice entry', () => {
     expect(screen.queryByRole('heading', { name: 'مورد آخر' })).toBeNull();
   });
 
-  it('shows an explicit empty warehouse option when no warehouses exist', async () => {
+  it('does not ask for a warehouse when entering a purchase invoice', async () => {
     await renderPurchaseForm([], []);
 
-    expect(screen.getByRole('option', { name: 'لا توجد مستودعات مسجلة' })).toBeTruthy();
+    expect(screen.queryByLabelText('المستودع المستلم *')).toBeNull();
+    expect(screen.queryByText('لا توجد مستودعات مسجلة')).toBeNull();
   });
 });
