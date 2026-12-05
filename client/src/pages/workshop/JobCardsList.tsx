@@ -14,6 +14,7 @@ import {
   ArrowLeft,
   X,
   ImagePlus,
+  Warehouse,
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -22,10 +23,14 @@ import { getWorkshopEmployeesForRole, toWorkshopEmployeeOption } from '../../uti
 
 export const JobCardsList: React.FC = () => {
   const [jobCards, setJobCards] = useState<any[]>([]);
+  const [serviceBays, setServiceBays] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [newModalOpen, setNewModalOpen] = useState(false);
+  const [newBayName, setNewBayName] = useState('');
+  const [savingBay, setSavingBay] = useState(false);
+  const [assigningOrderId, setAssigningOrderId] = useState<string | null>(null);
 
   // New Job Card Form State
   const [customers, setCustomers] = useState<any[]>([]);
@@ -44,6 +49,7 @@ export const JobCardsList: React.FC = () => {
   const [serviceAdvisorAssignment, setServiceAdvisorAssignment] = useState('');
   const [complaint, setComplaint] = useState('');
   const [intakeNotes, setIntakeNotes] = useState('');
+  const [customerBelongings, setCustomerBelongings] = useState('');
   const [intakePhotos, setIntakePhotos] = useState<File[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const intakePhotoInputRef = useRef<HTMLInputElement>(null);
@@ -62,13 +68,54 @@ export const JobCardsList: React.FC = () => {
 
   const loadJobCards = async () => {
     setLoading(true);
+    const [cardsResult, baysResult] = await Promise.allSettled([
+      api.getJobCards(),
+      api.getWorkshopServiceBays(),
+    ]);
+    if (cardsResult.status === 'fulfilled') setJobCards(cardsResult.value.data || []);
+    else {
+      console.error('Could not load repair orders:', cardsResult.reason);
+      error(cardsResult.reason?.message || 'تعذر تحميل أوامر الإصلاح');
+    }
+    if (baysResult.status === 'fulfilled') setServiceBays(baysResult.value.data || []);
+    else {
+      console.error('Could not load workshop service bays:', baysResult.reason);
+      error(baysResult.reason?.message || 'تعذر تحميل باكيات الورشة');
+    }
+    setLoading(false);
+  };
+
+  const handleCreateBay = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const name = newBayName.trim();
+    if (!name) {
+      error('اكتب اسم الباكية أولاً');
+      return;
+    }
     try {
-      const res = await api.getJobCards();
-      setJobCards(res.data);
-    } catch (err) {
-      console.error(err);
+      setSavingBay(true);
+      await api.createWorkshopServiceBay({ name });
+      setNewBayName('');
+      success('تمت إضافة باكية الخدمة');
+      await loadJobCards();
+    } catch (err: any) {
+      error(err.message || 'تعذر إضافة باكية الخدمة');
     } finally {
-      setLoading(false);
+      setSavingBay(false);
+    }
+  };
+
+  const handleBayAssignment = async (jobCardId: string, serviceBayId: string) => {
+    try {
+      setAssigningOrderId(jobCardId);
+      await api.assignWorkshopServiceBay(jobCardId, serviceBayId || null);
+      success(serviceBayId ? 'تم إسناد أمر الإصلاح إلى الباكية' : 'تم إخلاء الباكية');
+      await loadJobCards();
+    } catch (err: any) {
+      error(err.message || 'تعذر تحديث باكية أمر الإصلاح');
+      await loadJobCards();
+    } finally {
+      setAssigningOrderId(null);
     }
   };
 
@@ -199,6 +246,7 @@ export const JobCardsList: React.FC = () => {
         serviceAdvisorName: selectedAdvisor ? null : serviceAdvisorAssignment.trim() || null,
         customerComplaint: complaint,
         intakeNotes,
+        customerBelongings,
       };
 
       const res = await api.createJobCard(payload);
@@ -233,6 +281,7 @@ export const JobCardsList: React.FC = () => {
       // Reset
       setComplaint('');
       setIntakeNotes('');
+      setCustomerBelongings('');
       setIntakePhotos([]);
       setTechnicianAssignment('');
       setServiceAdvisorAssignment('');
@@ -328,6 +377,80 @@ export const JobCardsList: React.FC = () => {
         </button>
       </div>
 
+      <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="flex items-center gap-2 font-black text-slate-900">
+              <Warehouse className="h-5 w-5 text-brand-600" />
+              باكيات الخدمة
+            </h2>
+            <p className="mt-1 text-xs text-slate-500">كل باكية تستقبل أمر إصلاح نشطًا واحدًا في كل مرة.</p>
+          </div>
+          <form onSubmit={handleCreateBay} className="flex gap-2">
+            <input
+              value={newBayName}
+              onChange={(event) => setNewBayName(event.target.value)}
+              maxLength={120}
+              placeholder="اسم الباكية"
+              aria-label="اسم باكية الخدمة الجديدة"
+              className="w-48 rounded-xl border border-slate-200 px-3 py-2 text-sm"
+            />
+            <button
+              type="submit"
+              disabled={savingBay || !newBayName.trim()}
+              className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+            >
+              {savingBay ? 'جارٍ الحفظ...' : 'إضافة باكية'}
+            </button>
+          </form>
+        </div>
+        {serviceBays.length ? (
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {serviceBays.map((bay) => (
+              <div key={bay.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-slate-900">{bay.name}</span>
+                  <span className={`rounded-full px-2 py-1 text-[10px] font-bold ${
+                    !bay.active
+                      ? 'bg-slate-200 text-slate-600'
+                      : bay.currentRepairOrder
+                        ? 'bg-amber-100 text-amber-800'
+                        : 'bg-emerald-100 text-emerald-700'
+                  }`}>
+                    {!bay.active ? 'متوقفة' : bay.currentRepairOrder ? 'مشغولة' : 'متاحة'}
+                  </span>
+                </div>
+                {bay.currentRepairOrder ? (
+                  <Link to={`/workshop/job-cards/${bay.currentRepairOrder.id}`} className="mt-2 block text-xs text-brand-700 hover:underline">
+                    {bay.currentRepairOrder.orderNumber} · {bay.currentRepairOrder.vehicle?.plateNumber}
+                  </Link>
+                ) : (
+                  <p className="mt-2 text-xs text-slate-500">لا يوجد أمر إصلاح مسند</p>
+                )}
+                <button
+                  type="button"
+                  disabled={Boolean(bay.currentRepairOrder) || assigningOrderId !== null}
+                  onClick={async () => {
+                    try {
+                      await api.updateWorkshopServiceBay(bay.id, { active: !bay.active });
+                      success(bay.active ? 'تم إيقاف الباكية' : 'تم تفعيل الباكية');
+                      await loadJobCards();
+                    } catch (err: any) {
+                      error(err.message || 'تعذر تحديث حالة الباكية');
+                    }
+                  }}
+                  className="mt-3 text-xs font-bold text-slate-600 underline disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  {bay.active ? 'إيقاف الباكية' : 'تفعيل الباكية'}
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">لم تُضف باكيات بعد؛ أضف باكية لبدء توزيع أوامر الإصلاح.</p>
+        )}
+      </section>
+
       {/* Filters Bar */}
       <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
         <div className="flex flex-col sm:flex-row gap-3">
@@ -378,6 +501,7 @@ export const JobCardsList: React.FC = () => {
                 <th className="p-3.5">العميل</th>
                 <th className="p-3.5">شكوى العميل</th>
                 <th className="p-3.5">الفني المسؤول</th>
+                <th className="p-3.5">باكية الخدمة</th>
                 <th className="p-3.5">الحالة</th>
                 <th className="p-3.5">الإجمالي</th>
                 <th className="p-3.5">التاريخ</th>
@@ -387,13 +511,13 @@ export const JobCardsList: React.FC = () => {
             <tbody className="divide-y divide-slate-100 font-medium text-slate-800">
               {loading ? (
                 <tr>
-                  <td colSpan={9} className="p-8 text-center text-slate-400">
+                  <td colSpan={10} className="p-8 text-center text-slate-400">
                     جاري تحميل أوامر الإصلاح...
                   </td>
                 </tr>
               ) : filteredCards.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="p-12 text-center text-slate-400">
+                  <td colSpan={10} className="p-12 text-center text-slate-400">
                     لا توجد أوامر إصلاح مطابقة
                   </td>
                 </tr>
@@ -425,6 +549,26 @@ export const JobCardsList: React.FC = () => {
                     </td>
                     <td className="p-3.5 text-slate-600">
                       {jc.technician?.name || jc.technicianName || <span className="text-slate-400">غير محدد</span>}
+                    </td>
+                    <td className="p-3.5">
+                      <select
+                        aria-label={`باكية الخدمة لأمر ${jc.orderNumber}`}
+                        value={jc.serviceBayAssignment?.id || ''}
+                        disabled={assigningOrderId === jc.id || ['CLOSED', 'CANCELLED'].includes(jc.status)}
+                        onChange={(event) => void handleBayAssignment(jc.id, event.target.value)}
+                        className="max-w-40 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs disabled:bg-slate-100"
+                      >
+                        <option value="">بدون باكية</option>
+                        {serviceBays.filter((bay) => bay.active).map((bay) => (
+                          <option
+                            key={bay.id}
+                            value={bay.id}
+                            disabled={Boolean(bay.currentRepairOrderId && bay.currentRepairOrderId !== jc.id)}
+                          >
+                            {bay.name}{bay.currentRepairOrderId && bay.currentRepairOrderId !== jc.id ? ' (مشغولة)' : ''}
+                          </option>
+                        ))}
+                      </select>
                     </td>
                     <td className="p-3.5">{statusBadge(jc.status)}</td>
                     <td className="p-3.5 font-bold text-slate-900">
@@ -612,6 +756,18 @@ export const JobCardsList: React.FC = () => {
                   onChange={(e) => setIntakeNotes(e.target.value)}
                   placeholder="خدوش سابقة، كسر في الأنوار، أغراض شخصية داخل السيارة..."
                   className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-medium"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">أمانات العميل داخل السيارة</label>
+                <textarea
+                  rows={2}
+                  maxLength={2000}
+                  value={customerBelongings}
+                  onChange={(e) => setCustomerBelongings(e.target.value)}
+                  placeholder="سجل المفاتيح الإضافية أو المتعلقات التي استلمها المركز من العميل"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 font-medium"
                 />
               </div>
 

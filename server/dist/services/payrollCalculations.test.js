@@ -1,0 +1,44 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const node_test_1 = __importDefault(require("node:test"));
+const strict_1 = __importDefault(require("node:assert/strict"));
+const payrollCalculations_1 = require("./payrollCalculations");
+(0, node_test_1.default)('payroll totals include monthly bonuses and deductions to piastres', () => {
+    strict_1.default.deepEqual((0, payrollCalculations_1.calculatePayrollTotals)({
+        basicSalary: 4250.255,
+        commissions: 300,
+        bonuses: 125.25,
+        deductions: 75.5,
+    }), {
+        basicSalary: 4250.26,
+        commissions: 300,
+        bonuses: 125.25,
+        deductions: 75.5,
+        netSalary: 4600.01,
+    });
+});
+(0, node_test_1.default)('payroll totals reject deductions greater than gross pay', () => {
+    strict_1.default.throws(() => (0, payrollCalculations_1.calculatePayrollTotals)({
+        basicSalary: 100,
+        commissions: 0,
+        bonuses: 10,
+        deductions: 110.01,
+    }), /يتجاوز إجمالي استحقاق الموظف/);
+});
+(0, node_test_1.default)('payroll amounts are rounded before calculating the net total', () => {
+    strict_1.default.deepEqual((0, payrollCalculations_1.calculatePayrollTotals)({
+        basicSalary: 0.004,
+        commissions: 0.004,
+        bonuses: 0.004,
+        deductions: 0,
+    }), {
+        basicSalary: 0,
+        commissions: 0,
+        bonuses: 0,
+        deductions: 0,
+        netSalary: 0,
+    });
+});

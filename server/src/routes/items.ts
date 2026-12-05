@@ -3,9 +3,11 @@ import { Prisma } from '../lib/prisma-client';
 import { prisma } from '../lib/prisma';
 import { logAudit } from '../middleware/audit';
 import { AuthenticatedRequest, authenticate, loadUserPermissions, requirePermission } from '../middleware/auth';
+import { parseItemPriceTier } from '../services/itemPriceTiers';
 import { branchWhere } from '../services/branchScope';
 import { findImportReference } from '../services/itemImportMatching';
 import { findCrossReferenceItemIds } from '../services/itemCrossReference';
+import { receiveInventoryLot } from '../services/inventoryLots';
 
 const router = Router();
 
@@ -86,6 +88,8 @@ const hideUnauthorizedPrices = (item: any, req: AuthenticatedRequest) => {
     avgCost,
     sellPrice,
     specialSellPrice,
+    wholesaleSellPrice,
+    workshopSellPrice,
     ...safeItem
   } = item;
   const safeTransactions = Array.isArray(safeItem.stockTransactions) && !canViewPurchasePrice
@@ -96,7 +100,7 @@ const hideUnauthorizedPrices = (item: any, req: AuthenticatedRequest) => {
     ...safeItem,
     ...(safeTransactions ? { stockTransactions: safeTransactions } : {}),
     ...(canViewPurchasePrice ? { purchasePrice, avgCost } : {}),
-    ...(canViewSellPrice ? { sellPrice, specialSellPrice } : {}),
+    ...(canViewSellPrice ? { sellPrice, specialSellPrice, wholesaleSellPrice, workshopSellPrice } : {}),
   };
 };
 
@@ -223,6 +227,8 @@ router.post('/import', async (req, res) => {
       const purchasePrice = canManagePrices ? parseImportedNumber(row.purchasePrice, 0) : 0;
       const sellPrice = canManagePrices ? parseImportedNumber(row.sellPrice, 0) : 0;
       const specialSellPrice = canManagePrices ? parseImportedNumber(row.specialSellPrice, 0) : 0;
+      const wholesaleSellPrice = canManagePrices ? parseImportedNumber(row.wholesaleSellPrice, 0) : 0;
+      const workshopSellPrice = canManagePrices ? parseImportedNumber(row.workshopSellPrice, 0) : 0;
       const minStock = parseImportedNumber(row.minStock, 5);
       const maxStock = parseImportedNumber(row.maxStock, 100);
       const initialStock = parseImportedNumber(row.initialStock, 0);
@@ -236,6 +242,7 @@ router.post('/import', async (req, res) => {
         continue;
       }
       if ([purchasePrice, sellPrice, specialSellPrice, minStock, maxStock, initialStock].some((value) => Number.isNaN(value) || value < 0)
+        || [wholesaleSellPrice, workshopSellPrice].some((value) => Number.isNaN(value) || value < 0 || value > 1_000_000_000)
         || !Number.isInteger(minStock) || !Number.isInteger(maxStock) || !Number.isInteger(initialStock)) {
         errors.push({ row: rowNumber, sku, reason: 'الأسعار والكميات يجب أن تكون أرقامًا غير سالبة، والكميات أعدادًا صحيحة' });
         continue;
@@ -316,6 +323,8 @@ router.post('/import', async (req, res) => {
               avgCost: purchasePrice,
               sellPrice,
               specialSellPrice,
+              wholesaleSellPrice,
+              workshopSellPrice,
               minStock,
               maxStock,
             },
@@ -325,7 +334,7 @@ router.post('/import', async (req, res) => {
             await tx.stockBalance.create({
               data: { itemId: createdItem.id, warehouseId: warehouse.id, quantity: initialStock },
             });
-            await tx.stockTransaction.create({
+            const openingTransaction = await tx.stockTransaction.create({
               data: {
                 itemId: createdItem.id,
                 warehouseId: warehouse.id,
@@ -336,6 +345,13 @@ router.post('/import', async (req, res) => {
                 referenceType: 'Initial',
                 notes: 'رصيد افتتاحي عند استيراد الصنف',
               },
+            });
+            await receiveInventoryLot(tx, {
+              itemId: createdItem.id,
+              warehouseId: warehouse.id,
+              stockTransactionId: openingTransaction.id,
+              quantity: initialStock,
+              unitCost: purchasePrice,
             });
           }
           return { item: createdItem, newCategory };
@@ -634,8 +650,15 @@ router.post('/', authenticate, loadUserPermissions, requirePermission('manage_it
       purchasePrice: requestedPurchasePrice,
       sellPrice: requestedSellPrice,
       specialSellPrice: requestedSpecialSellPrice,
+      wholesaleSellPrice: requestedWholesaleSellPrice,
+      workshopSellPrice: requestedWorkshopSellPrice,
       ...safeItemData
     } = itemData;
+    const wholesaleSellPrice = canManagePrices ? parseItemPriceTier(requestedWholesaleSellPrice) : 0;
+    const workshopSellPrice = canManagePrices ? parseItemPriceTier(requestedWorkshopSellPrice) : 0;
+    if (wholesaleSellPrice === null || workshopSellPrice === null) {
+      return res.status(400).json({ error: 'سعر الجملة وسعر الورش يجب أن يكونا رقمين غير سالبين' });
+    }
 
     const qualityGrade = String(safeItemData.qualityGrade || '').trim();
     const amperage = safeItemData.amperage === undefined || safeItemData.amperage === null || safeItemData.amperage === ''
@@ -692,6 +715,8 @@ router.post('/', authenticate, loadUserPermissions, requirePermission('manage_it
       specialSellPrice: canManagePrices
         ? parseFloat(requestedSpecialSellPrice) || parseFloat(requestedSellPrice) * 0.9 || 0
         : 0,
+      wholesaleSellPrice,
+      workshopSellPrice,
       minStock: parseInt(itemData.minStock) || 5,
       maxStock: parseInt(itemData.maxStock) || 100,
     };
@@ -722,7 +747,7 @@ router.post('/', authenticate, loadUserPermissions, requirePermission('manage_it
             quantity: parseInt(initialStock),
           },
         });
-        await tx.stockTransaction.create({
+        const openingTransaction = await tx.stockTransaction.create({
           data: {
             itemId: createdItem.id,
             warehouseId: initialWarehouseId,
@@ -733,6 +758,13 @@ router.post('/', authenticate, loadUserPermissions, requirePermission('manage_it
             referenceType: 'Initial',
             notes: 'رصيد افتتاحي عند تعريف الصنف',
           },
+        });
+        await receiveInventoryLot(tx, {
+          itemId: createdItem.id,
+          warehouseId: initialWarehouseId,
+          stockTransactionId: openingTransaction.id,
+          quantity: parseInt(initialStock),
+          unitCost: createdItem.avgCost,
         });
       }
       return createdItem;
@@ -756,6 +788,8 @@ router.put('/:id', authenticate, loadUserPermissions, requirePermission('manage_
       delete updateData.purchasePrice;
       delete updateData.sellPrice;
       delete updateData.specialSellPrice;
+      delete updateData.wholesaleSellPrice;
+      delete updateData.workshopSellPrice;
     }
     delete updateData.avgCost;
     if (updateData.qualityGrade !== undefined) {
@@ -785,6 +819,14 @@ router.put('/:id', authenticate, loadUserPermissions, requirePermission('manage_
       }
       updateData.pinCount = pinCount;
     }
+    for (const field of ['wholesaleSellPrice', 'workshopSellPrice'] as const) {
+      if (updateData[field] === undefined) continue;
+      const price = parseItemPriceTier(updateData[field]);
+      if (price === null) {
+        return res.status(400).json({ error: 'سعر الجملة وسعر الورش يجب أن يكونا رقمين غير سالبين' });
+      }
+      updateData[field] = price;
+    }
     const currentItem = await prisma.item.findUnique({ where: { id: req.params.id } });
     if (!currentItem) return res.status(404).json({ error: 'الصنف غير موجود' });
 
@@ -812,6 +854,8 @@ router.put('/:id', authenticate, loadUserPermissions, requirePermission('manage_
           purchasePrice: updateData.purchasePrice === undefined ? undefined : parseFloat(updateData.purchasePrice),
           sellPrice: updateData.sellPrice === undefined ? undefined : parseFloat(updateData.sellPrice),
           specialSellPrice: updateData.specialSellPrice === undefined ? undefined : parseFloat(updateData.specialSellPrice),
+          wholesaleSellPrice: updateData.wholesaleSellPrice === undefined ? undefined : parseFloat(updateData.wholesaleSellPrice),
+          workshopSellPrice: updateData.workshopSellPrice === undefined ? undefined : parseFloat(updateData.workshopSellPrice),
         },
       });
     });

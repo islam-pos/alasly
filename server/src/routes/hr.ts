@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { Prisma } from '../lib/prisma-client';
 import { prisma } from '../lib/prisma';
 import { logAudit } from '../middleware/audit';
+import { AuthenticatedRequest } from '../middleware/auth';
+import { calculatePayrollTotals } from '../services/payrollCalculations';
 
 const router = Router();
 const CAIRO_TIME_ZONE = 'Africa/Cairo';
@@ -83,6 +85,7 @@ const generatePayrollForMonth = async (month: number, year: number) => {
     where: { active: true },
   });
   const generated: any[] = [];
+  const failures: { employeeId: string; employeeName: string; error: string }[] = [];
 
   for (const employee of employees) {
     try {
@@ -92,7 +95,7 @@ const generatePayrollForMonth = async (month: number, year: number) => {
         });
         if (existing) return null;
 
-        const [attendance, pendingCommissions] = await Promise.all([
+        const [attendance, pendingCommissions, pendingAdjustments] = await Promise.all([
           transaction.attendance.findMany({
             where: {
               employeeId: employee.id,
@@ -110,6 +113,9 @@ const generatePayrollForMonth = async (month: number, year: number) => {
             },
             select: { amount: true },
           }),
+          transaction.salaryAdjustment.findMany({
+            where: { employeeId: employee.id, month, year, payrollId: null },
+          }),
         ]);
         const attendedMinutes = attendance.reduce((total, record) => {
           if (record.workMinutes !== null) return total + Math.max(0, record.workMinutes);
@@ -119,35 +125,61 @@ const generatePayrollForMonth = async (month: number, year: number) => {
         const hourlyRate = employee.salary / setting.standardMonthlyHours;
         const regularPay = roundMoney((hourlyRate * attendedMinutes) / 60);
         const commissions = roundMoney(pendingCommissions.reduce((sum, commission) => sum + commission.amount, 0));
-        const netSalary = roundMoney(regularPay + commissions);
+        if (pendingAdjustments.some((adjustment) => !['BONUS', 'DEDUCTION'].includes(adjustment.type))) {
+          throw new Error('يوجد استحقاق أو خصم بنوع غير صالح');
+        }
+        const totals = calculatePayrollTotals({
+          basicSalary: regularPay,
+          commissions,
+          bonuses: pendingAdjustments
+            .filter((adjustment) => adjustment.type === 'BONUS')
+            .reduce((sum, adjustment) => sum + adjustment.amount, 0),
+          deductions: pendingAdjustments
+            .filter((adjustment) => adjustment.type === 'DEDUCTION')
+            .reduce((sum, adjustment) => sum + adjustment.amount, 0),
+        });
 
-        return transaction.payroll.create({
+        const payroll = await transaction.payroll.create({
           data: {
             employeeId: employee.id,
             month,
             year,
-            basicSalary: regularPay,
+            basicSalary: totals.basicSalary,
             standardMonthlyHours: setting.standardMonthlyHours,
             attendedMinutes,
-            allowances: 0,
-            commissions,
+            allowances: totals.bonuses,
+            commissions: totals.commissions,
             overtimeAmount: 0,
-            deductions: 0,
+            deductions: totals.deductions,
             advances: 0,
-            netSalary,
+            netSalary: totals.netSalary,
             status: 'DRAFT',
-            notes: `أجر الساعات الفعلية ${attendedMinutes} دقيقة من ${setting.standardMonthlyHours} ساعة معيارية، بالإضافة إلى العمولات المستحقة خلال الشهر`,
+            notes: `أجر الساعات الفعلية ${attendedMinutes} دقيقة من ${setting.standardMonthlyHours} ساعة معيارية، بالإضافة إلى العمولات والاستحقاقات والخصومات المسجلة للشهر`,
           },
           include: { employee: true },
         });
+        if (pendingAdjustments.length > 0) {
+          const applied = await transaction.salaryAdjustment.updateMany({
+            where: { id: { in: pendingAdjustments.map((adjustment) => adjustment.id) }, payrollId: null },
+            data: { payrollId: payroll.id },
+          });
+          if (applied.count !== pendingAdjustments.length) {
+            throw new Error('تغيرت استحقاقات الموظف أثناء توليد المسير؛ أعد المحاولة');
+          }
+        }
+        return payroll;
       });
       if (payroll) generated.push(payroll);
     } catch (error) {
-      if (!isUniqueConstraintError(error)) throw error;
-      // A concurrent request or scheduler already created this employee's monthly payroll.
+      if (isUniqueConstraintError(error)) continue;
+      failures.push({
+        employeeId: employee.id,
+        employeeName: employee.name,
+        error: error instanceof Error ? error.message : 'تعذر توليد مسير الموظف',
+      });
     }
   }
-  return generated;
+  return { generated, failures };
 };
 
 // --- HR payroll settings ---
@@ -307,6 +339,128 @@ router.get('/commissions', async (req, res) => {
 });
 
 // --- Payroll Management ---
+router.get('/payroll/employees', async (_req, res) => {
+  try {
+    const employees = await prisma.employee.findMany({
+      where: { active: true },
+      select: { id: true, name: true, job: { select: { name: true } } },
+      orderBy: { name: 'asc' },
+    });
+    res.json(employees);
+  } catch (error) {
+    console.error('Failed to load payroll employees:', error);
+    res.status(500).json({ error: 'تعذر تحميل قائمة الموظفين' });
+  }
+});
+
+router.get('/salary-adjustments', async (req, res) => {
+  const month = Number(req.query.month);
+  const year = Number(req.query.year);
+  if (!Number.isInteger(month) || month < 1 || month > 12 || !Number.isInteger(year) || year < 2000 || year > 9999) {
+    return res.status(400).json({ error: 'الشهر أو السنة غير صالحين' });
+  }
+
+  try {
+    const adjustments = await prisma.salaryAdjustment.findMany({
+      where: { month, year },
+      include: {
+        employee: { select: { id: true, name: true } },
+        payroll: { select: { id: true, status: true } },
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    });
+    res.json(adjustments);
+  } catch (error) {
+    console.error('Failed to load salary adjustments:', error);
+    res.status(500).json({ error: 'تعذر تحميل استحقاقات وخصومات الرواتب' });
+  }
+});
+
+router.post('/salary-adjustments', async (req: AuthenticatedRequest, res) => {
+  const employeeId = typeof req.body?.employeeId === 'string' ? req.body.employeeId.trim() : '';
+  const month = Number(req.body?.month);
+  const year = Number(req.body?.year);
+  const type = req.body?.type;
+  const amount = Number(req.body?.amount);
+  const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+  if (
+    !employeeId
+    || !Number.isInteger(month) || month < 1 || month > 12
+    || !Number.isInteger(year) || year < 2000 || year > 9999
+    || !['BONUS', 'DEDUCTION'].includes(type)
+    || !Number.isFinite(amount) || amount <= 0 || amount > 1_000_000_000
+    || Math.round(amount * 100) / 100 !== amount
+    || !reason || reason.length > 300
+  ) {
+    return res.status(400).json({ error: 'بيانات الاستحقاق أو الخصم غير صالحة' });
+  }
+
+  try {
+    const adjustment = await prisma.$transaction(async (transaction) => {
+      const employee = await transaction.employee.findFirst({
+        where: { id: employeeId, active: true },
+        select: { id: true },
+      });
+      if (!employee) throw new Error('الموظف غير موجود أو غير نشط');
+      const existingPayroll = await transaction.payroll.findUnique({
+        where: { employeeId_year_month: { employeeId, year, month } },
+        select: { id: true },
+      });
+      if (existingPayroll) throw new Error('تم توليد مسير هذا الموظف للشهر؛ لا يمكن إضافة تعديل جديد');
+      return transaction.salaryAdjustment.create({
+        data: {
+          employeeId,
+          month,
+          year,
+          type,
+          amount: Math.round(amount * 100) / 100,
+          reason,
+          createdById: req.user?.id,
+        },
+        include: { employee: { select: { id: true, name: true } } },
+      });
+    });
+    await logAudit({
+      userId: req.user?.id,
+      action: 'CREATE',
+      entity: 'SalaryAdjustment',
+      entityId: adjustment.id,
+      details: `تسجيل ${type === 'BONUS' ? 'مكافأة' : 'خصم'} للموظف ${adjustment.employee.name} بمبلغ ${adjustment.amount} ج.م لشهر ${month}/${year}`,
+      ipAddress: req.ip,
+    });
+    res.status(201).json(adjustment);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'تعذر تسجيل الاستحقاق أو الخصم';
+    res.status(message.includes('الموظف غير موجود') ? 404 : 400).json({ error: message });
+  }
+});
+
+router.delete('/salary-adjustments/:id', async (req: AuthenticatedRequest, res) => {
+  try {
+    const adjustment = await prisma.salaryAdjustment.findUnique({ where: { id: req.params.id } });
+    if (!adjustment) return res.status(404).json({ error: 'الاستحقاق أو الخصم غير موجود' });
+    if (adjustment.payrollId) {
+      return res.status(409).json({ error: 'لا يمكن حذف تعديل أُدرج في مسير رواتب' });
+    }
+    const deleted = await prisma.salaryAdjustment.deleteMany({
+      where: { id: adjustment.id, payrollId: null },
+    });
+    if (deleted.count !== 1) return res.status(409).json({ error: 'تغيرت حالة التعديل؛ أعد تحميل القائمة' });
+    await logAudit({
+      userId: req.user?.id,
+      action: 'DELETE',
+      entity: 'SalaryAdjustment',
+      entityId: adjustment.id,
+      details: `حذف ${adjustment.type === 'BONUS' ? 'مكافأة' : 'خصم'} بقيمة ${adjustment.amount} ج.م قبل توليد المسير`,
+      ipAddress: req.ip,
+    });
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Failed to delete salary adjustment:', error);
+    res.status(500).json({ error: 'تعذر حذف الاستحقاق أو الخصم' });
+  }
+});
+
 router.get('/payroll', async (req, res) => {
   try {
     const { month, year } = req.query;
@@ -332,13 +486,13 @@ router.post('/payroll/generate', async (req, res) => {
     if (!Number.isInteger(month) || month < 1 || month > 12 || !Number.isInteger(year) || year < 2000 || year > 9999) {
       return res.status(400).json({ error: 'الشهر أو السنة غير صالحين' });
     }
-    const generatedPayrolls = await generatePayrollForMonth(month, year);
+    const result = await generatePayrollForMonth(month, year);
     await logAudit({
       action: 'GENERATE_PAYROLL',
       entity: 'Payroll',
-      details: `توليد مسير الرواتب لشهر ${month}/${year} لعدد ${generatedPayrolls.length} موظف`,
+      details: `توليد مسير الرواتب لشهر ${month}/${year} لعدد ${result.generated.length} موظف؛ تعذر توليد ${result.failures.length}`,
     });
-    return res.status(200).json(generatedPayrolls);
+    return res.status(200).json(result);
   } catch (err: any) {
     return res.status(400).json({ error: err.message });
   }
@@ -369,12 +523,15 @@ export const startHrPayrollScheduler = () => {
       const currentMonth = Number(part('month'));
       const targetMonth = currentMonth === 1 ? 12 : currentMonth - 1;
       const targetYear = currentMonth === 1 ? year - 1 : year;
-      await generatePayrollForMonth(targetMonth, targetYear);
+      const result = await generatePayrollForMonth(targetMonth, targetYear);
+      if (result.failures.length > 0) {
+        console.error('Some monthly payrolls could not be generated:', result.failures);
+      }
       lastCheckedDate = dateKey;
       await logAudit({
         action: 'GENERATE_PAYROLL',
         entity: 'Payroll',
-        details: `التوليد التلقائي لمسير شهر ${targetMonth}/${targetYear} بتوقيت القاهرة`,
+        details: `التوليد التلقائي لمسير شهر ${targetMonth}/${targetYear} بتوقيت القاهرة؛ تم توليد ${result.generated.length} وتعذر ${result.failures.length}`,
       });
     } catch (error) {
       console.error('HR monthly payroll scheduler failed:', error);

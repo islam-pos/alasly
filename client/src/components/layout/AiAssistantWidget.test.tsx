@@ -82,6 +82,25 @@ describe('AiAssistantWidget', () => {
     expect(sentMessages.some((message) => message.content.includes('12'))).toBe(false);
   });
 
+  it('displays Gemini source citations as external links', async () => {
+    vi.mocked(api.assistantChat).mockResolvedValue({
+      reply: 'هذه إجابة عامة.',
+      mode: 'ai',
+      sources: [{ title: 'المصدر الرسمي', url: 'https://example.com/source' }],
+    });
+    render(<MemoryRouter><AiAssistantWidget /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'فتح مساعد Alasly' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'اكتب سؤالك للمساعد' }), {
+      target: { value: 'سؤال عام' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'إرسال السؤال' }));
+
+    const source = await screen.findByRole('link', { name: 'المصدر الرسمي' });
+    expect(source.getAttribute('href')).toBe('https://example.com/source');
+    expect(source.getAttribute('target')).toBe('_blank');
+    expect(source.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+
   it('creates a repair order only after displaying a review and receiving confirmation', async () => {
     render(<MemoryRouter><AiAssistantWidget /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'فتح مساعد Alasly' }));

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
-    "test": "tsx --test tests/*.test.ts src/services/coreValidation.test.ts src/services/itemImport.test.ts src/services/supplierPriceComparison.test.ts src/services/itemCrossReference.test.ts src/services/trialIssues.test.ts src/services/assistant.test.ts src/services/posLineValidation.test.ts src/services/posQuickPurchaseAccess.test.ts src/services/customerShortageRequests.test.ts src/services/posPaymentAllocation.test.ts src/services/costDataAccess.test.ts src/services/chequeAccounting.test.ts src/services/zakatCalculation.test.ts src/services/partnerProfitAllocation.test.ts src/services/workshopStages.test.ts src/middleware/permissions.test.ts",
+    "test": "tsx --test tests/*.test.ts src/services/coreValidation.test.ts src/services/itemImport.test.ts src/services/itemPriceTiers.test.ts src/services/supplierPriceComparison.test.ts src/services/itemCrossReference.test.ts src/services/trialIssues.test.ts src/services/assistant.test.ts src/services/posLineValidation.test.ts src/services/posQuickPurchaseAccess.test.ts src/services/customerShortageRequests.test.ts src/services/posPaymentAllocation.test.ts src/services/costDataAccess.test.ts src/services/chequeAccounting.test.ts src/services/zakatCalculation.test.ts src/services/partnerProfitAllocation.test.ts src/services/workshopStages.test.ts src/services/customerSupplierClearing.test.ts src/services/payrollCalculations.test.ts src/services/inventoryLots.test.ts src/services/customerFeedback.test.ts src/services/dismantling.test.ts src/services/customerCreditLimit.test.ts src/middleware/permissions.test.ts",
     "start": "node dist/index.js",
     "db:migrate": "tsx src/migrate.ts",
     "prisma:generate": "prisma generate",

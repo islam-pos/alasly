@@ -48,6 +48,8 @@ const itemExportColumns = [
   ['سعر الشراء', (item: any) => item.purchasePrice],
   ['سعر البيع', (item: any) => item.sellPrice],
   ['السعر الخاص', (item: any) => item.specialSellPrice],
+  ['سعر الجملة', (item: any) => item.wholesaleSellPrice],
+  ['سعر الورش', (item: any) => item.workshopSellPrice],
   ['الحد الأدنى', (item: any) => item.minStock],
   ['الحد الأقصى', (item: any) => item.maxStock],
   ['المخزون المتاح', (item: any) => item.availableQuantity ?? item.totalQuantity],
@@ -111,6 +113,8 @@ export const ItemsCatalog: React.FC = () => {
     purchasePrice: 0,
     sellPrice: 0,
     specialSellPrice: 0,
+    wholesaleSellPrice: 0,
+    workshopSellPrice: 0,
     initialWarehouseId: '',
     initialStock: 0,
   });
@@ -188,7 +192,7 @@ export const ItemsCatalog: React.FC = () => {
       !Number.isInteger(maxStock) || maxStock < minStock ||
       (amperage !== null && (!Number.isFinite(amperage) || amperage < 0 || amperage > 10000)) ||
       (pinCount !== null && (!Number.isInteger(pinCount) || pinCount < 1 || pinCount > 100)) ||
-      (canManagePrices && [formData.purchasePrice, formData.sellPrice, formData.specialSellPrice]
+      (canManagePrices && [formData.purchasePrice, formData.sellPrice, formData.specialSellPrice, formData.wholesaleSellPrice, formData.workshopSellPrice]
         .some((price) => !Number.isFinite(Number(price)) || Number(price) < 0)) ||
       (!editingItemId && (!Number.isInteger(initialStock) || initialStock < 0))
     ) {
@@ -226,6 +230,8 @@ export const ItemsCatalog: React.FC = () => {
           purchasePrice: Number(formData.purchasePrice),
           sellPrice: Number(formData.sellPrice),
           specialSellPrice: Number(formData.specialSellPrice),
+          wholesaleSellPrice: Number(formData.wholesaleSellPrice),
+          workshopSellPrice: Number(formData.workshopSellPrice),
         } : {}),
       };
       if (editingItemId) {
@@ -264,6 +270,8 @@ export const ItemsCatalog: React.FC = () => {
         purchasePrice: 0,
         sellPrice: 0,
         specialSellPrice: 0,
+        wholesaleSellPrice: 0,
+        workshopSellPrice: 0,
         initialWarehouseId: warehouses[0]?.id || '',
         initialStock: 0,
       });
@@ -300,6 +308,8 @@ export const ItemsCatalog: React.FC = () => {
       purchasePrice: item.purchasePrice ?? 0,
       sellPrice: item.sellPrice ?? 0,
       specialSellPrice: item.specialSellPrice ?? 0,
+      wholesaleSellPrice: item.wholesaleSellPrice ?? 0,
+      workshopSellPrice: item.workshopSellPrice ?? 0,
       initialWarehouseId: '',
       initialStock: 0,
     });
@@ -331,6 +341,8 @@ export const ItemsCatalog: React.FC = () => {
       purchasePrice: 0,
       sellPrice: 0,
       specialSellPrice: 0,
+      wholesaleSellPrice: 0,
+      workshopSellPrice: 0,
       initialWarehouseId: warehouses[0]?.id || '',
       initialStock: 0,
     });
@@ -423,6 +435,8 @@ export const ItemsCatalog: React.FC = () => {
         purchasePrice: ['سعر الشراء', 'purchase price', 'purchaseprice', 'تكلفة الشراء'],
         sellPrice: ['سعر البيع', 'sell price', 'sellprice', 'سعر التجزئة'],
         specialSellPrice: ['السعر الخاص', 'special price', 'specialsellprice', 'سعر خاص'],
+        wholesaleSellPrice: ['سعر الجملة', 'wholesale price', 'wholesalesellprice'],
+        workshopSellPrice: ['سعر الورش', 'سعر ورش الصيانة', 'workshop price', 'workshopsellprice'],
         minStock: ['الحد الأدنى', 'min stock', 'minstock', 'حد الطلب'],
         maxStock: ['الحد الأقصى', 'max stock', 'maxstock'],
         initialStock: ['رصيد افتتاحي', 'المخزون الافتتاحي', 'initial stock', 'initialstock', 'الكمية الافتتاحية'],
@@ -935,6 +949,30 @@ export const ItemsCatalog: React.FC = () => {
                         step="0.01"
                         value={formData.specialSellPrice}
                         onChange={(e) => setFormData({ ...formData, specialSellPrice: e.target.value })}
+                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-bold text-slate-700 mb-1">سعر الجملة (ج.م)</label>
+                      <input
+                        type="number"
+                        min="0"
+                        max="1000000000"
+                        step="0.01"
+                        value={formData.wholesaleSellPrice}
+                        onChange={(e) => setFormData({ ...formData, wholesaleSellPrice: e.target.value })}
+                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-bold text-slate-700 mb-1">سعر الورش (ج.م)</label>
+                      <input
+                        type="number"
+                        min="0"
+                        max="1000000000"
+                        step="0.01"
+                        value={formData.workshopSellPrice}
+                        onChange={(e) => setFormData({ ...formData, workshopSellPrice: e.target.value })}
                         className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold font-mono"
                       />
                     </div>

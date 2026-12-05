@@ -13,6 +13,7 @@ import { getInventoryLookup } from './assistantInventorySearch';
 type ChatMessage = {
   role: 'user' | 'assistant';
   content: string;
+  sources?: { title: string; url: string }[];
   localOnly?: boolean;
   link?: { to: string; label: string };
 };
@@ -53,7 +54,7 @@ export const AiAssistantWidget: React.FC = () => {
   const [sending, setSending] = useState(false);
   const [mode, setMode] = useState<'local' | 'ai' | 'inventory'>('local');
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { role: 'assistant', content: 'أهلًا، أنا مساعد Alasly. اسألني عن أي شاشة أو خطوات العمل، أو ابحث عن قطعة لمعرفة كميتها وموقعها.' },
+    { role: 'assistant', content: 'أهلًا، أنا مساعد Alasly. اسألني عن أي موضوع أو عن خطوات العمل في النظام. أستطيع البحث على الويب وإرفاق المصادر عند تفعيل الخدمة، كما يمكنك البحث عن القطع داخل مخزونك.' },
   ]);
   const [repairFlowOpen, setRepairFlowOpen] = useState(false);
   const [repairReviewOpen, setRepairReviewOpen] = useState(false);
@@ -229,6 +230,7 @@ export const AiAssistantWidget: React.FC = () => {
       setMessages((current) => [...current, {
         role: 'assistant' as const,
         content: result.reply || 'لم أتمكن من إعداد إجابة الآن. حاول صياغة السؤال بطريقة أخرى.',
+        ...(Array.isArray(result.sources) ? { sources: result.sources } : {}),
       }].slice(-13));
     } catch (requestError: any) {
       setMessages((current) => [...current, {
@@ -262,7 +264,7 @@ export const AiAssistantWidget: React.FC = () => {
               <div className="min-w-0">
                 <h2 className="truncate text-sm font-black">مساعد Alasly</h2>
                 <p className="mt-0.5 text-[10px] text-blue-100">
-                  {mode === 'ai' ? 'إجابات ذكية' : mode === 'inventory' ? 'بحث مباشر في المخزون' : 'إرشاد داخل النظام'}
+                  {mode === 'ai' ? 'إجابة من Gemini' : mode === 'inventory' ? 'بحث مباشر في المخزون' : 'إرشاد داخل النظام'}
                 </p>
               </div>
             </div>
@@ -273,7 +275,7 @@ export const AiAssistantWidget: React.FC = () => {
 
           <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto bg-slate-50 px-3 py-4">
             <div className="mx-auto max-w-[19rem] rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-center text-[10px] leading-5 text-amber-900">
-              بحث المخزون للقراءة فقط ونتائجه لا تُرسل لخدمة الذكاء الاصطناعي. إنشاء أمر الإصلاح لا يتم إلا بعد مراجعة الملخص والضغط على التأكيد. لا ترسل كلمات مرور أو بيانات دفع.
+              الأسئلة العادية تُرسل إلى مزوّد الذكاء الاصطناعي المُعدّ (Gemini عند ضبط مفتاحه)، وقد يُفعّل مسؤول النظام بحث Google الذي قد تترتب عليه رسوم. بحث المخزون يبقى داخل النظام ولا يُرسل إلى المزوّد. إنشاء أمر الإصلاح يتطلب مراجعتك وتأكيدك. لا ترسل كلمات مرور أو بيانات دفع.
             </div>
             {messages.map((message, index) => (
               <div key={`${index}-${message.role}`} className={`max-w-[88%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-xs leading-6 shadow-sm ${
@@ -282,6 +284,25 @@ export const AiAssistantWidget: React.FC = () => {
                   : 'ml-auto rounded-bl-md border border-slate-200 bg-white text-slate-800'
               }`}>
                 {message.content}
+                {message.sources && message.sources.length > 0 && (
+                  <div className="mt-2 border-t border-slate-100 pt-2">
+                    <p className="mb-1 font-bold text-slate-600">المصادر</p>
+                    <ul className="space-y-1">
+                      {message.sources.map((source) => (
+                        <li key={source.url}>
+                          <a
+                            href={source.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="break-all text-brand-700 underline"
+                          >
+                            {source.title}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 {message.link && (
                   <Link to={message.link.to} className="mt-1 block font-black text-brand-700 underline">
                     {message.link.label}

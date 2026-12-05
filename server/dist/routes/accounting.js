@@ -1,11 +1,13 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
+const crypto_1 = require("crypto");
 const audit_1 = require("../middleware/audit");
 const prisma_1 = require("../lib/prisma");
 const accounting_1 = require("../services/accounting");
 const partnerProfitAllocation_1 = require("../services/partnerProfitAllocation");
 const zakatCalculation_1 = require("../services/zakatCalculation");
+const customerSupplierClearing_1 = require("../services/customerSupplierClearing");
 const router = (0, express_1.Router)();
 const accountTypes = new Set(['ASSET', 'LIABILITY', 'EQUITY', 'INCOME', 'EXPENSE']);
 const sumPositive = (values) => values.reduce((total, value) => total + Math.max(0, value), 0);
@@ -254,6 +256,143 @@ router.post('/zakat/snapshots', async (req, res) => {
     catch (error) {
         console.error('Failed to save zakat snapshot:', error);
         res.status(500).json({ error: 'تعذر حفظ لقطة حساب الزكاة' });
+    }
+});
+router.get('/customer-supplier-clearings/eligible/:customerId', async (req, res) => {
+    try {
+        const customer = await prisma_1.prisma.customer.findUnique({
+            where: { id: req.params.customerId },
+            select: { id: true, name: true, currentBalance: true },
+        });
+        if (!customer)
+            return res.status(404).json({ error: 'العميل غير موجود' });
+        const supplier = await prisma_1.prisma.supplier.findUnique({
+            where: { customerId: customer.id },
+            select: { id: true, name: true, currentBalance: true },
+        });
+        if (!supplier)
+            return res.status(404).json({ error: 'لا يوجد مورد مرتبط بهذا العميل' });
+        res.json({ customer, supplier });
+    }
+    catch (error) {
+        console.error('Failed to load customer-supplier clearing balances:', error);
+        res.status(500).json({ error: 'تعذر تحميل أرصدة المقاصة' });
+    }
+});
+router.get('/customer-supplier-clearings', async (_req, res) => {
+    try {
+        const clearings = await prisma_1.prisma.customerSupplierClearing.findMany({
+            include: {
+                customer: { select: { id: true, code: true, name: true } },
+                supplier: { select: { id: true, code: true, name: true } },
+                journalEntry: { select: { id: true, number: true, date: true, memo: true } },
+            },
+            orderBy: { createdAt: 'desc' },
+            take: 100,
+        });
+        res.json(clearings);
+    }
+    catch (error) {
+        console.error('Failed to load customer-supplier clearings:', error);
+        res.status(500).json({ error: 'تعذر تحميل سجل المقاصات' });
+    }
+});
+router.post('/customer-supplier-clearings', async (req, res) => {
+    const customerId = typeof req.body?.customerId === 'string' ? req.body.customerId.trim() : '';
+    const notes = typeof req.body?.notes === 'string' ? req.body.notes.trim() : '';
+    if (!customerId || (req.body?.notes !== undefined && typeof req.body.notes !== 'string') || notes.length > 500) {
+        return res.status(400).json({ error: 'بيانات العميل أو ملاحظات المقاصة غير صالحة' });
+    }
+    try {
+        const clearing = await prisma_1.prisma.$transaction(async (tx) => {
+            const customer = await tx.customer.findUnique({
+                where: { id: customerId },
+                select: { id: true, name: true, currentBalance: true },
+            });
+            if (!customer)
+                throw new customerSupplierClearing_1.ClearingNotFoundError('العميل غير موجود');
+            const supplier = await tx.supplier.findUnique({
+                where: { customerId },
+                select: { id: true, name: true, currentBalance: true },
+            });
+            if (!supplier)
+                throw new customerSupplierClearing_1.ClearingNotFoundError('لا يوجد مورد مرتبط بهذا العميل');
+            const amount = (0, customerSupplierClearing_1.validateClearingAmount)(req.body?.amount, customer.currentBalance, supplier.currentBalance);
+            const customerUpdate = await tx.customer.updateMany({
+                where: { id: customer.id, currentBalance: { gte: amount } },
+                data: { currentBalance: { decrement: amount } },
+            });
+            const supplierUpdate = await tx.supplier.updateMany({
+                where: { id: supplier.id, currentBalance: { gte: amount } },
+                data: { currentBalance: { decrement: amount } },
+            });
+            if (customerUpdate.count !== 1 || supplierUpdate.count !== 1) {
+                throw new customerSupplierClearing_1.ClearingConflictError('تغير أحد الرصيدين أثناء تنفيذ المقاصة؛ أعد تحميل الحساب وحاول مجدداً');
+            }
+            const id = (0, crypto_1.randomUUID)();
+            const referenceNumber = `CLR-${new Date().getFullYear()}-${id.slice(0, 12).toUpperCase()}`;
+            const journalEntry = await (0, accounting_1.postJournalEntry)(tx, {
+                journalCode: 'GEN',
+                memo: `مقاصة بين العميل ${customer.name} والمورد ${supplier.name} - ${referenceNumber}`,
+                referenceType: 'CustomerSupplierClearing',
+                referenceId: id,
+                branchId: req.user?.branchId || null,
+                createdById: req.user?.id,
+                lines: [
+                    {
+                        accountCode: '2000',
+                        debit: amount,
+                        label: `تخفيض مستحق المورد ${supplier.name}`,
+                        partnerType: 'SUPPLIER',
+                        partnerId: supplier.id,
+                    },
+                    {
+                        accountCode: '1100',
+                        credit: amount,
+                        label: `تخفيض مديونية العميل ${customer.name}`,
+                        partnerType: 'CUSTOMER',
+                        partnerId: customer.id,
+                    },
+                ],
+            });
+            return tx.customerSupplierClearing.create({
+                data: {
+                    id,
+                    referenceNumber,
+                    customerId: customer.id,
+                    supplierId: supplier.id,
+                    amount,
+                    notes: notes || null,
+                    journalEntryId: journalEntry.id,
+                    branchId: req.user?.branchId || null,
+                    createdById: req.user?.id,
+                },
+                include: {
+                    customer: { select: { id: true, code: true, name: true } },
+                    supplier: { select: { id: true, code: true, name: true } },
+                    journalEntry: { select: { id: true, number: true, date: true } },
+                },
+            });
+        });
+        await (0, audit_1.logAudit)({
+            userId: req.user?.id,
+            action: 'CREATE',
+            entity: 'CustomerSupplierClearing',
+            entityId: clearing.id,
+            details: `مقاصة ${clearing.amount.toFixed(2)} ج.م بين ${clearing.customer.name} و${clearing.supplier.name} (${clearing.referenceNumber})`,
+            ipAddress: req.ip,
+        });
+        res.status(201).json(clearing);
+    }
+    catch (error) {
+        if (error instanceof customerSupplierClearing_1.ClearingValidationError)
+            return res.status(400).json({ error: error.message });
+        if (error instanceof customerSupplierClearing_1.ClearingNotFoundError)
+            return res.status(404).json({ error: error.message });
+        if (error instanceof customerSupplierClearing_1.ClearingConflictError)
+            return res.status(409).json({ error: error.message });
+        console.error('Failed to create customer-supplier clearing:', error);
+        return res.status(500).json({ error: 'تعذر تنفيذ المقاصة؛ لم تتغير الأرصدة' });
     }
 });
 router.get('/partners', async (_req, res) => {

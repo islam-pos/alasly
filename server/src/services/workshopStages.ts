@@ -10,3 +10,8 @@ export const repairTaskStages = [
 
 export const isRepairTaskStage = (value: unknown): value is typeof repairTaskStages[number] =>
   typeof value === 'string' && repairTaskStages.some((stage) => stage === value);
+
+export const isRepairInvoiceSettled = (remainingAmount: unknown): boolean =>
+  typeof remainingAmount === 'number'
+  && Number.isFinite(remainingAmount)
+  && Math.round(remainingAmount * 100) === 0;

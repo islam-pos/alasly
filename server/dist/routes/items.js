@@ -5,9 +5,11 @@ const prisma_client_1 = require("../lib/prisma-client");
 const prisma_1 = require("../lib/prisma");
 const audit_1 = require("../middleware/audit");
 const auth_1 = require("../middleware/auth");
+const itemPriceTiers_1 = require("../services/itemPriceTiers");
 const branchScope_1 = require("../services/branchScope");
 const itemImportMatching_1 = require("../services/itemImportMatching");
 const itemCrossReference_1 = require("../services/itemCrossReference");
+const inventoryLots_1 = require("../services/inventoryLots");
 const router = (0, express_1.Router)();
 const normalizeItemName = (value) => value
     .normalize('NFKC')
@@ -63,7 +65,7 @@ const hideUnauthorizedPrices = (item, req) => {
         || hasPermission(req, 'manage_sales')
         || hasPermission(req, 'pos_access')
         || hasPermission(req, 'approve_estimate');
-    const { purchasePrice, avgCost, sellPrice, specialSellPrice, ...safeItem } = item;
+    const { purchasePrice, avgCost, sellPrice, specialSellPrice, wholesaleSellPrice, workshopSellPrice, ...safeItem } = item;
     const safeTransactions = Array.isArray(safeItem.stockTransactions) && !canViewPurchasePrice
         ? safeItem.stockTransactions.map(({ unitCost, totalCost, ...transaction }) => transaction)
         : safeItem.stockTransactions;
@@ -71,7 +73,7 @@ const hideUnauthorizedPrices = (item, req) => {
         ...safeItem,
         ...(safeTransactions ? { stockTransactions: safeTransactions } : {}),
         ...(canViewPurchasePrice ? { purchasePrice, avgCost } : {}),
-        ...(canViewSellPrice ? { sellPrice, specialSellPrice } : {}),
+        ...(canViewSellPrice ? { sellPrice, specialSellPrice, wholesaleSellPrice, workshopSellPrice } : {}),
     };
 };
 const parseImportedNumber = (value, fallback) => {
@@ -187,6 +189,8 @@ router.post('/import', async (req, res) => {
             const purchasePrice = canManagePrices ? parseImportedNumber(row.purchasePrice, 0) : 0;
             const sellPrice = canManagePrices ? parseImportedNumber(row.sellPrice, 0) : 0;
             const specialSellPrice = canManagePrices ? parseImportedNumber(row.specialSellPrice, 0) : 0;
+            const wholesaleSellPrice = canManagePrices ? parseImportedNumber(row.wholesaleSellPrice, 0) : 0;
+            const workshopSellPrice = canManagePrices ? parseImportedNumber(row.workshopSellPrice, 0) : 0;
             const minStock = parseImportedNumber(row.minStock, 5);
             const maxStock = parseImportedNumber(row.maxStock, 100);
             const initialStock = parseImportedNumber(row.initialStock, 0);
@@ -199,6 +203,7 @@ router.post('/import', async (req, res) => {
                 continue;
             }
             if ([purchasePrice, sellPrice, specialSellPrice, minStock, maxStock, initialStock].some((value) => Number.isNaN(value) || value < 0)
+                || [wholesaleSellPrice, workshopSellPrice].some((value) => Number.isNaN(value) || value < 0 || value > 1_000_000_000)
                 || !Number.isInteger(minStock) || !Number.isInteger(maxStock) || !Number.isInteger(initialStock)) {
                 errors.push({ row: rowNumber, sku, reason: 'الأسعار والكميات يجب أن تكون أرقامًا غير سالبة، والكميات أعدادًا صحيحة' });
                 continue;
@@ -278,6 +283,8 @@ router.post('/import', async (req, res) => {
                             avgCost: purchasePrice,
                             sellPrice,
                             specialSellPrice,
+                            wholesaleSellPrice,
+                            workshopSellPrice,
                             minStock,
                             maxStock,
                         },
@@ -286,7 +293,7 @@ router.post('/import', async (req, res) => {
                         await tx.stockBalance.create({
                             data: { itemId: createdItem.id, warehouseId: warehouse.id, quantity: initialStock },
                         });
-                        await tx.stockTransaction.create({
+                        const openingTransaction = await tx.stockTransaction.create({
                             data: {
                                 itemId: createdItem.id,
                                 warehouseId: warehouse.id,
@@ -297,6 +304,13 @@ router.post('/import', async (req, res) => {
                                 referenceType: 'Initial',
                                 notes: 'رصيد افتتاحي عند استيراد الصنف',
                             },
+                        });
+                        await (0, inventoryLots_1.receiveInventoryLot)(tx, {
+                            itemId: createdItem.id,
+                            warehouseId: warehouse.id,
+                            stockTransactionId: openingTransaction.id,
+                            quantity: initialStock,
+                            unitCost: purchasePrice,
                         });
                     }
                     return { item: createdItem, newCategory };
@@ -572,7 +586,12 @@ router.post('/', auth_1.authenticate, auth_1.loadUserPermissions, (0, auth_1.req
         const authenticatedReq = req;
         const { initialWarehouseId, initialStock, ...itemData } = req.body;
         const canManagePrices = hasPermission(authenticatedReq, 'manage_item_prices');
-        const { purchasePrice: requestedPurchasePrice, sellPrice: requestedSellPrice, specialSellPrice: requestedSpecialSellPrice, ...safeItemData } = itemData;
+        const { purchasePrice: requestedPurchasePrice, sellPrice: requestedSellPrice, specialSellPrice: requestedSpecialSellPrice, wholesaleSellPrice: requestedWholesaleSellPrice, workshopSellPrice: requestedWorkshopSellPrice, ...safeItemData } = itemData;
+        const wholesaleSellPrice = canManagePrices ? (0, itemPriceTiers_1.parseItemPriceTier)(requestedWholesaleSellPrice) : 0;
+        const workshopSellPrice = canManagePrices ? (0, itemPriceTiers_1.parseItemPriceTier)(requestedWorkshopSellPrice) : 0;
+        if (wholesaleSellPrice === null || workshopSellPrice === null) {
+            return res.status(400).json({ error: 'سعر الجملة وسعر الورش يجب أن يكونا رقمين غير سالبين' });
+        }
         const qualityGrade = String(safeItemData.qualityGrade || '').trim();
         const amperage = safeItemData.amperage === undefined || safeItemData.amperage === null || safeItemData.amperage === ''
             ? null
@@ -627,6 +646,8 @@ router.post('/', auth_1.authenticate, auth_1.loadUserPermissions, (0, auth_1.req
             specialSellPrice: canManagePrices
                 ? parseFloat(requestedSpecialSellPrice) || parseFloat(requestedSellPrice) * 0.9 || 0
                 : 0,
+            wholesaleSellPrice,
+            workshopSellPrice,
             minStock: parseInt(itemData.minStock) || 5,
             maxStock: parseInt(itemData.maxStock) || 100,
         };
@@ -656,7 +677,7 @@ router.post('/', auth_1.authenticate, auth_1.loadUserPermissions, (0, auth_1.req
                         quantity: parseInt(initialStock),
                     },
                 });
-                await tx.stockTransaction.create({
+                const openingTransaction = await tx.stockTransaction.create({
                     data: {
                         itemId: createdItem.id,
                         warehouseId: initialWarehouseId,
@@ -667,6 +688,13 @@ router.post('/', auth_1.authenticate, auth_1.loadUserPermissions, (0, auth_1.req
                         referenceType: 'Initial',
                         notes: 'رصيد افتتاحي عند تعريف الصنف',
                     },
+                });
+                await (0, inventoryLots_1.receiveInventoryLot)(tx, {
+                    itemId: createdItem.id,
+                    warehouseId: initialWarehouseId,
+                    stockTransactionId: openingTransaction.id,
+                    quantity: parseInt(initialStock),
+                    unitCost: createdItem.avgCost,
                 });
             }
             return createdItem;
@@ -688,6 +716,8 @@ router.put('/:id', auth_1.authenticate, auth_1.loadUserPermissions, (0, auth_1.r
             delete updateData.purchasePrice;
             delete updateData.sellPrice;
             delete updateData.specialSellPrice;
+            delete updateData.wholesaleSellPrice;
+            delete updateData.workshopSellPrice;
         }
         delete updateData.avgCost;
         if (updateData.qualityGrade !== undefined) {
@@ -719,6 +749,15 @@ router.put('/:id', auth_1.authenticate, auth_1.loadUserPermissions, (0, auth_1.r
             }
             updateData.pinCount = pinCount;
         }
+        for (const field of ['wholesaleSellPrice', 'workshopSellPrice']) {
+            if (updateData[field] === undefined)
+                continue;
+            const price = (0, itemPriceTiers_1.parseItemPriceTier)(updateData[field]);
+            if (price === null) {
+                return res.status(400).json({ error: 'سعر الجملة وسعر الورش يجب أن يكونا رقمين غير سالبين' });
+            }
+            updateData[field] = price;
+        }
         const currentItem = await prisma_1.prisma.item.findUnique({ where: { id: req.params.id } });
         if (!currentItem)
             return res.status(404).json({ error: 'الصنف غير موجود' });
@@ -747,6 +786,8 @@ router.put('/:id', auth_1.authenticate, auth_1.loadUserPermissions, (0, auth_1.r
                     purchasePrice: updateData.purchasePrice === undefined ? undefined : parseFloat(updateData.purchasePrice),
                     sellPrice: updateData.sellPrice === undefined ? undefined : parseFloat(updateData.sellPrice),
                     specialSellPrice: updateData.specialSellPrice === undefined ? undefined : parseFloat(updateData.specialSellPrice),
+                    wholesaleSellPrice: updateData.wholesaleSellPrice === undefined ? undefined : parseFloat(updateData.wholesaleSellPrice),
+                    workshopSellPrice: updateData.workshopSellPrice === undefined ? undefined : parseFloat(updateData.workshopSellPrice),
                 },
             });
         });

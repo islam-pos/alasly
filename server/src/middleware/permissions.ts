@@ -24,7 +24,7 @@ export const getRequiredPermissions = (path: string, method: string): string[] |
   if (path.startsWith('/inventory')) return ['manage_inventory'];
   if (path.startsWith('/reports')) return ['view_reports'];
   if (path.startsWith('/profits')) return ['view_profits'];
-  if (path.startsWith('/hr/payroll') || path.startsWith('/hr/settings')) return ['manage_payroll'];
+  if (path.startsWith('/hr/payroll') || path.startsWith('/hr/settings') || path.startsWith('/hr/salary-adjustments')) return ['manage_payroll'];
   if (path.startsWith('/hr/commissions')) return ['manage_payroll', 'manage_employees'];
   if (path.startsWith('/hr/')) return ['manage_employees'];
   if (path.startsWith('/master/company')) return method === 'GET' ? null : ['manage_settings'];

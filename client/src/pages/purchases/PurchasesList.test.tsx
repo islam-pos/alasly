@@ -13,6 +13,7 @@ vi.mock('../../services/api', () => ({
     getPurchaseRequests: vi.fn(),
     getCategories: vi.fn(),
     getUnits: vi.fn(),
+    getSupplierPriceHistory: vi.fn(),
     createSupplier: vi.fn(),
     createItem: vi.fn(),
   },
@@ -32,11 +33,12 @@ const renderPurchaseForm = async (
   purchaseRequests: any[] = [],
   warehouses = [{ id: 'warehouse-1', name: 'المخزن الرئيسي' }],
   suppliers: any[] = [],
+  items: any[] = [],
 ) => {
   vi.mocked(api.getPurchaseInvoices).mockResolvedValue({ data: [] });
   vi.mocked(api.getSuppliers).mockResolvedValue({ data: suppliers });
   vi.mocked(api.getWarehouses).mockResolvedValue({ data: warehouses });
-  vi.mocked(api.getItems).mockResolvedValue({ data: [] });
+  vi.mocked(api.getItems).mockResolvedValue({ data: items });
   vi.mocked(api.getPurchaseRequests).mockResolvedValue({ data: purchaseRequests });
   vi.mocked(api.getCategories).mockResolvedValue({ data: [{ id: 'category-1' }] });
   vi.mocked(api.getUnits).mockResolvedValue({ data: [{ id: 'unit-1' }] });
@@ -144,5 +146,48 @@ describe('PurchasesList invoice entry', () => {
 
     expect(screen.queryByLabelText('المستودع المستلم *')).toBeNull();
     expect(screen.queryByText('لا توجد مستودعات مسجلة')).toBeNull();
+  });
+
+  it('shows historical price summaries and supplier credit terms for a low-stock item', async () => {
+    vi.mocked(api.getSupplierPriceHistory).mockResolvedValue({
+      item: { id: 'item-1', nameAr: 'فلتر زيت', sku: 'FLT-1' },
+      summary: {
+        lastPrice: 120,
+        minPrice: 100,
+        maxPrice: 150,
+        averagePrice: 125,
+        lastSupplyDate: '2026-11-20T00:00:00.000Z',
+        lastSupplier: { name: 'المورد الأخير', paymentTermsDays: 30 },
+        observations: 8,
+        spreadPercent: 50,
+      },
+      prices: [
+        {
+          supplier: { name: 'المورد الأخير' },
+          invoiceNumber: 'PUR-8',
+          date: '2026-11-20T00:00:00.000Z',
+          quantity: 5,
+          unitPrice: 120,
+        },
+        {
+          supplier: { name: 'المورد السابق' },
+          invoiceNumber: 'PUR-7',
+          date: '2026-10-20T00:00:00.000Z',
+          quantity: 5,
+          unitPrice: 130,
+        },
+      ],
+    } as any);
+
+    await renderPurchaseForm([], [], [], [
+      { id: 'item-1', nameAr: 'فلتر زيت', totalQuantity: 0, minStock: 2 },
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: 'طلب النواقص من مورد' }));
+    fireEvent.click(screen.getByRole('button', { name: 'مقارنة الموردين' }));
+
+    expect(await screen.findByText('متوسط السعر')).toBeTruthy();
+    expect(screen.getByText('المورد الأخير')).toBeTruthy();
+    expect(screen.getByText(/ائتمان المورد الحالي: 30 يوم/)).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'رسم اتجاه أسعار آخر التوريدات' })).toBeTruthy();
   });
 });

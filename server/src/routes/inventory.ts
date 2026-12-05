@@ -2,6 +2,9 @@ import { Router } from 'express';
 import { prisma } from '../lib/prisma';
 import { logAudit } from '../middleware/audit';
 import { AuthenticatedRequest, authenticate, loadUserPermissions, requirePermission } from '../middleware/auth';
+import { consumeInventoryLots, receiveInventoryLot, transferInventoryLots } from '../services/inventoryLots';
+import { allocateDismantlingCost } from '../services/dismantling';
+import { postJournalEntry } from '../services/accounting';
 
 const router = Router();
 
@@ -10,7 +13,9 @@ const canViewItemPrices = (req: AuthenticatedRequest) =>
 
 const withoutItemPrices = (item: any) => {
   if (!item) return item;
-  const { purchasePrice, avgCost, sellPrice, specialSellPrice, ...safeItem } = item;
+  const {
+    purchasePrice, avgCost, sellPrice, specialSellPrice, wholesaleSellPrice, workshopSellPrice, ...safeItem
+  } = item;
   return safeItem;
 };
 
@@ -18,10 +23,10 @@ const sanitizeInventoryRecord = (record: any, canViewPrices: boolean) => ({
   ...record,
   ...(Array.isArray(record.items) ? {
     items: record.items.map((entry: any) => {
-      const { unitCost, totalCost, ...safeEntry } = entry;
+      const { unitCost, totalCost, allocatedCost, ...safeEntry } = entry;
       return {
         ...safeEntry,
-        ...(canViewPrices ? { unitCost, totalCost } : {}),
+        ...(canViewPrices ? { unitCost, totalCost, allocatedCost } : {}),
         ...(entry.item ? { item: canViewPrices ? entry.item : withoutItemPrices(entry.item) } : {}),
       };
     }),
@@ -50,6 +55,169 @@ router.put('/items/:id/location', async (req, res) => {
   } catch (err: any) {
     if (err.code === 'P2025') return res.status(404).json({ error: 'الصنف غير موجود' });
     res.status(500).json({ error: 'تعذر تحديث موقع الصنف' });
+  }
+});
+
+router.get('/lots/expiry', authenticate, loadUserPermissions, requirePermission('manage_inventory'), async (req, res) => {
+  const parsedDays = req.query.days === undefined ? 30 : Number(req.query.days);
+  if (!Number.isInteger(parsedDays) || parsedDays < 0 || parsedDays > 365) {
+    return res.status(400).json({ error: 'مدة تنبيه الصلاحية يجب أن تكون بين 0 و365 يوماً' });
+  }
+
+  try {
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    const until = new Date(today);
+    until.setUTCDate(until.getUTCDate() + parsedDays + 1);
+    const lots = await prisma.inventoryLot.findMany({
+      where: {
+        remainingQuantity: { gt: 0 },
+        expiresAt: { not: null, lt: until },
+      },
+      include: {
+        item: { select: { id: true, nameAr: true, sku: true, partNumber: true } },
+        warehouse: { select: { id: true, name: true } },
+      },
+      orderBy: [{ expiresAt: 'asc' }, { itemId: 'asc' }, { createdAt: 'asc' }],
+      take: 500,
+    });
+    const canViewPrices = canViewItemPrices(req as AuthenticatedRequest);
+    res.json(lots.map((lot) => ({
+      id: lot.id,
+      item: lot.item,
+      warehouse: lot.warehouse,
+      remainingQuantity: lot.remainingQuantity,
+      expiresAt: lot.expiresAt,
+      expired: lot.expiresAt !== null && lot.expiresAt < today,
+      ...(canViewPrices ? { unitCost: lot.unitCost } : {}),
+    })));
+  } catch (error) {
+    console.error('Failed to load inventory lot expiry alerts:', error);
+    res.status(500).json({ error: 'تعذر تحميل تنبيهات صلاحية المخزون' });
+  }
+});
+
+router.get('/dismantlings', authenticate, loadUserPermissions, requirePermission('manage_inventory'), async (req, res) => {
+  try {
+    const records = await prisma.dismantling.findMany({
+      include: { supplier: { select: { id: true, name: true } }, warehouse: { select: { id: true, name: true } }, items: { include: { item: { select: { id: true, nameAr: true, sku: true } } } } },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+    });
+    const canViewPrices = canViewItemPrices(req as AuthenticatedRequest);
+    res.json(records.map((record) => ({
+      ...record,
+      ...(canViewPrices ? {} : { purchaseCost: undefined }),
+      items: record.items.map((line) => ({
+        ...line,
+        ...(canViewPrices ? {} : { allocatedCost: undefined, unitCost: undefined }),
+      })),
+    })));
+  } catch (error) {
+    console.error('Failed to load dismantling records:', error);
+    res.status(500).json({ error: 'تعذر تحميل سجل التفكيك' });
+  }
+});
+
+router.post('/dismantlings', authenticate, loadUserPermissions, requirePermission('manage_inventory'), async (req, res) => {
+  const { sourceDescription, supplierId, warehouseId, purchaseCost, items } = req.body ?? {};
+  const description = typeof sourceDescription === 'string' ? sourceDescription.trim() : '';
+  const rawCost = Number(purchaseCost);
+  const cost = Number.isFinite(rawCost) ? Math.round((rawCost + Number.EPSILON) * 100) / 100 : rawCost;
+  if (!description || description.length > 200 || typeof supplierId !== 'string' || !supplierId
+    || typeof warehouseId !== 'string' || !warehouseId || !Number.isFinite(cost) || cost <= 0
+    || !Array.isArray(items) || items.length === 0 || items.length > 100
+    || items.some((line: any) => typeof line?.itemId !== 'string' || !line.itemId
+      || !Number.isSafeInteger(line.quantity) || line.quantity <= 0)) {
+    return res.status(400).json({ error: 'بيانات عملية التفكيك غير مكتملة أو غير صالحة' });
+  }
+  if (new Set(items.map((line: any) => line.itemId)).size !== items.length) {
+    return res.status(400).json({ error: 'لا يمكن تكرار الصنف في القطع الناتجة' });
+  }
+
+  try {
+    const result = await prisma.$transaction(async (tx) => {
+      const [supplier, warehouse, itemRecords] = await Promise.all([
+        tx.supplier.findUnique({ where: { id: supplierId } }),
+        tx.warehouse.findUnique({ where: { id: warehouseId } }),
+        tx.item.findMany({ where: { id: { in: items.map((line: any) => line.itemId) }, active: true } }),
+      ]);
+      if (!supplier?.active) throw new Error('المورد غير موجود أو غير نشط');
+      if (!warehouse?.active) throw new Error('المستودع غير موجود أو غير نشط');
+      if (itemRecords.length !== items.length) throw new Error('أحد الأصناف غير موجود أو غير نشط');
+      const itemById = new Map(itemRecords.map((item) => [item.id, item]));
+      const allocations = allocateDismantlingCost(cost, items.map((line: any) => ({
+        itemId: line.itemId,
+        quantity: line.quantity,
+        estimatedUnitSellPrice: itemById.get(line.itemId)!.sellPrice,
+      })));
+      const dismantling = await tx.dismantling.create({
+        data: {
+          sourceDescription: description,
+          supplierId,
+          warehouseId,
+          purchaseCost: Math.round(cost * 100) / 100,
+          branchId: warehouse.branchId,
+          createdById: (req as AuthenticatedRequest).user?.id,
+          items: { create: allocations.map(({ itemId, quantity, allocatedCost, unitCost }) => ({
+            itemId, quantity, allocatedCost, unitCost,
+          })) },
+        },
+      });
+
+      for (const allocation of allocations) {
+        const item = itemById.get(allocation.itemId)!;
+        const balance = await tx.stockBalance.findUnique({
+          where: { itemId_warehouseId: { itemId: item.id, warehouseId } },
+        });
+        const previousQuantity = balance?.quantity ?? 0;
+        if (balance) {
+          await tx.stockBalance.update({ where: { id: balance.id }, data: { quantity: { increment: allocation.quantity } } });
+        } else {
+          await tx.stockBalance.create({ data: { itemId: item.id, warehouseId, quantity: allocation.quantity } });
+        }
+        await tx.item.update({
+          where: { id: item.id },
+          data: { avgCost: (previousQuantity * item.avgCost + allocation.allocatedCost) / (previousQuantity + allocation.quantity) },
+        });
+        const stockTransaction = await tx.stockTransaction.create({
+          data: {
+            itemId: item.id, warehouseId, type: 'PURCHASE', quantity: allocation.quantity,
+            unitCost: allocation.unitCost, totalCost: allocation.allocatedCost,
+            referenceType: 'Dismantling', referenceId: dismantling.id,
+            notes: `قطع ناتجة عن تفكيك: ${description}`, createdById: (req as AuthenticatedRequest).user?.id,
+          },
+        });
+        await receiveInventoryLot(tx, {
+          itemId: item.id, warehouseId, stockTransactionId: stockTransaction.id,
+          quantity: allocation.quantity, unitCost: allocation.unitCost,
+        });
+      }
+
+      await tx.supplier.update({
+        where: { id: supplierId }, data: { currentBalance: { increment: cost } },
+      });
+      await postJournalEntry(tx, {
+        journalCode: 'PUR', memo: `شراء للتفكيك: ${description}`,
+        referenceType: 'Dismantling', referenceId: dismantling.id,
+        branchId: warehouse.branchId, createdById: (req as AuthenticatedRequest).user?.id,
+        lines: [
+          { accountCode: '1200', debit: Math.round(cost * 100) / 100, label: 'إضافة القطع المفككة إلى المخزون' },
+          { accountCode: '2000', credit: Math.round(cost * 100) / 100, label: 'مستحق للمورد', partnerType: 'SUPPLIER', partnerId: supplierId },
+        ],
+      });
+      return tx.dismantling.findUniqueOrThrow({
+        where: { id: dismantling.id }, include: { supplier: true, warehouse: true, items: { include: { item: true } } },
+      });
+    });
+    await logAudit({
+      action: 'CREATE', entity: 'Dismantling', entityId: result.id,
+      details: `تسجيل تفكيك ${description} بقيمة ${cost.toFixed(2)} ج.م`,
+    });
+    res.status(201).json(sanitizeInventoryRecord(result, canViewItemPrices(req as AuthenticatedRequest)));
+  } catch (error: any) {
+    console.error('Failed to create dismantling inventory receipt:', error);
+    res.status(400).json({ error: error.message || 'تعذر تسجيل عملية التفكيك' });
   }
 });
 
@@ -89,7 +257,9 @@ router.get('/balances', authenticate, loadUserPermissions, requirePermission('ma
     const results = items.map((it) => {
       const totalQuantity = it.stockBalances.reduce((sum, b) => sum + b.quantity, 0);
       const totalReserved = it.stockBalances.reduce((sum, b) => sum + b.reservedQty, 0);
-      const { purchasePrice, avgCost, sellPrice, specialSellPrice, ...itemDetails } = it;
+      const {
+        purchasePrice, avgCost, sellPrice, specialSellPrice, wholesaleSellPrice, workshopSellPrice, ...itemDetails
+      } = it;
       return {
         ...itemDetails,
         totalQuantity,
@@ -100,6 +270,8 @@ router.get('/balances', authenticate, loadUserPermissions, requirePermission('ma
           avgCost,
           sellPrice,
           specialSellPrice,
+          wholesaleSellPrice,
+          workshopSellPrice,
           totalValue: totalQuantity * avgCost,
         } : {}),
       };
@@ -322,7 +494,7 @@ router.post('/transfers', authenticate, loadUserPermissions, requirePermission('
         }
 
         // Transactions
-        await tx.stockTransaction.create({
+        const transferOutTransaction = await tx.stockTransaction.create({
           data: {
             itemId: it.itemId,
             warehouseId: fromWarehouseId,
@@ -335,8 +507,14 @@ router.post('/transfers', authenticate, loadUserPermissions, requirePermission('
             notes: `تحويل مخزني صادر برقم ${transferNumber}`,
           },
         });
+        const lotAllocations = await consumeInventoryLots(tx, {
+          itemId: it.itemId,
+          warehouseId: fromWarehouseId,
+          stockTransactionId: transferOutTransaction.id,
+          quantity: qty,
+        });
 
-        await tx.stockTransaction.create({
+        const transferInTransaction = await tx.stockTransaction.create({
           data: {
             itemId: it.itemId,
             warehouseId: toWarehouseId,
@@ -348,6 +526,12 @@ router.post('/transfers', authenticate, loadUserPermissions, requirePermission('
             referenceId: trf.id,
             notes: `تحويل مخزني وارد برقم ${transferNumber}`,
           },
+        });
+        await transferInventoryLots(tx, {
+          itemId: it.itemId,
+          warehouseId: toWarehouseId,
+          stockTransactionId: transferInTransaction.id,
+          allocations: lotAllocations,
         });
       }
 
@@ -478,7 +662,7 @@ router.post('/counts/:id/approve', authenticate, loadUserPermissions, requirePer
             data: { itemId: entry.itemId, warehouseId: count.warehouseId, quantity: entry.physicalQty },
           });
         }
-        await tx.stockTransaction.create({
+        const adjustmentTransaction = await tx.stockTransaction.create({
           data: {
             itemId: entry.itemId,
             warehouseId: count.warehouseId,
@@ -491,6 +675,23 @@ router.post('/counts/:id/approve', authenticate, loadUserPermissions, requirePer
             notes: `تسوية جرد دوري برقم ${count.countNumber}`,
           },
         });
+        if (difference > 0) {
+          await receiveInventoryLot(tx, {
+            itemId: entry.itemId,
+            warehouseId: count.warehouseId,
+            stockTransactionId: adjustmentTransaction.id,
+            quantity: difference,
+            unitCost: entry.unitCost,
+          });
+        } else {
+          await consumeInventoryLots(tx, {
+            itemId: entry.itemId,
+            warehouseId: count.warehouseId,
+            stockTransactionId: adjustmentTransaction.id,
+            quantity: Math.abs(difference),
+            allowExpired: true,
+          });
+        }
       }
       return tx.inventoryCount.update({
         where: { id: count.id },

@@ -94,6 +94,7 @@ model JournalEntry {
   createdById   String?
   createdAt     DateTime           @default(now())
   lines         JournalEntryLine[]
+  customerSupplierClearing CustomerSupplierClearing?
 
   @@unique([referenceType, referenceId])
   @@index([date])
@@ -172,6 +173,7 @@ model Branch {
   salesInvoices    SalesInvoice[]
   purchaseInvoices PurchaseInvoice[]
   appointments     Appointment[]
+  serviceBays      WorkshopServiceBay[]
 }
 
 model Role {
@@ -271,6 +273,7 @@ model Employee {
   attendances         Attendance[]
   commissions         Commission[]
   payrolls            Payroll[]
+  salaryAdjustments   SalaryAdjustment[]
   assignedRepairs     RepairOrder[] @relation("TechnicianRepairs")
   advisedRepairs      RepairOrder[] @relation("ServiceAdvisorRepairs")
   performedLabor      RepairLabor[]
@@ -337,8 +340,26 @@ model Payroll {
   paidAt               DateTime?
   notes                String?
   createdAt            DateTime  @default(now())
+  salaryAdjustments    SalaryAdjustment[]
 
   @@unique([employeeId, year, month])
+}
+
+model SalaryAdjustment {
+  id          String   @id @default(uuid())
+  employeeId  String
+  employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  payrollId   String?
+  payroll     Payroll? @relation(fields: [payrollId], references: [id], onDelete: Restrict)
+  month       Int
+  year        Int
+  type        String
+  amount      Float
+  reason      String
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@index([employeeId, year, month, payrollId])
 }
 
 model Supplier {
@@ -365,7 +386,9 @@ model Supplier {
   purchaseOrders   PurchaseRequest[]
   purchaseInvoices PurchaseInvoice[]
   purchaseReturns  PurchaseReturn[]
+  dismantlings     Dismantling[]
   cashTransactions CashTransaction[] @relation("SupplierCashTransactions")
+  clearings        CustomerSupplierClearing[]
 }
 
 model Customer {
@@ -395,6 +418,26 @@ model Customer {
   appointments     Appointment[]
   portalLinks      CustomerPortalLink[]
   shortageRequests CustomerShortageRequest[]
+  clearings        CustomerSupplierClearing[]
+}
+
+model CustomerSupplierClearing {
+  id              String       @id @default(uuid())
+  referenceNumber String       @unique
+  customerId      String
+  customer        Customer     @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  supplierId      String
+  supplier        Supplier     @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  amount          Float
+  notes           String?
+  journalEntryId  String       @unique
+  journalEntry    JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Restrict)
+  branchId        String?
+  createdById     String?
+  createdAt       DateTime     @default(now())
+
+  @@index([customerId, createdAt])
+  @@index([supplierId, createdAt])
 }
 
 model Vehicle {
@@ -592,6 +635,7 @@ model Warehouse {
   locations                WarehouseLocation[]
   stockBalances            StockBalance[]
   stockTransactions        StockTransaction[]
+  inventoryLots            InventoryLot[]
   purchaseOrders           PurchaseRequest[]
   purchaseInvoices         PurchaseInvoice[]
   purchaseReturns          PurchaseReturn[]
@@ -600,6 +644,7 @@ model Warehouse {
   transfersFrom            WarehouseTransfer[]       @relation("TransferFrom")
   transfersTo              WarehouseTransfer[]       @relation("TransferTo")
   inventoryCounts          InventoryCount[]
+  dismantlings             Dismantling[]
   adjustments              InventoryAdjustment[]
   trialIssues              TrialIssue[]
   customerShortageRequests CustomerShortageRequest[]
@@ -643,6 +688,8 @@ model Item {
   avgCost                  Float                     @default(0)
   sellPrice                Float                     @default(0)
   specialSellPrice         Float                     @default(0)
+  wholesaleSellPrice       Float                     @default(0)
+  workshopSellPrice        Float                     @default(0)
   taxRate                  Float                     @default(0)
   imageUrl                 String?
   active                   Boolean                   @default(true)
@@ -650,9 +697,11 @@ model Item {
   updatedAt                DateTime                  @updatedAt
   stockBalances            StockBalance[]
   stockTransactions        StockTransaction[]
+  inventoryLots            InventoryLot[]
   purchaseRequestItems     PurchaseRequestItem[]
   purchaseInvoiceItems     PurchaseInvoiceItem[]
   purchaseReturnItems      PurchaseReturnItem[]
+  dismantlingItems         DismantlingItem[]
   salesInvoiceItems        SalesInvoiceItem[]
   salesReturnItems         SalesReturnItem[]
   repairParts              RepairPart[]
@@ -691,6 +740,73 @@ model StockTransaction {
   notes         String?
   createdById   String?
   createdAt     DateTime  @default(now())
+  receivedLots  InventoryLot[]           @relation("LotReceipt")
+  lotAllocations InventoryLotAllocation[] @relation("LotIssue")
+}
+
+model InventoryLot {
+  id                      String                   @id @default(uuid())
+  itemId                  String
+  item                    Item                     @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  warehouseId             String
+  warehouse               Warehouse                @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  sourceStockTransactionId String?
+  sourceStockTransaction  StockTransaction?        @relation("LotReceipt", fields: [sourceStockTransactionId], references: [id], onDelete: Restrict)
+  parentLotId             String?
+  parentLot               InventoryLot?            @relation("LotTransfer", fields: [parentLotId], references: [id], onDelete: Restrict)
+  transferredLots         InventoryLot[]            @relation("LotTransfer")
+  receivedQuantity        Int
+  remainingQuantity       Int
+  unitCost                Float                    @default(0)
+  expiresAt               DateTime?
+  createdAt               DateTime                 @default(now())
+  allocations             InventoryLotAllocation[]
+
+  @@index([itemId, warehouseId, remainingQuantity])
+  @@index([expiresAt, remainingQuantity])
+}
+
+model InventoryLotAllocation {
+  id                 String          @id @default(uuid())
+  lotId              String
+  lot                InventoryLot    @relation(fields: [lotId], references: [id], onDelete: Restrict)
+  stockTransactionId String
+  stockTransaction   StockTransaction @relation("LotIssue", fields: [stockTransactionId], references: [id], onDelete: Restrict)
+  quantity           Int
+  createdAt          DateTime        @default(now())
+
+  @@unique([lotId, stockTransactionId])
+  @@index([stockTransactionId])
+}
+
+model Dismantling {
+  id              String             @id @default(uuid())
+  sourceDescription String
+  supplierId      String
+  supplier        Supplier           @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  warehouseId     String
+  warehouse       Warehouse          @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  purchaseCost    Float
+  branchId        String?
+  createdById     String?
+  createdAt       DateTime           @default(now())
+  items           DismantlingItem[]
+
+  @@index([supplierId, createdAt])
+  @@index([warehouseId, createdAt])
+}
+
+model DismantlingItem {
+  id            String      @id @default(uuid())
+  dismantlingId String
+  dismantling   Dismantling @relation(fields: [dismantlingId], references: [id], onDelete: Cascade)
+  itemId        String
+  item          Item        @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  quantity      Int
+  allocatedCost Float
+  unitCost      Float
+
+  @@unique([dismantlingId, itemId])
 }
 
 model PurchaseRequest {
@@ -760,6 +876,7 @@ model PurchaseInvoiceItem {
   item      Item            @relation(fields: [itemId], references: [id])
   quantity  Int
   unitPrice Float
+  expiresAt DateTime?
   discount  Float           @default(0)
   taxRate   Float           @default(0)
   taxAmount Float           @default(0)
@@ -782,6 +899,10 @@ model PurchaseReturn {
   totalAmount       Float
   reason            String?
   status            String               @default("POSTED") // DRAFT, POSTED, CANCELLED
+  supplierResolutionStatus String        @default("PENDING") // PENDING, CONFIRMED, REJECTED
+  expectedResolutionDate DateTime?
+  supplierCreditNoteNumber String?
+  supplierResolvedAt DateTime?
   createdById       String?
   createdAt         DateTime             @default(now())
   items             PurchaseReturnItem[]
@@ -1010,11 +1131,13 @@ model RepairOrder {
   technicianName        String?
   serviceAdvisorId      String?
   serviceAdvisor        Employee?             @relation("ServiceAdvisorRepairs", fields: [serviceAdvisorId], references: [id])
+  serviceBayAssignment  WorkshopServiceBay?    @relation("WorkshopBayAssignment")
   serviceAdvisorName    String?
   branchId              String?
   branch                Branch?               @relation(fields: [branchId], references: [id])
   customerComplaint     String
   intakeNotes           String?
+  customerBelongings    String?
   estimatedCompletion   DateTime?
   actualCompletion      DateTime?
   status                String                @default("NEW") // NEW, PENDING_INSPECTION, PENDING_APPROVAL, APPROVED, IN_PROGRESS, WAITING_PARTS, COMPLETED, READY_FOR_DELIVERY, CLOSED, CANCELLED
@@ -1046,6 +1169,7 @@ model RepairOrder {
   tasks                 RepairTask[]
   subletWorks           RepairSublet[]
   warrantyClaims        RepairWarrantyClaim[]
+  customerFeedback      RepairFeedback?
 }
 
 model RepairAttachment {
@@ -1172,6 +1296,21 @@ model WorkshopServicePackage {
   labors        RepairLabor[]
 }
 
+model WorkshopServiceBay {
+  id                    String       @id @default(uuid())
+  name                  String
+  branchId              String?
+  branch                Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  currentRepairOrderId  String?      @unique
+  currentRepairOrder    RepairOrder? @relation("WorkshopBayAssignment", fields: [currentRepairOrderId], references: [id], onDelete: SetNull)
+  active                Boolean      @default(true)
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+
+  @@unique([branchId, name])
+  @@index([branchId, active])
+}
+
 model RepairTask {
   id             String      @id @default(uuid())
   repairOrderId  String
@@ -1225,6 +1364,15 @@ model RepairWarrantyClaim {
   updatedAt     DateTime    @updatedAt
 
   @@index([repairOrderId, status])
+}
+
+model RepairFeedback {
+  id            String      @id @default(uuid())
+  repairOrderId String      @unique
+  repairOrder   RepairOrder @relation(fields: [repairOrderId], references: [id], onDelete: Cascade)
+  rating        Int
+  comment       String?
+  createdAt     DateTime    @default(now())
 }
 
 model WarehouseTransfer {

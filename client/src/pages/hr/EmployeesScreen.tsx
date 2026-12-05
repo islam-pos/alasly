@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { 
   Users, UserCheck, Award, FileSpreadsheet, Plus, 
@@ -26,8 +26,12 @@ export const EmployeesScreen: React.FC = () => {
   const [attendances, setAttendances] = useState<any[]>([]);
   const [commissions, setCommissions] = useState<any[]>([]);
   const [payrolls, setPayrolls] = useState<any[]>([]);
+  const [payrollEmployees, setPayrollEmployees] = useState<any[]>([]);
+  const [salaryAdjustments, setSalaryAdjustments] = useState<any[]>([]);
   const [standardMonthlyHours, setStandardMonthlyHours] = useState('208');
   const [savingHrSettings, setSavingHrSettings] = useState(false);
+  const [savingSalaryAdjustment, setSavingSalaryAdjustment] = useState(false);
+  const [isSalaryAdjustmentFormOpen, setIsSalaryAdjustmentFormOpen] = useState(false);
   const [loading, setLoading] = useState(true);
 
   // Filters
@@ -72,18 +76,26 @@ export const EmployeesScreen: React.FC = () => {
     month: new Date().getMonth() + 1,
     year: new Date().getFullYear()
   });
+  const [salaryAdjustmentForm, setSalaryAdjustmentForm] = useState({
+    employeeId: '',
+    type: 'BONUS' as 'BONUS' | 'DEDUCTION',
+    amount: '',
+    reason: '',
+  });
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       const empty = { data: [] };
-      const [empRes, jobRes, brRes, attRes, comRes, payRes, hrSettingsRes] = await Promise.all([
+      const [empRes, jobRes, brRes, attRes, comRes, payRes, payrollEmployeesRes, adjustmentsRes, hrSettingsRes] = await Promise.all([
         canManageEmployees ? api.master.getEmployees() : Promise.resolve(empty),
         canManageEmployees ? api.master.getJobs() : Promise.resolve(empty),
         canManageEmployees ? api.master.getBranches() : Promise.resolve(empty),
         canManageEmployees ? api.hr.getAttendance() : Promise.resolve(empty),
         canManagePayroll ? api.hr.getCommissions() : Promise.resolve(empty),
         canManagePayroll ? api.hr.getPayroll({ month: payrollForm.month, year: payrollForm.year }) : Promise.resolve(empty),
+        canManagePayroll ? api.hr.getPayrollEmployees() : Promise.resolve(empty),
+        canManagePayroll ? api.hr.getSalaryAdjustments({ month: payrollForm.month, year: payrollForm.year }) : Promise.resolve(empty),
         canManagePayroll ? api.hr.getHrSettings() : Promise.resolve({ data: { standardMonthlyHours: 208 } })
       ]);
       setEmployees(empRes.data);
@@ -92,17 +104,19 @@ export const EmployeesScreen: React.FC = () => {
       setAttendances(attRes.data);
       setCommissions(comRes.data);
       setPayrolls(payRes.data);
+      setPayrollEmployees(payrollEmployeesRes.data);
+      setSalaryAdjustments(adjustmentsRes.data);
       setStandardMonthlyHours(String(hrSettingsRes.data.standardMonthlyHours));
     } catch (err: any) {
       showToast(err.response?.data?.error || 'فشل تحميل بيانات الموارد البشرية', 'error');
     } finally {
       setLoading(false);
     }
-  };
+  }, [canManageEmployees, canManagePayroll, payrollForm.month, payrollForm.year, showToast]);
 
   useEffect(() => {
     loadData();
-  }, [payrollForm.month, payrollForm.year, canManageEmployees, canManagePayroll]);
+  }, [loadData]);
 
   useEffect(() => {
     const requestedTab = searchParams.get('tab');
@@ -316,11 +330,60 @@ export const EmployeesScreen: React.FC = () => {
     e.preventDefault();
     try {
       const result = await api.hr.generatePayroll(payrollForm);
-      showToast(result.data?.length ? 'تم توليد مسير الرواتب بنجاح' : 'المسير موجود مسبقاً؛ لم تتم إضافة سجلات مكررة', 'success');
+      const generatedCount = result.data?.generated?.length || 0;
+      const failures = result.data?.failures || [];
+      if (failures.length > 0) {
+        const firstFailure = failures[0];
+        showToast(
+          `تم توليد ${generatedCount} مسير، وتعذر توليد ${failures.length}. ${firstFailure.employeeName}: ${firstFailure.error}`,
+          'error',
+        );
+      } else {
+        showToast(generatedCount ? 'تم توليد مسير الرواتب بنجاح' : 'المسير موجود مسبقاً؛ لم تتم إضافة سجلات مكررة', 'success');
+      }
       setIsGeneratePayrollModalOpen(false);
       loadData();
     } catch (err: any) {
       showToast(err.response?.data?.error || 'فشل توليد مسير الرواتب', 'error');
+    }
+  };
+
+  const handleSaveSalaryAdjustment = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const amount = Number(salaryAdjustmentForm.amount);
+    if (!salaryAdjustmentForm.employeeId || !Number.isFinite(amount) || amount <= 0 || !salaryAdjustmentForm.reason.trim()) {
+      showToast('اختر الموظف وأدخل مبلغًا وسببًا صحيحين', 'error');
+      return;
+    }
+
+    try {
+      setSavingSalaryAdjustment(true);
+      await api.hr.createSalaryAdjustment({
+        ...salaryAdjustmentForm,
+        amount,
+        reason: salaryAdjustmentForm.reason.trim(),
+        month: payrollForm.month,
+        year: payrollForm.year,
+      });
+      showToast('تم تسجيل الاستحقاق أو الخصم للشهر المحدد', 'success');
+      setSalaryAdjustmentForm({ employeeId: '', type: 'BONUS', amount: '', reason: '' });
+      setIsSalaryAdjustmentFormOpen(false);
+      await loadData();
+    } catch (err: any) {
+      showToast(err.response?.data?.error || 'تعذر تسجيل الاستحقاق أو الخصم', 'error');
+    } finally {
+      setSavingSalaryAdjustment(false);
+    }
+  };
+
+  const handleDeleteSalaryAdjustment = async (adjustment: any) => {
+    if (adjustment.payrollId || !window.confirm('حذف هذا التعديل قبل توليد مسير الرواتب؟')) return;
+    try {
+      await api.hr.deleteSalaryAdjustment(adjustment.id);
+      showToast('تم حذف التعديل قبل ترحيله للمسير', 'success');
+      await loadData();
+    } catch (err: any) {
+      showToast(err.response?.data?.error || 'تعذر حذف التعديل', 'error');
     }
   };
 
@@ -731,6 +794,136 @@ export const EmployeesScreen: React.FC = () => {
               {savingHrSettings ? 'جارٍ الحفظ...' : 'حفظ الإعداد'}
             </button>
           </form>
+          <section className="space-y-3 rounded-xl border border-violet-100 bg-violet-50/40 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-bold text-slate-800">المكافآت والخصومات الإضافية</h3>
+                <p className="mt-1 text-xs text-slate-500">
+                  تُربط التعديلات بمسير الشهر عند توليده، ولا يمكن تغييرها بعد إنشاء المسير.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsSalaryAdjustmentFormOpen((open) => !open)}
+                className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-3 py-2 text-xs font-bold text-white"
+              >
+                <Plus className="h-4 w-4" />
+                تسجيل مكافأة أو خصم
+              </button>
+            </div>
+            {isSalaryAdjustmentFormOpen && (
+              <form onSubmit={handleSaveSalaryAdjustment} className="grid gap-3 rounded-lg border bg-white p-3 md:grid-cols-2 xl:grid-cols-5">
+                <label className="text-xs font-semibold text-slate-600">
+                  الموظف
+                  <select
+                    required
+                    value={salaryAdjustmentForm.employeeId}
+                    onChange={(event) => setSalaryAdjustmentForm({ ...salaryAdjustmentForm, employeeId: event.target.value })}
+                    className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
+                  >
+                    <option value="">اختر الموظف</option>
+                    {payrollEmployees.map((employee) => (
+                      <option key={employee.id} value={employee.id}>{employee.name}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="text-xs font-semibold text-slate-600">
+                  النوع
+                  <select
+                    value={salaryAdjustmentForm.type}
+                    onChange={(event) => setSalaryAdjustmentForm({
+                      ...salaryAdjustmentForm,
+                      type: event.target.value as 'BONUS' | 'DEDUCTION',
+                    })}
+                    className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
+                  >
+                    <option value="BONUS">مكافأة / إضافة</option>
+                    <option value="DEDUCTION">خصم</option>
+                  </select>
+                </label>
+                <label className="text-xs font-semibold text-slate-600">
+                  المبلغ بالجنيه
+                  <input
+                    required
+                    type="number"
+                    min="0.01"
+                    max="1000000000"
+                    step="0.01"
+                    value={salaryAdjustmentForm.amount}
+                    onChange={(event) => setSalaryAdjustmentForm({ ...salaryAdjustmentForm, amount: event.target.value })}
+                    className="mt-1 w-full rounded-lg border px-3 py-2 font-mono text-sm"
+                  />
+                </label>
+                <label className="text-xs font-semibold text-slate-600 xl:col-span-2">
+                  السبب
+                  <input
+                    required
+                    maxLength={300}
+                    value={salaryAdjustmentForm.reason}
+                    onChange={(event) => setSalaryAdjustmentForm({ ...salaryAdjustmentForm, reason: event.target.value })}
+                    className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
+                  />
+                </label>
+                <div className="flex items-center justify-end gap-2 md:col-span-2 xl:col-span-5">
+                  <button
+                    type="button"
+                    onClick={() => setIsSalaryAdjustmentFormOpen(false)}
+                    className="rounded-lg border px-3 py-2 text-xs font-bold text-slate-600"
+                  >
+                    إلغاء
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingSalaryAdjustment || payrollEmployees.length === 0}
+                    className="rounded-lg bg-violet-600 px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+                  >
+                    {savingSalaryAdjustment ? 'جارٍ التسجيل...' : 'حفظ للشهر المحدد'}
+                  </button>
+                </div>
+              </form>
+            )}
+            <div className="overflow-x-auto rounded-lg border bg-white">
+              <table className="w-full text-right text-xs">
+                <thead className="border-b bg-slate-50 text-slate-600">
+                  <tr>
+                    <th className="px-3 py-2">الموظف</th>
+                    <th className="px-3 py-2">النوع والسبب</th>
+                    <th className="px-3 py-2 text-left">المبلغ</th>
+                    <th className="px-3 py-2 text-center">الحالة</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {salaryAdjustments.length === 0 ? (
+                    <tr><td colSpan={4} className="px-3 py-4 text-center text-slate-400">لا توجد مكافآت أو خصومات لهذا الشهر</td></tr>
+                  ) : salaryAdjustments.map((adjustment) => (
+                    <tr key={adjustment.id}>
+                      <td className="px-3 py-2 font-semibold">{adjustment.employee.name}</td>
+                      <td className="px-3 py-2">
+                        <span className={adjustment.type === 'BONUS' ? 'font-bold text-emerald-700' : 'font-bold text-rose-700'}>
+                          {adjustment.type === 'BONUS' ? 'مكافأة' : 'خصم'}
+                        </span>
+                        <span className="mr-2 text-slate-500">{adjustment.reason}</span>
+                      </td>
+                      <td className="px-3 py-2 text-left font-mono">{adjustment.amount.toLocaleString()} ج.م</td>
+                      <td className="px-3 py-2 text-center">
+                        {adjustment.payrollId ? (
+                          'أُدرج في المسير'
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => void handleDeleteSalaryAdjustment(adjustment)}
+                            className="font-semibold text-rose-600 hover:text-rose-800"
+                          >
+                            حذف قبل التوليد
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
           <div className="flex items-center gap-3 bg-slate-50 p-4 rounded-xl border">
             <span className="text-xs font-bold text-slate-700">تصفية حسب شهر المسير:</span>
             <select
@@ -761,7 +954,7 @@ export const EmployeesScreen: React.FC = () => {
                   <th className="py-3 px-4">المسمى الوظيفي</th>
                   <th className="py-3 px-4 text-center">وقت الحضور الفعلي</th>
                   <th className="py-3 px-4 text-left">أجر الساعات</th>
-                  <th className="py-3 px-4 text-left">البدلات</th>
+                  <th className="py-3 px-4 text-left">المكافآت والإضافات</th>
                   <th className="py-3 px-4 text-left">العمولات المكتسبة</th>
                   <th className="py-3 px-4 text-left">الخصومات</th>
                   <th className="py-3 px-4 text-left font-bold text-slate-900">صافي المستحق</th>

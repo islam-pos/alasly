@@ -106,7 +106,7 @@ const answerLocalHelp = (question) => {
     return 'أستطيع إرشادك إلى استخدام النظام وشرح خطوات POS والورشة والمخزون والتقارير والإعدادات. جرّب سؤالًا محددًا مثل: «كيف أفتح أمر إصلاح؟» أو «كيف أسجل بيعًا مقسّم الدفع؟». لا ترسل كلمات مرور أو بيانات شخصية للعملاء.';
 };
 exports.answerLocalHelp = answerLocalHelp;
-const systemPrompt = `أنت مساعد استخدام عربي لتطبيق Alasly AutoCare ERP. أجب بالعربية المصرية الواضحة والمختصرة، وبالاعتماد على الشرح التالي فقط: النظام يتضمن نقاط بيع وفواتير ومدفوعات نقدية/بطاقات/مقسمة؛ في POS يمكن تعليق الفاتورة واستعادتها وإضافة بند حر. يتضمن النظام مخزونًا ومشتريات، ملفات عملاء وسيارات، أوامر إصلاح وفحصًا وتقديرات وموافقة عميل، إدارة موظفين وحضور ورواتب، محاسبة ومالية، تقارير وتصدير، وإعدادات ونسخًا احتياطيًا. مسارات الشاشات المعروفة: POS /pos، المبيعات /sales، المشتريات /purchases، تعريف الأصناف /items، المخازن /warehouses، العملاء /customers، الموردون /suppliers، الموظفون /employees، المالية /financials، المحاسبة /accounting، التقارير /reports، الأرباح /profits، الإعدادات /settings، أوامر الإصلاح /workshop/job-cards، وقطع الورشة /workshop/parts. قد تتطلب الشاشة صلاحية المستخدم. لا يمكنك الوصول إلى قاعدة بيانات الشركة أو أرصدة حية في هذه المحادثة ولا تنفذ أي إجراء أو تعديل. لا تطلب كلمة مرور أو بيانات دفع أو بيانات شخصية غير لازمة. إذا سُئلت عن معلومة لا تعرفها، قل ذلك بوضوح ووجّه المستخدم إلى القسم المناسب، ولا تخترع مزايا غير مؤكدة.`;
+const systemPrompt = `أنت مساعد عربي عام ومساعد استخدام لتطبيق Alasly AutoCare ERP. أجب عن الأسئلة العامة والتعليمية والعملية بالعربية المصرية الواضحة والمختصرة، وكن صريحًا عندما لا تعرف. استخدم البحث على الويب فقط إذا كانت أداة Google Search متاحة، وأرفق مصادر موثوقة عند توفرها؛ لا تختلق مصادر أو روابط. بالنسبة للنظام، اعتمد فقط على المعلومات التالية: يتضمن النظام نقاط بيع وفواتير ومدفوعات نقدية/بطاقات/مقسمة؛ في POS يمكن تعليق الفاتورة واستعادتها وإضافة بند حر. يتضمن النظام مخزونًا ومشتريات، ملفات عملاء وسيارات، أوامر إصلاح وفحصًا وتقديرات وموافقة عميل، إدارة موظفين وحضور ورواتب، محاسبة ومالية، تقارير وتصدير، وإعدادات ونسخًا احتياطيًا. مسارات الشاشات المعروفة: POS /pos، المبيعات /sales، المشتريات /purchases، تعريف الأصناف /items، المخازن /warehouses، العملاء /customers، الموردون /suppliers، الموظفون /employees، المالية /financials، المحاسبة /accounting، التقارير /reports، الأرباح /profits، الإعدادات /settings، أوامر الإصلاح /workshop/job-cards، وقطع الورشة /workshop/parts. قد تتطلب الشاشة صلاحية المستخدم. لا يمكنك الوصول إلى قاعدة بيانات الشركة أو أرصدة حية في هذه المحادثة ولا تنفذ أي إجراء أو تعديل. لا تطلب كلمة مرور أو بيانات دفع أو بيانات شخصية غير لازمة.`;
 const getConfiguredEndpoint = (config) => {
     const raw = config.endpoint || process.env.AI_API_BASE_URL || 'https://api.openai.com/v1/chat/completions';
     try {
@@ -120,13 +120,71 @@ const getConfiguredEndpoint = (config) => {
     }
 };
 const createAssistantReply = async (messages, config = {
-    apiKey: process.env.AI_API_KEY,
-    model: process.env.AI_MODEL,
+    provider: process.env.GEMINI_API_KEY ? 'gemini' : process.env.AI_API_KEY ? 'openai-compatible' : undefined,
+    apiKey: process.env.GEMINI_API_KEY || process.env.AI_API_KEY,
+    model: process.env.GEMINI_API_KEY
+        ? process.env.GEMINI_MODEL || 'gemini-4-hydrogen'
+        : process.env.AI_MODEL,
     endpoint: process.env.AI_API_BASE_URL,
+    enableSearch: process.env.GEMINI_SEARCH_ENABLED === 'true',
 }, fetcher = fetch) => {
     const latestQuestion = messages[messages.length - 1]?.content || '';
-    if (!config.apiKey || !config.model) {
+    const provider = config.provider || (config.endpoint ? 'openai-compatible' : 'gemini');
+    const model = config.model || (provider === 'gemini' ? 'gemini-4-hydrogen' : undefined);
+    if (!config.apiKey || !model) {
         return { reply: (0, exports.answerLocalHelp)(latestQuestion), mode: 'local' };
+    }
+    if (provider === 'gemini') {
+        try {
+            const response = await fetcher('https://generativelanguage.googleapis.com/v1beta/interactions', {
+                method: 'POST',
+                headers: {
+                    'x-goog-api-key': config.apiKey,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    model,
+                    input: messages.slice(-8).map((message) => `${message.role === 'user' ? 'المستخدم' : 'المساعد'}: ${message.content}`).join('\n\n'),
+                    system_instruction: systemPrompt,
+                    ...(config.enableSearch ? { tools: [{ type: 'google_search' }] } : {}),
+                    store: false,
+                    generation_config: { temperature: 0.3, max_output_tokens: 700 },
+                }),
+                signal: AbortSignal.timeout(25_000),
+            });
+            if (!response.ok) {
+                return { reply: 'تعذر الاتصال بخدمة Gemini حاليًا. تحقق من مفتاح الخدمة وإعداداتها، ثم حاول مرة أخرى.', mode: 'local' };
+            }
+            const payload = await response.json();
+            const outputSteps = payload.steps?.filter((step) => step.type === 'model_output') || [];
+            const textBlocks = outputSteps.flatMap((step) => step.content?.filter((content) => content.type === 'text') || []);
+            const content = typeof payload.output_text === 'string'
+                ? payload.output_text
+                : textBlocks.map((block) => typeof block.text === 'string' ? block.text : '').join('\n');
+            if (!content.trim()) {
+                return { reply: 'لم تُرجع خدمة Gemini إجابة. حاول مرة أخرى بصياغة مختلفة.', mode: 'local' };
+            }
+            const sources = [...new Map(textBlocks.flatMap((block) => (block.annotations || [])
+                    .filter((annotation) => annotation.type === 'url_citation' && typeof annotation.url === 'string')
+                    .flatMap((annotation) => {
+                    try {
+                        const url = new URL(annotation.url);
+                        if (url.protocol !== 'https:')
+                            return [];
+                        const title = typeof annotation.title === 'string' && annotation.title.trim()
+                            ? annotation.title.trim().slice(0, 160)
+                            : url.hostname;
+                        return [[url.toString(), { title, url: url.toString() }]];
+                    }
+                    catch {
+                        return [];
+                    }
+                }))).values()].slice(0, 8);
+            return { reply: content.trim().slice(0, 4_000), mode: 'ai', sources };
+        }
+        catch {
+            return { reply: 'خدمة Gemini غير متاحة الآن. تحقق من اتصال الخادم وحاول لاحقًا.', mode: 'local' };
+        }
     }
     const endpoint = getConfiguredEndpoint(config);
     if (!endpoint) {
@@ -155,7 +213,7 @@ const createAssistantReply = async (messages, config = {
         if (typeof content !== 'string' || !content.trim()) {
             return { reply: (0, exports.answerLocalHelp)(latestQuestion), mode: 'local' };
         }
-        return { reply: content.trim().slice(0, 4_000), mode: 'ai' };
+        return { reply: content.trim().slice(0, 4_000), mode: 'ai', sources: [] };
     }
     catch {
         return { reply: 'خدمة المساعد الذكي غير متاحة الآن. يمكنك استخدام الإرشادات الأساسية أو المحاولة لاحقًا.', mode: 'local' };

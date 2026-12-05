@@ -270,6 +270,7 @@ export const PurchaseReturnsList: React.FC = () => {
   const [selectedInvoiceId, setSelectedInvoiceId] = useState(initialInvoiceId);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [reason, setReason] = useState('');
+  const [expectedResolutionDate, setExpectedResolutionDate] = useState('');
   const [saving, setSaving] = useState(false);
   const { success, error } = useToast();
 
@@ -304,6 +305,7 @@ export const PurchaseReturnsList: React.FC = () => {
     setSelectedInvoiceId('');
     setQuantities({});
     setReason('');
+    setExpectedResolutionDate('');
     setModalOpen(true);
   };
 
@@ -323,6 +325,7 @@ export const PurchaseReturnsList: React.FC = () => {
         purchaseInvoiceId: selectedInvoiceId,
         items,
         reason,
+        expectedResolutionDate: expectedResolutionDate || null,
       });
       success(`تم اعتماد مرتجع الشراء ${result.returnNumber} وتحديث المخزون ورصيد المورد`);
       setModalOpen(false);
@@ -331,6 +334,20 @@ export const PurchaseReturnsList: React.FC = () => {
       error(saveError instanceof Error ? saveError.message : 'تعذر إنشاء مرتجع الشراء');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const updateSupplierResolution = async (record: any, resolutionStatus: 'CONFIRMED' | 'REJECTED') => {
+    const supplierCreditNoteNumber = resolutionStatus === 'CONFIRMED'
+      ? window.prompt('أدخل رقم إشعار دائن المورد إن توفر:', '')
+      : undefined;
+    if (resolutionStatus === 'CONFIRMED' && supplierCreditNoteNumber === null) return;
+    try {
+      await api.updatePurchaseReturnResolution(record.id, resolutionStatus, supplierCreditNoteNumber || undefined);
+      success(resolutionStatus === 'CONFIRMED' ? 'تم تأكيد تسوية المرتجع مع المورد' : 'تم تسجيل رفض المورد للمرتجع');
+      await loadData();
+    } catch (updateError) {
+      error(updateError instanceof Error ? updateError.message : 'تعذر تحديث حالة المورد');
     }
   };
 
@@ -358,13 +375,14 @@ export const PurchaseReturnsList: React.FC = () => {
                 <th className="p-3">الأصناف</th>
                 <th className="p-3">الإجمالي</th>
                 <th className="p-3">التاريخ</th>
+                <th className="p-3">متابعة المورد</th>
               </tr>
             </thead>
             <tbody className="divide-y">
               {loading ? (
-                <tr><td colSpan={7} className="p-8 text-center text-slate-500">جاري تحميل المرتجعات...</td></tr>
+                <tr><td colSpan={8} className="p-8 text-center text-slate-500">جاري تحميل المرتجعات...</td></tr>
               ) : returns.length === 0 ? (
-                <tr><td colSpan={7} className="p-8 text-center text-slate-500">لا توجد مرتجعات شراء مسجلة.</td></tr>
+                <tr><td colSpan={8} className="p-8 text-center text-slate-500">لا توجد مرتجعات شراء مسجلة.</td></tr>
               ) : returns.map((record) => (
                 <tr key={record.id}>
                   <td className="p-3 font-mono font-bold text-amber-700">{record.returnNumber}</td>
@@ -374,6 +392,26 @@ export const PurchaseReturnsList: React.FC = () => {
                   <td className="p-3">{record.items?.length || 0}</td>
                   <td className="p-3 font-bold">{Number(record.totalAmount).toLocaleString()} ج.م</td>
                   <td className="p-3">{new Date(record.date).toLocaleDateString('ar-EG')}</td>
+                  <td className="p-3">
+                    <div className="font-semibold">
+                      {record.supplierResolutionStatus === 'CONFIRMED' ? 'أكد المورد' : record.supplierResolutionStatus === 'REJECTED' ? 'رفض المورد' : 'بانتظار المورد'}
+                    </div>
+                    {record.expectedResolutionDate && (() => {
+                      const overdue = record.supplierResolutionStatus === 'PENDING'
+                        && new Date(record.expectedResolutionDate).getTime() < Date.now();
+                      return <div className={overdue ? 'font-bold text-rose-700' : 'text-slate-500'}>
+                        {overdue ? 'متأخر عن المتابعة: ' : 'متابعة: '}
+                        {new Date(record.expectedResolutionDate).toLocaleDateString('ar-EG')}
+                      </div>;
+                    })()}
+                    {record.supplierCreditNoteNumber && <div className="text-slate-500">إشعار: {record.supplierCreditNoteNumber}</div>}
+                    {record.supplierResolutionStatus === 'PENDING' && (
+                      <div className="mt-1 flex gap-1">
+                        <button type="button" onClick={() => updateSupplierResolution(record, 'CONFIRMED')} className="rounded bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800">تأكيد</button>
+                        <button type="button" onClick={() => updateSupplierResolution(record, 'REJECTED')} className="rounded bg-rose-100 px-2 py-1 text-[10px] font-bold text-rose-800">رفض</button>
+                      </div>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -440,6 +478,10 @@ export const PurchaseReturnsList: React.FC = () => {
             <label className="block text-xs font-bold text-slate-700">
               سبب المرتجع
               <input value={reason} onChange={(event) => setReason(event.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 p-2.5" />
+            </label>
+            <label className="block text-xs font-bold text-slate-700">
+              تاريخ متابعة استحقاق المورد
+              <input type="date" value={expectedResolutionDate} onChange={(event) => setExpectedResolutionDate(event.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 p-2.5" />
             </label>
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl border px-4 py-2 text-xs font-bold text-slate-600">إلغاء</button>

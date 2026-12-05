@@ -40,7 +40,56 @@ const assistant_1 = require("./assistant");
     });
     strict_1.default.equal(requestUrl, 'https://ai.example/v1/chat/completions');
     strict_1.default.equal(authorization, 'Bearer test-secret');
-    strict_1.default.deepEqual(result, { reply: 'افتح شاشة POS.', mode: 'ai' });
+    strict_1.default.deepEqual(result, { reply: 'افتح شاشة POS.', mode: 'ai', sources: [] });
+});
+(0, node_test_1.default)('Gemini keeps requests stateless and returns only valid HTTPS search citations', async () => {
+    let requestUrl = '';
+    let apiKey = '';
+    let requestBody = {};
+    const result = await (0, assistant_1.createAssistantReply)([
+        { role: 'user', content: 'ما عاصمة مصر؟' },
+        { role: 'assistant', content: 'القاهرة.' },
+        { role: 'user', content: 'ما مصدر المعلومة؟' },
+    ], { provider: 'gemini', apiKey: 'gemini-secret', model: 'gemini-test', enableSearch: true }, async (input, init) => {
+        requestUrl = String(input);
+        apiKey = new Headers(init?.headers).get('x-goog-api-key') || '';
+        requestBody = JSON.parse(String(init?.body));
+        return new Response(JSON.stringify({
+            output_text: 'المصدر يؤكد ذلك.',
+            steps: [{
+                    type: 'model_output',
+                    content: [{
+                            type: 'text',
+                            text: 'المصدر يؤكد ذلك.',
+                            annotations: [
+                                { type: 'url_citation', url: 'https://example.com/source', title: 'مصدر موثوق' },
+                                { type: 'url_citation', url: 'https://example.com/source', title: 'مصدر موثوق' },
+                                { type: 'url_citation', url: 'http://example.com/insecure', title: 'غير آمن' },
+                            ],
+                        }],
+                }],
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    });
+    strict_1.default.equal(requestUrl, 'https://generativelanguage.googleapis.com/v1beta/interactions');
+    strict_1.default.equal(apiKey, 'gemini-secret');
+    strict_1.default.equal(requestBody.model, 'gemini-test');
+    strict_1.default.equal(requestBody.store, false);
+    strict_1.default.match(String(requestBody.input), /المستخدم: ما عاصمة مصر\؟[\s\S]*المساعد: القاهرة\./);
+    strict_1.default.deepEqual(requestBody.tools, [{ type: 'google_search' }]);
+    strict_1.default.deepEqual(result, {
+        reply: 'المصدر يؤكد ذلك.',
+        mode: 'ai',
+        sources: [{ title: 'مصدر موثوق', url: 'https://example.com/source' }],
+    });
+});
+(0, node_test_1.default)('Gemini does not enable billable search unless explicitly configured', async () => {
+    let requestBody = {};
+    const result = await (0, assistant_1.createAssistantReply)([{ role: 'user', content: 'ما هي عاصمة مصر؟' }], { provider: 'gemini', apiKey: 'gemini-secret', model: 'gemini-test', enableSearch: false }, async (_input, init) => {
+        requestBody = JSON.parse(String(init?.body));
+        return new Response(JSON.stringify({ output_text: 'القاهرة.' }), { status: 200 });
+    });
+    strict_1.default.equal('tools' in requestBody, false);
+    strict_1.default.deepEqual(result, { reply: 'القاهرة.', mode: 'ai', sources: [] });
 });
 (0, node_test_1.default)('invalid non-HTTPS provider endpoint is never called', async () => {
     let called = false;

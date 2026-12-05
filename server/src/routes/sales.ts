@@ -28,6 +28,8 @@ import {
 import { supplierItemKey } from '../services/supplierPriceComparison';
 import { calculatePosPaymentAllocation } from '../services/posPaymentAllocation';
 import { canViewCostData, hideSalesInvoiceCostFields } from '../services/costDataAccess';
+import { consumeInventoryLots, receiveInventoryLot, restoreInventoryLots } from '../services/inventoryLots';
+import { assertCustomerCreditAvailable } from '../services/customerCreditLimit';
 
 const router = Router();
 
@@ -916,7 +918,7 @@ router.post('/pos/items', async (req: AuthenticatedRequest, res) => {
       await tx.stockBalance.create({
         data: { itemId: createdItem.id, warehouseId: warehouse.id, quantity: initialStock },
       });
-      await tx.stockTransaction.create({
+      const openingTransaction = await tx.stockTransaction.create({
         data: {
           itemId: createdItem.id,
           warehouseId: warehouse.id,
@@ -928,6 +930,13 @@ router.post('/pos/items', async (req: AuthenticatedRequest, res) => {
           notes: 'رصيد افتتاحي عند تعريف الصنف من نقطة البيع',
           createdById: req.user?.id,
         },
+      });
+      await receiveInventoryLot(tx, {
+        itemId: createdItem.id,
+        warehouseId: warehouse.id,
+        stockTransactionId: openingTransaction.id,
+        quantity: initialStock,
+        unitCost: purchasePrice,
       });
       return createdItem;
     });
@@ -1123,7 +1132,7 @@ router.post('/pos/quick-purchase', async (req: AuthenticatedRequest, res) => {
           data: { itemId: item.id, warehouseId: warehouse.id, quantity },
         });
       }
-      await tx.stockTransaction.create({
+      const purchaseTransaction = await tx.stockTransaction.create({
         data: {
           itemId: item.id,
           warehouseId: warehouse.id,
@@ -1136,6 +1145,13 @@ router.post('/pos/quick-purchase', async (req: AuthenticatedRequest, res) => {
           notes: `شراء خارجي سريع بموجب فاتورة ${invoiceNumber}`,
           createdById: req.user?.id,
         },
+      });
+      await receiveInventoryLot(tx, {
+        itemId: item.id,
+        warehouseId: warehouse.id,
+        stockTransactionId: purchaseTransaction.id,
+        quantity,
+        unitCost: roundedUnitCost,
       });
       await markCustomerShortageRequestsReady(tx, {
         itemId: item.id,
@@ -1383,7 +1399,6 @@ router.post('/pos', async (req: AuthenticatedRequest, res) => {
         ? await tx.bank.findFirst({ where: { id: bankId, active: true }, select: { id: true } })
         : null;
       if (bank > 0 && !bankAccount) throw new Error('حساب إنستاباي غير موجود أو غير نشط');
-
       const invoiceNumber = await nextInvoiceNumber(tx, 'POS');
       // 1. Create Invoice
       const inv = await tx.salesInvoice.create({
@@ -1473,7 +1488,7 @@ router.post('/pos', async (req: AuthenticatedRequest, res) => {
           `;
         if (deducted !== 1) throw new Error(`الكمية المتاحة من الصنف (${itemObj?.nameAr || it.itemId}) تغيرت؛ أعد المحاولة`);
 
-        await tx.stockTransaction.create({
+        const saleTransaction = await tx.stockTransaction.create({
           data: {
             itemId: it.itemId,
             warehouseId: defaultWarehouse!,
@@ -1485,6 +1500,12 @@ router.post('/pos', async (req: AuthenticatedRequest, res) => {
             referenceId: inv.id,
             notes: `بيع بموجب فاتورة كاشير ${invoiceNumber}`,
           },
+        });
+        await consumeInventoryLots(tx, {
+          itemId: it.itemId,
+          warehouseId: defaultWarehouse!,
+          stockTransactionId: saleTransaction.id,
+          quantity: qty,
         });
         costOfGoods += qty * (itemObj?.avgCost || 0);
       }
@@ -1763,6 +1784,15 @@ router.post('/invoices/:id/convert-quotation', async (req: AuthenticatedRequest,
       }
       const paid = cash + card;
       const remainingAmount = quotation.grandTotal - paid;
+      if (remainingAmount > 0) {
+        if (!quotation.customerId) throw new Error('يجب ربط عرض السعر بعميل مسجل لإتمام البيع الآجل');
+        const customer = await tx.customer.findFirst({
+          where: { id: quotation.customerId, active: true },
+          select: { currentBalance: true, creditLimit: true },
+        });
+        if (!customer) throw new Error('العميل غير موجود أو غير نشط');
+        assertCustomerCreditAvailable(customer.currentBalance, customer.creditLimit, remainingAmount);
+      }
       const products = new Map(
         (await tx.item.findMany({ where: { id: { in: [...quantities.keys()] } } }))
           .map((product) => [product.id, product]),
@@ -1814,7 +1844,7 @@ router.post('/invoices/:id/convert-quotation', async (req: AuthenticatedRequest,
         });
         const totalCost = quantity * product.avgCost;
         costOfGoods += totalCost;
-        await tx.stockTransaction.create({
+        const saleTransaction = await tx.stockTransaction.create({
           data: {
             itemId,
             warehouseId: quotation.warehouseId,
@@ -1826,6 +1856,12 @@ router.post('/invoices/:id/convert-quotation', async (req: AuthenticatedRequest,
             referenceId: invoice.id,
             notes: `بيع بموجب فاتورة ${invoiceNumber} المحولة من عرض السعر ${quotation.invoiceNumber}`,
           },
+        });
+        await consumeInventoryLots(tx, {
+          itemId,
+          warehouseId: quotation.warehouseId,
+          stockTransactionId: saleTransaction.id,
+          quantity,
         });
       }
 
@@ -1987,7 +2023,7 @@ router.post('/returns', async (req: AuthenticatedRequest, res) => {
           where: { itemId_warehouseId: { itemId: item.itemId, warehouseId: originalInvoice.warehouseId } },
           data: { quantity: { increment: item.quantity } },
         });
-        await tx.stockTransaction.create({
+        const returnTransaction = await tx.stockTransaction.create({
           data: {
             itemId: item.itemId,
             warehouseId: originalInvoice.warehouseId,
@@ -1999,6 +2035,17 @@ router.post('/returns', async (req: AuthenticatedRequest, res) => {
             referenceId: ret.id,
             notes: `مرتجع مبيعات بموجب سند ${returnNumber} للفاتورة ${originalInvoice.invoiceNumber}`,
           },
+        });
+        await restoreInventoryLots(tx, {
+          itemId: item.itemId,
+          warehouseId: originalInvoice.warehouseId,
+          stockTransactionId: returnTransaction.id,
+          quantity: item.quantity,
+          sourceReferenceType: 'SalesInvoice',
+          sourceReferenceId: originalInvoice.id,
+          sourceTransactionType: 'SALE',
+          returnTransactionType: 'SALE_RETURN',
+          fallbackUnitCost: item.costPrice,
         });
       }
 

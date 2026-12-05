@@ -10,13 +10,14 @@ import { useAuth } from '../../context/AuthContext';
 import { printBarcodeLabels } from '../../utils/barcodePrint';
 import type { BarcodeLabelItem } from '../../utils/barcodePrint';
 import { BarcodePrintDialog } from '../../components/common/BarcodePrintDialog';
+import { isBlindCountComplete } from './inventoryCount';
 
 export const InventoryManagement: React.FC = () => {
   const { showToast } = useToast();
   const { hasPermission, user } = useAuth();
   const canManageItems = hasPermission('manage_items');
   const canManagePrices = hasPermission('manage_item_prices');
-  const [activeTab, setActiveTab] = useState<'balances' | 'transfers' | 'counts'>('balances');
+  const [activeTab, setActiveTab] = useState<'balances' | 'transfers' | 'counts' | 'dismantling'>('balances');
   
   // Data states
   const [balances, setBalances] = useState<any[]>([]);
@@ -24,6 +25,14 @@ export const InventoryManagement: React.FC = () => {
   const [categories, setCategories] = useState<any[]>([]);
   const [transfers, setTransfers] = useState<any[]>([]);
   const [counts, setCounts] = useState<any[]>([]);
+  const [dismantlings, setDismantlings] = useState<any[]>([]);
+  const [suppliers, setSuppliers] = useState<any[]>([]);
+  const [savingDismantling, setSavingDismantling] = useState(false);
+  const [dismantlingForm, setDismantlingForm] = useState({
+    sourceDescription: '', supplierId: '', warehouseId: '', purchaseCost: '',
+    items: [{ itemId: '', quantity: 1 }],
+  });
+  const [expiringLots, setExpiringLots] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingLocationItemId, setEditingLocationItemId] = useState<string | null>(null);
   const [locationDraft, setLocationDraft] = useState('');
@@ -69,22 +78,49 @@ export const InventoryManagement: React.FC = () => {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [bRes, wRes, cRes, tRes, cntRes] = await Promise.all([
+      const [bRes, wRes, cRes, tRes, cntRes, expiryRes, dismantlingRes, supplierRes] = await Promise.all([
         api.getStockBalances(),
         api.getWarehouses(),
         api.getCategories(),
         api.getTransfers(),
-        api.getCounts()
+        api.getCounts(),
+        api.getInventoryLotExpiry(),
+        api.getDismantlings(),
+        api.getSuppliers(),
       ]);
       setBalances(bRes.data);
       setWarehouses(wRes.data);
       setCategories(cRes.data);
       setTransfers(tRes.data);
       setCounts(cntRes.data);
+      setExpiringLots(expiryRes);
+      setDismantlings(dismantlingRes);
+      setSuppliers((supplierRes.data || []).filter((supplier: any) => supplier.active));
     } catch (err: any) {
       showToast(err.message || 'فشل في تحميل بيانات المخزون', 'error');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleCreateDismantling = async (event: React.FormEvent) => {
+    event.preventDefault();
+    try {
+      setSavingDismantling(true);
+      await api.createDismantling({
+        ...dismantlingForm,
+        purchaseCost: Number(dismantlingForm.purchaseCost),
+      });
+      showToast('تم تسجيل التفكيك وإضافة القطع وربط التكلفة بالمورد', 'success');
+      setDismantlingForm({
+        sourceDescription: '', supplierId: '', warehouseId: '', purchaseCost: '',
+        items: [{ itemId: '', quantity: 1 }],
+      });
+      await loadData();
+    } catch (error: any) {
+      showToast(error.response?.data?.error || error.message || 'تعذر تسجيل التفكيك', 'error');
+    } finally {
+      setSavingDismantling(false);
     }
   };
 
@@ -305,19 +341,15 @@ export const InventoryManagement: React.FC = () => {
   const handleStartCount = (warehouseId: string) => {
     setCountWarehouseId(warehouseId);
     setCountSearchQuery('');
-    // Populate items for this warehouse
+    // Keep book quantities out of the counting form so staff count independently.
     const itemsForWh = balances.map(item => {
-      const bal = item.stockBalances.find((b: any) => b.warehouseId === warehouseId);
-      const bookQty = bal ? bal.quantity : 0;
       return {
         itemId: item.id,
         nameAr: item.nameAr,
         partNumber: item.partNumber,
         sku: item.sku,
         barcode: item.barcode,
-        bookQty,
-        physicalQty: bookQty,
-        unitCost: item.avgCost || item.costPrice || 0
+        physicalQty: '',
       };
     });
     setCountItems(itemsForWh);
@@ -331,6 +363,10 @@ export const InventoryManagement: React.FC = () => {
       showToast('يرجى اختيار المستودع', 'error');
       return;
     }
+    if (!isBlindCountComplete(countItems)) {
+      showToast('أدخل كمية فعلية صحيحة لكل صنف؛ اترك الصنف المعدوم بقيمة صفر', 'error');
+      return;
+    }
 
     try {
       await api.createCount({
@@ -338,9 +374,7 @@ export const InventoryManagement: React.FC = () => {
         notes: countNotes,
         items: countItems.map(it => ({
           itemId: it.itemId,
-          bookQty: it.bookQty,
           physicalQty: Number(it.physicalQty),
-          unitCost: it.unitCost
         }))
       });
       showToast('تم تسجيل الجرد وإرساله للمراجعة؛ لن تتغير الأرصدة قبل الاعتماد', 'success');
@@ -444,6 +478,55 @@ export const InventoryManagement: React.FC = () => {
         </div>}
       </div>
 
+      <section className="overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-sm">
+        <div className="flex items-center justify-between border-b border-amber-100 bg-amber-50 px-5 py-3">
+          <div className="flex items-center gap-2 font-bold text-amber-900">
+            <AlertTriangle className="h-5 w-5" />
+            تنبيهات صلاحية المخزون
+          </div>
+          <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-amber-800">
+            {expiringLots.length} دفعة منتهية أو خلال 30 يوماً
+          </span>
+        </div>
+        {expiringLots.length ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-right text-sm">
+              <thead className="bg-slate-50 text-slate-600">
+                <tr>
+                  <th className="p-3">الصنف</th>
+                  <th className="p-3">المستودع</th>
+                  <th className="p-3">الكمية المتبقية</th>
+                  <th className="p-3">تاريخ الصلاحية</th>
+                  <th className="p-3">الحالة</th>
+                </tr>
+              </thead>
+              <tbody>
+                {expiringLots.map((lot) => (
+                  <tr key={lot.id} className="border-t border-slate-100">
+                    <td className="p-3 font-semibold">
+                      {lot.item.nameAr}
+                      <span className="mr-2 text-xs text-slate-500">{lot.item.partNumber || lot.item.sku}</span>
+                    </td>
+                    <td className="p-3">{lot.warehouse.name}</td>
+                    <td className="p-3 font-mono">{lot.remainingQuantity}</td>
+                    <td className="p-3">{new Date(lot.expiresAt).toLocaleDateString('ar-EG')}</td>
+                    <td className="p-3">
+                      <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                        lot.expired ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'
+                      }`}>
+                        {lot.expired ? 'منتهية الصلاحية' : 'قريبة الانتهاء'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="p-5 text-sm text-slate-500">لا توجد دفعات منتهية أو قريبة من الانتهاء خلال 30 يوماً.</p>
+        )}
+      </section>
+
       {/* Tabs */}
       <div className="flex border-b border-slate-200 bg-white px-6 pt-2 rounded-t-2xl">
         <button
@@ -478,6 +561,15 @@ export const InventoryManagement: React.FC = () => {
         >
           <ClipboardCheck className="w-4 h-4" />
           سجل الجرد والتسويات ({counts.length})
+        </button>
+        <button
+          onClick={() => setActiveTab('dismantling')}
+          className={`pb-4 px-4 font-bold text-sm border-b-2 flex items-center gap-2 transition ${
+            activeTab === 'dismantling' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <PackageCheck className="w-4 h-4" />
+          تفكيك محركات/سيارات ({dismantlings.length})
         </button>
       </div>
 
@@ -972,6 +1064,69 @@ export const InventoryManagement: React.FC = () => {
         </div>
       )}
 
+      {activeTab === 'dismantling' && (
+        <div className="grid gap-5 rounded-b-2xl border border-slate-200 border-t-0 bg-white p-6 lg:grid-cols-2">
+          <form onSubmit={handleCreateDismantling} className="space-y-3">
+            <h2 className="font-bold text-slate-800">تسجيل شراء للتفكيك</h2>
+            <input required maxLength={200} value={dismantlingForm.sourceDescription}
+              onChange={(event) => setDismantlingForm({ ...dismantlingForm, sourceDescription: event.target.value })}
+              placeholder="وصف المصدر (مثال: موتور استيراد)" className="w-full rounded-lg border p-2" />
+            <div className="grid grid-cols-2 gap-3">
+              <select required value={dismantlingForm.supplierId}
+                onChange={(event) => setDismantlingForm({ ...dismantlingForm, supplierId: event.target.value })}
+                className="rounded-lg border p-2">
+                <option value="">اختر المورد</option>
+                {suppliers.map((supplier) => <option key={supplier.id} value={supplier.id}>{supplier.name}</option>)}
+              </select>
+              <select required value={dismantlingForm.warehouseId}
+                onChange={(event) => setDismantlingForm({ ...dismantlingForm, warehouseId: event.target.value })}
+                className="rounded-lg border p-2">
+                <option value="">اختر المستودع</option>
+                {warehouses.map((warehouse) => <option key={warehouse.id} value={warehouse.id}>{warehouse.name}</option>)}
+              </select>
+            </div>
+            <input required type="number" min="0.01" step="0.01" value={dismantlingForm.purchaseCost}
+              onChange={(event) => setDismantlingForm({ ...dismantlingForm, purchaseCost: event.target.value })}
+              placeholder="تكلفة الشراء الآجلة (ج.م)" className="w-full rounded-lg border p-2" />
+            {dismantlingForm.items.map((line, index) => (
+              <div key={index} className="grid grid-cols-[1fr_100px] gap-2">
+                <select required value={line.itemId} onChange={(event) => setDismantlingForm({
+                  ...dismantlingForm,
+                  items: dismantlingForm.items.map((entry, row) => row === index ? { ...entry, itemId: event.target.value } : entry),
+                })} className="rounded-lg border p-2">
+                  <option value="">اختر القطعة الناتجة</option>
+                  {balances.map((item) => <option key={item.id} value={item.id}>{item.nameAr} ({item.sku})</option>)}
+                </select>
+                <input required type="number" min="1" step="1" value={line.quantity} onChange={(event) => setDismantlingForm({
+                  ...dismantlingForm,
+                  items: dismantlingForm.items.map((entry, row) => row === index ? { ...entry, quantity: Number(event.target.value) } : entry),
+                })} className="rounded-lg border p-2" />
+              </div>
+            ))}
+            <div className="flex gap-2">
+              <button type="button" onClick={() => setDismantlingForm({
+                ...dismantlingForm, items: [...dismantlingForm.items, { itemId: '', quantity: 1 }],
+              })} className="rounded-lg bg-slate-100 px-3 py-2 text-sm font-bold">إضافة قطعة</button>
+              <button disabled={savingDismantling} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
+                {savingDismantling ? 'جارٍ الحفظ...' : 'تسجيل التفكيك'}
+              </button>
+            </div>
+            <p className="text-xs text-slate-500">توزع التكلفة تلقائيًا حسب قيمة البيع التقديرية، وتُحمّل آجلًا على حساب المورد.</p>
+          </form>
+          <div className="space-y-2">
+            <h2 className="font-bold text-slate-800">آخر عمليات التفكيك</h2>
+            {dismantlings.length === 0 ? <p className="text-sm text-slate-500">لا توجد عمليات مسجلة.</p> : dismantlings.slice(0, 20).map((record) => (
+              <article key={record.id} className="rounded-lg border p-3 text-sm">
+                <div className="font-bold">{record.sourceDescription} · {record.supplier.name}</div>
+                <div className="text-slate-500">{record.warehouse.name} · {new Date(record.createdAt).toLocaleDateString('ar-EG')}</div>
+                <div>{record.items.map((line: any) => `${line.item.nameAr} × ${line.quantity}`).join('، ')}</div>
+                {canManagePrices && <div className="font-semibold">{record.purchaseCost.toLocaleString('ar-EG')} ج.م</div>}
+              </article>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Transfer Modal */}
       {isTransferModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
@@ -1101,10 +1256,10 @@ export const InventoryManagement: React.FC = () => {
               <div>
                 <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                   <ClipboardCheck className="w-5 h-5 text-blue-600" />
-                  محضر الجرد الفعلي للمستودع وتسوية الفروقات
+                  الجرد الأعمى للمستودع
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  أدخل الكمية الفعلية الموجودة على الرف، وسيقوم النظام بتسوية الفارق تلقائياً
+                  أدخل الكمية الموجودة فعلياً دون عرض الرصيد الدفتري. اكتب صفرًا للصنف غير الموجود.
                 </p>
               </div>
               <select
@@ -1149,53 +1304,38 @@ export const InventoryManagement: React.FC = () => {
                   <thead className="bg-slate-50 text-slate-700 sticky top-0 border-b">
                     <tr>
                       <th className="py-2.5 px-3">الصنف / رقم القطعة</th>
-                      <th className="py-2.5 px-3 text-center">الرصيد الدفتري بالنظام</th>
                       <th className="py-2.5 px-3 text-center">الكمية الفعلية بالجرد</th>
-                      <th className="py-2.5 px-3 text-center">الفارق (زيادة / عجز)</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {filteredCountItems.map((item) => {
-                      const diff = Number(item.physicalQty) - Number(item.bookQty);
-                      return (
-                        <tr key={item.itemId} className="hover:bg-slate-50">
-                          <td className="py-2 px-3">
-                            <div className="font-semibold text-slate-800">{item.nameAr}</div>
-                            <div className="font-mono text-[10px] text-slate-400">{item.partNumber}</div>
-                          </td>
-                          <td className="py-2 px-3 text-center font-mono font-bold text-slate-700">
-                            {item.bookQty}
-                          </td>
-                          <td className="py-2 px-3 text-center">
-                            <input
-                              type="number"
-                              min="0"
-                              value={item.physicalQty}
-                              onChange={(e) => {
-                                const newItems = [...countItems];
-                                const itemIndex = newItems.findIndex((countItem) => countItem.itemId === item.itemId);
-                                if (itemIndex < 0) return;
-                                newItems[itemIndex] = { ...newItems[itemIndex], physicalQty: e.target.value };
-                                setCountItems(newItems);
-                              }}
-                              className="w-20 text-center border rounded-lg py-1 font-mono font-bold bg-white text-sm outline-none focus:ring-1 focus:ring-blue-500"
-                            />
-                          </td>
-                          <td className="py-2 px-3 text-center font-mono font-bold">
-                            {diff === 0 ? (
-                              <span className="text-slate-400">0 (مطابق)</span>
-                            ) : diff > 0 ? (
-                              <span className="text-emerald-600">+{diff} (فائض)</span>
-                            ) : (
-                              <span className="text-rose-600">{diff} (عجز)</span>
-                            )}
-                          </td>
-                        </tr>
-                      );
-                    })}
+                    {filteredCountItems.map((item) => (
+                      <tr key={item.itemId} className="hover:bg-slate-50">
+                        <td className="py-2 px-3">
+                          <div className="font-semibold text-slate-800">{item.nameAr}</div>
+                          <div className="font-mono text-[10px] text-slate-400">{item.partNumber}</div>
+                        </td>
+                        <td className="py-2 px-3 text-center">
+                          <input
+                            type="number"
+                            min="0"
+                            step="1"
+                            value={item.physicalQty}
+                            onChange={(e) => {
+                              const newItems = [...countItems];
+                              const itemIndex = newItems.findIndex((countItem) => countItem.itemId === item.itemId);
+                              if (itemIndex < 0) return;
+                              newItems[itemIndex] = { ...newItems[itemIndex], physicalQty: e.target.value };
+                              setCountItems(newItems);
+                            }}
+                            aria-label={`الكمية الفعلية: ${item.nameAr}`}
+                            className="w-24 text-center border rounded-lg py-1 font-mono font-bold bg-white text-sm outline-none focus:ring-1 focus:ring-blue-500"
+                          />
+                        </td>
+                      </tr>
+                    ))}
                     {filteredCountItems.length === 0 && (
                       <tr>
-                        <td colSpan={4} className="py-10 text-center text-sm text-slate-400">
+                        <td colSpan={2} className="py-10 text-center text-sm text-slate-400">
                           لا توجد أصناف تطابق البحث
                         </td>
                       </tr>
@@ -1216,7 +1356,7 @@ export const InventoryManagement: React.FC = () => {
 
               <div className="flex justify-between items-center border-t pt-4">
                 <div className="text-xs text-slate-500">
-                  سيتم إنشاء حركات تسوية مخزنية آلية للأصناف التي تحتوي على فروقات.
+                  ستظهر الفروقات للمراجع فقط بعد إرسال الجرد؛ ولن تتغير الأرصدة قبل الاعتماد.
                 </div>
                 <div className="flex gap-2">
                   <button
@@ -1230,7 +1370,7 @@ export const InventoryManagement: React.FC = () => {
                     type="submit"
                     className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md"
                   >
-                    اعتماد الجرد وتسوية الأرصدة
+                    إرسال الجرد للمراجعة
                   </button>
                 </div>
               </div>

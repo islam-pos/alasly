@@ -27,6 +27,12 @@ export type AssistantInventorySearchResponse = {
   }[];
 };
 
+export type AssistantChatReply = {
+  reply: string;
+  mode: 'local' | 'ai';
+  sources?: { title: string; url: string }[];
+};
+
 export type AssistantRepairCustomer = { id: string; name: string; phone: string; mobile: string | null };
 export type AssistantRepairVehicle = {
   id: string;
@@ -477,6 +483,13 @@ const apiClient = {
       body: JSON.stringify(data),
     }).then((res) => handleResponse<any>(res)),
 
+  updatePurchaseReturnResolution: (id: string, resolutionStatus: 'CONFIRMED' | 'REJECTED', supplierCreditNoteNumber?: string) =>
+    fetch(`${BASE_URL}/purchases/returns/${encodeURIComponent(id)}/resolution`, {
+      method: 'PATCH',
+      headers: getHeaders(),
+      body: JSON.stringify({ resolutionStatus, supplierCreditNoteNumber }),
+    }).then((res) => handleResponse<any>(res)),
+
   getSupplierPriceComparisons: () =>
     fetch(`${BASE_URL}/purchases/supplier-price-comparisons`, { headers: getHeaders() })
       .then((res) => handleResponse<any>(res)),
@@ -679,6 +692,30 @@ const apiClient = {
   getJobCardById: (id: string) =>
     fetch(`${BASE_URL}/workshop/job-cards/${id}`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
 
+  getWorkshopServiceBays: () =>
+    fetch(`${BASE_URL}/workshop/service-bays`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
+
+  createWorkshopServiceBay: (data: { name: string; branchId?: string | null }) =>
+    fetch(`${BASE_URL}/workshop/service-bays`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  updateWorkshopServiceBay: (id: string, data: { name?: string; active?: boolean }) =>
+    fetch(`${BASE_URL}/workshop/service-bays/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  assignWorkshopServiceBay: (jobCardId: string, serviceBayId: string | null) =>
+    fetch(`${BASE_URL}/workshop/job-cards/${encodeURIComponent(jobCardId)}/service-bay`, {
+      method: 'PATCH',
+      headers: getHeaders(),
+      body: JSON.stringify({ serviceBayId }),
+    }).then((res) => handleResponse<any>(res)),
+
   getLaborServices: () =>
     fetch(`${BASE_URL}/workshop/labor-services`, { headers: getHeaders() })
       .then((res) => handleResponse<{ services: { name: string; rate: number }[] }>(res)),
@@ -770,7 +807,7 @@ const apiClient = {
       headers: getHeaders(),
       body: JSON.stringify({ messages }),
       cache: 'no-store',
-    }).then((res) => handleResponse<any>(res)),
+    }).then((res) => handleResponse<AssistantChatReply & { data?: AssistantChatReply }>(res)),
 
   assistantInventorySearch: (query: string) =>
     globalThis.fetch(`${BASE_URL}/assistant/inventory-search`, {
@@ -911,6 +948,11 @@ const apiClient = {
     return fetch(`${BASE_URL}/inventory/balances?${query.toString()}`, { headers: getHeaders() }).then((res) => handleResponse<any>(res));
   },
 
+  getInventoryLotExpiry: (days = 30) =>
+    fetch(`${BASE_URL}/inventory/lots/expiry?days=${encodeURIComponent(String(days))}`, {
+      headers: getHeaders(),
+    }).then((res) => handleResponse<any[]>(res)),
+
   updateBulkItemPrices: (data: {
     field: 'purchasePrice' | 'sellPrice';
     target:
@@ -939,6 +981,16 @@ const apiClient = {
 
   createTransfer: (data: any) =>
     fetch(`${BASE_URL}/inventory/transfers`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  getDismantlings: () =>
+    fetch(`${BASE_URL}/inventory/dismantlings`, { headers: getHeaders() }).then((res) => handleResponse<any[]>(res)),
+
+  createDismantling: (data: any) =>
+    fetch(`${BASE_URL}/inventory/dismantlings`, {
       method: 'POST',
       headers: getHeaders(),
       body: JSON.stringify(data),
@@ -1113,6 +1165,18 @@ const apiClient = {
   getPartners: () =>
     fetch(`${BASE_URL}/accounting/partners`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
 
+  getCustomerSupplierClearingEligibility: (customerId: string) =>
+    fetch(`${BASE_URL}/accounting/customer-supplier-clearings/eligible/${encodeURIComponent(customerId)}`, {
+      headers: getHeaders(),
+    }).then((res) => handleResponse<any>(res)),
+
+  createCustomerSupplierClearing: (data: { customerId: string; amount: number; notes?: string }) =>
+    fetch(`${BASE_URL}/accounting/customer-supplier-clearings`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
   createPartner: (data: any) =>
     fetch(`${BASE_URL}/accounting/partners`, {
       method: 'POST',
@@ -1220,6 +1284,34 @@ const apiClient = {
     if (params?.year) query.append('year', String(params.year));
     return fetch(`${BASE_URL}/hr/payroll?${query.toString()}`, { headers: getHeaders() }).then((res) => handleResponse<any>(res));
   },
+
+  getPayrollEmployees: () =>
+    fetch(`${BASE_URL}/hr/payroll/employees`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
+
+  getSalaryAdjustments: (params: { month: number; year: number }) => {
+    const query = new URLSearchParams({ month: String(params.month), year: String(params.year) });
+    return fetch(`${BASE_URL}/hr/salary-adjustments?${query.toString()}`, { headers: getHeaders() }).then((res) => handleResponse<any>(res));
+  },
+
+  createSalaryAdjustment: (data: {
+    employeeId: string;
+    month: number;
+    year: number;
+    type: 'BONUS' | 'DEDUCTION';
+    amount: number;
+    reason: string;
+  }) =>
+    fetch(`${BASE_URL}/hr/salary-adjustments`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  deleteSalaryAdjustment: (id: string) =>
+    fetch(`${BASE_URL}/hr/salary-adjustments/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: getHeaders(),
+    }).then((res) => handleResponse<any>(res)),
 
   generatePayroll: (data: { month: number; year: number }) =>
     fetch(`${BASE_URL}/hr/payroll/generate`, {
@@ -1407,6 +1499,12 @@ export const api = Object.assign(apiClient, {
   },
   getPublicCustomerPortal: (token: string) =>
     fetch(`/api/public/customer-portal/${encodeURIComponent(token)}`, { headers: { 'Content-Type': 'application/json' } }).then((res) => handleResponse<any>(res)),
+  submitRepairFeedback: (token: string, repairOrderId: string, data: { rating: number; comment?: string }) =>
+    fetch(`/api/public/customer-portal/${encodeURIComponent(token)}/repair-orders/${encodeURIComponent(repairOrderId)}/feedback`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
   master: {
     getCompany: apiClient.getCompany,
     updateCompany: apiClient.updateCompany,
@@ -1432,6 +1530,7 @@ export const api = Object.assign(apiClient, {
   },
   inventory: {
     getBalances: apiClient.getStockBalances,
+    getLotExpiry: apiClient.getInventoryLotExpiry,
     updateItemLocation: apiClient.updateItemLocation,
     getTransfers: apiClient.getTransfers,
     createTransfer: apiClient.createTransfer,
@@ -1491,6 +1590,10 @@ export const api = Object.assign(apiClient, {
     checkOut: apiClient.checkOut,
     getCommissions: apiClient.getCommissions,
     getPayroll: apiClient.getPayroll,
+    getPayrollEmployees: apiClient.getPayrollEmployees,
+    getSalaryAdjustments: apiClient.getSalaryAdjustments,
+    createSalaryAdjustment: apiClient.createSalaryAdjustment,
+    deleteSalaryAdjustment: apiClient.deleteSalaryAdjustment,
     generatePayroll: apiClient.generatePayroll,
   },
   reports: {

@@ -11,3 +11,10 @@ const workshopStages_1 = require("./workshopStages");
     strict_1.default.equal((0, workshopStages_1.isRepairTaskStage)('WAITING_PARTS'), true);
     strict_1.default.equal((0, workshopStages_1.isRepairTaskStage)('UNKNOWN'), false);
 });
+(0, node_test_1.default)('repair handover requires the invoice balance to be settled to the nearest piastre', () => {
+    strict_1.default.equal((0, workshopStages_1.isRepairInvoiceSettled)(0), true);
+    strict_1.default.equal((0, workshopStages_1.isRepairInvoiceSettled)(0.004), true);
+    strict_1.default.equal((0, workshopStages_1.isRepairInvoiceSettled)(0.01), false);
+    strict_1.default.equal((0, workshopStages_1.isRepairInvoiceSettled)(12), false);
+    strict_1.default.equal((0, workshopStages_1.isRepairInvoiceSettled)(Number.NaN), false);
+});

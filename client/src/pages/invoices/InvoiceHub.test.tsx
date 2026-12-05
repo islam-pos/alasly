@@ -91,6 +91,7 @@ describe('Invoice shortcuts and returns', () => {
       purchaseInvoiceId: 'purchase-invoice-1',
       items: [{ itemId: 'item-1', quantity: 2 }],
       reason: '',
+      expectedResolutionDate: null,
     }));
   });
 });

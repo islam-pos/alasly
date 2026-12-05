@@ -25,3 +25,8 @@ const permissions_1 = require("./permissions");
     strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/accounting/zakat', 'GET'), ['manage_accounting']);
     strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/accounting/partners/distributions', 'POST'), ['manage_accounting']);
 });
+(0, node_test_1.default)('payroll adjustments and payroll employee lookup require payroll access', () => {
+    strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/hr/salary-adjustments', 'GET'), ['manage_payroll']);
+    strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/hr/salary-adjustments', 'POST'), ['manage_payroll']);
+    strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/hr/payroll/employees', 'GET'), ['manage_payroll']);
+});

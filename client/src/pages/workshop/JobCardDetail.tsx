@@ -876,6 +876,12 @@ export const JobCardDetail: React.FC = () => {
                   {jobCard.intakeNotes || 'لا توجد ملاحظات إضافية مسجلة عند الاستلام.'}
                 </div>
               </div>
+              <div>
+                <h4 className="mb-1 font-bold text-slate-800">أمانات العميل داخل السيارة:</h4>
+                <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-3 leading-relaxed text-slate-700">
+                  {jobCard.customerBelongings || 'لا توجد أمانات مسجلة.'}
+                </div>
+              </div>
             </div>
           )}
 

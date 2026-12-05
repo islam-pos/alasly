@@ -81,19 +81,20 @@ model AccountingJournal {
 }
 
 model JournalEntry {
-  id            String             @id @default(uuid())
-  number        String             @unique
-  journalId     String
-  journal       AccountingJournal  @relation(fields: [journalId], references: [id])
-  date          DateTime           @default(now())
-  memo          String
-  referenceType String?
-  referenceId   String?
-  status        String             @default("POSTED")
-  branchId      String?
-  createdById   String?
-  createdAt     DateTime           @default(now())
-  lines         JournalEntryLine[]
+  id                       String                    @id @default(uuid())
+  number                   String                    @unique
+  journalId                String
+  journal                  AccountingJournal         @relation(fields: [journalId], references: [id])
+  date                     DateTime                  @default(now())
+  memo                     String
+  referenceType            String?
+  referenceId              String?
+  status                   String                    @default("POSTED")
+  branchId                 String?
+  createdById              String?
+  createdAt                DateTime                  @default(now())
+  lines                    JournalEntryLine[]
+  customerSupplierClearing CustomerSupplierClearing?
 
   @@unique([referenceType, referenceId])
   @@index([date])
@@ -156,14 +157,14 @@ model NotificationDelivery {
 }
 
 model Branch {
-  id               String            @id @default(uuid())
-  code             String            @unique
+  id               String               @id @default(uuid())
+  code             String               @unique
   name             String
   address          String?
   phone            String?
-  isMain           Boolean           @default(false)
-  active           Boolean           @default(true)
-  createdAt        DateTime          @default(now())
+  isMain           Boolean              @default(false)
+  active           Boolean              @default(true)
+  createdAt        DateTime             @default(now())
   warehouses       Warehouse[]
   cashboxes        Cashbox[]
   employees        Employee[]
@@ -172,6 +173,7 @@ model Branch {
   salesInvoices    SalesInvoice[]
   purchaseInvoices PurchaseInvoice[]
   appointments     Appointment[]
+  serviceBays      WorkshopServiceBay[]
 }
 
 model Role {
@@ -250,29 +252,30 @@ model JobTitle {
 }
 
 model Employee {
-  id                  String        @id @default(uuid())
-  code                String        @unique
+  id                  String             @id @default(uuid())
+  code                String             @unique
   name                String
   phone               String
   email               String?
-  nationalId          String?       @unique
+  nationalId          String?            @unique
   jobId               String
-  job                 JobTitle      @relation(fields: [jobId], references: [id])
-  department          String        @default("الورشة") // الورشة، الإدارة، المستودع، الحسابات
-  hireDate            DateTime      @default(now())
-  salary              Float         @default(0)
-  commissionType      String        @default("PERCENTAGE") // PERCENTAGE, FIXED
-  commissionRate      Float         @default(0) // e.g. 10 for 10%
-  active              Boolean       @default(true)
+  job                 JobTitle           @relation(fields: [jobId], references: [id])
+  department          String             @default("الورشة") // الورشة، الإدارة، المستودع، الحسابات
+  hireDate            DateTime           @default(now())
+  salary              Float              @default(0)
+  commissionType      String             @default("PERCENTAGE") // PERCENTAGE, FIXED
+  commissionRate      Float              @default(0) // e.g. 10 for 10%
+  active              Boolean            @default(true)
   branchId            String?
-  branch              Branch?       @relation(fields: [branchId], references: [id])
-  createdAt           DateTime      @default(now())
+  branch              Branch?            @relation(fields: [branchId], references: [id])
+  createdAt           DateTime           @default(now())
   user                User?
   attendances         Attendance[]
   commissions         Commission[]
   payrolls            Payroll[]
-  assignedRepairs     RepairOrder[] @relation("TechnicianRepairs")
-  advisedRepairs      RepairOrder[] @relation("ServiceAdvisorRepairs")
+  salaryAdjustments   SalaryAdjustment[]
+  assignedRepairs     RepairOrder[]      @relation("TechnicianRepairs")
+  advisedRepairs      RepairOrder[]      @relation("ServiceAdvisorRepairs")
   performedLabor      RepairLabor[]
   assignedRepairTasks RepairTask[]
 }
@@ -319,31 +322,49 @@ model Commission {
 }
 
 model Payroll {
-  id                   String    @id @default(uuid())
+  id                   String             @id @default(uuid())
   employeeId           String
-  employee             Employee  @relation(fields: [employeeId], references: [id])
+  employee             Employee           @relation(fields: [employeeId], references: [id])
   month                Int
   year                 Int
   basicSalary          Float
   standardMonthlyHours Float?
   attendedMinutes      Int?
-  allowances           Float     @default(0)
-  commissions          Float     @default(0)
-  overtimeAmount       Float     @default(0)
-  deductions           Float     @default(0)
-  advances             Float     @default(0)
+  allowances           Float              @default(0)
+  commissions          Float              @default(0)
+  overtimeAmount       Float              @default(0)
+  deductions           Float              @default(0)
+  advances             Float              @default(0)
   netSalary            Float
-  status               String    @default("DRAFT") // DRAFT, PAID
+  status               String             @default("DRAFT") // DRAFT, PAID
   paidAt               DateTime?
   notes                String?
-  createdAt            DateTime  @default(now())
+  createdAt            DateTime           @default(now())
+  salaryAdjustments    SalaryAdjustment[]
 
   @@unique([employeeId, year, month])
 }
 
+model SalaryAdjustment {
+  id          String   @id @default(uuid())
+  employeeId  String
+  employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  payrollId   String?
+  payroll     Payroll? @relation(fields: [payrollId], references: [id], onDelete: Restrict)
+  month       Int
+  year        Int
+  type        String
+  amount      Float
+  reason      String
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@index([employeeId, year, month, payrollId])
+}
+
 model Supplier {
-  id               String            @id @default(uuid())
-  code             String            @unique
+  id               String                     @id @default(uuid())
+  code             String                     @unique
   name             String
   company          String?
   phone            String
@@ -351,50 +372,72 @@ model Supplier {
   email            String?
   address          String?
   taxNumber        String?
-  openingBalance   Float             @default(0)
-  currentBalance   Float             @default(0)
-  creditLimit      Float             @default(0)
-  paymentTermsDays Int               @default(30)
+  openingBalance   Float                      @default(0)
+  currentBalance   Float                      @default(0)
+  creditLimit      Float                      @default(0)
+  paymentTermsDays Int                        @default(30)
   whatsappNumber   String?
-  whatsappOptIn    Boolean           @default(false)
+  whatsappOptIn    Boolean                    @default(false)
   notes            String?
-  active           Boolean           @default(true)
-  createdAt        DateTime          @default(now())
-  customerId       String?           @unique
-  customer         Customer?         @relation("SupplierCustomerLink", fields: [customerId], references: [id], onDelete: SetNull)
+  active           Boolean                    @default(true)
+  createdAt        DateTime                   @default(now())
+  customerId       String?                    @unique
+  customer         Customer?                  @relation("SupplierCustomerLink", fields: [customerId], references: [id], onDelete: SetNull)
   purchaseOrders   PurchaseRequest[]
   purchaseInvoices PurchaseInvoice[]
   purchaseReturns  PurchaseReturn[]
-  cashTransactions CashTransaction[] @relation("SupplierCashTransactions")
+  dismantlings     Dismantling[]
+  cashTransactions CashTransaction[]          @relation("SupplierCashTransactions")
+  clearings        CustomerSupplierClearing[]
 }
 
 model Customer {
-  id               String                    @id @default(uuid())
-  code             String                    @unique
+  id               String                     @id @default(uuid())
+  code             String                     @unique
   name             String
   phone            String
   mobile           String?
   email            String?
   address          String?
   taxNumber        String?
-  customerType     String                    @default("INDIVIDUAL") // INDIVIDUAL, COMPANY
+  customerType     String                     @default("INDIVIDUAL") // INDIVIDUAL, COMPANY
   whatsappNumber   String?
-  whatsappOptIn    Boolean                   @default(false)
-  openingBalance   Float                     @default(0)
-  currentBalance   Float                     @default(0)
-  creditLimit      Float                     @default(0)
+  whatsappOptIn    Boolean                    @default(false)
+  openingBalance   Float                      @default(0)
+  currentBalance   Float                      @default(0)
+  creditLimit      Float                      @default(0)
   notes            String?
-  active           Boolean                   @default(true)
-  createdAt        DateTime                  @default(now())
-  supplier         Supplier?                 @relation("SupplierCustomerLink")
+  active           Boolean                    @default(true)
+  createdAt        DateTime                   @default(now())
+  supplier         Supplier?                  @relation("SupplierCustomerLink")
   vehicles         Vehicle[]
   repairOrders     RepairOrder[]
   salesInvoices    SalesInvoice[]
   salesReturns     SalesReturn[]
-  cashTransactions CashTransaction[]         @relation("CustomerCashTransactions")
+  cashTransactions CashTransaction[]          @relation("CustomerCashTransactions")
   appointments     Appointment[]
   portalLinks      CustomerPortalLink[]
   shortageRequests CustomerShortageRequest[]
+  clearings        CustomerSupplierClearing[]
+}
+
+model CustomerSupplierClearing {
+  id              String       @id @default(uuid())
+  referenceNumber String       @unique
+  customerId      String
+  customer        Customer     @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  supplierId      String
+  supplier        Supplier     @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  amount          Float
+  notes           String?
+  journalEntryId  String       @unique
+  journalEntry    JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Restrict)
+  branchId        String?
+  createdById     String?
+  createdAt       DateTime     @default(now())
+
+  @@index([customerId, createdAt])
+  @@index([supplierId, createdAt])
 }
 
 model Vehicle {
@@ -592,6 +635,7 @@ model Warehouse {
   locations                WarehouseLocation[]
   stockBalances            StockBalance[]
   stockTransactions        StockTransaction[]
+  inventoryLots            InventoryLot[]
   purchaseOrders           PurchaseRequest[]
   purchaseInvoices         PurchaseInvoice[]
   purchaseReturns          PurchaseReturn[]
@@ -600,6 +644,7 @@ model Warehouse {
   transfersFrom            WarehouseTransfer[]       @relation("TransferFrom")
   transfersTo              WarehouseTransfer[]       @relation("TransferTo")
   inventoryCounts          InventoryCount[]
+  dismantlings             Dismantling[]
   adjustments              InventoryAdjustment[]
   trialIssues              TrialIssue[]
   customerShortageRequests CustomerShortageRequest[]
@@ -643,6 +688,8 @@ model Item {
   avgCost                  Float                     @default(0)
   sellPrice                Float                     @default(0)
   specialSellPrice         Float                     @default(0)
+  wholesaleSellPrice       Float                     @default(0)
+  workshopSellPrice        Float                     @default(0)
   taxRate                  Float                     @default(0)
   imageUrl                 String?
   active                   Boolean                   @default(true)
@@ -650,9 +697,11 @@ model Item {
   updatedAt                DateTime                  @updatedAt
   stockBalances            StockBalance[]
   stockTransactions        StockTransaction[]
+  inventoryLots            InventoryLot[]
   purchaseRequestItems     PurchaseRequestItem[]
   purchaseInvoiceItems     PurchaseInvoiceItem[]
   purchaseReturnItems      PurchaseReturnItem[]
+  dismantlingItems         DismantlingItem[]
   salesInvoiceItems        SalesInvoiceItem[]
   salesReturnItems         SalesReturnItem[]
   repairParts              RepairPart[]
@@ -677,20 +726,87 @@ model StockBalance {
 }
 
 model StockTransaction {
-  id            String    @id @default(uuid())
+  id             String                   @id @default(uuid())
+  itemId         String
+  item           Item                     @relation(fields: [itemId], references: [id])
+  warehouseId    String
+  warehouse      Warehouse                @relation(fields: [warehouseId], references: [id])
+  type           String // PURCHASE, SALE, SALE_RETURN, PURCHASE_RETURN, WORKSHOP_ISSUE, WORKSHOP_RETURN, TRANSFER_IN, TRANSFER_OUT, ADJUSTMENT
+  quantity       Int
+  unitCost       Float
+  totalCost      Float
+  referenceType  String? // PurchaseInvoice, SalesInvoice, RepairOrder, Transfer, Adjustment
+  referenceId    String?
+  notes          String?
+  createdById    String?
+  createdAt      DateTime                 @default(now())
+  receivedLots   InventoryLot[]           @relation("LotReceipt")
+  lotAllocations InventoryLotAllocation[] @relation("LotIssue")
+}
+
+model InventoryLot {
+  id                       String                   @id @default(uuid())
+  itemId                   String
+  item                     Item                     @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  warehouseId              String
+  warehouse                Warehouse                @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  sourceStockTransactionId String?
+  sourceStockTransaction   StockTransaction?        @relation("LotReceipt", fields: [sourceStockTransactionId], references: [id], onDelete: Restrict)
+  parentLotId              String?
+  parentLot                InventoryLot?            @relation("LotTransfer", fields: [parentLotId], references: [id], onDelete: Restrict)
+  transferredLots          InventoryLot[]           @relation("LotTransfer")
+  receivedQuantity         Int
+  remainingQuantity        Int
+  unitCost                 Float                    @default(0)
+  expiresAt                DateTime?
+  createdAt                DateTime                 @default(now())
+  allocations              InventoryLotAllocation[]
+
+  @@index([itemId, warehouseId, remainingQuantity])
+  @@index([expiresAt, remainingQuantity])
+}
+
+model InventoryLotAllocation {
+  id                 String           @id @default(uuid())
+  lotId              String
+  lot                InventoryLot     @relation(fields: [lotId], references: [id], onDelete: Restrict)
+  stockTransactionId String
+  stockTransaction   StockTransaction @relation("LotIssue", fields: [stockTransactionId], references: [id], onDelete: Restrict)
+  quantity           Int
+  createdAt          DateTime         @default(now())
+
+  @@unique([lotId, stockTransactionId])
+  @@index([stockTransactionId])
+}
+
+model Dismantling {
+  id                String            @id @default(uuid())
+  sourceDescription String
+  supplierId        String
+  supplier          Supplier          @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  warehouseId       String
+  warehouse         Warehouse         @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  purchaseCost      Float
+  branchId          String?
+  createdById       String?
+  createdAt         DateTime          @default(now())
+  items             DismantlingItem[]
+
+  @@index([supplierId, createdAt])
+  @@index([warehouseId, createdAt])
+}
+
+model DismantlingItem {
+  id            String      @id @default(uuid())
+  dismantlingId String
+  dismantling   Dismantling @relation(fields: [dismantlingId], references: [id], onDelete: Cascade)
   itemId        String
-  item          Item      @relation(fields: [itemId], references: [id])
-  warehouseId   String
-  warehouse     Warehouse @relation(fields: [warehouseId], references: [id])
-  type          String // PURCHASE, SALE, SALE_RETURN, PURCHASE_RETURN, WORKSHOP_ISSUE, WORKSHOP_RETURN, TRANSFER_IN, TRANSFER_OUT, ADJUSTMENT
+  item          Item        @relation(fields: [itemId], references: [id], onDelete: Restrict)
   quantity      Int
+  allocatedCost Float
   unitCost      Float
-  totalCost     Float
-  referenceType String? // PurchaseInvoice, SalesInvoice, RepairOrder, Transfer, Adjustment
-  referenceId   String?
-  notes         String?
-  createdById   String?
-  createdAt     DateTime  @default(now())
+
+  @@unique([dismantlingId, itemId])
 }
 
 model PurchaseRequest {
@@ -760,6 +876,7 @@ model PurchaseInvoiceItem {
   item      Item            @relation(fields: [itemId], references: [id])
   quantity  Int
   unitPrice Float
+  expiresAt DateTime?
   discount  Float           @default(0)
   taxRate   Float           @default(0)
   taxAmount Float           @default(0)
@@ -768,23 +885,27 @@ model PurchaseInvoiceItem {
 }
 
 model PurchaseReturn {
-  id                String               @id @default(uuid())
-  returnNumber      String               @unique
-  purchaseInvoiceId String
-  purchaseInvoice   PurchaseInvoice      @relation(fields: [purchaseInvoiceId], references: [id])
-  supplierId        String
-  supplier          Supplier             @relation(fields: [supplierId], references: [id])
-  warehouseId       String
-  warehouse         Warehouse            @relation(fields: [warehouseId], references: [id])
-  date              DateTime             @default(now())
-  subtotal          Float
-  taxAmount         Float                @default(0)
-  totalAmount       Float
-  reason            String?
-  status            String               @default("POSTED") // DRAFT, POSTED, CANCELLED
-  createdById       String?
-  createdAt         DateTime             @default(now())
-  items             PurchaseReturnItem[]
+  id                       String               @id @default(uuid())
+  returnNumber             String               @unique
+  purchaseInvoiceId        String
+  purchaseInvoice          PurchaseInvoice      @relation(fields: [purchaseInvoiceId], references: [id])
+  supplierId               String
+  supplier                 Supplier             @relation(fields: [supplierId], references: [id])
+  warehouseId              String
+  warehouse                Warehouse            @relation(fields: [warehouseId], references: [id])
+  date                     DateTime             @default(now())
+  subtotal                 Float
+  taxAmount                Float                @default(0)
+  totalAmount              Float
+  reason                   String?
+  status                   String               @default("POSTED") // DRAFT, POSTED, CANCELLED
+  supplierResolutionStatus String               @default("PENDING") // PENDING, CONFIRMED, REJECTED
+  expectedResolutionDate   DateTime?
+  supplierCreditNoteNumber String?
+  supplierResolvedAt       DateTime?
+  createdById              String?
+  createdAt                DateTime             @default(now())
+  items                    PurchaseReturnItem[]
 }
 
 model PurchaseReturnItem {
@@ -1010,11 +1131,13 @@ model RepairOrder {
   technicianName        String?
   serviceAdvisorId      String?
   serviceAdvisor        Employee?             @relation("ServiceAdvisorRepairs", fields: [serviceAdvisorId], references: [id])
+  serviceBayAssignment  WorkshopServiceBay?   @relation("WorkshopBayAssignment")
   serviceAdvisorName    String?
   branchId              String?
   branch                Branch?               @relation(fields: [branchId], references: [id])
   customerComplaint     String
   intakeNotes           String?
+  customerBelongings    String?
   estimatedCompletion   DateTime?
   actualCompletion      DateTime?
   status                String                @default("NEW") // NEW, PENDING_INSPECTION, PENDING_APPROVAL, APPROVED, IN_PROGRESS, WAITING_PARTS, COMPLETED, READY_FOR_DELIVERY, CLOSED, CANCELLED
@@ -1046,6 +1169,7 @@ model RepairOrder {
   tasks                 RepairTask[]
   subletWorks           RepairSublet[]
   warrantyClaims        RepairWarrantyClaim[]
+  customerFeedback      RepairFeedback?
 }
 
 model RepairAttachment {
@@ -1172,6 +1296,21 @@ model WorkshopServicePackage {
   labors        RepairLabor[]
 }
 
+model WorkshopServiceBay {
+  id                   String       @id @default(uuid())
+  name                 String
+  branchId             String?
+  branch               Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  currentRepairOrderId String?      @unique
+  currentRepairOrder   RepairOrder? @relation("WorkshopBayAssignment", fields: [currentRepairOrderId], references: [id], onDelete: SetNull)
+  active               Boolean      @default(true)
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  @@unique([branchId, name])
+  @@index([branchId, active])
+}
+
 model RepairTask {
   id             String      @id @default(uuid())
   repairOrderId  String
@@ -1225,6 +1364,15 @@ model RepairWarrantyClaim {
   updatedAt     DateTime    @updatedAt
 
   @@index([repairOrderId, status])
+}
+
+model RepairFeedback {
+  id            String      @id @default(uuid())
+  repairOrderId String      @unique
+  repairOrder   RepairOrder @relation(fields: [repairOrderId], references: [id], onDelete: Cascade)
+  rating        Int
+  comment       String?
+  createdAt     DateTime    @default(now())
 }
 
 model WarehouseTransfer {

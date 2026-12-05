@@ -15,8 +15,167 @@ const branchScope_1 = require("../services/branchScope");
 const vehicleValidation_1 = require("../services/vehicleValidation");
 const repairEstimates_1 = require("../services/repairEstimates");
 const workshopStages_1 = require("../services/workshopStages");
+const inventoryLots_1 = require("../services/inventoryLots");
+const customerCreditLimit_1 = require("../services/customerCreditLimit");
 const router = (0, express_1.Router)();
 const attachmentDirectory = path_1.default.join(process.env.DATA_DIR || (process.env.NODE_ENV === 'production' ? '/data' : path_1.default.resolve(process.cwd(), 'data')), 'repair-attachments');
+const workshopError = (statusCode, message) => Object.assign(new Error(message), { statusCode });
+router.get('/service-bays', async (req, res) => {
+    try {
+        const bays = await prisma_1.prisma.workshopServiceBay.findMany({
+            where: (0, branchScope_1.branchWhere)(req),
+            include: {
+                currentRepairOrder: {
+                    select: {
+                        id: true,
+                        orderNumber: true,
+                        status: true,
+                        customer: { select: { name: true } },
+                        vehicle: { select: { plateNumber: true, make: true, model: true } },
+                    },
+                },
+            },
+            orderBy: { name: 'asc' },
+        });
+        res.json(bays);
+    }
+    catch (error) {
+        console.error('Workshop service bays load failed:', error);
+        res.status(500).json({ error: 'تعذر تحميل باكيات الورشة' });
+    }
+});
+router.post('/service-bays', async (req, res) => {
+    const name = req.body?.name;
+    const isAdmin = (req.authenticatedRole || req.user?.role) === 'admin';
+    const branchId = (0, branchScope_1.resolveBranchId)(req, req.body?.branchId);
+    if (typeof name !== 'string' || !name.trim() || name.trim().length > 120) {
+        return res.status(400).json({ error: 'اسم الباكية مطلوب وبحد أقصى 120 حرفًا' });
+    }
+    if (!isAdmin && !branchId)
+        return res.status(403).json({ error: 'يجب ربط المستخدم بفرع قبل إنشاء باكيات' });
+    try {
+        if (branchId) {
+            const branch = await prisma_1.prisma.branch.findFirst({ where: { id: branchId, active: true }, select: { id: true } });
+            if (!branch)
+                return res.status(400).json({ error: 'الفرع المحدد غير موجود أو غير نشط' });
+        }
+        const bay = await prisma_1.prisma.workshopServiceBay.create({
+            data: { name: name.trim(), branchId },
+        });
+        await (0, audit_1.logAudit)({
+            action: 'CREATE',
+            entity: 'WorkshopServiceBay',
+            entityId: bay.id,
+            details: `إضافة باكية ورشة: ${bay.name}`,
+        });
+        res.status(201).json(bay);
+    }
+    catch (error) {
+        if (error.code === 'P2002')
+            return res.status(409).json({ error: 'اسم الباكية مستخدم بالفعل' });
+        console.error('Workshop service bay creation failed:', error);
+        res.status(500).json({ error: 'تعذر إنشاء باكية الورشة' });
+    }
+});
+router.patch('/service-bays/:id', async (req, res) => {
+    const { name, active } = req.body || {};
+    if ((name !== undefined && (typeof name !== 'string' || !name.trim() || name.trim().length > 120))
+        || (active !== undefined && typeof active !== 'boolean')
+        || (name === undefined && active === undefined)) {
+        return res.status(400).json({ error: 'بيانات تحديث الباكية غير صحيحة' });
+    }
+    try {
+        const bay = await prisma_1.prisma.workshopServiceBay.findFirst({
+            where: { id: req.params.id, ...(0, branchScope_1.branchWhere)(req) },
+            select: { id: true, currentRepairOrderId: true },
+        });
+        if (!bay)
+            return res.status(404).json({ error: 'الباكية غير موجودة' });
+        if (active === false && bay.currentRepairOrderId) {
+            return res.status(409).json({ error: 'أفرغ الباكية من أمر الإصلاح قبل إيقافها' });
+        }
+        const updated = await prisma_1.prisma.workshopServiceBay.update({
+            where: { id: bay.id },
+            data: {
+                ...(name !== undefined ? { name: name.trim() } : {}),
+                ...(active !== undefined ? { active } : {}),
+            },
+        });
+        await (0, audit_1.logAudit)({
+            action: 'UPDATE',
+            entity: 'WorkshopServiceBay',
+            entityId: updated.id,
+            details: `تحديث باكية الورشة: ${updated.name}`,
+        });
+        res.json(updated);
+    }
+    catch (error) {
+        if (error.code === 'P2002')
+            return res.status(409).json({ error: 'اسم الباكية مستخدم بالفعل' });
+        console.error('Workshop service bay update failed:', error);
+        res.status(500).json({ error: 'تعذر تحديث باكية الورشة' });
+    }
+});
+router.patch('/job-cards/:id/service-bay', async (req, res) => {
+    const serviceBayId = req.body?.serviceBayId;
+    if (serviceBayId !== null && serviceBayId !== '' && typeof serviceBayId !== 'string') {
+        return res.status(400).json({ error: 'معرّف الباكية غير صالح' });
+    }
+    try {
+        const result = await prisma_1.prisma.$transaction(async (tx) => {
+            const jobCard = await tx.repairOrder.findFirst({
+                where: { id: req.params.id, ...(0, branchScope_1.branchWhere)(req) },
+                select: { id: true, orderNumber: true, branchId: true, status: true },
+            });
+            if (!jobCard)
+                throw workshopError(404, 'أمر الإصلاح غير موجود');
+            const targetId = serviceBayId || null;
+            if (targetId && ['CLOSED', 'CANCELLED'].includes(jobCard.status)) {
+                throw workshopError(409, 'لا يمكن إسناد أمر إصلاح مغلق أو ملغى إلى باكية');
+            }
+            let target = null;
+            if (targetId) {
+                target = await tx.workshopServiceBay.findFirst({
+                    where: { id: targetId, branchId: jobCard.branchId, active: true },
+                    select: { id: true, name: true, currentRepairOrderId: true },
+                });
+                if (!target)
+                    throw workshopError(404, 'الباكية غير موجودة أو غير نشطة في فرع أمر الإصلاح');
+                if (target.currentRepairOrderId && target.currentRepairOrderId !== jobCard.id) {
+                    throw workshopError(409, 'الباكية مشغولة بأمر إصلاح آخر');
+                }
+                if (target.currentRepairOrderId === jobCard.id)
+                    return target;
+            }
+            await tx.workshopServiceBay.updateMany({
+                where: { currentRepairOrderId: jobCard.id },
+                data: { currentRepairOrderId: null },
+            });
+            if (!target)
+                return null;
+            const claimed = await tx.workshopServiceBay.updateMany({
+                where: { id: target.id, active: true, currentRepairOrderId: null },
+                data: { currentRepairOrderId: jobCard.id },
+            });
+            if (claimed.count !== 1)
+                throw workshopError(409, 'تم شغل الباكية للتو؛ اختر باكية أخرى');
+            return target;
+        });
+        await (0, audit_1.logAudit)({
+            action: 'ASSIGN_SERVICE_BAY',
+            entity: 'RepairOrder',
+            entityId: req.params.id,
+            details: result ? `إسناد أمر الإصلاح إلى باكية ${result.name}` : 'إخلاء باكية أمر الإصلاح',
+        });
+        res.json({ success: true, serviceBay: result });
+    }
+    catch (error) {
+        if (error.statusCode)
+            return res.status(error.statusCode).json({ error: error.message });
+        console.error('Workshop service bay assignment failed:', error);
+        res.status(500).json({ error: 'تعذر تحديث إسناد باكية الورشة' });
+    }
+});
 router.get('/labor-services', async (req, res) => {
     try {
         const services = await prisma_1.prisma.repairLabor.groupBy({
@@ -267,6 +426,7 @@ router.get('/job-cards', async (req, res) => {
                 vehicle: true,
                 technician: true,
                 serviceAdvisor: true,
+                serviceBayAssignment: true,
                 branch: true,
                 _count: { select: { parts: true, labors: true, estimates: true } },
             },
@@ -288,6 +448,7 @@ router.get('/job-cards/:id', async (req, res) => {
                 vehicle: true,
                 technician: true,
                 serviceAdvisor: true,
+                serviceBayAssignment: true,
                 branch: true,
                 inspections: { orderBy: { createdAt: 'desc' } },
                 estimates: {
@@ -444,9 +605,15 @@ router.post('/job-cards/:id/estimate/:estimateId/approval-link', async (req, res
 // --- Open New Job Card ---
 router.post('/job-cards', async (req, res) => {
     try {
-        const { customerId, vehicleId, currentOdometer, fuelLevel = '50%', technicianId, technicianName, serviceAdvisorId, serviceAdvisorName, branchId, customerComplaint, intakeNotes, estimatedCompletion, } = req.body;
+        const { customerId, vehicleId, currentOdometer, fuelLevel = '50%', technicianId, technicianName, serviceAdvisorId, serviceAdvisorName, branchId, customerComplaint, intakeNotes, customerBelongings, estimatedCompletion, } = req.body;
         if (!customerId || !vehicleId || !customerComplaint) {
             return res.status(400).json({ error: 'العميل والسيارة وشكوى العميل حقول إلزامية' });
+        }
+        if ((intakeNotes !== undefined && intakeNotes !== null && typeof intakeNotes !== 'string')
+            || (customerBelongings !== undefined && customerBelongings !== null && typeof customerBelongings !== 'string')
+            || (typeof intakeNotes === 'string' && intakeNotes.length > 2000)
+            || (typeof customerBelongings === 'string' && customerBelongings.length > 2000)) {
+            return res.status(400).json({ error: 'ملاحظات الاستقبال أو أمانات العميل غير صالحة أو تتجاوز 2000 حرف' });
         }
         if ((technicianName !== undefined && technicianName !== null && typeof technicianName !== 'string')
             || (serviceAdvisorName !== undefined && serviceAdvisorName !== null && typeof serviceAdvisorName !== 'string')) {
@@ -486,6 +653,10 @@ router.post('/job-cards', async (req, res) => {
         if (odometer < vehicle.currentOdometer) {
             return res.status(400).json({ error: 'قراءة العداد لا يمكن أن تقل عن آخر قراءة مسجلة' });
         }
+        const assignedBranchId = (0, branchScope_1.resolveBranchId)(req, branchId);
+        if ((req.authenticatedRole || req.user?.role) !== 'admin' && !assignedBranchId) {
+            return res.status(403).json({ error: 'يجب ربط المستخدم بفرع قبل فتح أمر إصلاح' });
+        }
         const count = await prisma_1.prisma.repairOrder.count();
         const orderNumber = `JC-${new Date().getFullYear()}-${String(count + 1).padStart(3, '0')}`;
         const jobCard = await prisma_1.prisma.repairOrder.create({
@@ -499,9 +670,10 @@ router.post('/job-cards', async (req, res) => {
                 technicianName: normalizedTechnicianName || null,
                 serviceAdvisorId: serviceAdvisorId || null,
                 serviceAdvisorName: normalizedAdvisorName || null,
-                branchId: branchId || null,
+                branchId: assignedBranchId,
                 customerComplaint,
-                intakeNotes: intakeNotes || null,
+                intakeNotes: typeof intakeNotes === 'string' ? intakeNotes.trim() || null : null,
+                customerBelongings: typeof customerBelongings === 'string' ? customerBelongings.trim() || null : null,
                 estimatedCompletion: estimatedCompletion ? new Date(estimatedCompletion) : null,
                 status: 'NEW',
             },
@@ -759,8 +931,8 @@ router.patch('/job-cards/:id/status', async (req, res) => {
         if (!validStatuses.has(status)) {
             return res.status(400).json({ error: 'حالة أمر الإصلاح غير صالحة' });
         }
-        const currentOrder = await prisma_1.prisma.repairOrder.findUnique({
-            where: { id: req.params.id },
+        const currentOrder = await prisma_1.prisma.repairOrder.findFirst({
+            where: { id: req.params.id, ...(0, branchScope_1.branchWhere)(req) },
             include: { estimates: true },
         });
         if (!currentOrder)
@@ -777,13 +949,22 @@ router.patch('/job-cards/:id/status', async (req, res) => {
                 });
             }
         }
-        const updated = await prisma_1.prisma.repairOrder.update({
-            where: { id: req.params.id },
-            data: {
-                status,
-                notes: notes || currentOrder.notes,
-                actualCompletion: status === 'COMPLETED' ? new Date() : currentOrder.actualCompletion,
-            },
+        const updated = await prisma_1.prisma.$transaction(async (tx) => {
+            const order = await tx.repairOrder.update({
+                where: { id: req.params.id },
+                data: {
+                    status,
+                    notes: notes || currentOrder.notes,
+                    actualCompletion: status === 'COMPLETED' ? new Date() : currentOrder.actualCompletion,
+                },
+            });
+            if (['CLOSED', 'CANCELLED'].includes(status)) {
+                await tx.workshopServiceBay.updateMany({
+                    where: { currentRepairOrderId: order.id },
+                    data: { currentRepairOrderId: null },
+                });
+            }
+            return order;
         });
         await (0, audit_1.logAudit)({
             action: 'UPDATE_STATUS',
@@ -981,7 +1162,7 @@ router.post('/job-cards/:id/parts/issue', async (req, res) => {
             if (stockUpdate.count !== 1)
                 throw new Error('تغير رصيد المخزون؛ أعد محاولة الصرف');
             // 2. Record StockTransaction
-            await tx.stockTransaction.create({
+            const issueTransaction = await tx.stockTransaction.create({
                 data: {
                     itemId: part.itemId,
                     warehouseId: whId,
@@ -993,6 +1174,12 @@ router.post('/job-cards/:id/parts/issue', async (req, res) => {
                     referenceId: repairOrderId,
                     notes: `صرف داخلي للورشة لأمر إصلاح رقم ${repairOrderId}`,
                 },
+            });
+            await (0, inventoryLots_1.consumeInventoryLots)(tx, {
+                itemId: part.itemId,
+                warehouseId: whId,
+                stockTransactionId: issueTransaction.id,
+                quantity: qty,
             });
             // 3. Update RepairPart record
             const partUpdate = await tx.repairPart.updateMany({
@@ -1101,7 +1288,7 @@ router.post('/job-cards/:id/parts/:partId/return', async (req, res) => {
                 create: { itemId: part.itemId, warehouseId, quantity },
                 update: { quantity: { increment: quantity } },
             });
-            await tx.stockTransaction.create({
+            const returnTransaction = await tx.stockTransaction.create({
                 data: {
                     itemId: part.itemId,
                     warehouseId,
@@ -1113,6 +1300,17 @@ router.post('/job-cards/:id/parts/:partId/return', async (req, res) => {
                     referenceId: req.params.id,
                     notes: `إرجاع ${quantity} قطعة غير مستخدمة من أمر الإصلاح ${req.params.id}`,
                 },
+            });
+            await (0, inventoryLots_1.restoreInventoryLots)(tx, {
+                itemId: part.itemId,
+                warehouseId,
+                stockTransactionId: returnTransaction.id,
+                quantity,
+                sourceReferenceType: 'RepairOrder',
+                sourceReferenceId: req.params.id,
+                sourceTransactionType: 'WORKSHOP_ISSUE',
+                returnTransactionType: 'WORKSHOP_RETURN',
+                fallbackUnitCost: part.costPrice,
             });
         });
         await (0, audit_1.logAudit)({
@@ -1296,28 +1494,45 @@ router.post('/job-cards/:id/handover', async (req, res) => {
         }
         const jobCard = await prisma_1.prisma.repairOrder.findUnique({
             where: { id: req.params.id },
-            select: { id: true, status: true, currentOdometer: true, salesInvoice: { select: { id: true } } },
+            select: {
+                id: true,
+                status: true,
+                currentOdometer: true,
+                salesInvoice: { select: { id: true, remainingAmount: true } },
+            },
         });
         if (!jobCard)
             return res.status(404).json({ error: 'أمر الإصلاح غير موجود' });
         if (!jobCard.salesInvoice)
             return res.status(409).json({ error: 'أصدر فاتورة الصيانة قبل تسجيل التسليم' });
+        if (!(0, workshopStages_1.isRepairInvoiceSettled)(jobCard.salesInvoice.remainingAmount)) {
+            return res.status(409).json({ error: 'سدد الرصيد المتبقي على فاتورة الصيانة قبل تسليم السيارة' });
+        }
         if (jobCard.status !== 'READY_FOR_DELIVERY')
             return res.status(409).json({ error: 'أمر الإصلاح ليس بانتظار التسليم' });
         if (odometer < jobCard.currentOdometer)
             return res.status(400).json({ error: 'قراءة عداد التسليم لا يمكن أن تقل عن قراءة الاستقبال' });
-        const updated = await prisma_1.prisma.repairOrder.updateMany({
-            where: { id: jobCard.id, status: 'READY_FOR_DELIVERY', deliveredAt: null },
-            data: {
-                status: 'CLOSED',
-                deliveryOdometer: odometer,
-                deliveredAt: new Date(),
-                handoverCustomerName: customerName.trim(),
-                handoverSignatureData: signatureData,
-                handoverChecklist: JSON.stringify(checklist),
-                warrantyMonths: months,
-                warrantyTerms: typeof warrantyTerms === 'string' ? warrantyTerms.trim() || null : null,
-            },
+        const updated = await prisma_1.prisma.$transaction(async (tx) => {
+            const result = await tx.repairOrder.updateMany({
+                where: { id: jobCard.id, status: 'READY_FOR_DELIVERY', deliveredAt: null },
+                data: {
+                    status: 'CLOSED',
+                    deliveryOdometer: odometer,
+                    deliveredAt: new Date(),
+                    handoverCustomerName: customerName.trim(),
+                    handoverSignatureData: signatureData,
+                    handoverChecklist: JSON.stringify(checklist),
+                    warrantyMonths: months,
+                    warrantyTerms: typeof warrantyTerms === 'string' ? warrantyTerms.trim() || null : null,
+                },
+            });
+            if (result.count === 1) {
+                await tx.workshopServiceBay.updateMany({
+                    where: { currentRepairOrderId: jobCard.id },
+                    data: { currentRepairOrderId: null },
+                });
+            }
+            return result;
         });
         if (updated.count !== 1)
             return res.status(409).json({ error: 'تم تسجيل التسليم بالفعل أو تغيرت حالة الأمر' });
@@ -1331,7 +1546,7 @@ router.post('/job-cards/:id/handover', async (req, res) => {
     }
     catch (error) {
         console.error('Repair handover failed:', error);
-        res.status(500).json({ error: 'تعذر حفظ محضر التسليم' });
+        res.status(error.statusCode || 500).json({ error: error.statusCode ? error.message : 'تعذر حفظ محضر التسليم' });
     }
 });
 // --- Final Maintenance Invoice Creation (Section 7: فاتورة الصيانة النهائية) ---
@@ -1388,6 +1603,15 @@ router.post('/job-cards/:id/invoice', async (req, res) => {
             });
             if (!activeOrder)
                 throw new Error('تغيرت حالة أمر الإصلاح أو صدرت فاتورته بالفعل');
+            if (remainingAmount > 0) {
+                const customer = await tx.customer.findFirst({
+                    where: { id: jobCard.customerId, active: true },
+                    select: { currentBalance: true, creditLimit: true },
+                });
+                if (!customer)
+                    throw new Error('العميل غير موجود أو غير نشط');
+                (0, customerCreditLimit_1.assertCustomerCreditAvailable)(customer.currentBalance, customer.creditLimit, remainingAmount);
+            }
             const cashbox = cash > 0 ? await tx.cashbox.findFirst() : null;
             if (cash > 0 && !cashbox)
                 throw new Error('لا يوجد صندوق نقدية متاح لتسجيل التحصيل');

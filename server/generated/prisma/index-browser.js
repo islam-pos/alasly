@@ -395,6 +395,19 @@ exports.Prisma.PayrollScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.SalaryAdjustmentScalarFieldEnum = {
+  id: 'id',
+  employeeId: 'employeeId',
+  payrollId: 'payrollId',
+  month: 'month',
+  year: 'year',
+  type: 'type',
+  amount: 'amount',
+  reason: 'reason',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SupplierScalarFieldEnum = {
   id: 'id',
   code: 'code',
@@ -434,6 +447,19 @@ exports.Prisma.CustomerScalarFieldEnum = {
   creditLimit: 'creditLimit',
   notes: 'notes',
   active: 'active',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.CustomerSupplierClearingScalarFieldEnum = {
+  id: 'id',
+  referenceNumber: 'referenceNumber',
+  customerId: 'customerId',
+  supplierId: 'supplierId',
+  amount: 'amount',
+  notes: 'notes',
+  journalEntryId: 'journalEntryId',
+  branchId: 'branchId',
+  createdById: 'createdById',
   createdAt: 'createdAt'
 };
 
@@ -633,6 +659,8 @@ exports.Prisma.ItemScalarFieldEnum = {
   avgCost: 'avgCost',
   sellPrice: 'sellPrice',
   specialSellPrice: 'specialSellPrice',
+  wholesaleSellPrice: 'wholesaleSellPrice',
+  workshopSellPrice: 'workshopSellPrice',
   taxRate: 'taxRate',
   imageUrl: 'imageUrl',
   active: 'active',
@@ -662,6 +690,47 @@ exports.Prisma.StockTransactionScalarFieldEnum = {
   notes: 'notes',
   createdById: 'createdById',
   createdAt: 'createdAt'
+};
+
+exports.Prisma.InventoryLotScalarFieldEnum = {
+  id: 'id',
+  itemId: 'itemId',
+  warehouseId: 'warehouseId',
+  sourceStockTransactionId: 'sourceStockTransactionId',
+  parentLotId: 'parentLotId',
+  receivedQuantity: 'receivedQuantity',
+  remainingQuantity: 'remainingQuantity',
+  unitCost: 'unitCost',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.InventoryLotAllocationScalarFieldEnum = {
+  id: 'id',
+  lotId: 'lotId',
+  stockTransactionId: 'stockTransactionId',
+  quantity: 'quantity',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DismantlingScalarFieldEnum = {
+  id: 'id',
+  sourceDescription: 'sourceDescription',
+  supplierId: 'supplierId',
+  warehouseId: 'warehouseId',
+  purchaseCost: 'purchaseCost',
+  branchId: 'branchId',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DismantlingItemScalarFieldEnum = {
+  id: 'id',
+  dismantlingId: 'dismantlingId',
+  itemId: 'itemId',
+  quantity: 'quantity',
+  allocatedCost: 'allocatedCost',
+  unitCost: 'unitCost'
 };
 
 exports.Prisma.PurchaseRequestScalarFieldEnum = {
@@ -719,6 +788,7 @@ exports.Prisma.PurchaseInvoiceItemScalarFieldEnum = {
   itemId: 'itemId',
   quantity: 'quantity',
   unitPrice: 'unitPrice',
+  expiresAt: 'expiresAt',
   discount: 'discount',
   taxRate: 'taxRate',
   taxAmount: 'taxAmount',
@@ -738,6 +808,10 @@ exports.Prisma.PurchaseReturnScalarFieldEnum = {
   totalAmount: 'totalAmount',
   reason: 'reason',
   status: 'status',
+  supplierResolutionStatus: 'supplierResolutionStatus',
+  expectedResolutionDate: 'expectedResolutionDate',
+  supplierCreditNoteNumber: 'supplierCreditNoteNumber',
+  supplierResolvedAt: 'supplierResolvedAt',
   createdById: 'createdById',
   createdAt: 'createdAt'
 };
@@ -918,6 +992,7 @@ exports.Prisma.RepairOrderScalarFieldEnum = {
   branchId: 'branchId',
   customerComplaint: 'customerComplaint',
   intakeNotes: 'intakeNotes',
+  customerBelongings: 'customerBelongings',
   estimatedCompletion: 'estimatedCompletion',
   actualCompletion: 'actualCompletion',
   status: 'status',
@@ -1050,6 +1125,16 @@ exports.Prisma.WorkshopServicePackageScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.WorkshopServiceBayScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  branchId: 'branchId',
+  currentRepairOrderId: 'currentRepairOrderId',
+  active: 'active',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.RepairTaskScalarFieldEnum = {
   id: 'id',
   repairOrderId: 'repairOrderId',
@@ -1093,6 +1178,14 @@ exports.Prisma.RepairWarrantyClaimScalarFieldEnum = {
   resolvedAt: 'resolvedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.RepairFeedbackScalarFieldEnum = {
+  id: 'id',
+  repairOrderId: 'repairOrderId',
+  rating: 'rating',
+  comment: 'comment',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.WarehouseTransferScalarFieldEnum = {
@@ -1426,8 +1519,10 @@ exports.Prisma.ModelName = {
   Attendance: 'Attendance',
   Commission: 'Commission',
   Payroll: 'Payroll',
+  SalaryAdjustment: 'SalaryAdjustment',
   Supplier: 'Supplier',
   Customer: 'Customer',
+  CustomerSupplierClearing: 'CustomerSupplierClearing',
   Vehicle: 'Vehicle',
   MaintenanceReminder: 'MaintenanceReminder',
   Appointment: 'Appointment',
@@ -1444,6 +1539,10 @@ exports.Prisma.ModelName = {
   Item: 'Item',
   StockBalance: 'StockBalance',
   StockTransaction: 'StockTransaction',
+  InventoryLot: 'InventoryLot',
+  InventoryLotAllocation: 'InventoryLotAllocation',
+  Dismantling: 'Dismantling',
+  DismantlingItem: 'DismantlingItem',
   PurchaseRequest: 'PurchaseRequest',
   PurchaseRequestItem: 'PurchaseRequestItem',
   PurchaseInvoice: 'PurchaseInvoice',
@@ -1468,9 +1567,11 @@ exports.Prisma.ModelName = {
   RepairPart: 'RepairPart',
   RepairLabor: 'RepairLabor',
   WorkshopServicePackage: 'WorkshopServicePackage',
+  WorkshopServiceBay: 'WorkshopServiceBay',
   RepairTask: 'RepairTask',
   RepairSublet: 'RepairSublet',
   RepairWarrantyClaim: 'RepairWarrantyClaim',
+  RepairFeedback: 'RepairFeedback',
   WarehouseTransfer: 'WarehouseTransfer',
   WarehouseTransferItem: 'WarehouseTransferItem',
   InventoryCount: 'InventoryCount',

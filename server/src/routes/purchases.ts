@@ -14,6 +14,7 @@ import {
 import { markCustomerShortageRequestsReady } from '../services/customerShortageRequests';
 import { buildPurchaseReturnSnapshot } from '../services/purchaseReturns';
 import { ensureDefaultPurchaseWarehouse } from '../services/purchaseInvoiceDefaults';
+import { consumeInventoryLots, parseLotExpiryDate, receiveInventoryLot, restoreInventoryLots } from '../services/inventoryLots';
 
 const router = Router();
 
@@ -100,33 +101,59 @@ router.get('/items/:itemId/price-history', async (req, res) => {
       select: { id: true, nameAr: true, sku: true },
     });
     if (!item) return res.status(404).json({ error: 'الصنف غير موجود' });
-    const history = await prisma.purchaseInvoiceItem.findMany({
-      where: {
-        itemId: item.id,
-        invoice: {
-          ...branchWhere(req as AuthenticatedRequest),
-          status: { notIn: ['DRAFT', 'CANCELLED'] },
-        },
+    const where = {
+      itemId: item.id,
+      invoice: {
+        ...branchWhere(req as AuthenticatedRequest),
+        status: { notIn: ['DRAFT', 'CANCELLED'] },
       },
-      include: {
-        invoice: {
-          select: {
-            invoiceNumber: true,
-            date: true,
-            supplier: { select: { id: true, name: true } },
+    };
+    const [history, aggregate] = await Promise.all([
+      prisma.purchaseInvoiceItem.findMany({
+        where,
+        include: {
+          invoice: {
+            select: {
+              invoiceNumber: true,
+              date: true,
+              supplier: { select: { id: true, name: true, paymentTermsDays: true } },
+            },
           },
         },
-      },
-      orderBy: { createdAt: 'desc' },
-      take: 50,
+        orderBy: [{ invoice: { date: 'desc' } }, { createdAt: 'desc' }],
+        take: 50,
+      }),
+      prisma.purchaseInvoiceItem.aggregate({
+        where,
+        _min: { unitPrice: true },
+        _max: { unitPrice: true },
+        _avg: { unitPrice: true },
+        _count: { _all: true },
+      }),
+    ]);
+    const latest = history[0];
+    res.json({
+      item,
+      summary: aggregate._count._all > 0 ? {
+        minPrice: aggregate._min.unitPrice,
+        maxPrice: aggregate._max.unitPrice,
+        averagePrice: aggregate._avg.unitPrice,
+        lastPrice: latest?.unitPrice ?? null,
+        lastSupplyDate: latest?.invoice.date ?? null,
+        lastSupplier: latest?.invoice.supplier ?? null,
+        observations: aggregate._count._all,
+        spreadPercent: aggregate._min.unitPrice && aggregate._min.unitPrice > 0
+          ? Math.round((((aggregate._max.unitPrice ?? 0) - aggregate._min.unitPrice) / aggregate._min.unitPrice) * 10000) / 100
+          : 0,
+      } : null,
+      prices: history.map(({ invoice, quantity, unitPrice }) => ({
+        supplier: invoice.supplier,
+        invoiceNumber: invoice.invoiceNumber,
+        date: invoice.date,
+        quantity,
+        unitPrice,
+      })),
     });
-    res.json({ item, prices: history.map(({ invoice, quantity, unitPrice }) => ({
-      supplier: invoice.supplier,
-      invoiceNumber: invoice.invoiceNumber,
-      date: invoice.date,
-      quantity,
-      unitPrice,
-    })) });
   } catch (error) {
     console.error('Failed to load supplier price history:', error);
     res.status(500).json({ error: 'تعذر تحميل مقارنة أسعار الموردين' });
@@ -253,6 +280,11 @@ router.get('/returns', async (req: AuthenticatedRequest, res) => {
 
 router.post('/returns', async (req: AuthenticatedRequest, res) => {
   const purchaseInvoiceId = req.body?.purchaseInvoiceId;
+  const expectedResolutionDate = req.body?.expectedResolutionDate;
+  if (expectedResolutionDate !== undefined && expectedResolutionDate !== null && expectedResolutionDate !== ''
+    && !parseLotExpiryDate(expectedResolutionDate).valid) {
+    return res.status(400).json({ error: 'تاريخ متابعة المورد غير صالح' });
+  }
   const requestedItems = Array.isArray(req.body?.items)
     ? req.body.items.map((item: any) => ({
       itemId: typeof item?.itemId === 'string' ? item.itemId : '',
@@ -300,6 +332,9 @@ router.post('/returns', async (req: AuthenticatedRequest, res) => {
           taxAmount: snapshot.taxAmount,
           totalAmount: snapshot.totalAmount,
           reason: typeof req.body?.reason === 'string' ? req.body.reason.trim() || null : null,
+          expectedResolutionDate: expectedResolutionDate
+            ? parseLotExpiryDate(expectedResolutionDate).expiresAt
+            : null,
           createdById: req.user?.id,
           items: {
             create: snapshot.items,
@@ -325,7 +360,7 @@ router.post('/returns', async (req: AuthenticatedRequest, res) => {
       }
 
       for (const item of snapshot.items) {
-        await tx.stockTransaction.create({
+        const returnTransaction = await tx.stockTransaction.create({
           data: {
             itemId: item.itemId,
             warehouseId: invoice.warehouseId,
@@ -338,6 +373,13 @@ router.post('/returns', async (req: AuthenticatedRequest, res) => {
             notes: `مرتجع مشتريات ${returnNumber} للفاتورة ${invoice.invoiceNumber}`,
             createdById: req.user?.id,
           },
+        });
+        await consumeInventoryLots(tx, {
+          itemId: item.itemId,
+          warehouseId: invoice.warehouseId,
+          stockTransactionId: returnTransaction.id,
+          quantity: item.quantity,
+          allowExpired: true,
         });
       }
 
@@ -397,6 +439,105 @@ router.post('/returns', async (req: AuthenticatedRequest, res) => {
   }
 });
 
+router.patch('/returns/:id/resolution', async (req: AuthenticatedRequest, res) => {
+  const { resolutionStatus, supplierCreditNoteNumber } = req.body ?? {};
+  if (!['CONFIRMED', 'REJECTED'].includes(resolutionStatus)
+    || (supplierCreditNoteNumber !== undefined && supplierCreditNoteNumber !== null
+      && (typeof supplierCreditNoteNumber !== 'string' || supplierCreditNoteNumber.trim().length > 100))) {
+    return res.status(400).json({ error: 'بيانات تسوية مرتجع المورد غير صالحة' });
+  }
+  try {
+    const updated = await prisma.$transaction(async (tx) => {
+      const current = await tx.purchaseReturn.findFirst({
+        where: { id: req.params.id, purchaseInvoice: { is: branchWhere(req) } },
+        include: { items: true, purchaseInvoice: { select: { branchId: true } } },
+      });
+      if (!current) throw new Error('مرتجع المشتريات غير موجود');
+      if (current.supplierResolutionStatus !== 'PENDING') {
+        throw new Error('تمت تسوية المرتجع مع المورد ولا يمكن تعديل حالته');
+      }
+      if (resolutionStatus === 'REJECTED') {
+        const quantities = new Map<string, number>();
+        for (const item of current.items) {
+          quantities.set(item.itemId, (quantities.get(item.itemId) || 0) + item.quantity);
+        }
+        for (const [itemId, quantity] of quantities) {
+          const balance = await tx.stockBalance.findUnique({
+            where: { itemId_warehouseId: { itemId, warehouseId: current.warehouseId } },
+          });
+          if (balance) {
+            await tx.stockBalance.update({ where: { id: balance.id }, data: { quantity: { increment: quantity } } });
+          } else {
+            await tx.stockBalance.create({ data: { itemId, warehouseId: current.warehouseId, quantity } });
+          }
+        }
+        for (const item of current.items) {
+          const transaction = await tx.stockTransaction.create({
+            data: {
+              itemId: item.itemId,
+              warehouseId: current.warehouseId,
+              type: 'PURCHASE_RETURN_REJECTED',
+              quantity: item.quantity,
+              unitCost: item.unitPrice,
+              totalCost: item.total,
+              referenceType: 'PurchaseReturn',
+              referenceId: current.id,
+              notes: `إعادة أصناف رفض المورد استلامها من المرتجع ${current.returnNumber}`,
+              createdById: req.user?.id,
+            },
+          });
+          await restoreInventoryLots(tx, {
+            itemId: item.itemId,
+            warehouseId: current.warehouseId,
+            stockTransactionId: transaction.id,
+            quantity: item.quantity,
+            sourceReferenceType: 'PurchaseReturn',
+            sourceReferenceId: current.id,
+            sourceTransactionType: 'PURCHASE_RETURN',
+            returnTransactionType: 'PURCHASE_RETURN_REJECTED',
+            fallbackUnitCost: item.unitPrice,
+          });
+        }
+        await tx.supplier.update({
+          where: { id: current.supplierId },
+          data: { currentBalance: { increment: current.totalAmount } },
+        });
+        await postJournalEntry(tx, {
+          journalCode: 'PUR',
+          memo: `عكس مرتجع رفضه المورد ${current.returnNumber}`,
+          referenceType: 'PurchaseReturnRejection',
+          referenceId: current.id,
+          branchId: current.purchaseInvoice.branchId,
+          createdById: req.user?.id,
+          lines: [
+            { accountCode: '1200', debit: current.totalAmount, label: 'إعادة البضاعة للمخزون بعد رفض المورد' },
+            { accountCode: '2000', credit: current.totalAmount, label: 'إعادة المبلغ إلى ذمم المورد', partnerType: 'SUPPLIER', partnerId: current.supplierId },
+          ],
+        });
+      }
+      return tx.purchaseReturn.update({
+        where: { id: current.id },
+        data: {
+          supplierResolutionStatus: resolutionStatus,
+          supplierCreditNoteNumber: resolutionStatus === 'CONFIRMED'
+            ? (typeof supplierCreditNoteNumber === 'string' ? supplierCreditNoteNumber.trim() || null : null)
+            : null,
+          supplierResolvedAt: new Date(),
+        },
+        include: { supplier: { select: { id: true, name: true } } },
+      });
+    });
+    await logAudit({
+      userId: req.user?.id, action: 'UPDATE', entity: 'PurchaseReturn', entityId: updated.id,
+      details: `تحديث متابعة المورد للمرتجع ${updated.returnNumber}: ${resolutionStatus}`,
+      ipAddress: req.ip,
+    });
+    res.json(updated);
+  } catch (error) {
+    res.status(400).json({ error: error instanceof Error ? error.message : 'تعذر تحديث حالة المورد' });
+  }
+});
+
 router.post('/invoices', async (req: AuthenticatedRequest, res) => {
   try {
     const { items, ...data } = req.body;
@@ -406,7 +547,8 @@ router.post('/invoices', async (req: AuthenticatedRequest, res) => {
       items.some((item: any) =>
         typeof item?.itemId !== 'string' ||
         !Number.isInteger(Number(item.quantity)) || Number(item.quantity) <= 0 ||
-        !Number.isFinite(Number(item.unitPrice)) || Number(item.unitPrice) < 0
+        !Number.isFinite(Number(item.unitPrice)) || Number(item.unitPrice) < 0 ||
+        !parseLotExpiryDate(item?.expiresAt).valid
       )
     ) return res.status(400).json({ error: 'بيانات فاتورة المشتريات غير صالحة' });
     const subtotal = items.reduce((sum: number, it: any) => sum + (parseFloat(it.unitPrice) * parseInt(it.quantity)), 0);
@@ -450,6 +592,7 @@ router.post('/invoices', async (req: AuthenticatedRequest, res) => {
                 itemId: it.itemId,
                 quantity: parseInt(it.quantity),
                 unitPrice: parseFloat(it.unitPrice),
+                expiresAt: parseLotExpiryDate(it.expiresAt).expiresAt,
                 taxRate: 0,
                 taxAmount: 0,
                 total: itemTotal,
@@ -504,7 +647,7 @@ router.post('/invoices/:id/approve', async (req: AuthenticatedRequest, res) => {
             data: { itemId: item.itemId, warehouseId: draft.warehouseId, quantity: item.quantity },
           });
         }
-        await tx.stockTransaction.create({
+        const purchaseTransaction = await tx.stockTransaction.create({
           data: {
             itemId: item.itemId,
             warehouseId: draft.warehouseId,
@@ -516,6 +659,14 @@ router.post('/invoices/:id/approve', async (req: AuthenticatedRequest, res) => {
             referenceId: draft.id,
             notes: `شراء بموجب فاتورة مشتريات ${draft.invoiceNumber}`,
           },
+        });
+        await receiveInventoryLot(tx, {
+          itemId: item.itemId,
+          warehouseId: draft.warehouseId,
+          stockTransactionId: purchaseTransaction.id,
+          quantity: item.quantity,
+          unitCost: item.unitPrice,
+          expiresAt: item.expiresAt,
         });
         const stockItem = await tx.item.findUnique({ where: { id: item.itemId } });
         if (!stockItem) throw new Error(`الصنف ${item.itemId} لم يعد موجوداً`);
@@ -650,11 +801,12 @@ router.get('/suppliers/statement', async (_req, res) => {
         purchaseInvoices: { orderBy: { date: 'asc' } },
         purchaseReturns: { orderBy: { date: 'asc' } },
         cashTransactions: { where: { type: 'PAYMENT' }, orderBy: { date: 'asc' }, include: { cashbox: true } },
+        clearings: { orderBy: { createdAt: 'asc' }, include: { customer: { select: { name: true } } } },
       },
     });
     res.json({
       suppliers: suppliers.map((supplier) => {
-        const { purchaseInvoices, purchaseReturns, cashTransactions, ...supplierDetails } = supplier;
+        const { purchaseInvoices, purchaseReturns, cashTransactions, clearings, ...supplierDetails } = supplier;
         return {
           ...supplierDetails,
           statement: [
@@ -685,6 +837,15 @@ router.get('/suppliers/statement', async (_req, res) => {
               credit: transaction.amount,
               notes: transaction.description,
             })),
+            ...clearings.map((clearing) => ({
+              id: clearing.id,
+              date: clearing.createdAt,
+              number: clearing.referenceNumber,
+              type: 'مقاصة عميل/مورد',
+              debit: 0,
+              credit: clearing.amount,
+              notes: `${clearing.customer.name}${clearing.notes ? ` - ${clearing.notes}` : ''}`,
+            })),
           ].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()),
         };
       }),
@@ -703,12 +864,13 @@ router.get('/suppliers/:id/statement', async (req, res) => {
         purchaseInvoices: { orderBy: { date: 'desc' } },
         purchaseReturns: { orderBy: { date: 'desc' } },
         cashTransactions: { where: { type: 'PAYMENT' }, orderBy: { date: 'desc' } },
+        clearings: { orderBy: { createdAt: 'desc' }, include: { customer: { select: { name: true } } } },
       },
     });
 
     if (!supplier) return res.status(404).json({ error: 'المورد غير موجود' });
 
-    const { purchaseInvoices, purchaseReturns, cashTransactions, ...supplierDetails } = supplier;
+    const { purchaseInvoices, purchaseReturns, cashTransactions, clearings, ...supplierDetails } = supplier;
     const transactions = [
       ...purchaseInvoices.map((invoice) => ({
         id: invoice.id,
@@ -736,6 +898,15 @@ router.get('/suppliers/:id/statement', async (req, res) => {
         debit: 0,
         credit: transaction.amount,
         notes: transaction.description,
+      })),
+      ...clearings.map((clearing) => ({
+        id: clearing.id,
+        date: clearing.createdAt,
+        number: clearing.referenceNumber,
+        type: 'مقاصة عميل/مورد',
+        debit: 0,
+        credit: clearing.amount,
+        notes: `${clearing.customer.name}${clearing.notes ? ` - ${clearing.notes}` : ''}`,
       })),
     ].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 

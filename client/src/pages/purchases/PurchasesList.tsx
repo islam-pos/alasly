@@ -53,7 +53,7 @@ export const PurchasesList: React.FC = () => {
   const [paymentMethod, setPaymentMethod] = useState('CREDIT');
   const [paidAmount, setPaidAmount] = useState<number>(0);
   const [invoiceItems, setInvoiceItems] = useState<any[]>([
-    { itemId: '', quantity: 10, unitPrice: 0 },
+    { itemId: '', quantity: 10, unitPrice: 0, expiresAt: '' },
   ]);
   const [autoFocusItemRow, setAutoFocusItemRow] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -113,7 +113,7 @@ export const PurchasesList: React.FC = () => {
 
   const handleAddItemRow = () => {
     setAutoFocusItemRow(invoiceItems.length);
-    setInvoiceItems((prev) => [...prev, { itemId: '', quantity: 1, unitPrice: 0 }]);
+    setInvoiceItems((prev) => [...prev, { itemId: '', quantity: 1, unitPrice: 0, expiresAt: '' }]);
   };
 
   const handleCustomItem = async (idx: number, name: string) => {
@@ -149,7 +149,7 @@ export const PurchasesList: React.FC = () => {
             : row
         );
         if (idx === current.length - 1) {
-          next.push({ itemId: '', quantity: 1, unitPrice: 0 });
+          next.push({ itemId: '', quantity: 1, unitPrice: 0, expiresAt: '' });
         }
         return next;
       });
@@ -208,7 +208,7 @@ export const PurchasesList: React.FC = () => {
           : row
       );
       if (idx === current.length - 1) {
-        next.push({ itemId: '', quantity: 1, unitPrice: 0 });
+        next.push({ itemId: '', quantity: 1, unitPrice: 0, expiresAt: '' });
       }
       return next;
     });
@@ -229,7 +229,7 @@ export const PurchasesList: React.FC = () => {
         }
 
         const emptyRowIndex = current.findIndex((row) => !row.itemId);
-        const newRow = { itemId: item.id, quantity: 1, unitPrice: item.purchasePrice || 0 };
+        const newRow = { itemId: item.id, quantity: 1, unitPrice: item.purchasePrice || 0, expiresAt: '' };
         if (emptyRowIndex === -1) return [...current, newRow];
         return current.map((row, index) => index === emptyRowIndex ? newRow : row);
       });
@@ -298,7 +298,7 @@ export const PurchasesList: React.FC = () => {
     setSupplierInvoiceNo('');
     setPaymentMethod('CREDIT');
     setPaidAmount(0);
-    setInvoiceItems([{ itemId: '', quantity: 10, unitPrice: 0 }]);
+    setInvoiceItems([{ itemId: '', quantity: 10, unitPrice: 0, expiresAt: '' }]);
     setModalOpen(true);
   };
 
@@ -334,7 +334,7 @@ export const PurchasesList: React.FC = () => {
       success(`تم حفظ الفاتورة ${createdInvoice.invoiceNumber} كمسودة؛ المخزون والحسابات لن يتغيرا قبل اعتماد مستخدم آخر`);
       setModalOpen(false);
       setSelectedSupplierId('');
-      setInvoiceItems([{ itemId: '', quantity: 10, unitPrice: 0 }]);
+      setInvoiceItems([{ itemId: '', quantity: 10, unitPrice: 0, expiresAt: '' }]);
       setSupplierInvoiceNo('');
       setPaymentMethod('CREDIT');
       setPaidAmount(0);
@@ -460,6 +460,10 @@ export const PurchasesList: React.FC = () => {
       inv.supplier?.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (inv.supplierInvoiceNumber && inv.supplierInvoiceNumber.includes(searchQuery))
   );
+  const priceHistoryTrend = (priceHistory?.prices || []).slice(0, 12).reverse();
+  const trendPrices = priceHistoryTrend.map((entry: any) => Number(entry.unitPrice) || 0);
+  const minTrendPrice = trendPrices.length ? Math.min(...trendPrices) : 0;
+  const maxTrendPrice = trendPrices.length ? Math.max(...trendPrices) : 0;
 
   const exportInvoices = (format: 'excel' | 'pdf') => {
     const headers = ['رقم الفاتورة', 'المورد', 'رقم فاتورة المورد', 'المستودع', 'التاريخ', 'الإجمالي', 'المدفوع', 'المتبقي', 'الحالة'];
@@ -704,6 +708,60 @@ export const PurchasesList: React.FC = () => {
               <button onClick={() => setPriceHistory(null)} aria-label="إغلاق" className="p-2 text-slate-500"><X className="h-5 w-5" /></button>
             </div>
             {priceHistoryLoading ? <p className="p-8 text-center text-slate-500">جارٍ تحميل الأسعار...</p> : (
+              <>
+              {priceHistory?.summary && (
+                <section className="mb-4 space-y-3">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {[
+                      ['آخر سعر', priceHistory.summary.lastPrice],
+                      ['أقل سعر', priceHistory.summary.minPrice],
+                      ['أعلى سعر', priceHistory.summary.maxPrice],
+                      ['متوسط السعر', priceHistory.summary.averagePrice],
+                    ].map(([label, amount]) => (
+                      <div key={label} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                        <div className="text-[10px] font-bold text-slate-500">{label}</div>
+                        <div className="mt-1 font-mono text-sm font-black text-slate-900">
+                          {Number(amount || 0).toLocaleString('ar-EG', { maximumFractionDigits: 2 })} ج.م
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-blue-50 px-3 py-2 text-[11px] text-blue-900">
+                    <span>
+                      آخر توريد: {priceHistory.summary.lastSupplyDate
+                        ? new Date(priceHistory.summary.lastSupplyDate).toLocaleDateString('ar-EG')
+                        : '-'}
+                      {priceHistory.summary.lastSupplier?.name ? ` · ${priceHistory.summary.lastSupplier.name}` : ''}
+                    </span>
+                    <span>
+                      ائتمان المورد الحالي: {priceHistory.summary.lastSupplier?.paymentTermsDays ?? '-'} يوم
+                      {' · '}فرق الأعلى عن الأقل: {Number(priceHistory.summary.spreadPercent || 0).toLocaleString('ar-EG')}%
+                      {' · '}عدد الفواتير: {priceHistory.summary.observations}
+                    </span>
+                  </div>
+                  {priceHistoryTrend.length > 1 && (
+                    <div className="rounded-xl border border-slate-200 p-3">
+                      <div className="mb-2 text-[10px] font-bold text-slate-500">اتجاه آخر {priceHistoryTrend.length} توريدات (من الأقدم إلى الأحدث)</div>
+                      <div className="flex h-20 items-end gap-1" role="img" aria-label="رسم اتجاه أسعار آخر التوريدات">
+                        {priceHistoryTrend.map((entry: any, index: number) => {
+                          const price = Number(entry.unitPrice) || 0;
+                          const height = maxTrendPrice === minTrendPrice
+                            ? 100
+                            : 20 + ((price - minTrendPrice) / (maxTrendPrice - minTrendPrice)) * 80;
+                          return (
+                            <div
+                              key={`${entry.invoiceNumber}-${index}`}
+                              title={`${entry.supplier.name}: ${price.toLocaleString('ar-EG')} ج.م`}
+                              className="min-w-2 flex-1 rounded-t bg-blue-500"
+                              style={{ height: `${height}%` }}
+                            />
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </section>
+              )}
               <table className="w-full text-right text-xs">
                 <thead className="bg-slate-50"><tr><th className="p-3">المورد</th><th className="p-3">رقم الفاتورة</th><th className="p-3">التاريخ</th><th className="p-3">الكمية</th><th className="p-3">سعر الوحدة</th></tr></thead>
                 <tbody className="divide-y">
@@ -713,6 +771,7 @@ export const PurchasesList: React.FC = () => {
                   {!priceHistory?.prices?.length && <tr><td colSpan={5} className="p-8 text-center text-slate-500">لا توجد فواتير مشتريات معتمدة لهذا الصنف</td></tr>}
                 </tbody>
               </table>
+              </>
             )}
           </div>
         </div>
@@ -863,7 +922,7 @@ export const PurchasesList: React.FC = () => {
                   </div>
                 </div>
                 {invoiceItems.map((row, idx) => (
-                  <div key={idx} className="flex items-center gap-2">
+                  <div key={idx} className="flex flex-wrap items-center gap-2">
                     <div className="flex-1">
                       <SearchableSelect
                         value={row.itemId}
@@ -903,6 +962,15 @@ export const PurchasesList: React.FC = () => {
                       }
                       placeholder="سعر الشراء"
                       className="w-24 p-2 bg-slate-50 border border-slate-200 rounded-xl text-center font-mono font-bold"
+                    />
+
+                    <input
+                      type="date"
+                      value={row.expiresAt || ''}
+                      onChange={(e) => handleItemChange(idx, 'expiresAt', e.target.value)}
+                      aria-label="تاريخ صلاحية الدفعة"
+                      title="تاريخ صلاحية الدفعة (اختياري)"
+                      className="w-40 p-2 bg-slate-50 border border-slate-200 rounded-xl text-center text-sm"
                     />
 
                     <button

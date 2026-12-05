@@ -16,6 +16,8 @@ const customerShortageRequests_1 = require("../services/customerShortageRequests
 const supplierPriceComparison_1 = require("../services/supplierPriceComparison");
 const posPaymentAllocation_1 = require("../services/posPaymentAllocation");
 const costDataAccess_1 = require("../services/costDataAccess");
+const inventoryLots_1 = require("../services/inventoryLots");
+const customerCreditLimit_1 = require("../services/customerCreditLimit");
 const router = (0, express_1.Router)();
 const presentSalesInvoice = (invoice, req) => (0, costDataAccess_1.canViewCostData)(req) ? invoice : (0, costDataAccess_1.hideSalesInvoiceCostFields)(invoice);
 class PosQuickPurchaseError extends Error {
@@ -886,7 +888,7 @@ router.post('/pos/items', async (req, res) => {
             await tx.stockBalance.create({
                 data: { itemId: createdItem.id, warehouseId: warehouse.id, quantity: initialStock },
             });
-            await tx.stockTransaction.create({
+            const openingTransaction = await tx.stockTransaction.create({
                 data: {
                     itemId: createdItem.id,
                     warehouseId: warehouse.id,
@@ -898,6 +900,13 @@ router.post('/pos/items', async (req, res) => {
                     notes: 'رصيد افتتاحي عند تعريف الصنف من نقطة البيع',
                     createdById: req.user?.id,
                 },
+            });
+            await (0, inventoryLots_1.receiveInventoryLot)(tx, {
+                itemId: createdItem.id,
+                warehouseId: warehouse.id,
+                stockTransactionId: openingTransaction.id,
+                quantity: initialStock,
+                unitCost: purchasePrice,
             });
             return createdItem;
         });
@@ -1087,7 +1096,7 @@ router.post('/pos/quick-purchase', async (req, res) => {
                     data: { itemId: item.id, warehouseId: warehouse.id, quantity },
                 });
             }
-            await tx.stockTransaction.create({
+            const purchaseTransaction = await tx.stockTransaction.create({
                 data: {
                     itemId: item.id,
                     warehouseId: warehouse.id,
@@ -1100,6 +1109,13 @@ router.post('/pos/quick-purchase', async (req, res) => {
                     notes: `شراء خارجي سريع بموجب فاتورة ${invoiceNumber}`,
                     createdById: req.user?.id,
                 },
+            });
+            await (0, inventoryLots_1.receiveInventoryLot)(tx, {
+                itemId: item.id,
+                warehouseId: warehouse.id,
+                stockTransactionId: purchaseTransaction.id,
+                quantity,
+                unitCost: roundedUnitCost,
             });
             await (0, customerShortageRequests_1.markCustomerShortageRequestsReady)(tx, {
                 itemId: item.id,
@@ -1408,7 +1424,7 @@ router.post('/pos', async (req, res) => {
           `;
                 if (deducted !== 1)
                     throw new Error(`الكمية المتاحة من الصنف (${itemObj?.nameAr || it.itemId}) تغيرت؛ أعد المحاولة`);
-                await tx.stockTransaction.create({
+                const saleTransaction = await tx.stockTransaction.create({
                     data: {
                         itemId: it.itemId,
                         warehouseId: defaultWarehouse,
@@ -1420,6 +1436,12 @@ router.post('/pos', async (req, res) => {
                         referenceId: inv.id,
                         notes: `بيع بموجب فاتورة كاشير ${invoiceNumber}`,
                     },
+                });
+                await (0, inventoryLots_1.consumeInventoryLots)(tx, {
+                    itemId: it.itemId,
+                    warehouseId: defaultWarehouse,
+                    stockTransactionId: saleTransaction.id,
+                    quantity: qty,
                 });
                 costOfGoods += qty * (itemObj?.avgCost || 0);
             }
@@ -1678,6 +1700,17 @@ router.post('/invoices/:id/convert-quotation', async (req, res) => {
             }
             const paid = cash + card;
             const remainingAmount = quotation.grandTotal - paid;
+            if (remainingAmount > 0) {
+                if (!quotation.customerId)
+                    throw new Error('يجب ربط عرض السعر بعميل مسجل لإتمام البيع الآجل');
+                const customer = await tx.customer.findFirst({
+                    where: { id: quotation.customerId, active: true },
+                    select: { currentBalance: true, creditLimit: true },
+                });
+                if (!customer)
+                    throw new Error('العميل غير موجود أو غير نشط');
+                (0, customerCreditLimit_1.assertCustomerCreditAvailable)(customer.currentBalance, customer.creditLimit, remainingAmount);
+            }
             const products = new Map((await tx.item.findMany({ where: { id: { in: [...quantities.keys()] } } }))
                 .map((product) => [product.id, product]));
             const invoice = await tx.salesInvoice.create({
@@ -1726,7 +1759,7 @@ router.post('/invoices/:id/convert-quotation', async (req, res) => {
                 });
                 const totalCost = quantity * product.avgCost;
                 costOfGoods += totalCost;
-                await tx.stockTransaction.create({
+                const saleTransaction = await tx.stockTransaction.create({
                     data: {
                         itemId,
                         warehouseId: quotation.warehouseId,
@@ -1738,6 +1771,12 @@ router.post('/invoices/:id/convert-quotation', async (req, res) => {
                         referenceId: invoice.id,
                         notes: `بيع بموجب فاتورة ${invoiceNumber} المحولة من عرض السعر ${quotation.invoiceNumber}`,
                     },
+                });
+                await (0, inventoryLots_1.consumeInventoryLots)(tx, {
+                    itemId,
+                    warehouseId: quotation.warehouseId,
+                    stockTransactionId: saleTransaction.id,
+                    quantity,
                 });
             }
             const revenue = invoice.grandTotal - invoice.taxAmount;
@@ -1893,7 +1932,7 @@ router.post('/returns', async (req, res) => {
                     where: { itemId_warehouseId: { itemId: item.itemId, warehouseId: originalInvoice.warehouseId } },
                     data: { quantity: { increment: item.quantity } },
                 });
-                await tx.stockTransaction.create({
+                const returnTransaction = await tx.stockTransaction.create({
                     data: {
                         itemId: item.itemId,
                         warehouseId: originalInvoice.warehouseId,
@@ -1905,6 +1944,17 @@ router.post('/returns', async (req, res) => {
                         referenceId: ret.id,
                         notes: `مرتجع مبيعات بموجب سند ${returnNumber} للفاتورة ${originalInvoice.invoiceNumber}`,
                     },
+                });
+                await (0, inventoryLots_1.restoreInventoryLots)(tx, {
+                    itemId: item.itemId,
+                    warehouseId: originalInvoice.warehouseId,
+                    stockTransactionId: returnTransaction.id,
+                    quantity: item.quantity,
+                    sourceReferenceType: 'SalesInvoice',
+                    sourceReferenceId: originalInvoice.id,
+                    sourceTransactionType: 'SALE',
+                    returnTransactionType: 'SALE_RETURN',
+                    fallbackUnitCost: item.costPrice,
                 });
             }
             // 3. Deduct customer balance if was credit, or deduct cashbox if cash

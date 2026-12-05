@@ -24,3 +24,9 @@ test('zakat and partner accounting require accounting permission', () => {
   assert.deepEqual(getRequiredPermissions('/accounting/zakat', 'GET'), ['manage_accounting']);
   assert.deepEqual(getRequiredPermissions('/accounting/partners/distributions', 'POST'), ['manage_accounting']);
 });
+
+test('payroll adjustments and payroll employee lookup require payroll access', () => {
+  assert.deepEqual(getRequiredPermissions('/hr/salary-adjustments', 'GET'), ['manage_payroll']);
+  assert.deepEqual(getRequiredPermissions('/hr/salary-adjustments', 'POST'), ['manage_payroll']);
+  assert.deepEqual(getRequiredPermissions('/hr/payroll/employees', 'GET'), ['manage_payroll']);
+});

@@ -131,6 +131,8 @@ const migrateLegacySchema = async () => {
   await ensureColumn('Employee', 'nationalId', 'TEXT');
   await ensureColumn('Item', 'fitment', 'TEXT');
   await ensureColumn('Item', 'leadTimeDays', 'INTEGER NOT NULL DEFAULT 7');
+  await ensureColumn('Item', 'wholesaleSellPrice', 'REAL NOT NULL DEFAULT 0');
+  await ensureColumn('Item', 'workshopSellPrice', 'REAL NOT NULL DEFAULT 0');
   await ensureColumn('RepairEstimate', 'approvalMethod', 'TEXT');
   await ensureColumn('RepairEstimate', 'approvalRequestedAt', 'DATETIME');
   await ensureColumn('RepairEstimate', 'approvalTokenHash', 'TEXT');
@@ -780,6 +782,205 @@ const migrations: { id: string; apply: () => Promise<void> }[] = [
     id: '0019-purchase-request-type',
     apply: async () => {
       await ensureColumn('PurchaseRequest', 'requestType', "TEXT NOT NULL DEFAULT 'SHORTAGE'");
+    },
+  },
+  {
+    id: '0020-customer-supplier-clearings',
+    apply: async () => {
+      await prisma.$executeRaw`
+        CREATE TABLE IF NOT EXISTS "CustomerSupplierClearing" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "referenceNumber" TEXT NOT NULL,
+          "customerId" TEXT NOT NULL,
+          "supplierId" TEXT NOT NULL,
+          "amount" REAL NOT NULL,
+          "notes" TEXT,
+          "journalEntryId" TEXT NOT NULL,
+          "branchId" TEXT,
+          "createdById" TEXT,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "CustomerSupplierClearing_customerId_fkey"
+            FOREIGN KEY ("customerId") REFERENCES "Customer"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+          CONSTRAINT "CustomerSupplierClearing_supplierId_fkey"
+            FOREIGN KEY ("supplierId") REFERENCES "Supplier"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+          CONSTRAINT "CustomerSupplierClearing_journalEntryId_fkey"
+            FOREIGN KEY ("journalEntryId") REFERENCES "JournalEntry"("id") ON DELETE RESTRICT ON UPDATE CASCADE
+        )
+      `;
+      await prisma.$executeRaw`CREATE UNIQUE INDEX IF NOT EXISTS "CustomerSupplierClearing_referenceNumber_key" ON "CustomerSupplierClearing"("referenceNumber")`;
+      await prisma.$executeRaw`CREATE UNIQUE INDEX IF NOT EXISTS "CustomerSupplierClearing_journalEntryId_key" ON "CustomerSupplierClearing"("journalEntryId")`;
+      await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "CustomerSupplierClearing_customerId_createdAt_idx" ON "CustomerSupplierClearing"("customerId", "createdAt")`;
+      await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "CustomerSupplierClearing_supplierId_createdAt_idx" ON "CustomerSupplierClearing"("supplierId", "createdAt")`;
+    },
+  },
+  {
+    id: '0021-salary-adjustments',
+    apply: async () => {
+      await prisma.$executeRaw`
+        CREATE TABLE IF NOT EXISTS "SalaryAdjustment" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "employeeId" TEXT NOT NULL,
+          "payrollId" TEXT,
+          "month" INTEGER NOT NULL,
+          "year" INTEGER NOT NULL,
+          "type" TEXT NOT NULL,
+          "amount" REAL NOT NULL,
+          "reason" TEXT NOT NULL,
+          "createdById" TEXT,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "SalaryAdjustment_employeeId_fkey"
+            FOREIGN KEY ("employeeId") REFERENCES "Employee"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+          CONSTRAINT "SalaryAdjustment_payrollId_fkey"
+            FOREIGN KEY ("payrollId") REFERENCES "Payroll"("id") ON DELETE RESTRICT ON UPDATE CASCADE
+        )
+      `;
+      await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "SalaryAdjustment_employeeId_year_month_payrollId_idx" ON "SalaryAdjustment"("employeeId", "year", "month", "payrollId")`;
+    },
+  },
+  {
+    id: '0022-inventory-expiry-lots',
+    apply: async () => {
+      await ensureColumn('PurchaseInvoiceItem', 'expiresAt', 'DATETIME');
+      await prisma.$executeRaw`
+        CREATE TABLE IF NOT EXISTS "InventoryLot" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "itemId" TEXT NOT NULL,
+          "warehouseId" TEXT NOT NULL,
+          "sourceStockTransactionId" TEXT,
+          "parentLotId" TEXT,
+          "receivedQuantity" INTEGER NOT NULL,
+          "remainingQuantity" INTEGER NOT NULL,
+          "unitCost" REAL NOT NULL DEFAULT 0,
+          "expiresAt" DATETIME,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "InventoryLot_itemId_fkey"
+            FOREIGN KEY ("itemId") REFERENCES "Item"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+          CONSTRAINT "InventoryLot_warehouseId_fkey"
+            FOREIGN KEY ("warehouseId") REFERENCES "Warehouse"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+          CONSTRAINT "InventoryLot_sourceStockTransactionId_fkey"
+            FOREIGN KEY ("sourceStockTransactionId") REFERENCES "StockTransaction"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+          CONSTRAINT "InventoryLot_parentLotId_fkey"
+            FOREIGN KEY ("parentLotId") REFERENCES "InventoryLot"("id") ON DELETE RESTRICT ON UPDATE CASCADE
+        )
+      `;
+      await prisma.$executeRaw`
+        CREATE TABLE IF NOT EXISTS "InventoryLotAllocation" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "lotId" TEXT NOT NULL,
+          "stockTransactionId" TEXT NOT NULL,
+          "quantity" INTEGER NOT NULL,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "InventoryLotAllocation_lotId_fkey"
+            FOREIGN KEY ("lotId") REFERENCES "InventoryLot"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+          CONSTRAINT "InventoryLotAllocation_stockTransactionId_fkey"
+            FOREIGN KEY ("stockTransactionId") REFERENCES "StockTransaction"("id") ON DELETE RESTRICT ON UPDATE CASCADE
+        )
+      `;
+      await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "InventoryLot_itemId_warehouseId_remainingQuantity_idx" ON "InventoryLot"("itemId", "warehouseId", "remainingQuantity")`;
+      await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "InventoryLot_expiresAt_remainingQuantity_idx" ON "InventoryLot"("expiresAt", "remainingQuantity")`;
+      await prisma.$executeRaw`CREATE UNIQUE INDEX IF NOT EXISTS "InventoryLotAllocation_lotId_stockTransactionId_key" ON "InventoryLotAllocation"("lotId", "stockTransactionId")`;
+      await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "InventoryLotAllocation_stockTransactionId_idx" ON "InventoryLotAllocation"("stockTransactionId")`;
+      await prisma.$executeRaw`
+        INSERT OR IGNORE INTO "InventoryLot"
+          ("id", "itemId", "warehouseId", "receivedQuantity", "remainingQuantity", "unitCost", "expiresAt", "createdAt")
+        SELECT
+          'legacy-opening-' || "StockBalance"."id",
+          "StockBalance"."itemId",
+          "StockBalance"."warehouseId",
+          "StockBalance"."quantity",
+          "StockBalance"."quantity",
+          "Item"."avgCost",
+          NULL,
+          CURRENT_TIMESTAMP
+        FROM "StockBalance"
+        JOIN "Item" ON "Item"."id" = "StockBalance"."itemId"
+        WHERE "StockBalance"."quantity" > 0
+      `;
+    },
+  },
+  {
+    id: '0023-workshop-service-bays',
+    apply: async () => {
+      await prisma.$executeRaw`
+        CREATE TABLE IF NOT EXISTS "WorkshopServiceBay" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "name" TEXT NOT NULL,
+          "branchId" TEXT,
+          "currentRepairOrderId" TEXT,
+          "active" BOOLEAN NOT NULL DEFAULT true,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "WorkshopServiceBay_branchId_fkey"
+            FOREIGN KEY ("branchId") REFERENCES "Branch"("id") ON DELETE SET NULL ON UPDATE CASCADE,
+          CONSTRAINT "WorkshopServiceBay_currentRepairOrderId_fkey"
+            FOREIGN KEY ("currentRepairOrderId") REFERENCES "RepairOrder"("id") ON DELETE SET NULL ON UPDATE CASCADE
+        )
+      `;
+      await prisma.$executeRaw`CREATE UNIQUE INDEX IF NOT EXISTS "WorkshopServiceBay_branchId_name_key" ON "WorkshopServiceBay"("branchId", "name")`;
+      await prisma.$executeRaw`CREATE UNIQUE INDEX IF NOT EXISTS "WorkshopServiceBay_global_name_key" ON "WorkshopServiceBay"("name") WHERE "branchId" IS NULL`;
+      await prisma.$executeRaw`CREATE UNIQUE INDEX IF NOT EXISTS "WorkshopServiceBay_currentRepairOrderId_key" ON "WorkshopServiceBay"("currentRepairOrderId")`;
+      await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "WorkshopServiceBay_branchId_active_idx" ON "WorkshopServiceBay"("branchId", "active")`;
+    },
+  },
+  {
+    id: '0024-repair-customer-feedback',
+    apply: async () => {
+      await ensureColumn('RepairOrder', 'customerBelongings', 'TEXT');
+      await prisma.$executeRaw`
+        CREATE TABLE IF NOT EXISTS "RepairFeedback" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "repairOrderId" TEXT NOT NULL UNIQUE,
+          "rating" INTEGER NOT NULL,
+          "comment" TEXT,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "RepairFeedback_repairOrderId_fkey"
+            FOREIGN KEY ("repairOrderId") REFERENCES "RepairOrder"("id") ON DELETE CASCADE ON UPDATE CASCADE
+        )
+      `;
+    },
+  },
+  {
+    id: '0025-inventory-dismantling',
+    apply: async () => {
+      await prisma.$executeRaw`
+        CREATE TABLE IF NOT EXISTS "Dismantling" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "sourceDescription" TEXT NOT NULL,
+          "supplierId" TEXT NOT NULL,
+          "warehouseId" TEXT NOT NULL,
+          "purchaseCost" REAL NOT NULL,
+          "branchId" TEXT,
+          "createdById" TEXT,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "Dismantling_supplierId_fkey" FOREIGN KEY ("supplierId") REFERENCES "Supplier"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+          CONSTRAINT "Dismantling_warehouseId_fkey" FOREIGN KEY ("warehouseId") REFERENCES "Warehouse"("id") ON DELETE RESTRICT ON UPDATE CASCADE
+        )
+      `;
+      await prisma.$executeRaw`
+        CREATE TABLE IF NOT EXISTS "DismantlingItem" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "dismantlingId" TEXT NOT NULL,
+          "itemId" TEXT NOT NULL,
+          "quantity" INTEGER NOT NULL,
+          "allocatedCost" REAL NOT NULL,
+          "unitCost" REAL NOT NULL,
+          CONSTRAINT "DismantlingItem_dismantlingId_fkey" FOREIGN KEY ("dismantlingId") REFERENCES "Dismantling"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+          CONSTRAINT "DismantlingItem_itemId_fkey" FOREIGN KEY ("itemId") REFERENCES "Item"("id") ON DELETE RESTRICT ON UPDATE CASCADE
+        )
+      `;
+      await prisma.$executeRaw`CREATE UNIQUE INDEX IF NOT EXISTS "DismantlingItem_dismantlingId_itemId_key" ON "DismantlingItem"("dismantlingId", "itemId")`;
+      await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "Dismantling_supplierId_createdAt_idx" ON "Dismantling"("supplierId", "createdAt")`;
+      await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "Dismantling_warehouseId_createdAt_idx" ON "Dismantling"("warehouseId", "createdAt")`;
+    },
+  },
+  {
+    id: '0026-supplier-return-resolution',
+    apply: async () => {
+      await ensureColumn('PurchaseReturn', 'supplierResolutionStatus', "TEXT NOT NULL DEFAULT 'PENDING'");
+      await ensureColumn('PurchaseReturn', 'expectedResolutionDate', 'DATETIME');
+      await ensureColumn('PurchaseReturn', 'supplierCreditNoteNumber', 'TEXT');
+      await ensureColumn('PurchaseReturn', 'supplierResolvedAt', 'DATETIME');
+      await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "PurchaseReturn_supplierResolutionStatus_expectedResolutionDate_idx" ON "PurchaseReturn"("supplierResolutionStatus", "expectedResolutionDate")`;
     },
   },
 ];

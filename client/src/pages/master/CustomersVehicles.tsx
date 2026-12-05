@@ -522,10 +522,12 @@ export const CustomersVehicles: React.FC = () => {
                 <label className="block font-bold text-slate-700 mb-1">الحد الائتماني (ج.م)</label>
                 <input
                   type="number"
+                  min="0"
                   value={customerForm.creditLimit}
                   onChange={(e) => setCustomerForm({ ...customerForm, creditLimit: parseFloat(e.target.value) || 0 })}
                   className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono"
                 />
+                <p className="mt-1 text-[11px] text-slate-500">عند تجاوز الحد يُمنع البيع الآجل؛ الصفر يعني عدم تحديد حد.</p>
               </div>
 
               <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 font-semibold text-slate-700">
