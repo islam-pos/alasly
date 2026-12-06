@@ -395,6 +395,31 @@ exports.Prisma.PayrollScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.EmployeeAdvanceScalarFieldEnum = {
+  id: 'id',
+  employeeId: 'employeeId',
+  totalAmount: 'totalAmount',
+  remainingAmount: 'remainingAmount',
+  installmentAmount: 'installmentAmount',
+  status: 'status',
+  notes: 'notes',
+  cashTransactionId: 'cashTransactionId',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.EmployeeAdvanceRepaymentScalarFieldEnum = {
+  id: 'id',
+  advanceId: 'advanceId',
+  payrollId: 'payrollId',
+  cashTransactionId: 'cashTransactionId',
+  amount: 'amount',
+  method: 'method',
+  notes: 'notes',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SalaryAdjustmentScalarFieldEnum = {
   id: 'id',
   employeeId: 'employeeId',
@@ -404,6 +429,31 @@ exports.Prisma.SalaryAdjustmentScalarFieldEnum = {
   type: 'type',
   amount: 'amount',
   reason: 'reason',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.EmployeeCustodyScalarFieldEnum = {
+  id: 'id',
+  employeeId: 'employeeId',
+  itemName: 'itemName',
+  serialNumber: 'serialNumber',
+  quantity: 'quantity',
+  returnedQuantity: 'returnedQuantity',
+  conditionAtIssue: 'conditionAtIssue',
+  status: 'status',
+  notes: 'notes',
+  issuedById: 'issuedById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.EmployeeCustodyMovementScalarFieldEnum = {
+  id: 'id',
+  custodyId: 'custodyId',
+  type: 'type',
+  quantity: 'quantity',
+  condition: 'condition',
+  notes: 'notes',
   createdById: 'createdById',
   createdAt: 'createdAt'
 };
@@ -658,6 +708,9 @@ exports.Prisma.ItemScalarFieldEnum = {
   purchasePrice: 'purchasePrice',
   avgCost: 'avgCost',
   sellPrice: 'sellPrice',
+  currency: 'currency',
+  foreignPrice: 'foreignPrice',
+  profitMarginPct: 'profitMarginPct',
   specialSellPrice: 'specialSellPrice',
   wholesaleSellPrice: 'wholesaleSellPrice',
   workshopSellPrice: 'workshopSellPrice',
@@ -666,6 +719,40 @@ exports.Prisma.ItemScalarFieldEnum = {
   active: 'active',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ExchangeRateScalarFieldEnum = {
+  currencyCode: 'currencyCode',
+  globalRate: 'globalRate',
+  addedMargin: 'addedMargin',
+  roundTo: 'roundTo',
+  source: 'source',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PartKitScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  name: 'name',
+  description: 'description',
+  discountPercent: 'discountPercent',
+  active: 'active',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PartKitComponentScalarFieldEnum = {
+  id: 'id',
+  kitId: 'kitId',
+  itemId: 'itemId',
+  childKitId: 'childKitId',
+  quantity: 'quantity'
+};
+
+exports.Prisma.ItemAlternativeScalarFieldEnum = {
+  id: 'id',
+  itemId: 'itemId',
+  alternativeItemId: 'alternativeItemId'
 };
 
 exports.Prisma.StockBalanceScalarFieldEnum = {
@@ -879,6 +966,7 @@ exports.Prisma.SalesInvoiceItemScalarFieldEnum = {
   taxAmount: 'taxAmount',
   total: 'total',
   itemType: 'itemType',
+  kitId: 'kitId',
   technicianId: 'technicianId',
   createdAt: 'createdAt'
 };
@@ -1519,7 +1607,11 @@ exports.Prisma.ModelName = {
   Attendance: 'Attendance',
   Commission: 'Commission',
   Payroll: 'Payroll',
+  EmployeeAdvance: 'EmployeeAdvance',
+  EmployeeAdvanceRepayment: 'EmployeeAdvanceRepayment',
   SalaryAdjustment: 'SalaryAdjustment',
+  EmployeeCustody: 'EmployeeCustody',
+  EmployeeCustodyMovement: 'EmployeeCustodyMovement',
   Supplier: 'Supplier',
   Customer: 'Customer',
   CustomerSupplierClearing: 'CustomerSupplierClearing',
@@ -1537,6 +1629,10 @@ exports.Prisma.ModelName = {
   Warehouse: 'Warehouse',
   WarehouseLocation: 'WarehouseLocation',
   Item: 'Item',
+  ExchangeRate: 'ExchangeRate',
+  PartKit: 'PartKit',
+  PartKitComponent: 'PartKitComponent',
+  ItemAlternative: 'ItemAlternative',
   StockBalance: 'StockBalance',
   StockTransaction: 'StockTransaction',
   InventoryLot: 'InventoryLot',

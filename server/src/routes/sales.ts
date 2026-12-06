@@ -9,7 +9,7 @@ import { nextInvoiceNumber, withInvoiceTransaction } from '../services/documentN
 import { postJournalEntry } from '../services/accounting';
 import { branchWhere, resolveBranchId } from '../services/branchScope';
 import { buildSalesReturnSnapshot } from '../services/salesReturns';
-import { isValidPosLines } from '../services/posLineValidation';
+import { isValidPosLines, type PosLineInput } from '../services/posLineValidation';
 import {
   getTrialIssueInstalledItems,
   nextTrialIssueReturnedQuantity,
@@ -30,6 +30,7 @@ import { calculatePosPaymentAllocation } from '../services/posPaymentAllocation'
 import { canViewCostData, hideSalesInvoiceCostFields } from '../services/costDataAccess';
 import { consumeInventoryLots, receiveInventoryLot, restoreInventoryLots } from '../services/inventoryLots';
 import { assertCustomerCreditAvailable } from '../services/customerCreditLimit';
+import { normalizeKitSaleLines, type KitDefinition } from '../services/partKits';
 
 const router = Router();
 
@@ -323,6 +324,11 @@ router.post('/pos/held', async (req: AuthenticatedRequest, res) => {
           discount: Number(discount),
           items: items.map((item) => ({
             itemId: item.itemId,
+            ...(item.kitId ? {
+              kitId: item.kitId,
+              kitGroupId: item.kitGroupId,
+              kitQuantity: Number(item.kitQuantity),
+            } : {}),
             ...(item.itemId === null ? {
               description: String(item.description).trim(),
               itemType: 'LABOR',
@@ -342,6 +348,11 @@ router.post('/pos/held', async (req: AuthenticatedRequest, res) => {
       discount: Number(discount),
       items: items.map((item) => ({
         itemId: item.itemId,
+        ...(item.kitId ? {
+          kitId: item.kitId,
+          kitGroupId: item.kitGroupId,
+          kitQuantity: Number(item.kitQuantity),
+        } : {}),
         ...(item.itemId === null ? { description: String(item.description).trim(), itemType: 'LABOR' } : {}),
         quantity: Number(item.quantity),
         unitPrice: Number(item.unitPrice),
@@ -1290,7 +1301,6 @@ router.post('/pos', async (req: AuthenticatedRequest, res) => {
       vehicleId,
       warehouseId,
       branchId,
-      items,
       discount = 0,
       paymentMethod = 'CASH',
       cashPaid = 0,
@@ -1300,6 +1310,7 @@ router.post('/pos', async (req: AuthenticatedRequest, res) => {
       notes,
       trialIssueId,
     } = req.body;
+    let items: PosLineInput[] = req.body?.items;
 
     if (
       !isValidPosLines(items)
@@ -1308,6 +1319,30 @@ router.post('/pos', async (req: AuthenticatedRequest, res) => {
     }
     if (!Number.isFinite(Number(discount)) || Number(discount) < 0) {
       return res.status(400).json({ error: 'قيمة الخصم غير صالحة' });
+    }
+    if (items.some((line) => line.kitId !== undefined)) {
+      if (trialIssueId) {
+        return res.status(400).json({ error: 'لا يمكن دمج الأطقم مع فاتورة إذن التجربة' });
+      }
+      const allKits = await prisma.partKit.findMany({ include: { components: true } });
+      const activeKitIds = new Set(allKits.filter((kit) => kit.active).map((kit) => kit.id));
+      if (items.some((line) => line.kitId && !activeKitIds.has(line.kitId))) {
+        return res.status(400).json({ error: 'الطقم غير موجود أو غير نشط' });
+      }
+      const kitDefinitions: KitDefinition[] = allKits.map((kit) => ({
+        id: kit.id,
+        discountPercent: kit.discountPercent,
+        components: kit.components.map(({ itemId, childKitId, quantity }) => ({ itemId, childKitId, quantity })),
+      }));
+      const kitItemIds = [...new Set(items
+        .filter((line) => line.kitId !== undefined)
+        .map((line) => line.itemId)
+        .filter((itemId): itemId is string => typeof itemId === 'string'))];
+      const kitItems = kitItemIds.length
+        ? await prisma.item.findMany({ where: { id: { in: kitItemIds }, active: true }, select: { id: true, sellPrice: true } })
+        : [];
+      const priceByItemId = new Map(kitItems.map((item) => [item.id, item.sellPrice]));
+      items = normalizeKitSaleLines(items, kitDefinitions, priceByItemId);
     }
 
     const defaultWarehouse = warehouseId || (await prisma.warehouse.findFirst({ where: { code: 'WH-MAIN' } }))?.id;
@@ -1395,6 +1430,32 @@ router.post('/pos', async (req: AuthenticatedRequest, res) => {
     const { cash, card, bank, paid, remainingAmount } = allocation;
 
     const invoice = await withInvoiceTransaction(prisma, async (tx) => {
+      if (items.some((line) => line.kitId !== undefined)) {
+        const currentKits = await tx.partKit.findMany({ include: { components: true } });
+        const activeKitIds = new Set(currentKits.filter((kit) => kit.active).map((kit) => kit.id));
+        if (items.some((line) => line.kitId && !activeKitIds.has(line.kitId))) {
+          throw new Error('الطقم غير موجود أو غير نشط؛ أعد تحميل شاشة البيع');
+        }
+        const currentDefinitions: KitDefinition[] = currentKits.map((kit) => ({
+          id: kit.id,
+          discountPercent: kit.discountPercent,
+          components: kit.components.map(({ itemId, childKitId, quantity }) => ({ itemId, childKitId, quantity })),
+        }));
+        const kitItemIds = [...new Set(items
+          .filter((line) => line.kitId !== undefined)
+          .map((line) => line.itemId)
+          .filter((itemId): itemId is string => typeof itemId === 'string'))];
+        const currentKitItems = kitItemIds.length
+          ? await tx.item.findMany({ where: { id: { in: kitItemIds }, active: true }, select: { id: true, sellPrice: true } })
+          : [];
+        const currentPrices = new Map(currentKitItems.map((item) => [item.id, item.sellPrice]));
+        const verifiedLines = normalizeKitSaleLines(items, currentDefinitions, currentPrices);
+        if (verifiedLines.some((line, index) =>
+          line.kitId !== undefined && Math.abs(Number(line.unitPrice) - Number(items[index].unitPrice)) > 0.001,
+        )) {
+          throw new Error('تغير سعر الطقم أو أحد مكوناته؛ أعد تحميل شاشة البيع');
+        }
+      }
       const bankAccount = bank > 0
         ? await tx.bank.findFirst({ where: { id: bankId, active: true }, select: { id: true } })
         : null;
@@ -1443,6 +1504,7 @@ router.post('/pos', async (req: AuthenticatedRequest, res) => {
                 const itemTotal = Number(it.unitPrice) * Number(it.quantity);
                 return {
                   itemId: it.itemId,
+                  kitId: it.kitId || null,
                   description: itemObj?.nameAr || null,
                   quantity: Number(it.quantity),
                   unitPrice: Number(it.unitPrice),

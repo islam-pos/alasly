@@ -27,6 +27,7 @@ import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
 import { printSalesInvoice } from '../../utils/invoicePrint';
 import { getSmartUpsellSuggestions } from '../../utils/smartUpsell';
+import { restoreHeldKit } from '../../utils/heldKitRestore';
 
 const matchesVehicleFitment = (fitment: string | null | undefined, vehicle: any) => {
   if (!fitment || !vehicle) return false;
@@ -44,6 +45,8 @@ const matchesVehicleFitment = (fitment: string | null | undefined, vehicle: any)
 
 export const PosScreen: React.FC = () => {
   const [items, setItems] = useState<any[]>([]);
+  const [kits, setKits] = useState<any[]>([]);
+  const [suggestedAlternatives, setSuggestedAlternatives] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
   const [units, setUnits] = useState<any[]>([]);
   const [vehicles, setVehicles] = useState<any[]>([]);
@@ -178,6 +181,13 @@ export const PosScreen: React.FC = () => {
     } catch (err) {
       console.error('Could not load customer shortage requests:', err);
     }
+    try {
+      const response = await api.getPartKits();
+      setKits(response.data);
+    } catch (err: any) {
+      console.error('Could not load active part kits:', err);
+      error(err.message || 'تعذر تحميل الأطقم المتاحة للبيع');
+    }
   };
 
   const openTrialIssues = async () => {
@@ -264,20 +274,31 @@ export const PosScreen: React.FC = () => {
   };
 
   // Add item to cart
-  const addToCart = (item: any) => {
+  const addToCart = async (item: any) => {
     if (item.availableQuantity <= 0) {
       error(`الصنف (${item.nameAr}) غير متوفر في المخزن حالياً!`);
+      try {
+        const response = await api.getItemAlternatives(item.id);
+        const available = response.data.filter((alternative) => alternative.availableQuantity > 0);
+        setSuggestedAlternatives(available);
+        if (available.length) success(`وجدنا ${available.length} بديلاً متاحاً للصنف`);
+      } catch (err: any) {
+        error(err.message || 'تعذر تحميل البدائل المتاحة');
+      }
       return;
     }
 
+    setSuggestedAlternatives([]);
     setCart((prev) => {
-      const existing = prev.find((i) => i.itemId === item.id);
+      const existing = prev.find((i) => i.itemId === item.id && i.itemType === 'PART');
       if (existing) {
         if (existing.quantity >= item.availableQuantity) {
           error(`لا يمكن إضافة كمية أكبر من المتاح بالمخزون (${item.availableQuantity})`);
           return prev;
         }
-        return prev.map((i) => (i.itemId === item.id ? { ...i, quantity: i.quantity + 1 } : i));
+        return prev.map((i) => (
+          i.itemId === item.id && i.itemType === 'PART' ? { ...i, quantity: i.quantity + 1 } : i
+        ));
       }
       return [
         ...prev,
@@ -296,6 +317,62 @@ export const PosScreen: React.FC = () => {
     });
   };
 
+  const addKitToCart = (kit: any) => {
+    if (trialIssueInvoiceId) {
+      error('لا يمكن إضافة طقم إلى فاتورة إذن التجربة');
+      return;
+    }
+    if (kit.availableQuantity < 1) {
+      error(`لا تتوفر مكونات كافية من الطقم (${kit.name}) في المخزن الرئيسي`);
+      return;
+    }
+    setSuggestedAlternatives([]);
+    setCart((previous) => {
+      const existing = previous.find((line) => line.itemType === 'KIT' && line.kitId === kit.id);
+      if (existing) {
+        if (existing.quantity >= kit.availableQuantity) {
+          error(`المتاح من الطقم (${kit.name}) هو ${kit.availableQuantity}`);
+          return previous;
+        }
+        return previous.map((line) => line.cartId === existing.cartId
+          ? { ...line, quantity: line.quantity + 1 }
+          : line);
+      }
+      return [...previous, {
+        cartId: `kit-${kit.id}-${Date.now()}`,
+        itemId: kit.requirements[0]?.itemId,
+        kitId: kit.id,
+        kitGroupId: `kit-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+        kitRequirements: kit.requirements,
+        name: kit.name,
+        sku: kit.code,
+        unitPrice: kit.unitPrice,
+        quantity: 1,
+        maxAvailable: kit.availableQuantity,
+        itemType: 'KIT',
+      }];
+    });
+  };
+
+  const serializeCartLines = (lines: any[]) => lines.flatMap((line) => {
+    if (line.itemType === 'KIT') {
+      return line.kitRequirements.map((component: any) => ({
+        itemId: component.itemId,
+        kitId: line.kitId,
+        kitGroupId: line.kitGroupId,
+        kitQuantity: line.quantity,
+        quantity: component.quantity * line.quantity,
+        unitPrice: component.unitPrice,
+      }));
+    }
+    return [{
+      itemId: line.itemId || null,
+      ...(line.itemId ? {} : { description: line.name, itemType: 'LABOR' }),
+      quantity: line.quantity,
+      unitPrice: line.unitPrice,
+    }];
+  });
+
   // Barcode scanner trigger
   const handleBarcodeSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -307,9 +384,9 @@ export const PosScreen: React.FC = () => {
     try {
       const item = await api.lookupItemByBarcode(value.trim());
       if (item) {
-        addToCart(item);
+        await addToCart(item);
         setBarcodeInput('');
-        success(`تمت إضافة: ${item.nameAr}`);
+        if (item.availableQuantity > 0) success(`تمت إضافة: ${item.nameAr}`);
       }
     } catch (err: any) {
       error(err.message || 'لم يتم العثور على صنف بهذا الباركود أو كود SKU');
@@ -389,7 +466,9 @@ export const PosScreen: React.FC = () => {
 
   const updateUnitPrice = (cartId: string, unitPrice: number) => {
     if (!Number.isFinite(unitPrice) || unitPrice < 0) return;
-    setCart((prev) => prev.map((item) => item.cartId === cartId ? { ...item, unitPrice } : item));
+    setCart((prev) => prev.map((item) =>
+      item.cartId === cartId && item.itemType !== 'KIT' ? { ...item, unitPrice } : item,
+    ));
   };
 
   const removeFromCart = (cartId: string) => {
@@ -424,12 +503,7 @@ export const PosScreen: React.FC = () => {
         customerId: selectedCustomerId || null,
         vehicleId: selectedVehicleId || null,
         discount,
-        items: cart.map(({ itemId, name, quantity, unitPrice }) => ({
-          itemId: itemId || null,
-          ...(itemId ? {} : { description: name, itemType: 'LABOR' }),
-          quantity,
-          unitPrice,
-        })),
+        items: serializeCartLines(cart),
       });
       setHeldInvoices((prev) => [response.data, ...prev]);
       clearCart();
@@ -447,7 +521,9 @@ export const PosScreen: React.FC = () => {
       return;
     }
 
-    const restoredItems = heldInvoice.items.map((heldItem: any, index: number) => {
+    const restoredItems = heldInvoice.items
+      .filter((heldItem: any) => !heldItem.kitId)
+      .map((heldItem: any, index: number) => {
       if (heldItem.itemId === null) {
         return {
           cartId: `held-${heldInvoice.id}-${index}`,
@@ -475,8 +551,40 @@ export const PosScreen: React.FC = () => {
         itemType: 'PART',
       };
     });
+    const kitGroups = new Map<string, any[]>();
+    for (const heldItem of heldInvoice.items.filter((line: any) => line.kitId)) {
+      if (!heldItem.kitGroupId) {
+        restoredItems.push(null);
+        continue;
+      }
+      const group = kitGroups.get(heldItem.kitGroupId) || [];
+      group.push(heldItem);
+      kitGroups.set(heldItem.kitGroupId, group);
+    }
+    for (const [kitGroupId, group] of kitGroups) {
+      const kit = kits.find((entry) => entry.id === group[0].kitId);
+      const restoredKit = restoreHeldKit(group, kit);
+      if (!restoredKit) {
+        restoredItems.push(null);
+        continue;
+      }
+      restoredItems.push({
+        cartId: `held-kit-${heldInvoice.id}-${kitGroupId}`,
+        itemId: kit.requirements[0]?.itemId,
+        kitId: kit.id,
+        kitGroupId,
+        kitRequirements: restoredKit.kitRequirements,
+        name: kit.name,
+        sku: kit.code,
+        unitPrice: restoredKit.unitPrice,
+        costPrice: 0,
+        quantity: restoredKit.kitQuantity,
+        maxAvailable: kit.availableQuantity,
+        itemType: 'KIT',
+      });
+    }
     if (restoredItems.some((item: any) => item === null)) {
-      error('تعذر استعادة الفاتورة لعدم كفاية مخزون أحد أصنافها أو عدم توفره');
+      error('تعذر استعادة الفاتورة: تغير تعريف أحد الأطقم أو لا يكفي المخزون؛ لم تُحذف الفاتورة المعلقة');
       return;
     }
 
@@ -488,9 +596,20 @@ export const PosScreen: React.FC = () => {
       setSelectedVehicleId(heldInvoice.vehicleId || '');
       setHeldInvoices((prev) => prev.filter((invoice) => invoice.id !== heldInvoice.id));
       setHeldInvoicesOpen(false);
-      success('تمت استعادة الفاتورة المعلقة');
+      success('تمت استعادة الفاتورة والتحقق من أسعار وتوافر الأطقم الحالية');
     } catch (err: any) {
       error(err.message || 'تعذر استعادة الفاتورة المعلقة');
+    }
+  };
+
+  const handleDeleteHeldInvoice = async (heldInvoice: any) => {
+    if (!window.confirm('حذف الفاتورة المعلقة نهائيًا؟')) return;
+    try {
+      await api.deleteHeldPosInvoice(heldInvoice.id);
+      setHeldInvoices((previous) => previous.filter((invoice) => invoice.id !== heldInvoice.id));
+      success('تم حذف الفاتورة المعلقة');
+    } catch (err: any) {
+      error(err.message || 'تعذر حذف الفاتورة المعلقة');
     }
   };
 
@@ -504,8 +623,8 @@ export const PosScreen: React.FC = () => {
       error('اكتب اسم الميكانيكي قبل إصدار إذن التجربة');
       return;
     }
-    if (cart.length === 0 || cart.some((line) => !line.itemId)) {
-      error('إذن التجربة يقبل أصناف المخزون فقط؛ أزل البنود الحرة من السلة');
+    if (cart.length === 0 || cart.some((line) => !line.itemId || line.itemType === 'KIT')) {
+      error('إذن التجربة يقبل أصناف المخزون الفردية فقط؛ أزل الأطقم والبنود الحرة من السلة');
       return;
     }
 
@@ -891,12 +1010,7 @@ export const PosScreen: React.FC = () => {
       const payload = {
         customerId: selectedCustomerId || null,
         vehicleId: selectedVehicleId || null,
-        items: cart.map((i) => ({
-          itemId: i.itemId || null,
-          ...(i.itemId ? {} : { description: i.name, itemType: 'LABOR' }),
-          quantity: i.quantity,
-          unitPrice: i.unitPrice,
-        })),
+        items: serializeCartLines(cart),
         discount,
         paymentMethod,
         cashPaid: paymentMethod === 'CASH' ? grandTotal : paymentMethod === 'SPLIT' ? cashPaid : 0,
@@ -951,6 +1065,11 @@ export const PosScreen: React.FC = () => {
     const matchesFitment = !compatibleOnly || matchesVehicleFitment(item.fitment, vehicle);
     return matchesCat && matchesQuery && matchesFitment;
   });
+  const matchingKits = kits.filter((kit) =>
+    !searchQuery.trim()
+    || kit.name.toLocaleLowerCase().includes(searchQuery.trim().toLocaleLowerCase())
+    || kit.code.toLocaleLowerCase().includes(searchQuery.trim().toLocaleLowerCase()),
+  );
 
   const customerVehicles = vehicles.filter((vehicle) => vehicle.customerId === selectedCustomerId);
   const readyShortageCount = shortageRequests.filter((request) => request.status === 'READY_TO_CONTACT').length;
@@ -1022,16 +1141,49 @@ export const PosScreen: React.FC = () => {
               </button>
             ))}
           </div>
+          {suggestedAlternatives.length > 0 && (
+            <section aria-label="بدائل الصنف غير المتوفر" className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
+              <div className="text-xs font-black text-amber-950">بدائل متاحة للصنف غير الموجود بالمخزون</div>
+              <div className="flex flex-wrap gap-2">
+                {suggestedAlternatives.map((alternative) => (
+                  <button
+                    key={alternative.id}
+                    type="button"
+                    onClick={() => addToCart(alternative)}
+                    className="rounded-lg border border-amber-200 bg-white px-3 py-2 text-right text-[11px] hover:border-amber-400"
+                  >
+                    <span className="font-bold">{alternative.nameAr}</span>
+                    <span className="mr-2 font-mono text-emerald-700">{alternative.sellPrice} ج.م</span>
+                    <span className="mr-2 text-slate-500">متاح {alternative.availableQuantity}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
 
         {/* Items Grid */}
         <div className="flex-1 overflow-y-auto p-4 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 content-start">
+          {matchingKits.slice(0, 12).map((kit) => (
+            <button
+              key={kit.id}
+              type="button"
+              onClick={() => addKitToCart(kit)}
+              disabled={kit.availableQuantity < 1 || Boolean(trialIssueInvoiceId)}
+              className="rounded-xl border border-violet-200 bg-violet-50 p-3 text-right transition hover:border-violet-400 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <span className="block truncate text-[10px] font-mono text-violet-600">{kit.code} · طقم</span>
+              <span className="mt-1 block line-clamp-2 text-xs font-black text-slate-800">{kit.name}</span>
+              <span className="mt-2 block text-[10px] text-slate-500">خصم {kit.discountPercent}% · متاح {kit.availableQuantity}</span>
+              <span className="mt-1 block text-sm font-black text-violet-800">{kit.unitPrice} ج.م</span>
+            </button>
+          ))}
           {filteredItems.map((item) => {
             const isOutOfStock = item.availableQuantity <= 0;
             return (
               <div
                 key={item.id}
-                onClick={() => !isOutOfStock && addToCart(item)}
+                onClick={() => addToCart(item)}
                 className={`p-3 rounded-xl border transition-all flex flex-col justify-between select-none ${
                   isOutOfStock
                     ? 'bg-slate-50 border-slate-200 opacity-60 cursor-not-allowed'
@@ -1070,8 +1222,11 @@ export const PosScreen: React.FC = () => {
                     <span className="text-[10px] text-slate-400 mr-1">ج.م</span>
                   </div>
                   <button
-                    disabled={isOutOfStock}
-                    className="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-brand-600 group-hover:text-white flex items-center justify-center transition-colors text-slate-500"
+                    type="button"
+                    aria-label={isOutOfStock ? `عرض بدائل ${item.nameAr}` : `إضافة ${item.nameAr} إلى السلة`}
+                    className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${
+                      isOutOfStock ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500 group-hover:bg-brand-600 group-hover:text-white'
+                    }`}
                   >
                     <Plus className="w-4 h-4" />
                   </button>
@@ -1091,7 +1246,7 @@ export const PosScreen: React.FC = () => {
               </div>
             );
           })}
-          {searchQuery.trim() && filteredItems.length === 0 && (
+          {searchQuery.trim() && filteredItems.length === 0 && matchingKits.length === 0 && (
             <div className="col-span-full flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-amber-300 bg-amber-50 p-6 text-center">
               <p className="text-xs font-bold text-slate-700">الصنف غير موجود في قائمة المخزون</p>
               <button
@@ -1199,17 +1354,27 @@ export const PosScreen: React.FC = () => {
                   <div key={invoice.id} className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2 py-1.5">
                     <div className="min-w-0">
                       <div className="truncate text-[11px] font-bold text-slate-700">{customerName}</div>
-                      <div className="text-[10px] text-slate-500">{Math.max(0, total).toFixed(2)} ج.م</div>
+                      <div className="text-[10px] text-slate-500">وقت التعليق: {Math.max(0, total).toFixed(2)} ج.م</div>
                       <div className="text-[9px] text-slate-400">
                         {invoice.items.length} بند · {new Date(invoice.createdAt).toLocaleString('ar-EG')}
                       </div>
                     </div>
-                    <button
-                      onClick={() => handleResumeHeldInvoice(invoice)}
-                      className="shrink-0 rounded-md bg-brand-50 px-2 py-1 text-[10px] font-bold text-brand-700 hover:bg-brand-100"
-                    >
-                      استعادة
-                    </button>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <button
+                        onClick={() => handleResumeHeldInvoice(invoice)}
+                        className="rounded-md bg-brand-50 px-2 py-1 text-[10px] font-bold text-brand-700 hover:bg-brand-100"
+                      >
+                        استعادة
+                      </button>
+                      <button
+                        onClick={() => void handleDeleteHeldInvoice(invoice)}
+                        aria-label="حذف الفاتورة المعلقة"
+                        className="rounded-md bg-rose-50 p-1.5 text-rose-700 hover:bg-rose-100"
+                        title="حذف الفاتورة المعلقة"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </div>
                 );
               })}
@@ -1450,6 +1615,7 @@ export const PosScreen: React.FC = () => {
                         value={it.unitPrice}
                         aria-label={`سعر ${it.name}`}
                         onChange={(event) => updateUnitPrice(it.cartId, Number(event.target.value))}
+                        disabled={it.itemType === 'KIT'}
                         className="w-20 rounded border border-slate-300 bg-white px-1 py-0.5 text-center text-[11px] font-bold text-slate-800"
                       />
                     </label>

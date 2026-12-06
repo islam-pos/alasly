@@ -5,13 +5,15 @@ export const calculatePayrollTotals = ({
   commissions,
   bonuses,
   deductions,
+  advances = 0,
 }: {
   basicSalary: number;
   commissions: number;
   bonuses: number;
   deductions: number;
+  advances?: number;
 }) => {
-  const amounts = [basicSalary, commissions, bonuses, deductions];
+  const amounts = [basicSalary, commissions, bonuses, deductions, advances];
   if (amounts.some((amount) => !Number.isFinite(amount) || amount < 0)) {
     throw new Error('مبالغ مسير الرواتب غير صالحة');
   }
@@ -20,8 +22,9 @@ export const calculatePayrollTotals = ({
   const roundedCommissions = roundMoney(commissions);
   const roundedBonuses = roundMoney(bonuses);
   const roundedDeductions = roundMoney(deductions);
+  const roundedAdvances = roundMoney(advances);
   const grossSalary = roundMoney(roundedBasicSalary + roundedCommissions + roundedBonuses);
-  if (roundedDeductions > grossSalary) {
+  if (roundMoney(roundedDeductions + roundedAdvances) > grossSalary) {
     throw new Error('إجمالي الخصومات يتجاوز إجمالي استحقاق الموظف');
   }
 
@@ -30,6 +33,41 @@ export const calculatePayrollTotals = ({
     commissions: roundedCommissions,
     bonuses: roundedBonuses,
     deductions: roundedDeductions,
-    netSalary: roundMoney(grossSalary - roundedDeductions),
+    advances: roundedAdvances,
+    netSalary: roundMoney(grossSalary - roundedDeductions - roundedAdvances),
+  };
+};
+
+export const calculateAdvanceRepayments = (
+  advances: { id: string; remainingAmount: number; installmentAmount: number }[],
+  availableAmount: number,
+) => {
+  if (!Number.isFinite(availableAmount) || availableAmount < 0) {
+    throw new Error('المبلغ المتاح لخصم السلف غير صالح');
+  }
+  const repayments: { advanceId: string; amount: number }[] = [];
+  let remainingAvailable = roundMoney(availableAmount);
+
+  for (const advance of advances) {
+    if (
+      !Number.isFinite(advance.remainingAmount) || advance.remainingAmount <= 0
+      || !Number.isFinite(advance.installmentAmount) || advance.installmentAmount <= 0
+    ) {
+      throw new Error('بيانات قسط السلفة غير صالحة');
+    }
+    if (remainingAvailable <= 0) break;
+    const amount = roundMoney(Math.min(
+      advance.remainingAmount,
+      advance.installmentAmount,
+      remainingAvailable,
+    ));
+    if (amount <= 0) continue;
+    repayments.push({ advanceId: advance.id, amount });
+    remainingAvailable = roundMoney(remainingAvailable - amount);
+  }
+
+  return {
+    repayments,
+    total: roundMoney(repayments.reduce((sum, repayment) => sum + repayment.amount, 0)),
   };
 };

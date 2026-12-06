@@ -6,6 +6,24 @@ test('accepts a stock item line with a positive integer quantity and non-negativ
   assert.equal(isValidPosLine({ itemId: 'item-1', quantity: 2, unitPrice: 12.5 }), true);
 });
 
+test('requires complete kit metadata and an integer kit quantity', () => {
+  assert.equal(isValidPosLine({
+    itemId: 'item-1',
+    quantity: 2,
+    unitPrice: 10,
+    kitId: 'kit-1',
+    kitGroupId: 'group-1',
+    kitQuantity: 1,
+  }), true);
+  assert.equal(isValidPosLine({
+    itemId: 'item-1',
+    quantity: 2,
+    unitPrice: 10,
+    kitId: 'kit-1',
+    kitGroupId: 'group-1',
+  }), false);
+});
+
 test('accepts a described non-stock free line', () => {
   assert.equal(isValidPosLine({
     itemId: null,

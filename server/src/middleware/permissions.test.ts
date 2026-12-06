@@ -29,4 +29,8 @@ test('payroll adjustments and payroll employee lookup require payroll access', (
   assert.deepEqual(getRequiredPermissions('/hr/salary-adjustments', 'GET'), ['manage_payroll']);
   assert.deepEqual(getRequiredPermissions('/hr/salary-adjustments', 'POST'), ['manage_payroll']);
   assert.deepEqual(getRequiredPermissions('/hr/payroll/employees', 'GET'), ['manage_payroll']);
+  assert.deepEqual(getRequiredPermissions('/hr/advances', 'GET'), ['manage_payroll']);
+  assert.deepEqual(getRequiredPermissions('/hr/advances/advance-id/repay', 'POST'), ['manage_payroll']);
+  assert.deepEqual(getRequiredPermissions('/hr/custody', 'GET'), ['manage_employees']);
+  assert.deepEqual(getRequiredPermissions('/hr/custody/custody-id/return', 'POST'), ['manage_employees']);
 });

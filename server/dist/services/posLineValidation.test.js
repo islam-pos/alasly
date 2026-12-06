@@ -9,6 +9,23 @@ const posLineValidation_1 = require("./posLineValidation");
 (0, node_test_1.default)('accepts a stock item line with a positive integer quantity and non-negative price', () => {
     strict_1.default.equal((0, posLineValidation_1.isValidPosLine)({ itemId: 'item-1', quantity: 2, unitPrice: 12.5 }), true);
 });
+(0, node_test_1.default)('requires complete kit metadata and an integer kit quantity', () => {
+    strict_1.default.equal((0, posLineValidation_1.isValidPosLine)({
+        itemId: 'item-1',
+        quantity: 2,
+        unitPrice: 10,
+        kitId: 'kit-1',
+        kitGroupId: 'group-1',
+        kitQuantity: 1,
+    }), true);
+    strict_1.default.equal((0, posLineValidation_1.isValidPosLine)({
+        itemId: 'item-1',
+        quantity: 2,
+        unitPrice: 10,
+        kitId: 'kit-1',
+        kitGroupId: 'group-1',
+    }), false);
+});
 (0, node_test_1.default)('accepts a described non-stock free line', () => {
     strict_1.default.equal((0, posLineValidation_1.isValidPosLine)({
         itemId: null,

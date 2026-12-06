@@ -11,6 +11,7 @@ import { PasswordResetApproval } from './pages/PasswordResetApproval';
 import { ChangeInitialPassword } from './pages/ChangeInitialPassword';
 import { CustomersVehicles } from './pages/master/CustomersVehicles';
 import { ItemsCatalog } from './pages/master/ItemsCatalog';
+import { InventoryExtras } from './pages/master/InventoryExtras';
 import { ItemCrossReference } from './pages/master/ItemCrossReference';
 import { Suppliers } from './pages/master/Suppliers';
 import { EmployeesScreen } from './pages/hr/EmployeesScreen';
@@ -100,6 +101,7 @@ const AppRoutes: React.FC = () => {
         <Route index element={<PermissionGate permission="view_dashboard"><Dashboard /></PermissionGate>} />
         <Route path="invoices" element={<PermissionGate permission={['manage_sales', 'manage_purchases']}><InvoiceHub /></PermissionGate>} />
         <Route path="items" element={<PermissionGate permission="manage_items"><ItemsCatalog /></PermissionGate>} />
+        <Route path="inventory/advanced" element={<PermissionGate permission="manage_items"><InventoryExtras /></PermissionGate>} />
         <Route path="items/cross-reference" element={<PermissionGate permission={['manage_items', 'manage_inventory', 'manage_sales', 'manage_purchases', 'manage_workshop', 'pos_access', 'issue_parts']}><ItemCrossReference /></PermissionGate>} />
         <Route path="customers" element={<PermissionGate permission={['manage_sales', 'manage_workshop', 'manage_purchases']}><CustomersVehicles /></PermissionGate>} />
         <Route path="vehicles" element={<PermissionGate permission={['manage_workshop', 'manage_sales']}><CustomersVehicles /></PermissionGate>} />

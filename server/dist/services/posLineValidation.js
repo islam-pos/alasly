@@ -10,6 +10,13 @@ const isValidPosLine = (line) => {
     if (!Number.isSafeInteger(quantity) || quantity < 1 || !Number.isFinite(unitPrice) || unitPrice < 0) {
         return false;
     }
+    if ((candidate.kitId !== undefined || candidate.kitGroupId !== undefined)
+        && (typeof candidate.kitId !== 'string' || !candidate.kitId.trim()
+            || typeof candidate.kitGroupId !== 'string' || !candidate.kitGroupId.trim()))
+        return false;
+    if ((candidate.kitId !== undefined || candidate.kitGroupId !== undefined)
+        && (!Number.isSafeInteger(Number(candidate.kitQuantity)) || Number(candidate.kitQuantity) < 1))
+        return false;
     if (typeof candidate.itemId === 'string')
         return candidate.itemId.trim().length > 0;
     return candidate.itemId === null

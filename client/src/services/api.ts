@@ -428,6 +428,64 @@ const apiClient = {
       .then((res) => handleResponse<any>(res));
   },
 
+  getItemAlternatives: (itemId: string) =>
+    fetch(`${BASE_URL}/items/alternatives/${encodeURIComponent(itemId)}`, { headers: getHeaders() })
+      .then((res) => handleResponse<any>(res)),
+
+  getItemAlternativeMappings: () =>
+    fetch(`${BASE_URL}/items/alternatives`, { headers: getHeaders() })
+      .then((res) => handleResponse<any>(res)),
+
+  createItemAlternative: (itemId: string, alternativeItemId: string) =>
+    fetch(`${BASE_URL}/items/alternatives`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ itemId, alternativeItemId }),
+    }).then((res) => handleResponse<any>(res)),
+
+  deleteItemAlternative: (itemId: string, alternativeItemId: string) =>
+    fetch(`${BASE_URL}/items/alternatives/${encodeURIComponent(itemId)}/${encodeURIComponent(alternativeItemId)}`, {
+      method: 'DELETE',
+      headers: getHeaders(),
+    }).then((res) => handleResponse<any>(res)),
+
+  getPartKits: () =>
+    fetch(`${BASE_URL}/items/kits`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
+
+  getPartKitDefinitions: () =>
+    fetch(`${BASE_URL}/items/kits/admin`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
+
+  createPartKit: (data: any) =>
+    fetch(`${BASE_URL}/items/kits`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  updatePartKit: (id: string, data: any) =>
+    fetch(`${BASE_URL}/items/kits/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  getExchangeRates: () =>
+    fetch(`${BASE_URL}/items/exchange-rates`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
+
+  updateExchangeRate: (currencyCode: string, data: { globalRate: number; addedMargin: number; roundTo: number }) =>
+    fetch(`${BASE_URL}/items/exchange-rates/${encodeURIComponent(currencyCode)}`, {
+      method: 'PUT',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  refreshExchangeRate: (currencyCode: string, data?: { addedMargin?: number; roundTo?: number }) =>
+    fetch(`${BASE_URL}/items/exchange-rates/${encodeURIComponent(currencyCode)}/refresh`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data || {}),
+    }).then((res) => handleResponse<any>(res)),
+
   lookupItemByBarcode: (code: string) =>
     fetch(`${BASE_URL}/items/lookup/${encodeURIComponent(code)}`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
 
@@ -1288,6 +1346,61 @@ const apiClient = {
   getPayrollEmployees: () =>
     fetch(`${BASE_URL}/hr/payroll/employees`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
 
+  getEmployeeAdvances: () =>
+    fetch(`${BASE_URL}/hr/advances`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
+
+  createEmployeeAdvance: (data: {
+    employeeId: string;
+    amount: number;
+    installmentAmount: number;
+    paymentMethod: 'CASH' | 'BANK';
+    cashboxId?: string;
+    bankId?: string;
+    notes?: string;
+  }) =>
+    fetch(`${BASE_URL}/hr/advances`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  repayEmployeeAdvance: (id: string, data: {
+    amount: number;
+    paymentMethod: 'CASH' | 'BANK';
+    cashboxId?: string;
+    bankId?: string;
+    notes?: string;
+  }) =>
+    fetch(`${BASE_URL}/hr/advances/${encodeURIComponent(id)}/repay`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  getEmployeeCustody: () =>
+    fetch(`${BASE_URL}/hr/custody`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
+
+  issueEmployeeCustody: (data: {
+    employeeId: string;
+    itemName: string;
+    serialNumber?: string;
+    quantity: number;
+    condition: string;
+    notes?: string;
+  }) =>
+    fetch(`${BASE_URL}/hr/custody`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  returnEmployeeCustody: (id: string, data: { quantity: number; condition?: string; notes?: string }) =>
+    fetch(`${BASE_URL}/hr/custody/${encodeURIComponent(id)}/return`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
   getSalaryAdjustments: (params: { month: number; year: number }) => {
     const query = new URLSearchParams({ month: String(params.month), year: String(params.year) });
     return fetch(`${BASE_URL}/hr/salary-adjustments?${query.toString()}`, { headers: getHeaders() }).then((res) => handleResponse<any>(res));
@@ -1591,6 +1704,12 @@ export const api = Object.assign(apiClient, {
     getCommissions: apiClient.getCommissions,
     getPayroll: apiClient.getPayroll,
     getPayrollEmployees: apiClient.getPayrollEmployees,
+    getEmployeeAdvances: apiClient.getEmployeeAdvances,
+    createEmployeeAdvance: apiClient.createEmployeeAdvance,
+    repayEmployeeAdvance: apiClient.repayEmployeeAdvance,
+    getEmployeeCustody: apiClient.getEmployeeCustody,
+    issueEmployeeCustody: apiClient.issueEmployeeCustody,
+    returnEmployeeCustody: apiClient.returnEmployeeCustody,
     getSalaryAdjustments: apiClient.getSalaryAdjustments,
     createSalaryAdjustment: apiClient.createSalaryAdjustment,
     deleteSalaryAdjustment: apiClient.deleteSalaryAdjustment,

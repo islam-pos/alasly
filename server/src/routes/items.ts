@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { randomUUID } from 'node:crypto';
 import { Prisma } from '../lib/prisma-client';
 import { prisma } from '../lib/prisma';
 import { logAudit } from '../middleware/audit';
@@ -8,6 +9,8 @@ import { branchWhere } from '../services/branchScope';
 import { findImportReference } from '../services/itemImportMatching';
 import { findCrossReferenceItemIds } from '../services/itemCrossReference';
 import { receiveInventoryLot } from '../services/inventoryLots';
+import { calculateLocalSellingPrice, normalizeCurrencyCode, parseExchangeRateInput } from '../services/fxPricing';
+import { flattenKitRequirements, getKitAvailableQuantity, getKitBasePrice, type KitDefinition } from '../services/partKits';
 
 const router = Router();
 
@@ -77,6 +80,59 @@ const getUniqueConstraintMessage = (error: unknown) => {
 const hasPermission = (req: AuthenticatedRequest, permission: string) =>
   req.authenticatedRole === 'admin' || req.rolePermissions?.includes(permission) === true;
 
+const parseKitComponents = (value: unknown) => {
+  if (!Array.isArray(value) || value.length < 1 || value.length > 100) return null;
+  const seen = new Set<string>();
+  const components: { itemId: string | null; childKitId: string | null; quantity: number }[] = [];
+  for (const raw of value) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const component = raw as Record<string, unknown>;
+    const itemId = typeof component.itemId === 'string' && component.itemId.trim() ? component.itemId.trim() : null;
+    const childKitId = typeof component.childKitId === 'string' && component.childKitId.trim() ? component.childKitId.trim() : null;
+    const quantity = Number(component.quantity);
+    if (
+      Number(Boolean(itemId)) + Number(Boolean(childKitId)) !== 1
+      || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 100_000
+    ) return null;
+    const targetKey = itemId ? `item:${itemId}` : `kit:${childKitId}`;
+    if (seen.has(targetKey)) return null;
+    seen.add(targetKey);
+    components.push({ itemId, childKitId, quantity });
+  }
+  return components;
+};
+
+const applyExchangeRate = async (
+  tx: Prisma.TransactionClient,
+  rate: { currencyCode: string; globalRate: number; addedMargin: number; roundTo: number; source: string },
+) => {
+  await tx.exchangeRate.upsert({
+    where: { currencyCode: rate.currencyCode },
+    create: {
+      currencyCode: rate.currencyCode,
+      globalRate: rate.globalRate,
+      addedMargin: rate.addedMargin,
+      roundTo: rate.roundTo,
+      source: rate.source,
+    },
+    update: {
+      globalRate: rate.globalRate,
+      addedMargin: rate.addedMargin,
+      roundTo: rate.roundTo,
+      source: rate.source,
+    },
+  });
+  const pricedItems = await tx.item.findMany({
+    where: { currency: rate.currencyCode, foreignPrice: { gt: 0 } },
+    select: { id: true, foreignPrice: true, profitMarginPct: true },
+  });
+  for (const item of pricedItems) {
+    const sellPrice = calculateLocalSellingPrice(item.foreignPrice, rate, item.profitMarginPct);
+    await tx.item.update({ where: { id: item.id }, data: { sellPrice } });
+  }
+  return pricedItems.length;
+};
+
 const hideUnauthorizedPrices = (item: any, req: AuthenticatedRequest) => {
   const canViewPurchasePrice = hasPermission(req, 'manage_item_prices') || hasPermission(req, 'manage_purchases');
   const canViewSellPrice = hasPermission(req, 'manage_item_prices')
@@ -86,6 +142,8 @@ const hideUnauthorizedPrices = (item: any, req: AuthenticatedRequest) => {
   const {
     purchasePrice,
     avgCost,
+    foreignPrice,
+    profitMarginPct,
     sellPrice,
     specialSellPrice,
     wholesaleSellPrice,
@@ -100,6 +158,7 @@ const hideUnauthorizedPrices = (item: any, req: AuthenticatedRequest) => {
     ...safeItem,
     ...(safeTransactions ? { stockTransactions: safeTransactions } : {}),
     ...(canViewPurchasePrice ? { purchasePrice, avgCost } : {}),
+    ...(canViewPurchasePrice ? { foreignPrice, profitMarginPct } : {}),
     ...(canViewSellPrice ? { sellPrice, specialSellPrice, wholesaleSellPrice, workshopSellPrice } : {}),
   };
 };
@@ -610,6 +669,448 @@ router.get('/cross-reference', authenticate, loadUserPermissions, async (req, re
   }
 });
 
+router.get('/exchange-rates', authenticate, loadUserPermissions, requirePermission('manage_item_prices'), async (_req, res) => {
+  try {
+    res.json(await prisma.exchangeRate.findMany({ orderBy: { currencyCode: 'asc' } }));
+  } catch (error) {
+    console.error('Failed to load exchange rates:', error);
+    res.status(500).json({ error: 'تعذر تحميل أسعار العملات' });
+  }
+});
+
+router.put('/exchange-rates/:currencyCode', authenticate, loadUserPermissions, requirePermission('manage_item_prices'), async (req: AuthenticatedRequest, res) => {
+  const parsed = parseExchangeRateInput({
+    currencyCode: req.params.currencyCode,
+    globalRate: req.body?.globalRate,
+    addedMargin: req.body?.addedMargin,
+    roundTo: req.body?.roundTo,
+  });
+  if (!parsed) return res.status(400).json({ error: 'بيانات سعر الصرف أو الهامش أو التقريب غير صالحة' });
+  if (parsed.currencyCode === 'EGP' && (parsed.globalRate !== 1 || parsed.addedMargin !== 0 || parsed.roundTo !== 0)) {
+    return res.status(400).json({ error: 'سعر الجنيه المصري ثابت عند 1 ولا يقبل هامش تحويل' });
+  }
+  try {
+    const repricedCount = await prisma.$transaction((tx) => applyExchangeRate(tx, { ...parsed, source: 'MANUAL' }));
+    await logAudit({
+      userId: req.user?.id,
+      action: 'UPDATE',
+      entity: 'ExchangeRate',
+      entityId: parsed.currencyCode,
+      details: `تحديث سعر صرف ${parsed.currencyCode} وإعادة تسعير ${repricedCount} صنف`,
+      ipAddress: req.ip,
+    });
+    const rate = await prisma.exchangeRate.findUniqueOrThrow({ where: { currencyCode: parsed.currencyCode } });
+    res.json({ ...rate, repricedCount });
+  } catch (error) {
+    console.error('Failed to update exchange rate:', error);
+    res.status(500).json({ error: 'تعذر حفظ سعر الصرف وإعادة تسعير الأصناف' });
+  }
+});
+
+router.post('/exchange-rates/:currencyCode/refresh', authenticate, loadUserPermissions, requirePermission('manage_item_prices'), async (req: AuthenticatedRequest, res) => {
+  const currencyCode = normalizeCurrencyCode(req.params.currencyCode);
+  if (!/^[A-Z]{3}$/.test(currencyCode) || currencyCode === 'EGP') {
+    return res.status(400).json({ error: 'اختر عملة أجنبية صحيحة لتحديث سعرها' });
+  }
+  let currentRate = null;
+  try {
+    currentRate = await prisma.exchangeRate.findUnique({ where: { currencyCode } });
+    const marginValue = req.body?.addedMargin === undefined ? currentRate?.addedMargin ?? 0 : Number(req.body.addedMargin);
+    const roundingValue = req.body?.roundTo === undefined ? currentRate?.roundTo ?? 5 : Number(req.body.roundTo);
+    if (
+      !Number.isFinite(marginValue) || marginValue < 0 || marginValue > 1_000_000
+      || !Number.isFinite(roundingValue) || roundingValue < 0 || roundingValue > 100_000
+    ) return res.status(400).json({ error: 'هامش العملة أو قيمة التقريب غير صالحة' });
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8_000);
+    try {
+      const response = await fetch(`https://open.er-api.com/v6/latest/${encodeURIComponent(currencyCode)}`, {
+        signal: controller.signal,
+      });
+      if (!response.ok) throw new Error(`مزود أسعار الصرف أعاد الحالة ${response.status}`);
+      const data = await response.json() as { result?: string; rates?: Record<string, unknown> };
+      const parsed = parseExchangeRateInput({
+        currencyCode,
+        globalRate: data.result === 'success' ? data.rates?.EGP : undefined,
+        addedMargin: marginValue,
+        roundTo: roundingValue,
+      });
+      if (!parsed) throw new Error('لم يرسل مزود أسعار الصرف قيمة EGP صالحة');
+      const repricedCount = await prisma.$transaction((tx) => applyExchangeRate(tx, { ...parsed, source: 'LIVE' }));
+      await logAudit({
+        userId: req.user?.id,
+        action: 'UPDATE',
+        entity: 'ExchangeRate',
+        entityId: currencyCode,
+        details: `تحديث حي لسعر صرف ${currencyCode} وإعادة تسعير ${repricedCount} صنف`,
+        ipAddress: req.ip,
+      });
+      const rate = await prisma.exchangeRate.findUniqueOrThrow({ where: { currencyCode } });
+      res.json({ ...rate, repricedCount });
+    } finally {
+      clearTimeout(timeout);
+    }
+  } catch (error) {
+    console.error(`Failed to refresh exchange rate ${currencyCode}:`, error);
+    res.status(502).json({
+      error: 'تعذر تحديث سعر الصرف الآن؛ تم الاحتفاظ بالسعر المحفوظ دون تغييره',
+      currentRate,
+    });
+  }
+});
+
+router.get('/kits', authenticate, loadUserPermissions, requirePermission('pos_access'), async (_req, res) => {
+  try {
+    const [allKits, mainWarehouse] = await Promise.all([
+      prisma.partKit.findMany({ include: { components: true }, orderBy: { name: 'asc' } }),
+      prisma.warehouse.findFirst({ where: { code: 'WH-MAIN' }, select: { id: true } }),
+    ]);
+    const definitions: KitDefinition[] = allKits.map((kit) => ({
+      id: kit.id,
+      discountPercent: kit.discountPercent,
+      components: kit.components.map(({ itemId, childKitId, quantity }) => ({ itemId, childKitId, quantity })),
+    }));
+    const activeKits = allKits.filter((kit) => kit.active);
+    const requirementSets = activeKits.map((kit) => ({
+      kit,
+      requirements: flattenKitRequirements(definitions, kit.id),
+    }));
+    const itemIds = [...new Set(requirementSets.flatMap(({ requirements }) => requirements.map(({ itemId }) => itemId)))];
+    const items = itemIds.length
+      ? await prisma.item.findMany({
+        where: { id: { in: itemIds }, active: true },
+        select: {
+          id: true,
+          nameAr: true,
+          sku: true,
+          sellPrice: true,
+          stockBalances: {
+            where: mainWarehouse ? { warehouseId: mainWarehouse.id } : { id: '__none__' },
+            select: { quantity: true, reservedQty: true },
+          },
+        },
+      })
+      : [];
+    const itemById = new Map(items.map((item) => [item.id, item]));
+    const availableByItemId = new Map(items.map((item) => [
+      item.id,
+      item.stockBalances.reduce((sum, balance) => sum + balance.quantity - balance.reservedQty, 0),
+    ]));
+    const priceByItemId = new Map(items.map((item) => [item.id, item.sellPrice]));
+    res.json(requirementSets.map(({ kit, requirements }) => {
+      const allComponentsActive = requirements.every(({ itemId }) => itemById.has(itemId));
+      const availableQuantity = allComponentsActive ? getKitAvailableQuantity(requirements, availableByItemId) : 0;
+      const unitPrice = allComponentsActive ? getKitBasePrice(requirements, priceByItemId, kit.discountPercent) : 0;
+      return {
+        id: kit.id,
+        code: kit.code,
+        name: kit.name,
+        description: kit.description,
+        discountPercent: kit.discountPercent,
+        unitPrice,
+        availableQuantity,
+        requirements: requirements.map((requirement) => {
+          const item = itemById.get(requirement.itemId);
+          const unitPrice = item
+            ? Math.round(item.sellPrice * (1 - kit.discountPercent / 100) * 100) / 100
+            : 0;
+          return {
+            ...requirement,
+            name: item?.nameAr || 'صنف غير نشط',
+            sku: item?.sku || '',
+            unitPrice,
+          };
+        }),
+      };
+    }));
+  } catch (error) {
+    console.error('Failed to load kits for POS:', error);
+    res.status(500).json({ error: 'تعذر تحميل الأطقم ومكوناتها' });
+  }
+});
+
+router.get('/kits/admin', authenticate, loadUserPermissions, requirePermission('manage_items'), async (_req, res) => {
+  try {
+    res.json(await prisma.partKit.findMany({
+      include: { components: { include: {
+        item: { select: { id: true, nameAr: true, sku: true, active: true } },
+        childKit: { select: { id: true, name: true, code: true, active: true } },
+      } } },
+      orderBy: { createdAt: 'desc' },
+    }));
+  } catch (error) {
+    console.error('Failed to load kit definitions:', error);
+    res.status(500).json({ error: 'تعذر تحميل تعريفات الأطقم' });
+  }
+});
+
+router.post('/kits', authenticate, loadUserPermissions, requirePermission('manage_items'), requirePermission('manage_item_prices'), async (req: AuthenticatedRequest, res) => {
+  const code = typeof req.body?.code === 'string' ? normalizeItemCode(req.body.code) : '';
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+  const description = typeof req.body?.description === 'string' ? req.body.description.trim() : '';
+  const discountPercent = Number(req.body?.discountPercent ?? 0);
+  const components = parseKitComponents(req.body?.components);
+  if (
+    !code || code.length > 50 || !name || name.length > 150
+    || description.length > 500
+    || !Number.isFinite(discountPercent) || discountPercent < 0 || discountPercent > 100
+    || !components
+  ) return res.status(400).json({ error: 'بيانات الطقم أو مكوناته غير مكتملة أو غير صالحة' });
+
+  try {
+    const kit = await prisma.$transaction(async (tx) => {
+      const id = randomUUID();
+      const children = components.filter((component) => component.childKitId);
+      const activeChildren = children.length
+        ? await tx.partKit.count({ where: { id: { in: children.map((component) => component.childKitId!) }, active: true } })
+        : 0;
+      if (activeChildren !== children.length) throw new Error('اختر أطقمًا فرعية موجودة ونشطة');
+      const itemComponents = components.filter((component) => component.itemId);
+      const activeItems = itemComponents.length
+        ? await tx.item.count({ where: { id: { in: itemComponents.map((component) => component.itemId!) }, active: true } })
+        : 0;
+      if (activeItems !== itemComponents.length) throw new Error('اختر أصنافًا موجودة ونشطة');
+      const definitions = await tx.partKit.findMany({ include: { components: true } });
+      const candidate: KitDefinition = { id, discountPercent, components };
+      flattenKitRequirements([...definitions.map((entry) => ({
+        id: entry.id,
+        discountPercent: entry.discountPercent,
+        components: entry.components.map(({ itemId, childKitId, quantity }) => ({ itemId, childKitId, quantity })),
+      })), candidate], id);
+      return tx.partKit.create({
+        data: {
+          id,
+          code,
+          name,
+          description: description || null,
+          discountPercent,
+          components: { create: components },
+        },
+        include: { components: true },
+      });
+    });
+    await logAudit({
+      userId: req.user?.id,
+      action: 'CREATE',
+      entity: 'PartKit',
+      entityId: kit.id,
+      details: `تعريف طقم ${kit.name}`,
+      ipAddress: req.ip,
+    });
+    res.status(201).json(kit);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '';
+    if (message.includes('طقمًا فرعية') || message.includes('أصنافًا موجودة') || message.includes('حلقة')) {
+      return res.status(400).json({ error: message });
+    }
+    console.error('Failed to create kit:', error);
+    res.status(409).json({ error: 'تعذر إنشاء الطقم؛ تحقق من عدم تكرار الكود' });
+  }
+});
+
+router.put('/kits/:id', authenticate, loadUserPermissions, requirePermission('manage_items'), requirePermission('manage_item_prices'), async (req: AuthenticatedRequest, res) => {
+  const code = typeof req.body?.code === 'string' ? normalizeItemCode(req.body.code) : '';
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+  const description = typeof req.body?.description === 'string' ? req.body.description.trim() : '';
+  const discountPercent = Number(req.body?.discountPercent ?? 0);
+  const components = parseKitComponents(req.body?.components);
+  if (
+    !code || code.length > 50 || !name || name.length > 150
+    || description.length > 500
+    || !Number.isFinite(discountPercent) || discountPercent < 0 || discountPercent > 100
+    || !components
+    || (req.body?.active !== undefined && typeof req.body.active !== 'boolean')
+  ) return res.status(400).json({ error: 'بيانات الطقم أو مكوناته غير مكتملة أو غير صالحة' });
+
+  try {
+    const kit = await prisma.$transaction(async (tx) => {
+      const current = await tx.partKit.findUnique({
+        where: { id: req.params.id },
+        include: { components: true },
+      });
+      if (!current) throw new Error('الطقم غير موجود');
+      const children = components.filter((component) => component.childKitId);
+      const activeChildren = new Set(children.length
+        ? (await tx.partKit.findMany({
+          where: { id: { in: children.map((component) => component.childKitId!) }, active: true },
+          select: { id: true },
+        })).map((child) => child.id)
+        : []);
+      if (children.some((component) => !activeChildren.has(component.childKitId!)
+        && !current.components.some((existing) =>
+          existing.childKitId === component.childKitId && existing.quantity === component.quantity,
+        ))) throw new Error('اختر أطقمًا فرعية موجودة ونشطة، أو احتفظ بالمكون غير النشط كما هو');
+      const itemComponents = components.filter((component) => component.itemId);
+      const activeItems = new Set(itemComponents.length
+        ? (await tx.item.findMany({
+          where: { id: { in: itemComponents.map((component) => component.itemId!) }, active: true },
+          select: { id: true },
+        })).map((item) => item.id)
+        : []);
+      if (itemComponents.some((component) => !activeItems.has(component.itemId!)
+        && !current.components.some((existing) =>
+          existing.itemId === component.itemId && existing.quantity === component.quantity,
+        ))) throw new Error('اختر أصنافًا موجودة ونشطة، أو احتفظ بالمكون غير النشط كما هو');
+      const definitions = await tx.partKit.findMany({
+        where: { id: { not: current.id } },
+        include: { components: true },
+      });
+      const candidate: KitDefinition = { id: current.id, discountPercent, components };
+      flattenKitRequirements([...definitions.map((entry) => ({
+        id: entry.id,
+        discountPercent: entry.discountPercent,
+        components: entry.components.map(({ itemId, childKitId, quantity }) => ({ itemId, childKitId, quantity })),
+      })), candidate], current.id);
+      return tx.partKit.update({
+        where: { id: current.id },
+        data: {
+          code,
+          name,
+          description: description || null,
+          discountPercent,
+          active: req.body.active ?? current.active,
+          components: {
+            deleteMany: {},
+            create: components,
+          },
+        },
+        include: { components: true },
+      });
+    });
+    await logAudit({
+      userId: req.user?.id,
+      action: 'UPDATE',
+      entity: 'PartKit',
+      entityId: kit.id,
+      details: `تحديث تعريف الطقم ${kit.name}`,
+      ipAddress: req.ip,
+    });
+    res.json(kit);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '';
+    if (message === 'الطقم غير موجود' || message.includes('طقمًا فرعية') || message.includes('أصنافًا موجودة') || message.includes('حلقة')) {
+      return res.status(message === 'الطقم غير موجود' ? 404 : 400).json({ error: message });
+    }
+    console.error('Failed to update kit:', error);
+    res.status(409).json({ error: 'تعذر تحديث الطقم؛ تحقق من عدم تكرار الكود' });
+  }
+});
+
+router.get('/alternatives/:id', authenticate, loadUserPermissions, requirePermission('pos_access'), async (req, res) => {
+  try {
+    const mainWarehouse = await prisma.warehouse.findFirst({ where: { code: 'WH-MAIN' }, select: { id: true } });
+    const alternatives = await prisma.itemAlternative.findMany({
+      where: { itemId: req.params.id, alternativeItem: { active: true } },
+      include: {
+        alternativeItem: {
+          select: {
+            id: true,
+            sku: true,
+            nameAr: true,
+            partNumber: true,
+            sellPrice: true,
+            stockBalances: {
+              where: mainWarehouse ? { warehouseId: mainWarehouse.id } : { id: '__none__' },
+              select: { quantity: true, reservedQty: true },
+            },
+          },
+        },
+      },
+    });
+    res.json(alternatives.map(({ alternativeItem }) => ({
+      ...alternativeItem,
+      availableQuantity: alternativeItem.stockBalances.reduce((sum, balance) =>
+        sum + balance.quantity - balance.reservedQty, 0,
+      ),
+    })));
+  } catch (error) {
+    console.error('Failed to load explicit item alternatives:', error);
+    res.status(500).json({ error: 'تعذر تحميل بدائل الصنف' });
+  }
+});
+
+router.get('/alternatives', authenticate, loadUserPermissions, requirePermission('manage_items'), async (_req, res) => {
+  try {
+    res.json(await prisma.itemAlternative.findMany({
+      where: { item: { active: true } },
+      include: {
+        item: { select: { id: true, nameAr: true, sku: true, partNumber: true } },
+        alternativeItem: { select: { id: true, nameAr: true, sku: true, partNumber: true } },
+      },
+      orderBy: { item: { nameAr: 'asc' } },
+    }));
+  } catch (error) {
+    console.error('Failed to load item alternative mappings:', error);
+    res.status(500).json({ error: 'تعذر تحميل روابط البدائل' });
+  }
+});
+
+router.post('/alternatives', authenticate, loadUserPermissions, requirePermission('manage_items'), async (req: AuthenticatedRequest, res) => {
+  const itemId = typeof req.body?.itemId === 'string' ? req.body.itemId.trim() : '';
+  const alternativeItemId = typeof req.body?.alternativeItemId === 'string' ? req.body.alternativeItemId.trim() : '';
+  if (!itemId || !alternativeItemId || itemId === alternativeItemId) {
+    return res.status(400).json({ error: 'اختر صنفين مختلفين لربطهما كبدائل' });
+  }
+  try {
+    const result = await prisma.$transaction(async (tx) => {
+      const activeItems = await tx.item.count({ where: { id: { in: [itemId, alternativeItemId] }, active: true } });
+      if (activeItems !== 2) throw new Error('يجب اختيار صنفين موجودين ونشطين');
+      await tx.itemAlternative.upsert({
+        where: { itemId_alternativeItemId: { itemId, alternativeItemId } },
+        create: { itemId, alternativeItemId },
+        update: {},
+      });
+      await tx.itemAlternative.upsert({
+        where: { itemId_alternativeItemId: { itemId: alternativeItemId, alternativeItemId: itemId } },
+        create: { itemId: alternativeItemId, alternativeItemId: itemId },
+        update: {},
+      });
+      return tx.itemAlternative.findMany({
+        where: { OR: [{ itemId, alternativeItemId }, { itemId: alternativeItemId, alternativeItemId: itemId }] },
+      });
+    });
+    await logAudit({
+      userId: req.user?.id,
+      action: 'CREATE',
+      entity: 'ItemAlternative',
+      entityId: result[0]?.id,
+      details: `ربط الصنفين ${itemId} و${alternativeItemId} كبدائل متبادلة`,
+      ipAddress: req.ip,
+    });
+    res.status(201).json(result);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '';
+    if (message.includes('صنفين موجودين')) return res.status(400).json({ error: message });
+    console.error('Failed to link item alternatives:', error);
+    res.status(500).json({ error: 'تعذر حفظ بدائل الصنف' });
+  }
+});
+
+router.delete('/alternatives/:itemId/:alternativeItemId', authenticate, loadUserPermissions, requirePermission('manage_items'), async (req: AuthenticatedRequest, res) => {
+  try {
+    const removed = await prisma.itemAlternative.deleteMany({
+      where: {
+        OR: [
+          { itemId: req.params.itemId, alternativeItemId: req.params.alternativeItemId },
+          { itemId: req.params.alternativeItemId, alternativeItemId: req.params.itemId },
+        ],
+      },
+    });
+    if (removed.count === 0) return res.status(404).json({ error: 'رابط البديل غير موجود' });
+    await logAudit({
+      userId: req.user?.id,
+      action: 'DELETE',
+      entity: 'ItemAlternative',
+      details: `إلغاء ربط البديلين ${req.params.itemId} و${req.params.alternativeItemId}`,
+      ipAddress: req.ip,
+    });
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Failed to remove item alternatives:', error);
+    res.status(500).json({ error: 'تعذر حذف رابط البديل' });
+  }
+});
+
 // Single item details with movement history
 router.get('/:id', authenticate, loadUserPermissions, async (req, res) => {
   try {
@@ -652,12 +1153,43 @@ router.post('/', authenticate, loadUserPermissions, requirePermission('manage_it
       specialSellPrice: requestedSpecialSellPrice,
       wholesaleSellPrice: requestedWholesaleSellPrice,
       workshopSellPrice: requestedWorkshopSellPrice,
+      currency: requestedCurrency,
+      foreignPrice: requestedForeignPrice,
+      profitMarginPct: requestedProfitMarginPct,
       ...safeItemData
     } = itemData;
     const wholesaleSellPrice = canManagePrices ? parseItemPriceTier(requestedWholesaleSellPrice) : 0;
     const workshopSellPrice = canManagePrices ? parseItemPriceTier(requestedWorkshopSellPrice) : 0;
-    if (wholesaleSellPrice === null || workshopSellPrice === null) {
+    const purchasePrice = canManagePrices ? parseItemPriceTier(requestedPurchasePrice) : 0;
+    const requestedSpecialSellPriceValue = canManagePrices ? parseItemPriceTier(requestedSpecialSellPrice) : 0;
+    if (
+      wholesaleSellPrice === null || workshopSellPrice === null
+      || purchasePrice === null || requestedSpecialSellPriceValue === null
+    ) {
       return res.status(400).json({ error: 'سعر الجملة وسعر الورش يجب أن يكونا رقمين غير سالبين' });
+    }
+    const currency = canManagePrices ? normalizeCurrencyCode(requestedCurrency || 'EGP') : 'EGP';
+    const foreignPrice = canManagePrices ? parseItemPriceTier(requestedForeignPrice) : 0;
+    const profitMarginPct = canManagePrices
+      ? requestedProfitMarginPct === undefined || requestedProfitMarginPct === ''
+        ? 25
+        : Number(requestedProfitMarginPct)
+      : 25;
+    if (
+      !/^[A-Z]{3}$/.test(currency)
+      || foreignPrice === null
+      || !Number.isFinite(profitMarginPct) || profitMarginPct < 0 || profitMarginPct > 10_000
+    ) return res.status(400).json({ error: 'بيانات العملة أو التكلفة الأجنبية أو هامش الربح غير صالحة' });
+    const exchangeRate = canManagePrices
+      ? await prisma.exchangeRate.findUnique({ where: { currencyCode: currency } })
+      : null;
+    if (canManagePrices && !exchangeRate) {
+      return res.status(400).json({ error: `سعر صرف العملة ${currency} غير مسجل؛ أضفه أولاً من إعدادات العملات` });
+    }
+    let sellPrice = canManagePrices ? parseItemPriceTier(requestedSellPrice) : 0;
+    if (sellPrice === null) return res.status(400).json({ error: 'سعر البيع يجب أن يكون رقمًا غير سالب' });
+    if (canManagePrices && foreignPrice > 0 && exchangeRate) {
+      sellPrice = calculateLocalSellingPrice(foreignPrice, exchangeRate, profitMarginPct);
     }
 
     const qualityGrade = String(safeItemData.qualityGrade || '').trim();
@@ -709,11 +1241,14 @@ router.post('/', authenticate, loadUserPermissions, requirePermission('manage_it
       amperage,
       viscosity: specificationValues[3] || null,
       pinCount,
-      purchasePrice: canManagePrices ? parseFloat(requestedPurchasePrice) || 0 : 0,
-      avgCost: canManagePrices ? parseFloat(requestedPurchasePrice) || 0 : 0,
-      sellPrice: canManagePrices ? parseFloat(requestedSellPrice) || 0 : 0,
+      purchasePrice,
+      avgCost: purchasePrice,
+      sellPrice: canManagePrices ? sellPrice : 0,
+      currency,
+      foreignPrice,
+      profitMarginPct,
       specialSellPrice: canManagePrices
-        ? parseFloat(requestedSpecialSellPrice) || parseFloat(requestedSellPrice) * 0.9 || 0
+        ? requestedSpecialSellPriceValue || sellPrice * 0.9 || 0
         : 0,
       wholesaleSellPrice,
       workshopSellPrice,
@@ -790,6 +1325,9 @@ router.put('/:id', authenticate, loadUserPermissions, requirePermission('manage_
       delete updateData.specialSellPrice;
       delete updateData.wholesaleSellPrice;
       delete updateData.workshopSellPrice;
+      delete updateData.currency;
+      delete updateData.foreignPrice;
+      delete updateData.profitMarginPct;
     }
     delete updateData.avgCost;
     if (updateData.qualityGrade !== undefined) {
@@ -829,6 +1367,34 @@ router.put('/:id', authenticate, loadUserPermissions, requirePermission('manage_
     }
     const currentItem = await prisma.item.findUnique({ where: { id: req.params.id } });
     if (!currentItem) return res.status(404).json({ error: 'الصنف غير موجود' });
+    if (hasPermission(authenticatedReq, 'manage_item_prices')) {
+      const hasForeignPricingInput = ['currency', 'foreignPrice', 'profitMarginPct']
+        .some((field) => Object.prototype.hasOwnProperty.call(updateData, field));
+      const currency = normalizeCurrencyCode(updateData.currency ?? currentItem.currency);
+      const foreignPrice = parseItemPriceTier(updateData.foreignPrice ?? currentItem.foreignPrice);
+      const profitMarginPct = updateData.profitMarginPct === undefined
+        ? currentItem.profitMarginPct
+        : Number(updateData.profitMarginPct);
+      if (
+        (hasForeignPricingInput && !/^[A-Z]{3}$/.test(currency))
+        || foreignPrice === null
+        || !Number.isFinite(profitMarginPct) || profitMarginPct < 0 || profitMarginPct > 10_000
+      ) return res.status(400).json({ error: 'بيانات العملة أو التكلفة الأجنبية أو هامش الربح غير صالحة' });
+      if (hasForeignPricingInput) {
+        updateData.currency = currency;
+        updateData.foreignPrice = foreignPrice;
+        updateData.profitMarginPct = profitMarginPct;
+      }
+      if (hasForeignPricingInput || foreignPrice > 0) {
+        const exchangeRate = await prisma.exchangeRate.findUnique({ where: { currencyCode: currency } });
+        if (!exchangeRate) {
+          return res.status(400).json({ error: `سعر صرف العملة ${currency} غير مسجل؛ أضفه أولاً من إعدادات العملات` });
+        }
+        if (foreignPrice > 0) {
+          updateData.sellPrice = calculateLocalSellingPrice(foreignPrice, exchangeRate, profitMarginPct);
+        }
+      }
+    }
 
     const duplicateCandidate = {
       id: currentItem.id,

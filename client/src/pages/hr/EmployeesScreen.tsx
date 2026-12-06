@@ -17,7 +17,9 @@ export const EmployeesScreen: React.FC = () => {
   const { hasPermission } = useAuth();
   const canManageEmployees = hasPermission('manage_employees');
   const canManagePayroll = hasPermission('manage_payroll');
-  const [activeTab, setActiveTab] = useState<'employees' | 'attendance' | 'commissions' | 'payroll'>('employees');
+  const canManageCashbox = hasPermission('manage_cashbox');
+  const canManageBanks = hasPermission('manage_banks');
+  const [activeTab, setActiveTab] = useState<'employees' | 'attendance' | 'commissions' | 'payroll' | 'advances' | 'custody'>('employees');
 
   // Data
   const [employees, setEmployees] = useState<any[]>([]);
@@ -28,10 +30,19 @@ export const EmployeesScreen: React.FC = () => {
   const [payrolls, setPayrolls] = useState<any[]>([]);
   const [payrollEmployees, setPayrollEmployees] = useState<any[]>([]);
   const [salaryAdjustments, setSalaryAdjustments] = useState<any[]>([]);
+  const [employeeAdvances, setEmployeeAdvances] = useState<any[]>([]);
+  const [custodyRecords, setCustodyRecords] = useState<any[]>([]);
+  const [cashboxes, setCashboxes] = useState<any[]>([]);
+  const [banks, setBanks] = useState<any[]>([]);
   const [standardMonthlyHours, setStandardMonthlyHours] = useState('208');
   const [savingHrSettings, setSavingHrSettings] = useState(false);
   const [savingSalaryAdjustment, setSavingSalaryAdjustment] = useState(false);
   const [isSalaryAdjustmentFormOpen, setIsSalaryAdjustmentFormOpen] = useState(false);
+  const [savingAdvance, setSavingAdvance] = useState(false);
+  const [savingRepayment, setSavingRepayment] = useState(false);
+  const [savingCustody, setSavingCustody] = useState(false);
+  const [selectedRepaymentAdvanceId, setSelectedRepaymentAdvanceId] = useState('');
+  const [selectedReturnCustodyId, setSelectedReturnCustodyId] = useState('');
   const [loading, setLoading] = useState(true);
 
   // Filters
@@ -82,12 +93,41 @@ export const EmployeesScreen: React.FC = () => {
     amount: '',
     reason: '',
   });
+  const [advanceForm, setAdvanceForm] = useState({
+    employeeId: '',
+    amount: '',
+    installmentAmount: '',
+    paymentMethod: 'CASH' as 'CASH' | 'BANK',
+    cashboxId: '',
+    bankId: '',
+    notes: '',
+  });
+  const [repaymentForm, setRepaymentForm] = useState({
+    amount: '',
+    paymentMethod: 'CASH' as 'CASH' | 'BANK',
+    cashboxId: '',
+    bankId: '',
+    notes: '',
+  });
+  const [custodyForm, setCustodyForm] = useState({
+    employeeId: '',
+    itemName: '',
+    serialNumber: '',
+    quantity: '1',
+    condition: 'جديد',
+    notes: '',
+  });
+  const [custodyReturnForm, setCustodyReturnForm] = useState({
+    quantity: '1',
+    condition: '',
+    notes: '',
+  });
 
   const loadData = useCallback(async () => {
     try {
       setLoading(true);
       const empty = { data: [] };
-      const [empRes, jobRes, brRes, attRes, comRes, payRes, payrollEmployeesRes, adjustmentsRes, hrSettingsRes] = await Promise.all([
+      const [empRes, jobRes, brRes, attRes, comRes, payRes, payrollEmployeesRes, adjustmentsRes, hrSettingsRes, advancesRes, custodyRes, cashboxesRes, banksRes] = await Promise.all([
         canManageEmployees ? api.master.getEmployees() : Promise.resolve(empty),
         canManageEmployees ? api.master.getJobs() : Promise.resolve(empty),
         canManageEmployees ? api.master.getBranches() : Promise.resolve(empty),
@@ -96,7 +136,11 @@ export const EmployeesScreen: React.FC = () => {
         canManagePayroll ? api.hr.getPayroll({ month: payrollForm.month, year: payrollForm.year }) : Promise.resolve(empty),
         canManagePayroll ? api.hr.getPayrollEmployees() : Promise.resolve(empty),
         canManagePayroll ? api.hr.getSalaryAdjustments({ month: payrollForm.month, year: payrollForm.year }) : Promise.resolve(empty),
-        canManagePayroll ? api.hr.getHrSettings() : Promise.resolve({ data: { standardMonthlyHours: 208 } })
+        canManagePayroll ? api.hr.getHrSettings() : Promise.resolve({ data: { standardMonthlyHours: 208 } }),
+        canManagePayroll ? api.hr.getEmployeeAdvances() : Promise.resolve(empty),
+        canManageEmployees ? api.hr.getEmployeeCustody() : Promise.resolve(empty),
+        canManageCashbox ? api.financials.getCashboxes() : Promise.resolve(empty),
+        canManageBanks ? api.financials.getBanks() : Promise.resolve(empty),
       ]);
       setEmployees(empRes.data);
       setJobs(jobRes.data);
@@ -106,13 +150,17 @@ export const EmployeesScreen: React.FC = () => {
       setPayrolls(payRes.data);
       setPayrollEmployees(payrollEmployeesRes.data);
       setSalaryAdjustments(adjustmentsRes.data);
+      setEmployeeAdvances(advancesRes.data);
+      setCustodyRecords(custodyRes.data);
+      setCashboxes(cashboxesRes.data);
+      setBanks(banksRes.data);
       setStandardMonthlyHours(String(hrSettingsRes.data.standardMonthlyHours));
     } catch (err: any) {
       showToast(err.response?.data?.error || 'فشل تحميل بيانات الموارد البشرية', 'error');
     } finally {
       setLoading(false);
     }
-  }, [canManageEmployees, canManagePayroll, payrollForm.month, payrollForm.year, showToast]);
+  }, [canManageBanks, canManageCashbox, canManageEmployees, canManagePayroll, payrollForm.month, payrollForm.year, showToast]);
 
   useEffect(() => {
     loadData();
@@ -124,6 +172,8 @@ export const EmployeesScreen: React.FC = () => {
     else if (requestedTab === 'employees' && canManageEmployees) setActiveTab('employees');
     else if (requestedTab === 'commissions' && canManagePayroll) setActiveTab('commissions');
     else if (requestedTab === 'payroll' && canManagePayroll) setActiveTab('payroll');
+    else if (requestedTab === 'advances' && canManagePayroll) setActiveTab('advances');
+    else if (requestedTab === 'custody' && canManageEmployees) setActiveTab('custody');
     else if (canManageEmployees) setActiveTab('employees');
     else if (canManagePayroll) setActiveTab('payroll');
   }, [searchParams, canManageEmployees, canManagePayroll]);
@@ -387,6 +437,131 @@ export const EmployeesScreen: React.FC = () => {
     }
   };
 
+  const handleSaveAdvance = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const amount = Number(advanceForm.amount);
+    const installmentAmount = Number(advanceForm.installmentAmount);
+    if (
+      !advanceForm.employeeId || !Number.isFinite(amount) || amount <= 0
+      || !Number.isFinite(installmentAmount) || installmentAmount <= 0 || installmentAmount > amount
+      || (advanceForm.paymentMethod === 'CASH' && !advanceForm.cashboxId)
+      || (advanceForm.paymentMethod === 'BANK' && !advanceForm.bankId)
+    ) {
+      showToast('اختر الموظف ومصدر الصرف وأدخل مبلغ السلفة والقسط بشكل صحيح', 'error');
+      return;
+    }
+    try {
+      setSavingAdvance(true);
+      await api.hr.createEmployeeAdvance({
+        employeeId: advanceForm.employeeId,
+        amount,
+        installmentAmount,
+        paymentMethod: advanceForm.paymentMethod,
+        cashboxId: advanceForm.paymentMethod === 'CASH' ? advanceForm.cashboxId : undefined,
+        bankId: advanceForm.paymentMethod === 'BANK' ? advanceForm.bankId : undefined,
+        notes: advanceForm.notes.trim(),
+      });
+      showToast('تم صرف السلفة وتسجيلها محاسبيًا', 'success');
+      setAdvanceForm({
+        employeeId: '',
+        amount: '',
+        installmentAmount: '',
+        paymentMethod: 'CASH',
+        cashboxId: '',
+        bankId: '',
+        notes: '',
+      });
+      await loadData();
+    } catch (error: any) {
+      showToast(error.response?.data?.error || 'تعذر صرف السلفة', 'error');
+    } finally {
+      setSavingAdvance(false);
+    }
+  };
+
+  const handleSaveAdvanceRepayment = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const amount = Number(repaymentForm.amount);
+    if (
+      !selectedRepaymentAdvanceId || !Number.isFinite(amount) || amount <= 0
+      || (repaymentForm.paymentMethod === 'CASH' && !repaymentForm.cashboxId)
+      || (repaymentForm.paymentMethod === 'BANK' && !repaymentForm.bankId)
+    ) {
+      showToast('اختر مصدر التحصيل وأدخل مبلغ سداد صحيحًا', 'error');
+      return;
+    }
+    try {
+      setSavingRepayment(true);
+      await api.hr.repayEmployeeAdvance(selectedRepaymentAdvanceId, {
+        amount,
+        paymentMethod: repaymentForm.paymentMethod,
+        cashboxId: repaymentForm.paymentMethod === 'CASH' ? repaymentForm.cashboxId : undefined,
+        bankId: repaymentForm.paymentMethod === 'BANK' ? repaymentForm.bankId : undefined,
+        notes: repaymentForm.notes.trim(),
+      });
+      showToast('تم تسجيل سداد السلفة وتحديث رصيدها', 'success');
+      setSelectedRepaymentAdvanceId('');
+      setRepaymentForm({ amount: '', paymentMethod: 'CASH', cashboxId: '', bankId: '', notes: '' });
+      await loadData();
+    } catch (error: any) {
+      showToast(error.response?.data?.error || 'تعذر تسجيل سداد السلفة', 'error');
+    } finally {
+      setSavingRepayment(false);
+    }
+  };
+
+  const handleIssueCustody = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const quantity = Number(custodyForm.quantity);
+    if (!custodyForm.employeeId || !custodyForm.itemName.trim() || !Number.isInteger(quantity) || quantity < 1 || !custodyForm.condition.trim()) {
+      showToast('أدخل الموظف والأداة والكمية وحالتها عند التسليم', 'error');
+      return;
+    }
+    try {
+      setSavingCustody(true);
+      await api.hr.issueEmployeeCustody({
+        employeeId: custodyForm.employeeId,
+        itemName: custodyForm.itemName.trim(),
+        serialNumber: custodyForm.serialNumber.trim(),
+        quantity,
+        condition: custodyForm.condition.trim(),
+        notes: custodyForm.notes.trim(),
+      });
+      showToast('تم تسليم الأداة وتسجيل حركة العهدة', 'success');
+      setCustodyForm({ employeeId: '', itemName: '', serialNumber: '', quantity: '1', condition: 'جديد', notes: '' });
+      await loadData();
+    } catch (error: any) {
+      showToast(error.response?.data?.error || 'تعذر تسجيل عهدة الأداة', 'error');
+    } finally {
+      setSavingCustody(false);
+    }
+  };
+
+  const handleReturnCustody = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const quantity = Number(custodyReturnForm.quantity);
+    if (!selectedReturnCustodyId || !Number.isInteger(quantity) || quantity < 1) {
+      showToast('أدخل كمية إرجاع صحيحة', 'error');
+      return;
+    }
+    try {
+      setSavingCustody(true);
+      await api.hr.returnEmployeeCustody(selectedReturnCustodyId, {
+        quantity,
+        condition: custodyReturnForm.condition.trim(),
+        notes: custodyReturnForm.notes.trim(),
+      });
+      showToast('تم تسجيل إرجاع الأداة وتحديث العهدة', 'success');
+      setSelectedReturnCustodyId('');
+      setCustodyReturnForm({ quantity: '1', condition: '', notes: '' });
+      await loadData();
+    } catch (error: any) {
+      showToast(error.response?.data?.error || 'تعذر تسجيل إرجاع العهدة', 'error');
+    } finally {
+      setSavingCustody(false);
+    }
+  };
+
   const handleSaveHrSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     const hours = Number(standardMonthlyHours);
@@ -544,6 +719,24 @@ export const EmployeesScreen: React.FC = () => {
         >
           <FileSpreadsheet className="w-4 h-4" />
           مسير الرواتب الشهرية ({payrolls.length})
+        </button>}
+        {canManagePayroll && <button
+          onClick={() => setActiveTab('advances')}
+          className={`pb-4 px-4 font-bold text-sm border-b-2 flex items-center gap-2 whitespace-nowrap transition ${
+            activeTab === 'advances' ? 'border-amber-600 text-amber-700' : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <DollarSign className="w-4 h-4" />
+          السُلف ({employeeAdvances.filter((advance) => advance.status === 'ACTIVE').length})
+        </button>}
+        {canManageEmployees && <button
+          onClick={() => setActiveTab('custody')}
+          className={`pb-4 px-4 font-bold text-sm border-b-2 flex items-center gap-2 whitespace-nowrap transition ${
+            activeTab === 'custody' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <Briefcase className="w-4 h-4" />
+          عُهد الأدوات ({custodyRecords.filter((record) => record.status === 'OPEN').length})
         </button>}
       </div>
 
@@ -957,6 +1150,7 @@ export const EmployeesScreen: React.FC = () => {
                   <th className="py-3 px-4 text-left">المكافآت والإضافات</th>
                   <th className="py-3 px-4 text-left">العمولات المكتسبة</th>
                   <th className="py-3 px-4 text-left">الخصومات</th>
+                  <th className="py-3 px-4 text-left">قسط السلفة</th>
                   <th className="py-3 px-4 text-left font-bold text-slate-900">صافي المستحق</th>
                   <th className="py-3 px-4 text-center">الحالة</th>
                 </tr>
@@ -964,7 +1158,7 @@ export const EmployeesScreen: React.FC = () => {
               <tbody className="divide-y divide-slate-100">
                 {payrolls.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="text-center py-8 text-slate-400">
+                    <td colSpan={10} className="text-center py-8 text-slate-400">
                       لا يوجد مسير معتمد لهذا الشهر، اضغط "توليد مسير الرواتب" بالأعلى لحساب الاستحقاقات.
                     </td>
                   </tr>
@@ -978,6 +1172,7 @@ export const EmployeesScreen: React.FC = () => {
                       <td className="py-3 px-4 text-left font-mono text-slate-600">{(pay.allowances || 0).toLocaleString()} ج.م</td>
                       <td className="py-3 px-4 text-left font-mono font-bold text-emerald-600">{(pay.commissions || 0).toLocaleString()} ج.م</td>
                       <td className="py-3 px-4 text-left font-mono text-rose-600">{(pay.deductions || 0).toLocaleString()} ج.م</td>
+                      <td className="py-3 px-4 text-left font-mono text-amber-700">{(pay.advances || 0).toLocaleString()} ج.م</td>
                       <td className="py-3 px-4 text-left font-mono font-black text-blue-700 text-base">{pay.netSalary.toLocaleString()} ج.م</td>
                       <td className="py-3 px-4 text-center">
                         <span className="bg-blue-100 text-blue-800 text-xs px-2.5 py-1 rounded-full font-bold">
@@ -987,6 +1182,266 @@ export const EmployeesScreen: React.FC = () => {
                     </tr>
                   ))
                 )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'advances' && canManagePayroll && (
+        <div className="bg-white rounded-b-2xl border border-slate-200 border-t-0 p-6 space-y-5">
+          <div className="rounded-xl border border-amber-100 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
+            تُصرف السلفة من الخزينة أو البنك وتُسجل على حساب سلف الموظفين. يخصم المسير قسطًا شهريًا تلقائيًا دون تجاوز صافي الراتب؛ ويُرحّل أي جزء لم يسمح به الراتب للشهر التالي.
+          </div>
+          <section className="space-y-3 rounded-xl border p-4">
+            <h3 className="font-bold text-slate-800">صرف سلفة جديدة</h3>
+            {!canManageCashbox && !canManageBanks ? (
+              <p className="text-sm text-amber-800">لديك صلاحية عرض الرواتب، لكن يلزم منح صلاحية إدارة الخزينة أو البنوك لصرف السلف واستلام السداد.</p>
+            ) : (
+              <form onSubmit={handleSaveAdvance} className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+                <label className="text-xs font-semibold text-slate-600">
+                  الموظف
+                  <select required value={advanceForm.employeeId} onChange={(event) => setAdvanceForm({ ...advanceForm, employeeId: event.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm">
+                    <option value="">اختر الموظف</option>
+                    {payrollEmployees.map((employee) => <option key={employee.id} value={employee.id}>{employee.name}</option>)}
+                  </select>
+                </label>
+                <label className="text-xs font-semibold text-slate-600">
+                  إجمالي السلفة (ج.م)
+                  <input required type="number" min="0.01" step="0.01" value={advanceForm.amount} onChange={(event) => setAdvanceForm({ ...advanceForm, amount: event.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2 font-mono text-sm" />
+                </label>
+                <label className="text-xs font-semibold text-slate-600">
+                  القسط الشهري (ج.م)
+                  <input required type="number" min="0.01" step="0.01" value={advanceForm.installmentAmount} onChange={(event) => setAdvanceForm({ ...advanceForm, installmentAmount: event.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2 font-mono text-sm" />
+                </label>
+                <label className="text-xs font-semibold text-slate-600">
+                  طريقة الصرف
+                  <select
+                    value={advanceForm.paymentMethod}
+                    onChange={(event) => setAdvanceForm({ ...advanceForm, paymentMethod: event.target.value as 'CASH' | 'BANK', cashboxId: '', bankId: '' })}
+                    className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
+                  >
+                    {canManageCashbox && <option value="CASH">الخزينة</option>}
+                    {canManageBanks && <option value="BANK">البنك</option>}
+                  </select>
+                </label>
+                {advanceForm.paymentMethod === 'CASH' ? (
+                  <label className="text-xs font-semibold text-slate-600">
+                    الخزينة
+                    <select required value={advanceForm.cashboxId} onChange={(event) => setAdvanceForm({ ...advanceForm, cashboxId: event.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm">
+                      <option value="">اختر خزينة نشطة</option>
+                      {cashboxes.filter((cashbox) => cashbox.active).map((cashbox) => <option key={cashbox.id} value={cashbox.id}>{cashbox.name} — الرصيد {Number(cashbox.balance).toLocaleString()} ج.م</option>)}
+                    </select>
+                  </label>
+                ) : (
+                  <label className="text-xs font-semibold text-slate-600">
+                    الحساب البنكي
+                    <select required value={advanceForm.bankId} onChange={(event) => setAdvanceForm({ ...advanceForm, bankId: event.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm">
+                      <option value="">اختر حسابًا بنكيًا نشطًا</option>
+                      {banks.filter((bank) => bank.active).map((bank) => <option key={bank.id} value={bank.id}>{bank.bankName} — الرصيد {Number(bank.currentBalance).toLocaleString()} ج.م</option>)}
+                    </select>
+                  </label>
+                )}
+                <label className="text-xs font-semibold text-slate-600 xl:col-span-2">
+                  ملاحظات
+                  <input maxLength={300} value={advanceForm.notes} onChange={(event) => setAdvanceForm({ ...advanceForm, notes: event.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm" />
+                </label>
+                <div className="flex items-end">
+                  <button type="submit" disabled={savingAdvance || payrollEmployees.length === 0} className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+                    <Plus className="h-4 w-4" />{savingAdvance ? 'جارٍ الصرف...' : 'صرف وتسجيل السلفة'}
+                  </button>
+                </div>
+              </form>
+            )}
+          </section>
+
+          {selectedRepaymentAdvanceId && (
+            <form onSubmit={handleSaveAdvanceRepayment} className="grid gap-3 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 md:grid-cols-2 xl:grid-cols-5">
+              <div className="self-center text-sm font-bold text-slate-800">
+                سداد يدوي - الرصيد {Number(employeeAdvances.find((advance) => advance.id === selectedRepaymentAdvanceId)?.remainingAmount || 0).toLocaleString()} ج.م
+              </div>
+              <label className="text-xs font-semibold text-slate-600">
+                المبلغ
+                <input required type="number" min="0.01" step="0.01" value={repaymentForm.amount} onChange={(event) => setRepaymentForm({ ...repaymentForm, amount: event.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2 font-mono text-sm" />
+              </label>
+              <label className="text-xs font-semibold text-slate-600">
+                التحصيل عبر
+                <select value={repaymentForm.paymentMethod} onChange={(event) => setRepaymentForm({ ...repaymentForm, paymentMethod: event.target.value as 'CASH' | 'BANK', cashboxId: '', bankId: '' })} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm">
+                  {canManageCashbox && <option value="CASH">الخزينة</option>}
+                  {canManageBanks && <option value="BANK">البنك</option>}
+                </select>
+              </label>
+              {repaymentForm.paymentMethod === 'CASH' ? (
+                <label className="text-xs font-semibold text-slate-600">
+                  الخزينة
+                  <select required value={repaymentForm.cashboxId} onChange={(event) => setRepaymentForm({ ...repaymentForm, cashboxId: event.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm">
+                    <option value="">اختر خزينة</option>
+                    {cashboxes.filter((cashbox) => cashbox.active).map((cashbox) => <option key={cashbox.id} value={cashbox.id}>{cashbox.name}</option>)}
+                  </select>
+                </label>
+              ) : (
+                <label className="text-xs font-semibold text-slate-600">
+                  الحساب البنكي
+                  <select required value={repaymentForm.bankId} onChange={(event) => setRepaymentForm({ ...repaymentForm, bankId: event.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm">
+                    <option value="">اختر حسابًا بنكيًا</option>
+                    {banks.filter((bank) => bank.active).map((bank) => <option key={bank.id} value={bank.id}>{bank.bankName}</option>)}
+                  </select>
+                </label>
+              )}
+              <div className="flex items-end gap-2">
+                <button type="submit" disabled={savingRepayment} className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{savingRepayment ? 'جارٍ التسجيل...' : 'تسجيل السداد'}</button>
+                <button type="button" onClick={() => setSelectedRepaymentAdvanceId('')} className="rounded-lg border px-3 py-2.5 text-sm font-semibold">إلغاء</button>
+              </div>
+            </form>
+          )}
+
+          <div className="overflow-x-auto rounded-xl border">
+            <table className="w-full text-right text-sm">
+              <thead className="border-b bg-slate-50 text-xs text-slate-600">
+                <tr>
+                  <th className="px-3 py-3">الموظف</th><th className="px-3 py-3">تاريخ الصرف</th>
+                  <th className="px-3 py-3 text-left">أصل السلفة</th><th className="px-3 py-3 text-left">القسط الشهري</th>
+                  <th className="px-3 py-3 text-left">المتبقي</th><th className="px-3 py-3 text-center">الحالة</th>
+                  <th className="px-3 py-3 text-center">الإجراء / السجل</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {employeeAdvances.length === 0 ? (
+                  <tr><td colSpan={7} className="px-3 py-8 text-center text-slate-400">لا توجد سلف مسجلة</td></tr>
+                ) : employeeAdvances.map((advance) => (
+                  <tr key={advance.id} className="align-top">
+                    <td className="px-3 py-3 font-semibold">{advance.employee.name}</td>
+                    <td className="px-3 py-3 text-xs">{new Date(advance.createdAt).toLocaleDateString('ar-EG')}</td>
+                    <td className="px-3 py-3 text-left font-mono">{Number(advance.totalAmount).toLocaleString()} ج.م</td>
+                    <td className="px-3 py-3 text-left font-mono">{Number(advance.installmentAmount).toLocaleString()} ج.م</td>
+                    <td className="px-3 py-3 text-left font-mono font-bold">{Number(advance.remainingAmount).toLocaleString()} ج.م</td>
+                    <td className="px-3 py-3 text-center">{advance.status === 'SETTLED' ? 'مسددة' : 'نشطة'}</td>
+                    <td className="px-3 py-3 text-center">
+                      {advance.status === 'ACTIVE' && (canManageCashbox || canManageBanks) && (
+                        <button type="button" onClick={() => {
+                          setSelectedRepaymentAdvanceId(advance.id);
+                          setRepaymentForm({ amount: '', paymentMethod: canManageCashbox ? 'CASH' : 'BANK', cashboxId: '', bankId: '', notes: '' });
+                        }} className="rounded-md bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700">سداد يدوي</button>
+                      )}
+                      <details className="mt-2 text-xs">
+                        <summary className="cursor-pointer text-blue-700">حركات السداد ({advance.repayments.length})</summary>
+                        <div className="mt-1 space-y-1 text-right text-slate-600">
+                          {advance.repayments.map((repayment: any) => (
+                            <div key={repayment.id}>{Number(repayment.amount).toLocaleString()} ج.م — {repayment.method === 'PAYROLL' ? `مسير ${repayment.payroll?.month}/${repayment.payroll?.year}` : 'سداد يدوي'} — {new Date(repayment.createdAt).toLocaleDateString('ar-EG')}</div>
+                          ))}
+                        </div>
+                      </details>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'custody' && canManageEmployees && (
+        <div className="bg-white rounded-b-2xl border border-slate-200 border-t-0 p-6 space-y-5">
+          <div className="rounded-xl border border-indigo-100 bg-indigo-50 p-4 text-sm leading-6 text-indigo-900">
+            يسجل النظام الأدوات والأصول المسلّمة لكل موظف، وحالتها عند التسليم، والإرجاع الكلي أو الجزئي مع سجل زمني لكل حركة. لا يحذف سجل العهدة بعد إغلاقه.
+          </div>
+          <section className="space-y-3 rounded-xl border p-4">
+            <h3 className="font-bold text-slate-800">تسليم عهدة جديدة</h3>
+            <form onSubmit={handleIssueCustody} className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+              <label className="text-xs font-semibold text-slate-600">
+                الموظف
+                <select required value={custodyForm.employeeId} onChange={(event) => setCustodyForm({ ...custodyForm, employeeId: event.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm">
+                  <option value="">اختر الموظف</option>
+                  {employees.filter((employee) => employee.active).map((employee) => <option key={employee.id} value={employee.id}>{employee.name}</option>)}
+                </select>
+              </label>
+              <label className="text-xs font-semibold text-slate-600">
+                اسم الأداة / الأصل
+                <input required maxLength={150} value={custodyForm.itemName} onChange={(event) => setCustodyForm({ ...custodyForm, itemName: event.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm" />
+              </label>
+              <label className="text-xs font-semibold text-slate-600">
+                الرقم التسلسلي (اختياري)
+                <input maxLength={100} value={custodyForm.serialNumber} onChange={(event) => setCustodyForm({ ...custodyForm, serialNumber: event.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm" />
+              </label>
+              <label className="text-xs font-semibold text-slate-600">
+                الكمية
+                <input required type="number" min="1" step="1" value={custodyForm.quantity} onChange={(event) => setCustodyForm({ ...custodyForm, quantity: event.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2 font-mono text-sm" />
+              </label>
+              <label className="text-xs font-semibold text-slate-600">
+                الحالة عند التسليم
+                <input required maxLength={200} value={custodyForm.condition} onChange={(event) => setCustodyForm({ ...custodyForm, condition: event.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm" />
+              </label>
+              <label className="text-xs font-semibold text-slate-600 xl:col-span-2">
+                ملاحظات
+                <input maxLength={300} value={custodyForm.notes} onChange={(event) => setCustodyForm({ ...custodyForm, notes: event.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm" />
+              </label>
+              <div className="flex items-end">
+                <button type="submit" disabled={savingCustody || employees.filter((employee) => employee.active).length === 0} className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+                  <Plus className="h-4 w-4" />{savingCustody ? 'جارٍ التسجيل...' : 'تسليم وتسجيل العهدة'}
+                </button>
+              </div>
+            </form>
+          </section>
+
+          {selectedReturnCustodyId && (
+            <form onSubmit={handleReturnCustody} className="grid gap-3 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 md:grid-cols-2 xl:grid-cols-4">
+              <div className="self-center text-sm font-bold">تسجيل إرجاع العهدة</div>
+              <label className="text-xs font-semibold text-slate-600">
+                كمية الإرجاع
+                <input required type="number" min="1" step="1" value={custodyReturnForm.quantity} onChange={(event) => setCustodyReturnForm({ ...custodyReturnForm, quantity: event.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2 font-mono text-sm" />
+              </label>
+              <label className="text-xs font-semibold text-slate-600">
+                الحالة عند الإرجاع
+                <input maxLength={200} value={custodyReturnForm.condition} onChange={(event) => setCustodyReturnForm({ ...custodyReturnForm, condition: event.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm" />
+              </label>
+              <div className="flex items-end gap-2">
+                <button type="submit" disabled={savingCustody} className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{savingCustody ? 'جارٍ التسجيل...' : 'تأكيد الإرجاع'}</button>
+                <button type="button" onClick={() => setSelectedReturnCustodyId('')} className="rounded-lg border px-3 py-2.5 text-sm font-semibold">إلغاء</button>
+              </div>
+              <label className="text-xs font-semibold text-slate-600 md:col-span-2 xl:col-span-4">
+                ملاحظات الإرجاع
+                <input maxLength={300} value={custodyReturnForm.notes} onChange={(event) => setCustodyReturnForm({ ...custodyReturnForm, notes: event.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm" />
+              </label>
+            </form>
+          )}
+
+          <div className="overflow-x-auto rounded-xl border">
+            <table className="w-full text-right text-sm">
+              <thead className="border-b bg-slate-50 text-xs text-slate-600">
+                <tr>
+                  <th className="px-3 py-3">الموظف</th><th className="px-3 py-3">الأداة / الرقم التسلسلي</th>
+                  <th className="px-3 py-3 text-center">المسلّم</th><th className="px-3 py-3 text-center">المتبقي</th>
+                  <th className="px-3 py-3">الحالة</th><th className="px-3 py-3 text-center">الإجراء / الحركات</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {custodyRecords.length === 0 ? (
+                  <tr><td colSpan={6} className="px-3 py-8 text-center text-slate-400">لا توجد عهد أدوات مسجلة</td></tr>
+                ) : custodyRecords.map((record) => (
+                  <tr key={record.id} className="align-top">
+                    <td className="px-3 py-3 font-semibold">{record.employee.name}</td>
+                    <td className="px-3 py-3">{record.itemName}<div className="text-xs text-slate-500">{record.serialNumber || 'بدون رقم تسلسلي'} — {record.conditionAtIssue}</div></td>
+                    <td className="px-3 py-3 text-center font-mono">{record.quantity}</td>
+                    <td className="px-3 py-3 text-center font-mono font-bold">{record.quantity - record.returnedQuantity}</td>
+                    <td className="px-3 py-3">{record.status === 'RETURNED' ? 'مغلقة / مُعادة' : 'بعهدة الموظف'}</td>
+                    <td className="px-3 py-3 text-center">
+                      {record.status === 'OPEN' && (
+                        <button type="button" onClick={() => {
+                          setSelectedReturnCustodyId(record.id);
+                          setCustodyReturnForm({ quantity: String(record.quantity - record.returnedQuantity), condition: '', notes: '' });
+                        }} className="rounded-md bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700">تسجيل إرجاع</button>
+                      )}
+                      <details className="mt-2 text-xs">
+                        <summary className="cursor-pointer text-blue-700">سجل الحركات ({record.movements.length})</summary>
+                        <div className="mt-1 space-y-1 text-right text-slate-600">
+                          {record.movements.map((movement: any) => (
+                            <div key={movement.id}>{movement.type === 'ISSUE' ? 'تسليم' : 'إرجاع'} {movement.quantity} — {movement.condition || '-'} — {new Date(movement.createdAt).toLocaleDateString('ar-EG')}</div>
+                          ))}
+                        </div>
+                      </details>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>

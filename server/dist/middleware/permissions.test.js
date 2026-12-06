@@ -29,4 +29,8 @@ const permissions_1 = require("./permissions");
     strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/hr/salary-adjustments', 'GET'), ['manage_payroll']);
     strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/hr/salary-adjustments', 'POST'), ['manage_payroll']);
     strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/hr/payroll/employees', 'GET'), ['manage_payroll']);
+    strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/hr/advances', 'GET'), ['manage_payroll']);
+    strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/hr/advances/advance-id/repay', 'POST'), ['manage_payroll']);
+    strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/hr/custody', 'GET'), ['manage_employees']);
+    strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/hr/custody/custody-id/return', 'POST'), ['manage_employees']);
 });

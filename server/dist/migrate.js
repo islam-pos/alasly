@@ -970,6 +970,158 @@ const migrations = [
             await prisma_1.prisma.$executeRaw `CREATE INDEX IF NOT EXISTS "PurchaseReturn_supplierResolutionStatus_expectedResolutionDate_idx" ON "PurchaseReturn"("supplierResolutionStatus", "expectedResolutionDate")`;
         },
     },
+    {
+        id: '0027-employee-advances-and-custody',
+        apply: async () => {
+            await prisma_1.prisma.$executeRaw `
+        CREATE TABLE IF NOT EXISTS "EmployeeAdvance" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "employeeId" TEXT NOT NULL,
+          "totalAmount" REAL NOT NULL,
+          "remainingAmount" REAL NOT NULL,
+          "installmentAmount" REAL NOT NULL,
+          "status" TEXT NOT NULL DEFAULT 'ACTIVE',
+          "notes" TEXT,
+          "cashTransactionId" TEXT,
+          "createdById" TEXT,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "EmployeeAdvance_employeeId_fkey"
+            FOREIGN KEY ("employeeId") REFERENCES "Employee"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+          CONSTRAINT "EmployeeAdvance_cashTransactionId_fkey"
+            FOREIGN KEY ("cashTransactionId") REFERENCES "CashTransaction"("id") ON DELETE RESTRICT ON UPDATE CASCADE
+        )
+      `;
+            await prisma_1.prisma.$executeRaw `
+        CREATE TABLE IF NOT EXISTS "EmployeeAdvanceRepayment" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "advanceId" TEXT NOT NULL,
+          "payrollId" TEXT,
+          "cashTransactionId" TEXT,
+          "amount" REAL NOT NULL,
+          "method" TEXT NOT NULL,
+          "notes" TEXT,
+          "createdById" TEXT,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "EmployeeAdvanceRepayment_advanceId_fkey"
+            FOREIGN KEY ("advanceId") REFERENCES "EmployeeAdvance"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+          CONSTRAINT "EmployeeAdvanceRepayment_payrollId_fkey"
+            FOREIGN KEY ("payrollId") REFERENCES "Payroll"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+          CONSTRAINT "EmployeeAdvanceRepayment_cashTransactionId_fkey"
+            FOREIGN KEY ("cashTransactionId") REFERENCES "CashTransaction"("id") ON DELETE RESTRICT ON UPDATE CASCADE
+        )
+      `;
+            await prisma_1.prisma.$executeRaw `
+        CREATE TABLE IF NOT EXISTS "EmployeeCustody" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "employeeId" TEXT NOT NULL,
+          "itemName" TEXT NOT NULL,
+          "serialNumber" TEXT,
+          "quantity" INTEGER NOT NULL,
+          "returnedQuantity" INTEGER NOT NULL DEFAULT 0,
+          "conditionAtIssue" TEXT NOT NULL,
+          "status" TEXT NOT NULL DEFAULT 'OPEN',
+          "notes" TEXT,
+          "issuedById" TEXT,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "EmployeeCustody_employeeId_fkey"
+            FOREIGN KEY ("employeeId") REFERENCES "Employee"("id") ON DELETE RESTRICT ON UPDATE CASCADE
+        )
+      `;
+            await prisma_1.prisma.$executeRaw `
+        CREATE TABLE IF NOT EXISTS "EmployeeCustodyMovement" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "custodyId" TEXT NOT NULL,
+          "type" TEXT NOT NULL,
+          "quantity" INTEGER NOT NULL,
+          "condition" TEXT,
+          "notes" TEXT,
+          "createdById" TEXT,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "EmployeeCustodyMovement_custodyId_fkey"
+            FOREIGN KEY ("custodyId") REFERENCES "EmployeeCustody"("id") ON DELETE RESTRICT ON UPDATE CASCADE
+        )
+      `;
+            await prisma_1.prisma.$executeRaw `CREATE UNIQUE INDEX IF NOT EXISTS "EmployeeAdvance_cashTransactionId_key" ON "EmployeeAdvance"("cashTransactionId")`;
+            await prisma_1.prisma.$executeRaw `CREATE UNIQUE INDEX IF NOT EXISTS "EmployeeAdvanceRepayment_cashTransactionId_key" ON "EmployeeAdvanceRepayment"("cashTransactionId")`;
+            await prisma_1.prisma.$executeRaw `CREATE UNIQUE INDEX IF NOT EXISTS "EmployeeAdvanceRepayment_advanceId_payrollId_key" ON "EmployeeAdvanceRepayment"("advanceId", "payrollId")`;
+            await prisma_1.prisma.$executeRaw `CREATE INDEX IF NOT EXISTS "EmployeeAdvance_employeeId_status_createdAt_idx" ON "EmployeeAdvance"("employeeId", "status", "createdAt")`;
+            await prisma_1.prisma.$executeRaw `CREATE INDEX IF NOT EXISTS "EmployeeAdvanceRepayment_advanceId_createdAt_idx" ON "EmployeeAdvanceRepayment"("advanceId", "createdAt")`;
+            await prisma_1.prisma.$executeRaw `CREATE INDEX IF NOT EXISTS "EmployeeCustody_employeeId_status_createdAt_idx" ON "EmployeeCustody"("employeeId", "status", "createdAt")`;
+            await prisma_1.prisma.$executeRaw `CREATE INDEX IF NOT EXISTS "EmployeeCustodyMovement_custodyId_createdAt_idx" ON "EmployeeCustodyMovement"("custodyId", "createdAt")`;
+            await prisma_1.prisma.$executeRaw `
+        INSERT OR IGNORE INTO "Account" ("id", "code", "nameAr", "nameEn", "type", "isSystem", "createdAt", "updatedAt")
+        VALUES ('acc-1260', '1260', 'سلف الموظفين', 'Employee Advances Receivable', 'ASSET', true, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+      `;
+        },
+    },
+    {
+        id: '0028-fx-item-pricing-and-kits',
+        apply: async () => {
+            await ensureColumn('Item', 'currency', "TEXT NOT NULL DEFAULT 'EGP'");
+            await ensureColumn('Item', 'foreignPrice', 'REAL NOT NULL DEFAULT 0');
+            await ensureColumn('Item', 'profitMarginPct', 'REAL NOT NULL DEFAULT 25');
+            await prisma_1.prisma.$executeRaw `
+        CREATE TABLE IF NOT EXISTS "ExchangeRate" (
+          "currencyCode" TEXT NOT NULL PRIMARY KEY,
+          "globalRate" REAL NOT NULL,
+          "addedMargin" REAL NOT NULL DEFAULT 0,
+          "roundTo" REAL NOT NULL DEFAULT 5,
+          "source" TEXT NOT NULL DEFAULT 'MANUAL',
+          "updatedAt" DATETIME NOT NULL
+        )
+      `;
+            await prisma_1.prisma.$executeRaw `
+        INSERT OR IGNORE INTO "ExchangeRate" ("currencyCode", "globalRate", "addedMargin", "roundTo", "source", "updatedAt")
+        VALUES ('EGP', 1, 0, 0, 'SYSTEM', CURRENT_TIMESTAMP)
+      `;
+            await prisma_1.prisma.$executeRaw `
+        CREATE TABLE IF NOT EXISTS "PartKit" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "code" TEXT NOT NULL,
+          "name" TEXT NOT NULL,
+          "description" TEXT,
+          "discountPercent" REAL NOT NULL DEFAULT 0,
+          "active" BOOLEAN NOT NULL DEFAULT true,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+      `;
+            await prisma_1.prisma.$executeRaw `CREATE UNIQUE INDEX IF NOT EXISTS "PartKit_code_key" ON "PartKit"("code")`;
+            await ensureColumn('SalesInvoiceItem', 'kitId', 'TEXT REFERENCES "PartKit"("id") ON DELETE SET NULL ON UPDATE CASCADE');
+            await prisma_1.prisma.$executeRaw `
+        CREATE TABLE IF NOT EXISTS "PartKitComponent" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "kitId" TEXT NOT NULL,
+          "itemId" TEXT,
+          "childKitId" TEXT,
+          "quantity" INTEGER NOT NULL,
+          CONSTRAINT "PartKitComponent_kitId_fkey"
+            FOREIGN KEY ("kitId") REFERENCES "PartKit"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+          CONSTRAINT "PartKitComponent_itemId_fkey"
+            FOREIGN KEY ("itemId") REFERENCES "Item"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+          CONSTRAINT "PartKitComponent_childKitId_fkey"
+            FOREIGN KEY ("childKitId") REFERENCES "PartKit"("id") ON DELETE RESTRICT ON UPDATE CASCADE
+        )
+      `;
+            await prisma_1.prisma.$executeRaw `
+        CREATE TABLE IF NOT EXISTS "ItemAlternative" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "itemId" TEXT NOT NULL,
+          "alternativeItemId" TEXT NOT NULL,
+          CONSTRAINT "ItemAlternative_itemId_fkey"
+            FOREIGN KEY ("itemId") REFERENCES "Item"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+          CONSTRAINT "ItemAlternative_alternativeItemId_fkey"
+            FOREIGN KEY ("alternativeItemId") REFERENCES "Item"("id") ON DELETE CASCADE ON UPDATE CASCADE
+        )
+      `;
+            await prisma_1.prisma.$executeRaw `CREATE UNIQUE INDEX IF NOT EXISTS "ItemAlternative_itemId_alternativeItemId_key" ON "ItemAlternative"("itemId", "alternativeItemId")`;
+            await prisma_1.prisma.$executeRaw `CREATE INDEX IF NOT EXISTS "ItemAlternative_alternativeItemId_idx" ON "ItemAlternative"("alternativeItemId")`;
+            await prisma_1.prisma.$executeRaw `CREATE INDEX IF NOT EXISTS "PartKitComponent_kitId_idx" ON "PartKitComponent"("kitId")`;
+            await prisma_1.prisma.$executeRaw `CREATE INDEX IF NOT EXISTS "PartKitComponent_itemId_idx" ON "PartKitComponent"("itemId")`;
+            await prisma_1.prisma.$executeRaw `CREATE INDEX IF NOT EXISTS "PartKitComponent_childKitId_idx" ON "PartKitComponent"("childKitId")`;
+            await prisma_1.prisma.$executeRaw `CREATE INDEX IF NOT EXISTS "SalesInvoiceItem_kitId_idx" ON "SalesInvoiceItem"("kitId")`;
+        },
+    },
 ];
 const runMigrations = async () => {
     await prisma_1.prisma.$executeRaw `

@@ -73,6 +73,7 @@ export const ItemsCatalog: React.FC = () => {
   const [categories, setCategories] = useState<any[]>([]);
   const [units, setUnits] = useState<any[]>([]);
   const [warehouses, setWarehouses] = useState<any[]>([]);
+  const [exchangeRates, setExchangeRates] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('ALL');
@@ -115,6 +116,9 @@ export const ItemsCatalog: React.FC = () => {
     specialSellPrice: 0,
     wholesaleSellPrice: 0,
     workshopSellPrice: 0,
+    currency: 'EGP',
+    foreignPrice: 0,
+    profitMarginPct: 25,
     initialWarehouseId: '',
     initialStock: 0,
   });
@@ -143,6 +147,15 @@ export const ItemsCatalog: React.FC = () => {
       setCategories(catRes.data);
       setUnits(unitRes.data);
       setWarehouses(whRes.data);
+      if (canManagePrices) {
+        try {
+          const ratesRes = await api.getExchangeRates();
+          setExchangeRates(ratesRes.data);
+        } catch (ratesError: any) {
+          console.error('Could not load exchange rates for item pricing:', ratesError);
+          error(ratesError.message || 'تعذر تحميل أسعار العملات');
+        }
+      }
       if (catRes.data.length > 0) setFormData((prev: any) => ({ ...prev, categoryId: catRes.data[0].id }));
       if (unitRes.data.length > 0) setFormData((prev: any) => ({ ...prev, unitId: unitRes.data[0].id }));
       if (whRes.data.length > 0) setFormData((prev: any) => ({ ...prev, initialWarehouseId: whRes.data[0].id }));
@@ -187,6 +200,12 @@ export const ItemsCatalog: React.FC = () => {
     const initialStock = Number(formData.initialStock);
     const amperage = formData.amperage === '' ? null : Number(formData.amperage);
     const pinCount = formData.pinCount === '' ? null : Number(formData.pinCount);
+    const invalidForeignPricing = canManagePrices && (
+      !exchangeRates.some((rate) => rate.currencyCode === formData.currency)
+      || !Number.isFinite(Number(formData.foreignPrice)) || Number(formData.foreignPrice) < 0
+      || !Number.isFinite(Number(formData.profitMarginPct))
+      || Number(formData.profitMarginPct) < 0 || Number(formData.profitMarginPct) > 10_000
+    );
     if (
       !Number.isInteger(minStock) || minStock < 0 ||
       !Number.isInteger(maxStock) || maxStock < minStock ||
@@ -197,6 +216,10 @@ export const ItemsCatalog: React.FC = () => {
       (!editingItemId && (!Number.isInteger(initialStock) || initialStock < 0))
     ) {
       error('تحقق من حدود المخزون؛ يجب أن يكون الحد الأقصى أكبر من أو يساوي الحد الأدنى والكميات أعداداً صحيحة غير سالبة');
+      return;
+    }
+    if (invalidForeignPricing) {
+      error('تحقق من العملة والتكلفة الأجنبية وهامش الربح');
       return;
     }
     if (!editingItemId && initialStock > 0 && !formData.initialWarehouseId) {
@@ -232,6 +255,9 @@ export const ItemsCatalog: React.FC = () => {
           specialSellPrice: Number(formData.specialSellPrice),
           wholesaleSellPrice: Number(formData.wholesaleSellPrice),
           workshopSellPrice: Number(formData.workshopSellPrice),
+          currency: formData.currency,
+          foreignPrice: Number(formData.foreignPrice),
+          profitMarginPct: Number(formData.profitMarginPct),
         } : {}),
       };
       if (editingItemId) {
@@ -272,6 +298,9 @@ export const ItemsCatalog: React.FC = () => {
         specialSellPrice: 0,
         wholesaleSellPrice: 0,
         workshopSellPrice: 0,
+        currency: 'EGP',
+        foreignPrice: 0,
+        profitMarginPct: 25,
         initialWarehouseId: warehouses[0]?.id || '',
         initialStock: 0,
       });
@@ -310,6 +339,9 @@ export const ItemsCatalog: React.FC = () => {
       specialSellPrice: item.specialSellPrice ?? 0,
       wholesaleSellPrice: item.wholesaleSellPrice ?? 0,
       workshopSellPrice: item.workshopSellPrice ?? 0,
+      currency: item.currency || 'EGP',
+      foreignPrice: item.foreignPrice ?? 0,
+      profitMarginPct: item.profitMarginPct ?? 25,
       initialWarehouseId: '',
       initialStock: 0,
     });
@@ -343,6 +375,9 @@ export const ItemsCatalog: React.FC = () => {
       specialSellPrice: 0,
       wholesaleSellPrice: 0,
       workshopSellPrice: 0,
+      currency: 'EGP',
+      foreignPrice: 0,
+      profitMarginPct: 25,
       initialWarehouseId: warehouses[0]?.id || '',
       initialStock: 0,
     });
@@ -917,6 +952,50 @@ export const ItemsCatalog: React.FC = () => {
 
                 {canManagePrices && (
                   <>
+                    <div className="md:col-span-2 rounded-xl border border-sky-200 bg-sky-50 p-3">
+                      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                        <label className="block font-bold text-slate-700">
+                          عملة التكلفة
+                          <select
+                            value={formData.currency}
+                            onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
+                            className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-2.5 font-mono"
+                          >
+                            {exchangeRates.map((rate) => (
+                              <option key={rate.currencyCode} value={rate.currencyCode}>
+                                {rate.currencyCode} · {rate.globalRate + rate.addedMargin} ج.م
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="block font-bold text-slate-700">
+                          تكلفة القطعة بالعملة
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={formData.foreignPrice}
+                            onChange={(e) => setFormData({ ...formData, foreignPrice: e.target.value })}
+                            className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-2.5 font-mono"
+                          />
+                        </label>
+                        <label className="block font-bold text-slate-700">
+                          هامش الربح %
+                          <input
+                            type="number"
+                            min="0"
+                            max="10000"
+                            step="0.1"
+                            value={formData.profitMarginPct}
+                            onChange={(e) => setFormData({ ...formData, profitMarginPct: e.target.value })}
+                            className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-2.5 font-mono"
+                          />
+                        </label>
+                      </div>
+                      <p className="mt-2 text-[10px] leading-relaxed text-sky-900">
+                        عند إدخال تكلفة أجنبية يُحسب سعر البيع بالجنيه تلقائياً من سعر الصرف وهامش الربح والتقريب المحفوظ.
+                      </p>
+                    </div>
                     <div>
                       <label className="block font-bold text-slate-700 mb-1">سعر الشراء (ج.م)</label>
                       <input
@@ -938,6 +1017,7 @@ export const ItemsCatalog: React.FC = () => {
                         step="0.01"
                         value={formData.sellPrice}
                         onChange={(e) => setFormData({ ...formData, sellPrice: e.target.value })}
+                        disabled={Number(formData.foreignPrice) > 0}
                         className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold font-mono"
                       />
                     </div>

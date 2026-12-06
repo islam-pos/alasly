@@ -5,6 +5,7 @@ const express_1 = require("express");
 const prisma_client_1 = require("../lib/prisma-client");
 const prisma_1 = require("../lib/prisma");
 const audit_1 = require("../middleware/audit");
+const accounting_1 = require("../services/accounting");
 const payrollCalculations_1 = require("../services/payrollCalculations");
 const router = (0, express_1.Router)();
 const CAIRO_TIME_ZONE = 'Africa/Cairo';
@@ -63,6 +64,7 @@ const monthRangeUtc = (year, month) => ({
     end: month === 12 ? cairoMidnightUtc(year + 1, 1, 1) : cairoMidnightUtc(year, month + 1, 1),
 });
 const roundMoney = (amount) => Math.round((amount + Number.EPSILON) * 100) / 100;
+const hasFinancialPermission = (req, permission) => req.authenticatedRole === 'admin' || req.rolePermissions?.includes(permission) === true;
 const isUniqueConstraintError = (error) => error instanceof prisma_client_1.Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
 const getHrSetting = async () => {
     const setting = await prisma_1.prisma.hrSetting.upsert({
@@ -88,7 +90,7 @@ const generatePayrollForMonth = async (month, year) => {
                 });
                 if (existing)
                     return null;
-                const [attendance, pendingCommissions, pendingAdjustments] = await Promise.all([
+                const [attendance, pendingCommissions, pendingAdjustments, activeAdvances] = await Promise.all([
                     transaction.attendance.findMany({
                         where: {
                             employeeId: employee.id,
@@ -109,6 +111,10 @@ const generatePayrollForMonth = async (month, year) => {
                     transaction.salaryAdjustment.findMany({
                         where: { employeeId: employee.id, month, year, payrollId: null },
                     }),
+                    transaction.employeeAdvance.findMany({
+                        where: { employeeId: employee.id, status: 'ACTIVE', remainingAmount: { gt: 0 } },
+                        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+                    }),
                 ]);
                 const attendedMinutes = attendance.reduce((total, record) => {
                     if (record.workMinutes !== null)
@@ -123,6 +129,17 @@ const generatePayrollForMonth = async (month, year) => {
                 if (pendingAdjustments.some((adjustment) => !['BONUS', 'DEDUCTION'].includes(adjustment.type))) {
                     throw new Error('يوجد استحقاق أو خصم بنوع غير صالح');
                 }
+                const baseTotals = (0, payrollCalculations_1.calculatePayrollTotals)({
+                    basicSalary: regularPay,
+                    commissions,
+                    bonuses: pendingAdjustments
+                        .filter((adjustment) => adjustment.type === 'BONUS')
+                        .reduce((sum, adjustment) => sum + adjustment.amount, 0),
+                    deductions: pendingAdjustments
+                        .filter((adjustment) => adjustment.type === 'DEDUCTION')
+                        .reduce((sum, adjustment) => sum + adjustment.amount, 0),
+                });
+                const advanceRepayments = (0, payrollCalculations_1.calculateAdvanceRepayments)(activeAdvances, baseTotals.netSalary);
                 const totals = (0, payrollCalculations_1.calculatePayrollTotals)({
                     basicSalary: regularPay,
                     commissions,
@@ -132,6 +149,7 @@ const generatePayrollForMonth = async (month, year) => {
                     deductions: pendingAdjustments
                         .filter((adjustment) => adjustment.type === 'DEDUCTION')
                         .reduce((sum, adjustment) => sum + adjustment.amount, 0),
+                    advances: advanceRepayments.total,
                 });
                 const payroll = await transaction.payroll.create({
                     data: {
@@ -160,6 +178,34 @@ const generatePayrollForMonth = async (month, year) => {
                     if (applied.count !== pendingAdjustments.length) {
                         throw new Error('تغيرت استحقاقات الموظف أثناء توليد المسير؛ أعد المحاولة');
                     }
+                }
+                for (const repayment of advanceRepayments.repayments) {
+                    const advance = activeAdvances.find((record) => record.id === repayment.advanceId);
+                    if (!advance)
+                        throw new Error('تغيرت بيانات السلفة أثناء توليد المسير؛ أعد المحاولة');
+                    const remainingAmount = roundMoney(advance.remainingAmount - repayment.amount);
+                    const updated = await transaction.employeeAdvance.updateMany({
+                        where: {
+                            id: advance.id,
+                            status: 'ACTIVE',
+                            remainingAmount: advance.remainingAmount,
+                        },
+                        data: {
+                            remainingAmount,
+                            status: remainingAmount === 0 ? 'SETTLED' : 'ACTIVE',
+                        },
+                    });
+                    if (updated.count !== 1)
+                        throw new Error('تغير رصيد السلفة أثناء توليد المسير؛ أعد المحاولة');
+                    await transaction.employeeAdvanceRepayment.create({
+                        data: {
+                            advanceId: advance.id,
+                            payrollId: payroll.id,
+                            amount: repayment.amount,
+                            method: 'PAYROLL',
+                            notes: `خصم قسط سلفة من مسير ${month}/${year}`,
+                        },
+                    });
                 }
                 return payroll;
             });
@@ -465,6 +511,454 @@ router.delete('/salary-adjustments/:id', async (req, res) => {
     catch (error) {
         console.error('Failed to delete salary adjustment:', error);
         res.status(500).json({ error: 'تعذر حذف الاستحقاق أو الخصم' });
+    }
+});
+router.get('/advances', async (req, res) => {
+    try {
+        const employeeId = typeof req.query.employeeId === 'string' ? req.query.employeeId : undefined;
+        const status = typeof req.query.status === 'string' ? req.query.status : undefined;
+        if (status && !['ACTIVE', 'SETTLED'].includes(status)) {
+            return res.status(400).json({ error: 'حالة السلفة غير صالحة' });
+        }
+        const advances = await prisma_1.prisma.employeeAdvance.findMany({
+            where: { ...(employeeId ? { employeeId } : {}), ...(status ? { status } : {}) },
+            include: {
+                employee: { select: { id: true, name: true, code: true } },
+                cashTransaction: { include: { cashbox: { select: { id: true, name: true } } } },
+                repayments: {
+                    include: { payroll: { select: { month: true, year: true, status: true } } },
+                    orderBy: { createdAt: 'desc' },
+                },
+            },
+            orderBy: [{ status: 'asc' }, { createdAt: 'desc' }],
+        });
+        return res.json(advances);
+    }
+    catch (error) {
+        console.error('Failed to load employee advances:', error);
+        return res.status(500).json({ error: 'تعذر تحميل سلف الموظفين' });
+    }
+});
+router.post('/advances', async (req, res) => {
+    const employeeId = typeof req.body?.employeeId === 'string' ? req.body.employeeId.trim() : '';
+    const amount = Number(req.body?.amount);
+    const installmentAmount = Number(req.body?.installmentAmount);
+    const paymentMethod = req.body?.paymentMethod;
+    const cashboxId = typeof req.body?.cashboxId === 'string' ? req.body.cashboxId.trim() : '';
+    const bankId = typeof req.body?.bankId === 'string' ? req.body.bankId.trim() : '';
+    const notes = typeof req.body?.notes === 'string' ? req.body.notes.trim() : '';
+    if (!employeeId
+        || !Number.isFinite(amount) || amount <= 0 || amount > 1_000_000_000
+        || roundMoney(amount) !== amount
+        || !Number.isFinite(installmentAmount) || installmentAmount <= 0 || installmentAmount > amount
+        || roundMoney(installmentAmount) !== installmentAmount
+        || !['CASH', 'BANK'].includes(paymentMethod)
+        || (paymentMethod === 'CASH' && !cashboxId)
+        || (paymentMethod === 'BANK' && !bankId)
+        || notes.length > 300) {
+        return res.status(400).json({ error: 'بيانات السلفة أو طريقة الصرف غير صالحة' });
+    }
+    const requiredFinancialPermission = paymentMethod === 'CASH' ? 'manage_cashbox' : 'manage_banks';
+    if (!hasFinancialPermission(req, requiredFinancialPermission)) {
+        return res.status(403).json({ error: 'تحتاج إلى صلاحية إدارة الخزينة أو البنوك لصرف السلفة' });
+    }
+    try {
+        const advance = await prisma_1.prisma.$transaction(async (transaction) => {
+            const employee = await transaction.employee.findFirst({
+                where: { id: employeeId, active: true },
+                select: { id: true, name: true },
+            });
+            if (!employee)
+                throw new Error('الموظف غير موجود أو غير نشط');
+            const sourceAccount = paymentMethod === 'CASH' ? '1000' : '1020';
+            let cashbox = null;
+            let bank = null;
+            if (paymentMethod === 'CASH') {
+                cashbox = await transaction.cashbox.findFirst({
+                    where: { id: cashboxId, active: true },
+                    select: { id: true, name: true, balance: true },
+                });
+                if (!cashbox)
+                    throw new Error('الخزينة غير موجودة أو غير نشطة');
+                if (cashbox.balance < amount)
+                    throw new Error('رصيد الخزينة لا يكفي لصرف السلفة');
+            }
+            else {
+                bank = await transaction.bank.findFirst({
+                    where: { id: bankId, active: true },
+                    select: { id: true, bankName: true, currentBalance: true },
+                });
+                if (!bank)
+                    throw new Error('الحساب البنكي غير موجود أو غير نشط');
+                if (bank.currentBalance < amount)
+                    throw new Error('رصيد البنك لا يكفي لصرف السلفة');
+            }
+            const created = await transaction.employeeAdvance.create({
+                data: {
+                    employeeId,
+                    totalAmount: amount,
+                    remainingAmount: amount,
+                    installmentAmount,
+                    notes: notes || null,
+                    createdById: req.user?.id,
+                },
+            });
+            if (cashbox) {
+                const updatedCashbox = await transaction.cashbox.updateMany({
+                    where: { id: cashbox.id, active: true, balance: { gte: amount } },
+                    data: { balance: { decrement: amount } },
+                });
+                if (updatedCashbox.count !== 1)
+                    throw new Error('تغير رصيد الخزينة أثناء تسجيل السلفة؛ أعد المحاولة');
+                const cashTransaction = await transaction.cashTransaction.create({
+                    data: {
+                        cashboxId: cashbox.id,
+                        type: 'PAYMENT',
+                        amount,
+                        referenceType: 'EMPLOYEE_ADVANCE',
+                        referenceId: created.id,
+                        partyType: 'EMPLOYEE',
+                        partyName: employee.name,
+                        description: `صرف سلفة للموظف ${employee.name}`,
+                        createdById: req.user?.id,
+                    },
+                });
+                await transaction.employeeAdvance.update({
+                    where: { id: created.id },
+                    data: { cashTransactionId: cashTransaction.id },
+                });
+            }
+            else if (bank) {
+                const updatedBank = await transaction.bank.updateMany({
+                    where: { id: bank.id, active: true, currentBalance: { gte: amount } },
+                    data: { currentBalance: { decrement: amount } },
+                });
+                if (updatedBank.count !== 1)
+                    throw new Error('تغير رصيد البنك أثناء تسجيل السلفة؛ أعد المحاولة');
+                await transaction.bankTransaction.create({
+                    data: {
+                        bankId: bank.id,
+                        type: 'WITHDRAWAL',
+                        amount,
+                        referenceNumber: `EMP-ADV-${created.id}`,
+                        description: `صرف سلفة للموظف ${employee.name}`,
+                        createdById: req.user?.id,
+                    },
+                });
+            }
+            await (0, accounting_1.postJournalEntry)(transaction, {
+                journalCode: paymentMethod === 'CASH' ? 'CSH' : 'BNK',
+                memo: `صرف سلفة للموظف ${employee.name}`,
+                referenceType: 'EmployeeAdvance',
+                referenceId: created.id,
+                createdById: req.user?.id,
+                lines: [
+                    { accountCode: '1260', debit: amount, label: 'سلف الموظفين', partnerType: 'EMPLOYEE', partnerId: employeeId },
+                    { accountCode: sourceAccount, credit: amount, label: paymentMethod === 'CASH' ? 'صرف من الخزينة' : 'صرف من البنك' },
+                ],
+            });
+            return transaction.employeeAdvance.findUniqueOrThrow({
+                where: { id: created.id },
+                include: {
+                    employee: { select: { id: true, name: true, code: true } },
+                    cashTransaction: { include: { cashbox: { select: { id: true, name: true } } } },
+                    repayments: true,
+                },
+            });
+        });
+        await (0, audit_1.logAudit)({
+            userId: req.user?.id,
+            action: 'CREATE',
+            entity: 'EmployeeAdvance',
+            entityId: advance.id,
+            details: `صرف سلفة للموظف ${advance.employee.name} بمبلغ ${amount} ج.م وقسط شهري ${installmentAmount} ج.م`,
+            ipAddress: req.ip,
+        });
+        return res.status(201).json(advance);
+    }
+    catch (error) {
+        const message = error instanceof Error ? error.message : 'تعذر صرف السلفة';
+        return res.status(message.includes('الموظف غير موجود') ? 404 : 400).json({ error: message });
+    }
+});
+router.post('/advances/:id/repay', async (req, res) => {
+    const amount = Number(req.body?.amount);
+    const paymentMethod = req.body?.paymentMethod;
+    const cashboxId = typeof req.body?.cashboxId === 'string' ? req.body.cashboxId.trim() : '';
+    const bankId = typeof req.body?.bankId === 'string' ? req.body.bankId.trim() : '';
+    const notes = typeof req.body?.notes === 'string' ? req.body.notes.trim() : '';
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 1_000_000_000
+        || roundMoney(amount) !== amount
+        || !['CASH', 'BANK'].includes(paymentMethod)
+        || (paymentMethod === 'CASH' && !cashboxId)
+        || (paymentMethod === 'BANK' && !bankId)
+        || notes.length > 300) {
+        return res.status(400).json({ error: 'بيانات سداد السلفة غير صالحة' });
+    }
+    const requiredFinancialPermission = paymentMethod === 'CASH' ? 'manage_cashbox' : 'manage_banks';
+    if (!hasFinancialPermission(req, requiredFinancialPermission)) {
+        return res.status(403).json({ error: 'تحتاج إلى صلاحية إدارة الخزينة أو البنوك لاستلام السداد' });
+    }
+    try {
+        const repayment = await prisma_1.prisma.$transaction(async (transaction) => {
+            const advance = await transaction.employeeAdvance.findUnique({
+                where: { id: req.params.id },
+                include: { employee: { select: { id: true, name: true } } },
+            });
+            if (!advance)
+                throw new Error('السلفة غير موجودة');
+            if (advance.status !== 'ACTIVE' || amount > advance.remainingAmount) {
+                throw new Error('مبلغ السداد يتجاوز الرصيد المتبقي أو أن السلفة مسددة');
+            }
+            const sourceAccount = paymentMethod === 'CASH' ? '1000' : '1020';
+            let cashbox = null;
+            let bank = null;
+            if (paymentMethod === 'CASH') {
+                cashbox = await transaction.cashbox.findFirst({
+                    where: { id: cashboxId, active: true },
+                    select: { id: true, name: true },
+                });
+                if (!cashbox)
+                    throw new Error('الخزينة غير موجودة أو غير نشطة');
+            }
+            else {
+                bank = await transaction.bank.findFirst({
+                    where: { id: bankId, active: true },
+                    select: { id: true, bankName: true },
+                });
+                if (!bank)
+                    throw new Error('الحساب البنكي غير موجود أو غير نشط');
+            }
+            const updatedAdvanceBalance = roundMoney(advance.remainingAmount - amount);
+            const updated = await transaction.employeeAdvance.updateMany({
+                where: { id: advance.id, status: 'ACTIVE', remainingAmount: advance.remainingAmount },
+                data: {
+                    remainingAmount: updatedAdvanceBalance,
+                    status: updatedAdvanceBalance === 0 ? 'SETTLED' : 'ACTIVE',
+                },
+            });
+            if (updated.count !== 1)
+                throw new Error('تغير رصيد السلفة أثناء السداد؛ أعد المحاولة');
+            const createdRepayment = await transaction.employeeAdvanceRepayment.create({
+                data: {
+                    advanceId: advance.id,
+                    amount,
+                    method: paymentMethod,
+                    notes: notes || null,
+                    createdById: req.user?.id,
+                },
+            });
+            if (cashbox) {
+                await transaction.cashbox.update({
+                    where: { id: cashbox.id },
+                    data: { balance: { increment: amount } },
+                });
+                const cashTransaction = await transaction.cashTransaction.create({
+                    data: {
+                        cashboxId: cashbox.id,
+                        type: 'RECEIPT',
+                        amount,
+                        referenceType: 'EMPLOYEE_ADVANCE_REPAYMENT',
+                        referenceId: createdRepayment.id,
+                        partyType: 'EMPLOYEE',
+                        partyName: advance.employee.name,
+                        description: `سداد سلفة من الموظف ${advance.employee.name}`,
+                        createdById: req.user?.id,
+                    },
+                });
+                await transaction.employeeAdvanceRepayment.update({
+                    where: { id: createdRepayment.id },
+                    data: { cashTransactionId: cashTransaction.id },
+                });
+            }
+            else if (bank) {
+                await transaction.bank.update({
+                    where: { id: bank.id },
+                    data: { currentBalance: { increment: amount } },
+                });
+                await transaction.bankTransaction.create({
+                    data: {
+                        bankId: bank.id,
+                        type: 'DEPOSIT',
+                        amount,
+                        referenceNumber: `EMP-REPAY-${createdRepayment.id}`,
+                        description: `سداد سلفة من الموظف ${advance.employee.name}`,
+                        createdById: req.user?.id,
+                    },
+                });
+            }
+            await (0, accounting_1.postJournalEntry)(transaction, {
+                journalCode: paymentMethod === 'CASH' ? 'CSH' : 'BNK',
+                memo: `تحصيل سداد سلفة من الموظف ${advance.employee.name}`,
+                referenceType: 'EmployeeAdvanceRepayment',
+                referenceId: createdRepayment.id,
+                createdById: req.user?.id,
+                lines: [
+                    { accountCode: sourceAccount, debit: amount, label: paymentMethod === 'CASH' ? 'تحصيل بالخزينة' : 'تحصيل بالبنك' },
+                    { accountCode: '1260', credit: amount, label: 'تخفيض رصيد سلف الموظفين', partnerType: 'EMPLOYEE', partnerId: advance.employeeId },
+                ],
+            });
+            return transaction.employeeAdvanceRepayment.findUniqueOrThrow({
+                where: { id: createdRepayment.id },
+                include: { advance: { include: { employee: { select: { id: true, name: true } } } } },
+            });
+        });
+        await (0, audit_1.logAudit)({
+            userId: req.user?.id,
+            action: 'CREATE',
+            entity: 'EmployeeAdvanceRepayment',
+            entityId: repayment.id,
+            details: `تحصيل ${amount} ج.م من سلفة الموظف ${repayment.advance.employee.name}`,
+            ipAddress: req.ip,
+        });
+        return res.status(201).json(repayment);
+    }
+    catch (error) {
+        const message = error instanceof Error ? error.message : 'تعذر تسجيل سداد السلفة';
+        const status = message.includes('غير موجودة') ? 404 : message.includes('يتجاوز') || message.includes('مسددة') ? 409 : 400;
+        return res.status(status).json({ error: message });
+    }
+});
+router.get('/custody', async (_req, res) => {
+    try {
+        const records = await prisma_1.prisma.employeeCustody.findMany({
+            include: {
+                employee: { select: { id: true, name: true, code: true } },
+                movements: { orderBy: { createdAt: 'desc' } },
+            },
+            orderBy: [{ status: 'asc' }, { createdAt: 'desc' }],
+        });
+        return res.json(records);
+    }
+    catch (error) {
+        console.error('Failed to load employee custody:', error);
+        return res.status(500).json({ error: 'تعذر تحميل عهد الأدوات' });
+    }
+});
+router.post('/custody', async (req, res) => {
+    const employeeId = typeof req.body?.employeeId === 'string' ? req.body.employeeId.trim() : '';
+    const itemName = typeof req.body?.itemName === 'string' ? req.body.itemName.trim() : '';
+    const serialNumber = typeof req.body?.serialNumber === 'string' ? req.body.serialNumber.trim() : '';
+    const quantity = Number(req.body?.quantity);
+    const conditionAtIssue = typeof req.body?.condition === 'string' ? req.body.condition.trim() : '';
+    const notes = typeof req.body?.notes === 'string' ? req.body.notes.trim() : '';
+    if (!employeeId || !itemName || itemName.length > 150
+        || serialNumber.length > 100
+        || !Number.isInteger(quantity) || quantity < 1 || quantity > 100_000
+        || !conditionAtIssue || conditionAtIssue.length > 200
+        || notes.length > 300) {
+        return res.status(400).json({ error: 'بيانات عهدة الأداة غير صالحة' });
+    }
+    try {
+        const custody = await prisma_1.prisma.$transaction(async (transaction) => {
+            const employee = await transaction.employee.findFirst({
+                where: { id: employeeId, active: true },
+                select: { id: true },
+            });
+            if (!employee)
+                throw new Error('الموظف غير موجود أو غير نشط');
+            return transaction.employeeCustody.create({
+                data: {
+                    employeeId,
+                    itemName,
+                    serialNumber: serialNumber || null,
+                    quantity,
+                    conditionAtIssue,
+                    notes: notes || null,
+                    issuedById: req.user?.id,
+                    movements: {
+                        create: {
+                            type: 'ISSUE',
+                            quantity,
+                            condition: conditionAtIssue,
+                            notes: notes || null,
+                            createdById: req.user?.id,
+                        },
+                    },
+                },
+                include: {
+                    employee: { select: { id: true, name: true, code: true } },
+                    movements: true,
+                },
+            });
+        });
+        await (0, audit_1.logAudit)({
+            userId: req.user?.id,
+            action: 'CREATE',
+            entity: 'EmployeeCustody',
+            entityId: custody.id,
+            details: `تسليم ${quantity} من ${itemName} إلى الموظف ${custody.employee.name}`,
+            ipAddress: req.ip,
+        });
+        return res.status(201).json(custody);
+    }
+    catch (error) {
+        const message = error instanceof Error ? error.message : 'تعذر تسجيل عهدة الأداة';
+        return res.status(message.includes('الموظف غير موجود') ? 404 : 400).json({ error: message });
+    }
+});
+router.post('/custody/:id/return', async (req, res) => {
+    const quantity = Number(req.body?.quantity);
+    const condition = typeof req.body?.condition === 'string' ? req.body.condition.trim() : '';
+    const notes = typeof req.body?.notes === 'string' ? req.body.notes.trim() : '';
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100_000
+        || condition.length > 200 || notes.length > 300) {
+        return res.status(400).json({ error: 'بيانات إرجاع العهدة غير صالحة' });
+    }
+    try {
+        const custody = await prisma_1.prisma.$transaction(async (transaction) => {
+            const current = await transaction.employeeCustody.findUnique({
+                where: { id: req.params.id },
+                select: { id: true, quantity: true, returnedQuantity: true, status: true, itemName: true, employee: { select: { id: true, name: true } } },
+            });
+            if (!current)
+                throw new Error('عهدة الأداة غير موجودة');
+            const outstanding = current.quantity - current.returnedQuantity;
+            if (current.status !== 'OPEN' || quantity > outstanding) {
+                throw new Error('كمية الإرجاع تتجاوز العهدة المتبقية أو أن العهدة مغلقة');
+            }
+            const returnedQuantity = current.returnedQuantity + quantity;
+            const updated = await transaction.employeeCustody.updateMany({
+                where: { id: current.id, status: 'OPEN', returnedQuantity: current.returnedQuantity },
+                data: {
+                    returnedQuantity,
+                    status: returnedQuantity === current.quantity ? 'RETURNED' : 'OPEN',
+                },
+            });
+            if (updated.count !== 1)
+                throw new Error('تغيرت حالة العهدة أثناء الإرجاع؛ أعد المحاولة');
+            await transaction.employeeCustodyMovement.create({
+                data: {
+                    custodyId: current.id,
+                    type: 'RETURN',
+                    quantity,
+                    condition: condition || null,
+                    notes: notes || null,
+                    createdById: req.user?.id,
+                },
+            });
+            return transaction.employeeCustody.findUniqueOrThrow({
+                where: { id: current.id },
+                include: {
+                    employee: { select: { id: true, name: true, code: true } },
+                    movements: { orderBy: { createdAt: 'desc' } },
+                },
+            });
+        });
+        await (0, audit_1.logAudit)({
+            userId: req.user?.id,
+            action: 'UPDATE',
+            entity: 'EmployeeCustody',
+            entityId: custody.id,
+            details: `إرجاع ${quantity} من ${custody.itemName} من الموظف ${custody.employee.name}`,
+            ipAddress: req.ip,
+        });
+        return res.json(custody);
+    }
+    catch (error) {
+        const message = error instanceof Error ? error.message : 'تعذر تسجيل إرجاع العهدة';
+        const status = message.includes('غير موجودة') ? 404 : message.includes('تتجاوز') || message.includes('مغلقة') ? 409 : 400;
+        return res.status(status).json({ error: message });
     }
 });
 router.get('/payroll', async (req, res) => {

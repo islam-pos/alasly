@@ -12,12 +12,14 @@ const payrollCalculations_1 = require("./payrollCalculations");
         commissions: 300,
         bonuses: 125.25,
         deductions: 75.5,
+        advances: 100,
     }), {
         basicSalary: 4250.26,
         commissions: 300,
         bonuses: 125.25,
         deductions: 75.5,
-        netSalary: 4600.01,
+        advances: 100,
+        netSalary: 4500.01,
     });
 });
 (0, node_test_1.default)('payroll totals reject deductions greater than gross pay', () => {
@@ -39,6 +41,27 @@ const payrollCalculations_1 = require("./payrollCalculations");
         commissions: 0,
         bonuses: 0,
         deductions: 0,
+        advances: 0,
         netSalary: 0,
+    });
+});
+(0, node_test_1.default)('advance installments are capped by the balance, installment, and available net pay', () => {
+    strict_1.default.deepEqual((0, payrollCalculations_1.calculateAdvanceRepayments)([
+        { id: 'first', remainingAmount: 125.25, installmentAmount: 100 },
+        { id: 'second', remainingAmount: 300, installmentAmount: 150 },
+    ], 180), {
+        repayments: [
+            { advanceId: 'first', amount: 100 },
+            { advanceId: 'second', amount: 80 },
+        ],
+        total: 180,
+    });
+});
+(0, node_test_1.default)('advance installments settle the final balance without creating negative available pay', () => {
+    strict_1.default.deepEqual((0, payrollCalculations_1.calculateAdvanceRepayments)([
+        { id: 'last', remainingAmount: 40.55, installmentAmount: 100 },
+    ], 20.25), {
+        repayments: [{ advanceId: 'last', amount: 20.25 }],
+        total: 20.25,
     });
 });

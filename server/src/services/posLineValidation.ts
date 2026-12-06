@@ -4,6 +4,9 @@ export type PosLineInput = {
   unitPrice: number | string;
   description?: string;
   itemType?: string;
+  kitId?: string;
+  kitGroupId?: string;
+  kitQuantity?: number | string;
 };
 
 export const isValidPosLine = (line: unknown): line is PosLineInput => {
@@ -16,6 +19,11 @@ export const isValidPosLine = (line: unknown): line is PosLineInput => {
     return false;
   }
 
+  if ((candidate.kitId !== undefined || candidate.kitGroupId !== undefined)
+    && (typeof candidate.kitId !== 'string' || !candidate.kitId.trim()
+      || typeof candidate.kitGroupId !== 'string' || !candidate.kitGroupId.trim())) return false;
+  if ((candidate.kitId !== undefined || candidate.kitGroupId !== undefined)
+    && (!Number.isSafeInteger(Number(candidate.kitQuantity)) || Number(candidate.kitQuantity) < 1)) return false;
   if (typeof candidate.itemId === 'string') return candidate.itemId.trim().length > 0;
   return candidate.itemId === null
     && candidate.itemType === 'LABOR'

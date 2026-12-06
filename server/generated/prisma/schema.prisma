@@ -274,6 +274,8 @@ model Employee {
   commissions         Commission[]
   payrolls            Payroll[]
   salaryAdjustments   SalaryAdjustment[]
+  advances            EmployeeAdvance[]
+  custodyItems        EmployeeCustody[]
   assignedRepairs     RepairOrder[]      @relation("TechnicianRepairs")
   advisedRepairs      RepairOrder[]      @relation("ServiceAdvisorRepairs")
   performedLabor      RepairLabor[]
@@ -322,27 +324,64 @@ model Commission {
 }
 
 model Payroll {
-  id                   String             @id @default(uuid())
+  id                   String                     @id @default(uuid())
   employeeId           String
-  employee             Employee           @relation(fields: [employeeId], references: [id])
+  employee             Employee                   @relation(fields: [employeeId], references: [id])
   month                Int
   year                 Int
   basicSalary          Float
   standardMonthlyHours Float?
   attendedMinutes      Int?
-  allowances           Float              @default(0)
-  commissions          Float              @default(0)
-  overtimeAmount       Float              @default(0)
-  deductions           Float              @default(0)
-  advances             Float              @default(0)
+  allowances           Float                      @default(0)
+  commissions          Float                      @default(0)
+  overtimeAmount       Float                      @default(0)
+  deductions           Float                      @default(0)
+  advances             Float                      @default(0)
   netSalary            Float
-  status               String             @default("DRAFT") // DRAFT, PAID
+  status               String                     @default("DRAFT") // DRAFT, PAID
   paidAt               DateTime?
   notes                String?
-  createdAt            DateTime           @default(now())
+  createdAt            DateTime                   @default(now())
   salaryAdjustments    SalaryAdjustment[]
+  advanceRepayments    EmployeeAdvanceRepayment[]
 
   @@unique([employeeId, year, month])
+}
+
+model EmployeeAdvance {
+  id                String                     @id @default(uuid())
+  employeeId        String
+  employee          Employee                   @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  totalAmount       Float
+  remainingAmount   Float
+  installmentAmount Float
+  status            String                     @default("ACTIVE") // ACTIVE, SETTLED
+  notes             String?
+  cashTransactionId String?                    @unique
+  cashTransaction   CashTransaction?           @relation(fields: [cashTransactionId], references: [id], onDelete: Restrict)
+  createdById       String?
+  createdAt         DateTime                   @default(now())
+  repayments        EmployeeAdvanceRepayment[]
+
+  @@index([employeeId, status, createdAt])
+}
+
+model EmployeeAdvanceRepayment {
+  id                String           @id @default(uuid())
+  advanceId         String
+  advance           EmployeeAdvance  @relation(fields: [advanceId], references: [id], onDelete: Restrict)
+  payrollId         String?
+  payroll           Payroll?         @relation(fields: [payrollId], references: [id], onDelete: Restrict)
+  cashTransactionId String?          @unique
+  cashTransaction   CashTransaction? @relation(fields: [cashTransactionId], references: [id], onDelete: Restrict)
+  amount            Float
+  method            String // PAYROLL, CASH
+  notes             String?
+  createdById       String?
+  createdAt         DateTime         @default(now())
+
+  @@unique([advanceId, payrollId])
+  @@index([advanceId, createdAt])
 }
 
 model SalaryAdjustment {
@@ -360,6 +399,38 @@ model SalaryAdjustment {
   createdAt   DateTime @default(now())
 
   @@index([employeeId, year, month, payrollId])
+}
+
+model EmployeeCustody {
+  id               String                    @id @default(uuid())
+  employeeId       String
+  employee         Employee                  @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  itemName         String
+  serialNumber     String?
+  quantity         Int
+  returnedQuantity Int                       @default(0)
+  conditionAtIssue String
+  status           String                    @default("OPEN") // OPEN, RETURNED
+  notes            String?
+  issuedById       String?
+  createdAt        DateTime                  @default(now())
+  movements        EmployeeCustodyMovement[]
+
+  @@index([employeeId, status, createdAt])
+}
+
+model EmployeeCustodyMovement {
+  id          String          @id @default(uuid())
+  custodyId   String
+  custody     EmployeeCustody @relation(fields: [custodyId], references: [id], onDelete: Restrict)
+  type        String // ISSUE, RETURN
+  quantity    Int
+  condition   String?
+  notes       String?
+  createdById String?
+  createdAt   DateTime        @default(now())
+
+  @@index([custodyId, createdAt])
 }
 
 model Supplier {
@@ -687,6 +758,9 @@ model Item {
   purchasePrice            Float                     @default(0)
   avgCost                  Float                     @default(0)
   sellPrice                Float                     @default(0)
+  currency                 String                    @default("EGP")
+  foreignPrice             Float                     @default(0)
+  profitMarginPct          Float                     @default(25)
   specialSellPrice         Float                     @default(0)
   wholesaleSellPrice       Float                     @default(0)
   workshopSellPrice        Float                     @default(0)
@@ -710,6 +784,58 @@ model Item {
   countItems               InventoryCountItem[]
   trialIssueItems          TrialIssueItem[]
   customerShortageRequests CustomerShortageRequest[]
+  kitComponents            PartKitComponent[]        @relation("KitComponentItems")
+  alternatives             ItemAlternative[]         @relation("ItemAlternativeSource")
+  alternativeOf            ItemAlternative[]         @relation("ItemAlternativeTarget")
+}
+
+model ExchangeRate {
+  currencyCode String   @id
+  globalRate   Float
+  addedMargin  Float    @default(0)
+  roundTo      Float    @default(5)
+  source       String   @default("MANUAL")
+  updatedAt    DateTime @updatedAt
+}
+
+model PartKit {
+  id              String             @id @default(uuid())
+  code            String             @unique
+  name            String
+  description     String?
+  discountPercent Float              @default(0)
+  active          Boolean            @default(true)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  components      PartKitComponent[] @relation("KitComponents")
+  parentKits      PartKitComponent[] @relation("NestedKits")
+  salesItems      SalesInvoiceItem[]
+}
+
+model PartKitComponent {
+  id         String   @id @default(uuid())
+  kitId      String
+  kit        PartKit  @relation("KitComponents", fields: [kitId], references: [id], onDelete: Cascade)
+  itemId     String?
+  item       Item?    @relation("KitComponentItems", fields: [itemId], references: [id], onDelete: Restrict)
+  childKitId String?
+  childKit   PartKit? @relation("NestedKits", fields: [childKitId], references: [id], onDelete: Restrict)
+  quantity   Int
+
+  @@index([kitId])
+  @@index([itemId])
+  @@index([childKitId])
+}
+
+model ItemAlternative {
+  id                String @id @default(uuid())
+  itemId            String
+  item              Item   @relation("ItemAlternativeSource", fields: [itemId], references: [id], onDelete: Cascade)
+  alternativeItemId String
+  alternativeItem   Item   @relation("ItemAlternativeTarget", fields: [alternativeItemId], references: [id], onDelete: Cascade)
+
+  @@unique([itemId, alternativeItemId])
+  @@index([alternativeItemId])
 }
 
 model StockBalance {
@@ -993,6 +1119,8 @@ model SalesInvoiceItem {
   taxAmount    Float        @default(0)
   total        Float
   itemType     String       @default("PART") // PART, LABOR
+  kitId        String?
+  kit          PartKit?     @relation(fields: [kitId], references: [id], onDelete: SetNull)
   technicianId String?
   createdAt    DateTime     @default(now())
 }
@@ -1461,25 +1589,27 @@ model Cashbox {
 }
 
 model CashTransaction {
-  id              String           @id @default(uuid())
-  cashboxId       String
-  cashbox         Cashbox          @relation(fields: [cashboxId], references: [id])
-  type            String // RECEIPT, PAYMENT, TRANSFER_IN, TRANSFER_OUT
-  amount          Float
-  date            DateTime         @default(now())
-  referenceType   String? // SALES, PURCHASE, EXPENSE, REVENUE, CUSTOMER_PAYMENT, SUPPLIER_PAYMENT
-  referenceId     String?
-  partyType       String? // CUSTOMER, SUPPLIER, EMPLOYEE, OTHER
-  partyName       String?
-  customerId      String?
-  customer        Customer?        @relation("CustomerCashTransactions", fields: [customerId], references: [id], onDelete: SetNull)
-  supplierId      String?
-  supplier        Supplier?        @relation("SupplierCashTransactions", fields: [supplierId], references: [id], onDelete: SetNull)
-  invoicePayments InvoicePayment[]
-  partnerMovement PartnerMovement?
-  description     String?
-  createdById     String?
-  createdAt       DateTime         @default(now())
+  id               String                    @id @default(uuid())
+  cashboxId        String
+  cashbox          Cashbox                   @relation(fields: [cashboxId], references: [id])
+  type             String // RECEIPT, PAYMENT, TRANSFER_IN, TRANSFER_OUT
+  amount           Float
+  date             DateTime                  @default(now())
+  referenceType    String? // SALES, PURCHASE, EXPENSE, REVENUE, CUSTOMER_PAYMENT, SUPPLIER_PAYMENT
+  referenceId      String?
+  partyType        String? // CUSTOMER, SUPPLIER, EMPLOYEE, OTHER
+  partyName        String?
+  customerId       String?
+  customer         Customer?                 @relation("CustomerCashTransactions", fields: [customerId], references: [id], onDelete: SetNull)
+  supplierId       String?
+  supplier         Supplier?                 @relation("SupplierCashTransactions", fields: [supplierId], references: [id], onDelete: SetNull)
+  invoicePayments  InvoicePayment[]
+  partnerMovement  PartnerMovement?
+  employeeAdvance  EmployeeAdvance?
+  advanceRepayment EmployeeAdvanceRepayment?
+  description      String?
+  createdById      String?
+  createdAt        DateTime                  @default(now())
 }
 
 model CashShift {
