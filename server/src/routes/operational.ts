@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { Router } from 'express';
 import { prisma } from '../lib/prisma';
+import { hasExactlyOneAppointmentReference, normalizeAppointmentManualName } from '../services/appointmentInput';
 
 const router = Router();
 
@@ -36,8 +37,26 @@ router.get('/appointments', async (req, res) => {
 
 router.post('/appointments', async (req, res) => {
   try {
-    const { customerId, vehicleId, branchId, startsAt, endsAt, serviceName, notes } = req.body;
-    if (!customerId || !vehicleId || !startsAt || !endsAt || !String(serviceName || '').trim()) {
+    const {
+      customerId,
+      customerName: customerNameInput,
+      vehicleId,
+      vehicleName: vehicleNameInput,
+      branchId,
+      startsAt,
+      endsAt,
+      serviceName,
+      notes,
+    } = req.body || {};
+    const normalizedCustomerId = typeof customerId === 'string' ? customerId.trim() || null : null;
+    const normalizedVehicleId = typeof vehicleId === 'string' ? vehicleId.trim() || null : null;
+    const customerName = normalizeAppointmentManualName(customerNameInput, 120);
+    const vehicleName = normalizeAppointmentManualName(vehicleNameInput, 200);
+    if (
+      !hasExactlyOneAppointmentReference(normalizedCustomerId, customerName)
+      || !hasExactlyOneAppointmentReference(normalizedVehicleId, vehicleName)
+      || !startsAt || !endsAt || !String(serviceName || '').trim()
+    ) {
       return res.status(400).json({ error: 'بيانات الموعد ناقصة' });
     }
     const start = new Date(startsAt);
@@ -54,8 +73,10 @@ router.post('/appointments', async (req, res) => {
     const appointment = await prisma.appointment.create({
       data: {
         appointmentNumber: await nextSequence('appointment', 'APT'),
-        customerId,
-        vehicleId,
+        customerId: normalizedCustomerId,
+        customerName,
+        vehicleId: normalizedVehicleId,
+        vehicleName,
         branchId: branchId || null,
         startsAt: start,
         endsAt: end,
@@ -95,6 +116,9 @@ router.post('/appointments/:id/create-repair', async (req, res) => {
     });
     if (!appointment) return res.status(404).json({ error: 'الموعد غير موجود' });
     if (appointment.repairOrderId) return res.json({ repairOrderId: appointment.repairOrderId });
+    if (!appointment.customerId || !appointment.vehicleId || !appointment.vehicle) {
+      return res.status(400).json({ error: 'لا يمكن تحويل الموعد اليدوي؛ اربط العميل والسيارة بسجلات مسجلة أولاً' });
+    }
     const repair = await prisma.repairOrder.create({
       data: {
         orderNumber: await nextSequence('repair_order', 'RO'),

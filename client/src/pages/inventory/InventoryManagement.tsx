@@ -10,7 +10,7 @@ import { useAuth } from '../../context/AuthContext';
 import { printBarcodeLabels } from '../../utils/barcodePrint';
 import type { BarcodeLabelItem } from '../../utils/barcodePrint';
 import { BarcodePrintDialog } from '../../components/common/BarcodePrintDialog';
-import { isBlindCountComplete } from './inventoryCount';
+import { getSelectedBlindCountEntries, isBlindCountComplete } from './inventoryCount';
 
 export const InventoryManagement: React.FC = () => {
   const { showToast } = useToast();
@@ -276,6 +276,7 @@ export const InventoryManagement: React.FC = () => {
     return [item.nameAr, item.partNumber, item.sku, item.barcode]
       .some((value) => typeof value === 'string' && value.toLocaleLowerCase().includes(query));
   });
+  const selectedCountItems = getSelectedBlindCountEntries(countItems);
   const transferableItems = transferForm.fromWarehouseId
     ? balances.filter((item) => {
         const sourceBalance = item.stockBalances.find(
@@ -440,6 +441,7 @@ export const InventoryManagement: React.FC = () => {
         partNumber: item.partNumber,
         sku: item.sku,
         barcode: item.barcode,
+        selected: false,
         physicalQty: '',
       };
     });
@@ -454,8 +456,14 @@ export const InventoryManagement: React.FC = () => {
       showToast('يرجى اختيار المستودع', 'error');
       return;
     }
-    if (!isBlindCountComplete(countItems)) {
-      showToast('أدخل كمية فعلية صحيحة لكل صنف؛ اترك الصنف المعدوم بقيمة صفر', 'error');
+    const itemsToCount = getSelectedBlindCountEntries(countItems);
+    if (!isBlindCountComplete(itemsToCount)) {
+      showToast(
+        itemsToCount.length === 0
+          ? 'حدد صنفاً واحداً على الأقل للجرد'
+          : 'أدخل كمية فعلية صحيحة لكل صنف محدد؛ اكتب صفراً إذا كان الصنف غير موجود',
+        'error',
+      );
       return;
     }
 
@@ -463,7 +471,7 @@ export const InventoryManagement: React.FC = () => {
       await api.createCount({
         warehouseId: countWarehouseId,
         notes: countNotes,
-        items: countItems.map(it => ({
+        items: itemsToCount.map(it => ({
           itemId: it.itemId,
           physicalQty: Number(it.physicalQty),
         }))
@@ -1528,7 +1536,7 @@ export const InventoryManagement: React.FC = () => {
                   الجرد الأعمى للمستودع
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  أدخل الكمية الموجودة فعلياً دون عرض الرصيد الدفتري. اكتب صفرًا للصنف غير الموجود.
+                  حدد الأصناف المطلوب جردها فقط. الأصناف غير المحددة ستظل بأرصدتها الحالية.
                 </p>
               </div>
               <select
@@ -1564,21 +1572,82 @@ export const InventoryManagement: React.FC = () => {
                     </button>
                   )}
                 </label>
-                <span className="shrink-0 text-xs text-slate-500">
-                  {filteredCountItems.length} من {countItems.length} صنف
-                </span>
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const visibleIds = new Set(filteredCountItems.map((item) => item.itemId));
+                      setCountItems((current) => current.map((item) => (
+                        visibleIds.has(item.itemId) ? { ...item, selected: true } : item
+                      )));
+                    }}
+                    disabled={filteredCountItems.length === 0}
+                    className="rounded-lg border px-2 py-1 text-[11px] font-bold text-blue-700 disabled:opacity-40"
+                  >
+                    تحديد الظاهر
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const visibleIds = new Set(filteredCountItems.map((item) => item.itemId));
+                      setCountItems((current) => current.map((item) => (
+                        visibleIds.has(item.itemId) ? { ...item, selected: false, physicalQty: '' } : item
+                      )));
+                    }}
+                    disabled={filteredCountItems.length === 0}
+                    className="rounded-lg border px-2 py-1 text-[11px] font-bold text-slate-600 disabled:opacity-40"
+                  >
+                    إلغاء تحديد الظاهر
+                  </button>
+                  <span className="text-xs text-slate-500">
+                    المحدد {selectedCountItems.length}؛ الظاهر {filteredCountItems.length} من {countItems.length}
+                  </span>
+                </div>
               </div>
               <div className="overflow-y-auto flex-1 border rounded-xl mb-4">
                 <table className="w-full text-right text-xs">
                   <thead className="bg-slate-50 text-slate-700 sticky top-0 border-b">
                     <tr>
+                      <th className="py-2.5 px-3 text-center">
+                        <input
+                          type="checkbox"
+                          aria-label="تحديد كل الأصناف الظاهرة للجرد"
+                          checked={filteredCountItems.length > 0 && filteredCountItems.every((item) => item.selected)}
+                          onChange={(event) => {
+                            const selected = event.target.checked;
+                            const visibleIds = new Set(filteredCountItems.map((item) => item.itemId));
+                            setCountItems((current) => current.map((item) => (
+                              visibleIds.has(item.itemId)
+                                ? { ...item, selected, ...(selected ? {} : { physicalQty: '' }) }
+                                : item
+                            )));
+                          }}
+                          className="accent-blue-600"
+                        />
+                      </th>
                       <th className="py-2.5 px-3">الصنف / رقم القطعة</th>
-                      <th className="py-2.5 px-3 text-center">الكمية الفعلية بالجرد</th>
+                      <th className="py-2.5 px-3 text-center">الكمية الفعلية للأصناف المحددة</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {filteredCountItems.map((item) => (
                       <tr key={item.itemId} className="hover:bg-slate-50">
+                        <td className="py-2 px-3 text-center">
+                          <input
+                            type="checkbox"
+                            aria-label={`تحديد ${item.nameAr} للجرد`}
+                            checked={item.selected === true}
+                            onChange={(event) => {
+                              const selected = event.target.checked;
+                              setCountItems((current) => current.map((countItem) => (
+                                countItem.itemId === item.itemId
+                                  ? { ...countItem, selected, ...(selected ? {} : { physicalQty: '' }) }
+                                  : countItem
+                              )));
+                            }}
+                            className="accent-blue-600"
+                          />
+                        </td>
                         <td className="py-2 px-3">
                           <div className="font-semibold text-slate-800">{item.nameAr}</div>
                           <div className="font-mono text-[10px] text-slate-400">{item.partNumber}</div>
@@ -1589,6 +1658,7 @@ export const InventoryManagement: React.FC = () => {
                             min="0"
                             step="1"
                             value={item.physicalQty}
+                            disabled={!item.selected}
                             onChange={(e) => {
                               const newItems = [...countItems];
                               const itemIndex = newItems.findIndex((countItem) => countItem.itemId === item.itemId);
@@ -1597,14 +1667,14 @@ export const InventoryManagement: React.FC = () => {
                               setCountItems(newItems);
                             }}
                             aria-label={`الكمية الفعلية: ${item.nameAr}`}
-                            className="w-24 text-center border rounded-lg py-1 font-mono font-bold bg-white text-sm outline-none focus:ring-1 focus:ring-blue-500"
+                            className="w-24 text-center border rounded-lg py-1 font-mono font-bold bg-white text-sm outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-slate-100 disabled:text-slate-400"
                           />
                         </td>
                       </tr>
                     ))}
                     {filteredCountItems.length === 0 && (
                       <tr>
-                        <td colSpan={2} className="py-10 text-center text-sm text-slate-400">
+                        <td colSpan={3} className="py-10 text-center text-sm text-slate-400">
                           لا توجد أصناف تطابق البحث
                         </td>
                       </tr>
@@ -1637,6 +1707,7 @@ export const InventoryManagement: React.FC = () => {
                   </button>
                   <button
                     type="submit"
+                    disabled={selectedCountItems.length === 0}
                     className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md"
                   >
                     إرسال الجرد للمراجعة

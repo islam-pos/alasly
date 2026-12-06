@@ -1,7 +1,11 @@
 export type BlindCountEntry = {
   itemId: string;
   physicalQty: unknown;
+  selected?: boolean;
 };
+
+export const getSelectedBlindCountEntries = (items: readonly BlindCountEntry[]): BlindCountEntry[] =>
+  items.filter(({ selected }) => selected === true);
 
 export const isBlindCountComplete = (items: readonly BlindCountEntry[]): boolean =>
   items.length > 0 && items.every(({ itemId, physicalQty }) =>

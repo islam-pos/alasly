@@ -50614,7 +50614,9 @@ export namespace Prisma {
     id: string | null
     appointmentNumber: string | null
     customerId: string | null
+    customerName: string | null
     vehicleId: string | null
+    vehicleName: string | null
     branchId: string | null
     startsAt: Date | null
     endsAt: Date | null
@@ -50631,7 +50633,9 @@ export namespace Prisma {
     id: string | null
     appointmentNumber: string | null
     customerId: string | null
+    customerName: string | null
     vehicleId: string | null
+    vehicleName: string | null
     branchId: string | null
     startsAt: Date | null
     endsAt: Date | null
@@ -50648,7 +50652,9 @@ export namespace Prisma {
     id: number
     appointmentNumber: number
     customerId: number
+    customerName: number
     vehicleId: number
+    vehicleName: number
     branchId: number
     startsAt: number
     endsAt: number
@@ -50667,7 +50673,9 @@ export namespace Prisma {
     id?: true
     appointmentNumber?: true
     customerId?: true
+    customerName?: true
     vehicleId?: true
+    vehicleName?: true
     branchId?: true
     startsAt?: true
     endsAt?: true
@@ -50684,7 +50692,9 @@ export namespace Prisma {
     id?: true
     appointmentNumber?: true
     customerId?: true
+    customerName?: true
     vehicleId?: true
+    vehicleName?: true
     branchId?: true
     startsAt?: true
     endsAt?: true
@@ -50701,7 +50711,9 @@ export namespace Prisma {
     id?: true
     appointmentNumber?: true
     customerId?: true
+    customerName?: true
     vehicleId?: true
+    vehicleName?: true
     branchId?: true
     startsAt?: true
     endsAt?: true
@@ -50790,8 +50802,10 @@ export namespace Prisma {
   export type AppointmentGroupByOutputType = {
     id: string
     appointmentNumber: string
-    customerId: string
-    vehicleId: string
+    customerId: string | null
+    customerName: string | null
+    vehicleId: string | null
+    vehicleName: string | null
     branchId: string | null
     startsAt: Date
     endsAt: Date
@@ -50825,7 +50839,9 @@ export namespace Prisma {
     id?: boolean
     appointmentNumber?: boolean
     customerId?: boolean
+    customerName?: boolean
     vehicleId?: boolean
+    vehicleName?: boolean
     branchId?: boolean
     startsAt?: boolean
     endsAt?: boolean
@@ -50836,8 +50852,8 @@ export namespace Prisma {
     reminderSentAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
-    customer?: boolean | CustomerDefaultArgs<ExtArgs>
-    vehicle?: boolean | VehicleDefaultArgs<ExtArgs>
+    customer?: boolean | Appointment$customerArgs<ExtArgs>
+    vehicle?: boolean | Appointment$vehicleArgs<ExtArgs>
     branch?: boolean | Appointment$branchArgs<ExtArgs>
   }, ExtArgs["result"]["appointment"]>
 
@@ -50845,7 +50861,9 @@ export namespace Prisma {
     id?: boolean
     appointmentNumber?: boolean
     customerId?: boolean
+    customerName?: boolean
     vehicleId?: boolean
+    vehicleName?: boolean
     branchId?: boolean
     startsAt?: boolean
     endsAt?: boolean
@@ -50856,8 +50874,8 @@ export namespace Prisma {
     reminderSentAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
-    customer?: boolean | CustomerDefaultArgs<ExtArgs>
-    vehicle?: boolean | VehicleDefaultArgs<ExtArgs>
+    customer?: boolean | Appointment$customerArgs<ExtArgs>
+    vehicle?: boolean | Appointment$vehicleArgs<ExtArgs>
     branch?: boolean | Appointment$branchArgs<ExtArgs>
   }, ExtArgs["result"]["appointment"]>
 
@@ -50865,7 +50883,9 @@ export namespace Prisma {
     id?: boolean
     appointmentNumber?: boolean
     customerId?: boolean
+    customerName?: boolean
     vehicleId?: boolean
+    vehicleName?: boolean
     branchId?: boolean
     startsAt?: boolean
     endsAt?: boolean
@@ -50876,8 +50896,8 @@ export namespace Prisma {
     reminderSentAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
-    customer?: boolean | CustomerDefaultArgs<ExtArgs>
-    vehicle?: boolean | VehicleDefaultArgs<ExtArgs>
+    customer?: boolean | Appointment$customerArgs<ExtArgs>
+    vehicle?: boolean | Appointment$vehicleArgs<ExtArgs>
     branch?: boolean | Appointment$branchArgs<ExtArgs>
   }, ExtArgs["result"]["appointment"]>
 
@@ -50885,7 +50905,9 @@ export namespace Prisma {
     id?: boolean
     appointmentNumber?: boolean
     customerId?: boolean
+    customerName?: boolean
     vehicleId?: boolean
+    vehicleName?: boolean
     branchId?: boolean
     startsAt?: boolean
     endsAt?: boolean
@@ -50898,35 +50920,37 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type AppointmentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "appointmentNumber" | "customerId" | "vehicleId" | "branchId" | "startsAt" | "endsAt" | "serviceName" | "status" | "notes" | "repairOrderId" | "reminderSentAt" | "createdAt" | "updatedAt", ExtArgs["result"]["appointment"]>
+  export type AppointmentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "appointmentNumber" | "customerId" | "customerName" | "vehicleId" | "vehicleName" | "branchId" | "startsAt" | "endsAt" | "serviceName" | "status" | "notes" | "repairOrderId" | "reminderSentAt" | "createdAt" | "updatedAt", ExtArgs["result"]["appointment"]>
   export type AppointmentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    customer?: boolean | CustomerDefaultArgs<ExtArgs>
-    vehicle?: boolean | VehicleDefaultArgs<ExtArgs>
+    customer?: boolean | Appointment$customerArgs<ExtArgs>
+    vehicle?: boolean | Appointment$vehicleArgs<ExtArgs>
     branch?: boolean | Appointment$branchArgs<ExtArgs>
   }
   export type AppointmentIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    customer?: boolean | CustomerDefaultArgs<ExtArgs>
-    vehicle?: boolean | VehicleDefaultArgs<ExtArgs>
+    customer?: boolean | Appointment$customerArgs<ExtArgs>
+    vehicle?: boolean | Appointment$vehicleArgs<ExtArgs>
     branch?: boolean | Appointment$branchArgs<ExtArgs>
   }
   export type AppointmentIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    customer?: boolean | CustomerDefaultArgs<ExtArgs>
-    vehicle?: boolean | VehicleDefaultArgs<ExtArgs>
+    customer?: boolean | Appointment$customerArgs<ExtArgs>
+    vehicle?: boolean | Appointment$vehicleArgs<ExtArgs>
     branch?: boolean | Appointment$branchArgs<ExtArgs>
   }
 
   export type $AppointmentPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Appointment"
     objects: {
-      customer: Prisma.$CustomerPayload<ExtArgs>
-      vehicle: Prisma.$VehiclePayload<ExtArgs>
+      customer: Prisma.$CustomerPayload<ExtArgs> | null
+      vehicle: Prisma.$VehiclePayload<ExtArgs> | null
       branch: Prisma.$BranchPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       appointmentNumber: string
-      customerId: string
-      vehicleId: string
+      customerId: string | null
+      customerName: string | null
+      vehicleId: string | null
+      vehicleName: string | null
       branchId: string | null
       startsAt: Date
       endsAt: Date
@@ -51331,8 +51355,8 @@ export namespace Prisma {
    */
   export interface Prisma__AppointmentClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
-    customer<T extends CustomerDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CustomerDefaultArgs<ExtArgs>>): Prisma__CustomerClient<$Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-    vehicle<T extends VehicleDefaultArgs<ExtArgs> = {}>(args?: Subset<T, VehicleDefaultArgs<ExtArgs>>): Prisma__VehicleClient<$Result.GetResult<Prisma.$VehiclePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    customer<T extends Appointment$customerArgs<ExtArgs> = {}>(args?: Subset<T, Appointment$customerArgs<ExtArgs>>): Prisma__CustomerClient<$Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    vehicle<T extends Appointment$vehicleArgs<ExtArgs> = {}>(args?: Subset<T, Appointment$vehicleArgs<ExtArgs>>): Prisma__VehicleClient<$Result.GetResult<Prisma.$VehiclePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     branch<T extends Appointment$branchArgs<ExtArgs> = {}>(args?: Subset<T, Appointment$branchArgs<ExtArgs>>): Prisma__BranchClient<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -51366,7 +51390,9 @@ export namespace Prisma {
     readonly id: FieldRef<"Appointment", 'String'>
     readonly appointmentNumber: FieldRef<"Appointment", 'String'>
     readonly customerId: FieldRef<"Appointment", 'String'>
+    readonly customerName: FieldRef<"Appointment", 'String'>
     readonly vehicleId: FieldRef<"Appointment", 'String'>
+    readonly vehicleName: FieldRef<"Appointment", 'String'>
     readonly branchId: FieldRef<"Appointment", 'String'>
     readonly startsAt: FieldRef<"Appointment", 'DateTime'>
     readonly endsAt: FieldRef<"Appointment", 'DateTime'>
@@ -51768,6 +51794,44 @@ export namespace Prisma {
      * Limit how many Appointments to delete.
      */
     limit?: number
+  }
+
+  /**
+   * Appointment.customer
+   */
+  export type Appointment$customerArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Customer
+     */
+    select?: CustomerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Customer
+     */
+    omit?: CustomerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerInclude<ExtArgs> | null
+    where?: CustomerWhereInput
+  }
+
+  /**
+   * Appointment.vehicle
+   */
+  export type Appointment$vehicleArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vehicle
+     */
+    select?: VehicleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vehicle
+     */
+    omit?: VehicleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VehicleInclude<ExtArgs> | null
+    where?: VehicleWhereInput
   }
 
   /**
@@ -139904,7 +139968,9 @@ export namespace Prisma {
     id: 'id',
     appointmentNumber: 'appointmentNumber',
     customerId: 'customerId',
+    customerName: 'customerName',
     vehicleId: 'vehicleId',
+    vehicleName: 'vehicleName',
     branchId: 'branchId',
     startsAt: 'startsAt',
     endsAt: 'endsAt',
@@ -144025,8 +144091,10 @@ export namespace Prisma {
     NOT?: AppointmentWhereInput | AppointmentWhereInput[]
     id?: StringFilter<"Appointment"> | string
     appointmentNumber?: StringFilter<"Appointment"> | string
-    customerId?: StringFilter<"Appointment"> | string
-    vehicleId?: StringFilter<"Appointment"> | string
+    customerId?: StringNullableFilter<"Appointment"> | string | null
+    customerName?: StringNullableFilter<"Appointment"> | string | null
+    vehicleId?: StringNullableFilter<"Appointment"> | string | null
+    vehicleName?: StringNullableFilter<"Appointment"> | string | null
     branchId?: StringNullableFilter<"Appointment"> | string | null
     startsAt?: DateTimeFilter<"Appointment"> | Date | string
     endsAt?: DateTimeFilter<"Appointment"> | Date | string
@@ -144037,16 +144105,18 @@ export namespace Prisma {
     reminderSentAt?: DateTimeNullableFilter<"Appointment"> | Date | string | null
     createdAt?: DateTimeFilter<"Appointment"> | Date | string
     updatedAt?: DateTimeFilter<"Appointment"> | Date | string
-    customer?: XOR<CustomerScalarRelationFilter, CustomerWhereInput>
-    vehicle?: XOR<VehicleScalarRelationFilter, VehicleWhereInput>
+    customer?: XOR<CustomerNullableScalarRelationFilter, CustomerWhereInput> | null
+    vehicle?: XOR<VehicleNullableScalarRelationFilter, VehicleWhereInput> | null
     branch?: XOR<BranchNullableScalarRelationFilter, BranchWhereInput> | null
   }
 
   export type AppointmentOrderByWithRelationInput = {
     id?: SortOrder
     appointmentNumber?: SortOrder
-    customerId?: SortOrder
-    vehicleId?: SortOrder
+    customerId?: SortOrderInput | SortOrder
+    customerName?: SortOrderInput | SortOrder
+    vehicleId?: SortOrderInput | SortOrder
+    vehicleName?: SortOrderInput | SortOrder
     branchId?: SortOrderInput | SortOrder
     startsAt?: SortOrder
     endsAt?: SortOrder
@@ -144068,8 +144138,10 @@ export namespace Prisma {
     AND?: AppointmentWhereInput | AppointmentWhereInput[]
     OR?: AppointmentWhereInput[]
     NOT?: AppointmentWhereInput | AppointmentWhereInput[]
-    customerId?: StringFilter<"Appointment"> | string
-    vehicleId?: StringFilter<"Appointment"> | string
+    customerId?: StringNullableFilter<"Appointment"> | string | null
+    customerName?: StringNullableFilter<"Appointment"> | string | null
+    vehicleId?: StringNullableFilter<"Appointment"> | string | null
+    vehicleName?: StringNullableFilter<"Appointment"> | string | null
     branchId?: StringNullableFilter<"Appointment"> | string | null
     startsAt?: DateTimeFilter<"Appointment"> | Date | string
     endsAt?: DateTimeFilter<"Appointment"> | Date | string
@@ -144080,16 +144152,18 @@ export namespace Prisma {
     reminderSentAt?: DateTimeNullableFilter<"Appointment"> | Date | string | null
     createdAt?: DateTimeFilter<"Appointment"> | Date | string
     updatedAt?: DateTimeFilter<"Appointment"> | Date | string
-    customer?: XOR<CustomerScalarRelationFilter, CustomerWhereInput>
-    vehicle?: XOR<VehicleScalarRelationFilter, VehicleWhereInput>
+    customer?: XOR<CustomerNullableScalarRelationFilter, CustomerWhereInput> | null
+    vehicle?: XOR<VehicleNullableScalarRelationFilter, VehicleWhereInput> | null
     branch?: XOR<BranchNullableScalarRelationFilter, BranchWhereInput> | null
   }, "id" | "appointmentNumber">
 
   export type AppointmentOrderByWithAggregationInput = {
     id?: SortOrder
     appointmentNumber?: SortOrder
-    customerId?: SortOrder
-    vehicleId?: SortOrder
+    customerId?: SortOrderInput | SortOrder
+    customerName?: SortOrderInput | SortOrder
+    vehicleId?: SortOrderInput | SortOrder
+    vehicleName?: SortOrderInput | SortOrder
     branchId?: SortOrderInput | SortOrder
     startsAt?: SortOrder
     endsAt?: SortOrder
@@ -144111,8 +144185,10 @@ export namespace Prisma {
     NOT?: AppointmentScalarWhereWithAggregatesInput | AppointmentScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"Appointment"> | string
     appointmentNumber?: StringWithAggregatesFilter<"Appointment"> | string
-    customerId?: StringWithAggregatesFilter<"Appointment"> | string
-    vehicleId?: StringWithAggregatesFilter<"Appointment"> | string
+    customerId?: StringNullableWithAggregatesFilter<"Appointment"> | string | null
+    customerName?: StringNullableWithAggregatesFilter<"Appointment"> | string | null
+    vehicleId?: StringNullableWithAggregatesFilter<"Appointment"> | string | null
+    vehicleName?: StringNullableWithAggregatesFilter<"Appointment"> | string | null
     branchId?: StringNullableWithAggregatesFilter<"Appointment"> | string | null
     startsAt?: DateTimeWithAggregatesFilter<"Appointment"> | Date | string
     endsAt?: DateTimeWithAggregatesFilter<"Appointment"> | Date | string
@@ -153997,6 +154073,8 @@ export namespace Prisma {
   export type AppointmentCreateInput = {
     id?: string
     appointmentNumber: string
+    customerName?: string | null
+    vehicleName?: string | null
     startsAt: Date | string
     endsAt: Date | string
     serviceName: string
@@ -154006,16 +154084,18 @@ export namespace Prisma {
     reminderSentAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
-    customer: CustomerCreateNestedOneWithoutAppointmentsInput
-    vehicle: VehicleCreateNestedOneWithoutAppointmentsInput
+    customer?: CustomerCreateNestedOneWithoutAppointmentsInput
+    vehicle?: VehicleCreateNestedOneWithoutAppointmentsInput
     branch?: BranchCreateNestedOneWithoutAppointmentsInput
   }
 
   export type AppointmentUncheckedCreateInput = {
     id?: string
     appointmentNumber: string
-    customerId: string
-    vehicleId: string
+    customerId?: string | null
+    customerName?: string | null
+    vehicleId?: string | null
+    vehicleName?: string | null
     branchId?: string | null
     startsAt: Date | string
     endsAt: Date | string
@@ -154031,6 +154111,8 @@ export namespace Prisma {
   export type AppointmentUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     appointmentNumber?: StringFieldUpdateOperationsInput | string
+    customerName?: NullableStringFieldUpdateOperationsInput | string | null
+    vehicleName?: NullableStringFieldUpdateOperationsInput | string | null
     startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
     endsAt?: DateTimeFieldUpdateOperationsInput | Date | string
     serviceName?: StringFieldUpdateOperationsInput | string
@@ -154040,16 +154122,18 @@ export namespace Prisma {
     reminderSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    customer?: CustomerUpdateOneRequiredWithoutAppointmentsNestedInput
-    vehicle?: VehicleUpdateOneRequiredWithoutAppointmentsNestedInput
+    customer?: CustomerUpdateOneWithoutAppointmentsNestedInput
+    vehicle?: VehicleUpdateOneWithoutAppointmentsNestedInput
     branch?: BranchUpdateOneWithoutAppointmentsNestedInput
   }
 
   export type AppointmentUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     appointmentNumber?: StringFieldUpdateOperationsInput | string
-    customerId?: StringFieldUpdateOperationsInput | string
-    vehicleId?: StringFieldUpdateOperationsInput | string
+    customerId?: NullableStringFieldUpdateOperationsInput | string | null
+    customerName?: NullableStringFieldUpdateOperationsInput | string | null
+    vehicleId?: NullableStringFieldUpdateOperationsInput | string | null
+    vehicleName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
     endsAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -154065,8 +154149,10 @@ export namespace Prisma {
   export type AppointmentCreateManyInput = {
     id?: string
     appointmentNumber: string
-    customerId: string
-    vehicleId: string
+    customerId?: string | null
+    customerName?: string | null
+    vehicleId?: string | null
+    vehicleName?: string | null
     branchId?: string | null
     startsAt: Date | string
     endsAt: Date | string
@@ -154082,6 +154168,8 @@ export namespace Prisma {
   export type AppointmentUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     appointmentNumber?: StringFieldUpdateOperationsInput | string
+    customerName?: NullableStringFieldUpdateOperationsInput | string | null
+    vehicleName?: NullableStringFieldUpdateOperationsInput | string | null
     startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
     endsAt?: DateTimeFieldUpdateOperationsInput | Date | string
     serviceName?: StringFieldUpdateOperationsInput | string
@@ -154096,8 +154184,10 @@ export namespace Prisma {
   export type AppointmentUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     appointmentNumber?: StringFieldUpdateOperationsInput | string
-    customerId?: StringFieldUpdateOperationsInput | string
-    vehicleId?: StringFieldUpdateOperationsInput | string
+    customerId?: NullableStringFieldUpdateOperationsInput | string | null
+    customerName?: NullableStringFieldUpdateOperationsInput | string | null
+    vehicleId?: NullableStringFieldUpdateOperationsInput | string | null
+    vehicleName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
     endsAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -163692,11 +163782,18 @@ export namespace Prisma {
     dueOdometer?: SortOrder
   }
 
+  export type VehicleNullableScalarRelationFilter = {
+    is?: VehicleWhereInput | null
+    isNot?: VehicleWhereInput | null
+  }
+
   export type AppointmentCountOrderByAggregateInput = {
     id?: SortOrder
     appointmentNumber?: SortOrder
     customerId?: SortOrder
+    customerName?: SortOrder
     vehicleId?: SortOrder
+    vehicleName?: SortOrder
     branchId?: SortOrder
     startsAt?: SortOrder
     endsAt?: SortOrder
@@ -163713,7 +163810,9 @@ export namespace Prisma {
     id?: SortOrder
     appointmentNumber?: SortOrder
     customerId?: SortOrder
+    customerName?: SortOrder
     vehicleId?: SortOrder
+    vehicleName?: SortOrder
     branchId?: SortOrder
     startsAt?: SortOrder
     endsAt?: SortOrder
@@ -163730,7 +163829,9 @@ export namespace Prisma {
     id?: SortOrder
     appointmentNumber?: SortOrder
     customerId?: SortOrder
+    customerName?: SortOrder
     vehicleId?: SortOrder
+    vehicleName?: SortOrder
     branchId?: SortOrder
     startsAt?: SortOrder
     endsAt?: SortOrder
@@ -165355,11 +165456,6 @@ export namespace Prisma {
     quantity?: SortOrder
     unitPrice?: SortOrder
     total?: SortOrder
-  }
-
-  export type VehicleNullableScalarRelationFilter = {
-    is?: VehicleWhereInput | null
-    isNot?: VehicleWhereInput | null
   }
 
   export type WarehouseNullableScalarRelationFilter = {
@@ -170757,18 +170853,22 @@ export namespace Prisma {
     connect?: BranchWhereUniqueInput
   }
 
-  export type CustomerUpdateOneRequiredWithoutAppointmentsNestedInput = {
+  export type CustomerUpdateOneWithoutAppointmentsNestedInput = {
     create?: XOR<CustomerCreateWithoutAppointmentsInput, CustomerUncheckedCreateWithoutAppointmentsInput>
     connectOrCreate?: CustomerCreateOrConnectWithoutAppointmentsInput
     upsert?: CustomerUpsertWithoutAppointmentsInput
+    disconnect?: CustomerWhereInput | boolean
+    delete?: CustomerWhereInput | boolean
     connect?: CustomerWhereUniqueInput
     update?: XOR<XOR<CustomerUpdateToOneWithWhereWithoutAppointmentsInput, CustomerUpdateWithoutAppointmentsInput>, CustomerUncheckedUpdateWithoutAppointmentsInput>
   }
 
-  export type VehicleUpdateOneRequiredWithoutAppointmentsNestedInput = {
+  export type VehicleUpdateOneWithoutAppointmentsNestedInput = {
     create?: XOR<VehicleCreateWithoutAppointmentsInput, VehicleUncheckedCreateWithoutAppointmentsInput>
     connectOrCreate?: VehicleCreateOrConnectWithoutAppointmentsInput
     upsert?: VehicleUpsertWithoutAppointmentsInput
+    disconnect?: VehicleWhereInput | boolean
+    delete?: VehicleWhereInput | boolean
     connect?: VehicleWhereUniqueInput
     update?: XOR<XOR<VehicleUpdateToOneWithWhereWithoutAppointmentsInput, VehicleUpdateWithoutAppointmentsInput>, VehicleUncheckedUpdateWithoutAppointmentsInput>
   }
@@ -177845,6 +177945,8 @@ export namespace Prisma {
   export type AppointmentCreateWithoutBranchInput = {
     id?: string
     appointmentNumber: string
+    customerName?: string | null
+    vehicleName?: string | null
     startsAt: Date | string
     endsAt: Date | string
     serviceName: string
@@ -177854,15 +177956,17 @@ export namespace Prisma {
     reminderSentAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
-    customer: CustomerCreateNestedOneWithoutAppointmentsInput
-    vehicle: VehicleCreateNestedOneWithoutAppointmentsInput
+    customer?: CustomerCreateNestedOneWithoutAppointmentsInput
+    vehicle?: VehicleCreateNestedOneWithoutAppointmentsInput
   }
 
   export type AppointmentUncheckedCreateWithoutBranchInput = {
     id?: string
     appointmentNumber: string
-    customerId: string
-    vehicleId: string
+    customerId?: string | null
+    customerName?: string | null
+    vehicleId?: string | null
+    vehicleName?: string | null
     startsAt: Date | string
     endsAt: Date | string
     serviceName: string
@@ -178213,8 +178317,10 @@ export namespace Prisma {
     NOT?: AppointmentScalarWhereInput | AppointmentScalarWhereInput[]
     id?: StringFilter<"Appointment"> | string
     appointmentNumber?: StringFilter<"Appointment"> | string
-    customerId?: StringFilter<"Appointment"> | string
-    vehicleId?: StringFilter<"Appointment"> | string
+    customerId?: StringNullableFilter<"Appointment"> | string | null
+    customerName?: StringNullableFilter<"Appointment"> | string | null
+    vehicleId?: StringNullableFilter<"Appointment"> | string | null
+    vehicleName?: StringNullableFilter<"Appointment"> | string | null
     branchId?: StringNullableFilter<"Appointment"> | string | null
     startsAt?: DateTimeFilter<"Appointment"> | Date | string
     endsAt?: DateTimeFilter<"Appointment"> | Date | string
@@ -182813,6 +182919,8 @@ export namespace Prisma {
   export type AppointmentCreateWithoutCustomerInput = {
     id?: string
     appointmentNumber: string
+    customerName?: string | null
+    vehicleName?: string | null
     startsAt: Date | string
     endsAt: Date | string
     serviceName: string
@@ -182822,14 +182930,16 @@ export namespace Prisma {
     reminderSentAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
-    vehicle: VehicleCreateNestedOneWithoutAppointmentsInput
+    vehicle?: VehicleCreateNestedOneWithoutAppointmentsInput
     branch?: BranchCreateNestedOneWithoutAppointmentsInput
   }
 
   export type AppointmentUncheckedCreateWithoutCustomerInput = {
     id?: string
     appointmentNumber: string
-    vehicleId: string
+    customerName?: string | null
+    vehicleId?: string | null
+    vehicleName?: string | null
     branchId?: string | null
     startsAt: Date | string
     endsAt: Date | string
@@ -183858,6 +183968,8 @@ export namespace Prisma {
   export type AppointmentCreateWithoutVehicleInput = {
     id?: string
     appointmentNumber: string
+    customerName?: string | null
+    vehicleName?: string | null
     startsAt: Date | string
     endsAt: Date | string
     serviceName: string
@@ -183867,14 +183979,16 @@ export namespace Prisma {
     reminderSentAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
-    customer: CustomerCreateNestedOneWithoutAppointmentsInput
+    customer?: CustomerCreateNestedOneWithoutAppointmentsInput
     branch?: BranchCreateNestedOneWithoutAppointmentsInput
   }
 
   export type AppointmentUncheckedCreateWithoutVehicleInput = {
     id?: string
     appointmentNumber: string
-    customerId: string
+    customerId?: string | null
+    customerName?: string | null
+    vehicleName?: string | null
     branchId?: string | null
     startsAt: Date | string
     endsAt: Date | string
@@ -206588,8 +206702,10 @@ export namespace Prisma {
   export type AppointmentCreateManyBranchInput = {
     id?: string
     appointmentNumber: string
-    customerId: string
-    vehicleId: string
+    customerId?: string | null
+    customerName?: string | null
+    vehicleId?: string | null
+    vehicleName?: string | null
     startsAt: Date | string
     endsAt: Date | string
     serviceName: string
@@ -207144,6 +207260,8 @@ export namespace Prisma {
   export type AppointmentUpdateWithoutBranchInput = {
     id?: StringFieldUpdateOperationsInput | string
     appointmentNumber?: StringFieldUpdateOperationsInput | string
+    customerName?: NullableStringFieldUpdateOperationsInput | string | null
+    vehicleName?: NullableStringFieldUpdateOperationsInput | string | null
     startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
     endsAt?: DateTimeFieldUpdateOperationsInput | Date | string
     serviceName?: StringFieldUpdateOperationsInput | string
@@ -207153,15 +207271,17 @@ export namespace Prisma {
     reminderSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    customer?: CustomerUpdateOneRequiredWithoutAppointmentsNestedInput
-    vehicle?: VehicleUpdateOneRequiredWithoutAppointmentsNestedInput
+    customer?: CustomerUpdateOneWithoutAppointmentsNestedInput
+    vehicle?: VehicleUpdateOneWithoutAppointmentsNestedInput
   }
 
   export type AppointmentUncheckedUpdateWithoutBranchInput = {
     id?: StringFieldUpdateOperationsInput | string
     appointmentNumber?: StringFieldUpdateOperationsInput | string
-    customerId?: StringFieldUpdateOperationsInput | string
-    vehicleId?: StringFieldUpdateOperationsInput | string
+    customerId?: NullableStringFieldUpdateOperationsInput | string | null
+    customerName?: NullableStringFieldUpdateOperationsInput | string | null
+    vehicleId?: NullableStringFieldUpdateOperationsInput | string | null
+    vehicleName?: NullableStringFieldUpdateOperationsInput | string | null
     startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
     endsAt?: DateTimeFieldUpdateOperationsInput | Date | string
     serviceName?: StringFieldUpdateOperationsInput | string
@@ -207176,8 +207296,10 @@ export namespace Prisma {
   export type AppointmentUncheckedUpdateManyWithoutBranchInput = {
     id?: StringFieldUpdateOperationsInput | string
     appointmentNumber?: StringFieldUpdateOperationsInput | string
-    customerId?: StringFieldUpdateOperationsInput | string
-    vehicleId?: StringFieldUpdateOperationsInput | string
+    customerId?: NullableStringFieldUpdateOperationsInput | string | null
+    customerName?: NullableStringFieldUpdateOperationsInput | string | null
+    vehicleId?: NullableStringFieldUpdateOperationsInput | string | null
+    vehicleName?: NullableStringFieldUpdateOperationsInput | string | null
     startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
     endsAt?: DateTimeFieldUpdateOperationsInput | Date | string
     serviceName?: StringFieldUpdateOperationsInput | string
@@ -208999,7 +209121,9 @@ export namespace Prisma {
   export type AppointmentCreateManyCustomerInput = {
     id?: string
     appointmentNumber: string
-    vehicleId: string
+    customerName?: string | null
+    vehicleId?: string | null
+    vehicleName?: string | null
     branchId?: string | null
     startsAt: Date | string
     endsAt: Date | string
@@ -209444,6 +209568,8 @@ export namespace Prisma {
   export type AppointmentUpdateWithoutCustomerInput = {
     id?: StringFieldUpdateOperationsInput | string
     appointmentNumber?: StringFieldUpdateOperationsInput | string
+    customerName?: NullableStringFieldUpdateOperationsInput | string | null
+    vehicleName?: NullableStringFieldUpdateOperationsInput | string | null
     startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
     endsAt?: DateTimeFieldUpdateOperationsInput | Date | string
     serviceName?: StringFieldUpdateOperationsInput | string
@@ -209453,14 +209579,16 @@ export namespace Prisma {
     reminderSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    vehicle?: VehicleUpdateOneRequiredWithoutAppointmentsNestedInput
+    vehicle?: VehicleUpdateOneWithoutAppointmentsNestedInput
     branch?: BranchUpdateOneWithoutAppointmentsNestedInput
   }
 
   export type AppointmentUncheckedUpdateWithoutCustomerInput = {
     id?: StringFieldUpdateOperationsInput | string
     appointmentNumber?: StringFieldUpdateOperationsInput | string
-    vehicleId?: StringFieldUpdateOperationsInput | string
+    customerName?: NullableStringFieldUpdateOperationsInput | string | null
+    vehicleId?: NullableStringFieldUpdateOperationsInput | string | null
+    vehicleName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
     endsAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -209476,7 +209604,9 @@ export namespace Prisma {
   export type AppointmentUncheckedUpdateManyWithoutCustomerInput = {
     id?: StringFieldUpdateOperationsInput | string
     appointmentNumber?: StringFieldUpdateOperationsInput | string
-    vehicleId?: StringFieldUpdateOperationsInput | string
+    customerName?: NullableStringFieldUpdateOperationsInput | string | null
+    vehicleId?: NullableStringFieldUpdateOperationsInput | string | null
+    vehicleName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
     endsAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -209691,7 +209821,9 @@ export namespace Prisma {
   export type AppointmentCreateManyVehicleInput = {
     id?: string
     appointmentNumber: string
-    customerId: string
+    customerId?: string | null
+    customerName?: string | null
+    vehicleName?: string | null
     branchId?: string | null
     startsAt: Date | string
     endsAt: Date | string
@@ -209969,6 +210101,8 @@ export namespace Prisma {
   export type AppointmentUpdateWithoutVehicleInput = {
     id?: StringFieldUpdateOperationsInput | string
     appointmentNumber?: StringFieldUpdateOperationsInput | string
+    customerName?: NullableStringFieldUpdateOperationsInput | string | null
+    vehicleName?: NullableStringFieldUpdateOperationsInput | string | null
     startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
     endsAt?: DateTimeFieldUpdateOperationsInput | Date | string
     serviceName?: StringFieldUpdateOperationsInput | string
@@ -209978,14 +210112,16 @@ export namespace Prisma {
     reminderSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    customer?: CustomerUpdateOneRequiredWithoutAppointmentsNestedInput
+    customer?: CustomerUpdateOneWithoutAppointmentsNestedInput
     branch?: BranchUpdateOneWithoutAppointmentsNestedInput
   }
 
   export type AppointmentUncheckedUpdateWithoutVehicleInput = {
     id?: StringFieldUpdateOperationsInput | string
     appointmentNumber?: StringFieldUpdateOperationsInput | string
-    customerId?: StringFieldUpdateOperationsInput | string
+    customerId?: NullableStringFieldUpdateOperationsInput | string | null
+    customerName?: NullableStringFieldUpdateOperationsInput | string | null
+    vehicleName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
     endsAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -210001,7 +210137,9 @@ export namespace Prisma {
   export type AppointmentUncheckedUpdateManyWithoutVehicleInput = {
     id?: StringFieldUpdateOperationsInput | string
     appointmentNumber?: StringFieldUpdateOperationsInput | string
-    customerId?: StringFieldUpdateOperationsInput | string
+    customerId?: NullableStringFieldUpdateOperationsInput | string | null
+    customerName?: NullableStringFieldUpdateOperationsInput | string | null
+    vehicleName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
     endsAt?: DateTimeFieldUpdateOperationsInput | Date | string

@@ -1142,6 +1142,57 @@ const migrations: { id: string; apply: () => Promise<void> }[] = [
       await ensureColumn('Item', 'workshopSellPrice', 'REAL NOT NULL DEFAULT 0');
     },
   },
+  {
+    id: '0030-manual-appointment-customer-vehicle',
+    apply: async () => {
+      await prisma.$transaction(async (transaction) => {
+        await transaction.$executeRaw`DROP TABLE IF EXISTS "Appointment_manual_0030"`;
+        await transaction.$executeRaw`
+          CREATE TABLE "Appointment_manual_0030" (
+            "id" TEXT NOT NULL PRIMARY KEY,
+            "appointmentNumber" TEXT NOT NULL UNIQUE,
+            "customerId" TEXT,
+            "customerName" TEXT,
+            "vehicleId" TEXT,
+            "vehicleName" TEXT,
+            "branchId" TEXT,
+            "startsAt" DATETIME NOT NULL,
+            "endsAt" DATETIME NOT NULL,
+            "serviceName" TEXT NOT NULL,
+            "status" TEXT NOT NULL DEFAULT 'SCHEDULED',
+            "notes" TEXT,
+            "repairOrderId" TEXT,
+            "reminderSentAt" DATETIME,
+            "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            CONSTRAINT "Appointment_manual_0030_customerId_fkey"
+              FOREIGN KEY ("customerId") REFERENCES "Customer"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+            CONSTRAINT "Appointment_manual_0030_vehicleId_fkey"
+              FOREIGN KEY ("vehicleId") REFERENCES "Vehicle"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+            CONSTRAINT "Appointment_manual_0030_branchId_fkey"
+              FOREIGN KEY ("branchId") REFERENCES "Branch"("id") ON DELETE SET NULL ON UPDATE CASCADE
+          )
+        `;
+        await transaction.$executeRaw`
+          INSERT INTO "Appointment_manual_0030" (
+            "id", "appointmentNumber", "customerId", "vehicleId", "branchId",
+            "startsAt", "endsAt", "serviceName", "status", "notes", "repairOrderId",
+            "reminderSentAt", "createdAt", "updatedAt"
+          )
+          SELECT
+            "id", "appointmentNumber", "customerId", "vehicleId", "branchId",
+            "startsAt", "endsAt", "serviceName", "status", "notes", "repairOrderId",
+            "reminderSentAt", "createdAt", "updatedAt"
+          FROM "Appointment"
+        `;
+        await transaction.$executeRaw`DROP TABLE "Appointment"`;
+        await transaction.$executeRaw`ALTER TABLE "Appointment_manual_0030" RENAME TO "Appointment"`;
+        await transaction.$executeRaw`CREATE INDEX IF NOT EXISTS "Appointment_startsAt_status_idx" ON "Appointment"("startsAt", "status")`;
+        await transaction.$executeRaw`CREATE INDEX IF NOT EXISTS "Appointment_customerId_startsAt_idx" ON "Appointment"("customerId", "startsAt")`;
+        await transaction.$executeRaw`CREATE INDEX IF NOT EXISTS "Appointment_vehicleId_startsAt_idx" ON "Appointment"("vehicleId", "startsAt")`;
+      });
+    },
+  },
 ];
 
 const runMigrations = async () => {
