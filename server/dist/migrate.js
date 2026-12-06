@@ -1122,6 +1122,13 @@ const migrations = [
             await prisma_1.prisma.$executeRaw `CREATE INDEX IF NOT EXISTS "SalesInvoiceItem_kitId_idx" ON "SalesInvoiceItem"("kitId")`;
         },
     },
+    {
+        id: '0029-item-price-tier-columns',
+        apply: async () => {
+            await ensureColumn('Item', 'wholesaleSellPrice', 'REAL NOT NULL DEFAULT 0');
+            await ensureColumn('Item', 'workshopSellPrice', 'REAL NOT NULL DEFAULT 0');
+        },
+    },
 ];
 const runMigrations = async () => {
     await prisma_1.prisma.$executeRaw `
