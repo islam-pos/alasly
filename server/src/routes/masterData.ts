@@ -5,6 +5,7 @@ import { logAudit } from '../middleware/audit';
 import { AuthenticatedRequest, authenticate, loadUserPermissions, requirePermission } from '../middleware/auth';
 import { isPermissionKey } from '../lib/permissions';
 import { parseOdometerReading } from '../services/vehicleValidation';
+import { parseCreditLimit } from '../services/creditLimit';
 import QRCode from 'qrcode';
 
 const router = Router();
@@ -247,6 +248,42 @@ router.put('/suppliers/:id', async (req, res) => {
   }
 });
 
+router.patch('/suppliers/:id/credit-limit', async (req: AuthenticatedRequest, res) => {
+  const creditLimit = parseCreditLimit(req.body?.creditLimit);
+  if (creditLimit === null) {
+    return res.status(400).json({ error: 'الحد الائتماني يجب أن يكون رقماً غير سالب' });
+  }
+  try {
+    const supplier = await prisma.$transaction(async (transaction) => {
+      const current = await transaction.supplier.findUnique({
+        where: { id: req.params.id },
+        select: { id: true, name: true, creditLimit: true },
+      });
+      if (!current) return null;
+      const updated = await transaction.supplier.update({
+        where: { id: current.id },
+        data: { creditLimit },
+      });
+      await transaction.auditLog.create({
+        data: {
+          userId: req.user?.id,
+          action: 'UPDATE',
+          entity: 'SupplierCreditLimit',
+          entityId: current.id,
+          details: `تعديل الحد الائتماني للمورد ${current.name} من ${current.creditLimit} إلى ${creditLimit} ج.م`,
+          ipAddress: req.ip,
+        },
+      });
+      return updated;
+    });
+    if (!supplier) return res.status(404).json({ error: 'المورد غير موجود' });
+    res.json(supplier);
+  } catch (error) {
+    console.error('Failed to update supplier credit limit:', error);
+    res.status(500).json({ error: 'تعذر تحديث الحد الائتماني للمورد' });
+  }
+});
+
 // --- Customers ---
 router.get('/customers', async (req, res) => {
   try {
@@ -319,6 +356,42 @@ router.put('/customers/:id', async (req, res) => {
     res.json(customer);
   } catch (err: any) {
     res.status(400).json({ error: err.message });
+  }
+});
+
+router.patch('/customers/:id/credit-limit', async (req: AuthenticatedRequest, res) => {
+  const creditLimit = parseCreditLimit(req.body?.creditLimit);
+  if (creditLimit === null) {
+    return res.status(400).json({ error: 'الحد الائتماني يجب أن يكون رقماً غير سالب' });
+  }
+  try {
+    const customer = await prisma.$transaction(async (transaction) => {
+      const current = await transaction.customer.findUnique({
+        where: { id: req.params.id },
+        select: { id: true, name: true, creditLimit: true },
+      });
+      if (!current) return null;
+      const updated = await transaction.customer.update({
+        where: { id: current.id },
+        data: { creditLimit },
+      });
+      await transaction.auditLog.create({
+        data: {
+          userId: req.user?.id,
+          action: 'UPDATE',
+          entity: 'CustomerCreditLimit',
+          entityId: current.id,
+          details: `تعديل الحد الائتماني للعميل ${current.name} من ${current.creditLimit} إلى ${creditLimit} ج.م`,
+          ipAddress: req.ip,
+        },
+      });
+      return updated;
+    });
+    if (!customer) return res.status(404).json({ error: 'العميل غير موجود' });
+    res.json(customer);
+  } catch (error) {
+    console.error('Failed to update customer credit limit:', error);
+    res.status(500).json({ error: 'تعذر تحديث الحد الائتماني للعميل' });
   }
 });
 

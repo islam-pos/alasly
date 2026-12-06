@@ -32,6 +32,8 @@ export const CustomersVehicles: React.FC = () => {
   const [vehicleModalOpen, setVehicleModalOpen] = useState(false);
   const [whatsappEdits, setWhatsappEdits] = useState<Record<string, { number: string; optIn: boolean }>>({});
   const [savingWhatsappId, setSavingWhatsappId] = useState<string | null>(null);
+  const [creditLimitEdits, setCreditLimitEdits] = useState<Record<string, string>>({});
+  const [savingCreditLimitId, setSavingCreditLimitId] = useState<string | null>(null);
 
   // Forms
   const [customerForm, setCustomerForm] = useState({
@@ -153,6 +155,32 @@ export const CustomersVehicles: React.FC = () => {
       error(err.message || 'تعذر حفظ رقم واتساب العميل');
     } finally {
       setSavingWhatsappId(null);
+    }
+  };
+
+  const saveCustomerCreditLimit = async (customer: any) => {
+    const rawValue = creditLimitEdits[customer.id] ?? String(customer.creditLimit ?? 0);
+    const creditLimit = Number(rawValue);
+    if (!rawValue.trim() || !Number.isFinite(creditLimit) || creditLimit < 0) {
+      error('أدخل حداً ائتمانياً صحيحاً غير سالب');
+      return;
+    }
+    try {
+      setSavingCreditLimitId(customer.id);
+      const response = await api.updateCustomerCreditLimit(customer.id, creditLimit);
+      setCustomers((current) => current.map((entry) => entry.id === customer.id
+        ? { ...entry, creditLimit: response.data.creditLimit }
+        : entry));
+      setCreditLimitEdits((current) => {
+        const next = { ...current };
+        delete next[customer.id];
+        return next;
+      });
+      success('تم تحديث الحد الائتماني للعميل');
+    } catch (err: any) {
+      error(err.message || 'تعذر تحديث الحد الائتماني للعميل');
+    } finally {
+      setSavingCreditLimitId(null);
     }
   };
 
@@ -379,7 +407,34 @@ export const CustomersVehicles: React.FC = () => {
                         {c.currentBalance.toLocaleString()} ج.م
                       </span>
                     </td>
-                    <td className="p-3.5 font-mono text-slate-500">{c.creditLimit.toLocaleString()} ج.م</td>
+                    <td className="p-3.5">
+                      {canManageCustomers ? (
+                        <div className="flex min-w-36 items-center gap-1">
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            aria-label={`الحد الائتماني للعميل ${c.name}`}
+                            value={creditLimitEdits[c.id] ?? String(c.creditLimit ?? 0)}
+                            onChange={(event) => setCreditLimitEdits((current) => ({
+                              ...current,
+                              [c.id]: event.target.value,
+                            }))}
+                            className="w-full rounded-md border px-2 py-1 font-mono text-slate-700"
+                          />
+                          <button
+                            type="button"
+                            disabled={savingCreditLimitId === c.id}
+                            onClick={() => void saveCustomerCreditLimit(c)}
+                            className="rounded bg-blue-50 px-2 py-1 font-bold text-blue-700 disabled:opacity-50"
+                          >
+                            {savingCreditLimitId === c.id ? '...' : 'حفظ'}
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="font-mono text-slate-500">{c.creditLimit.toLocaleString()} ج.م</span>
+                      )}
+                    </td>
                     <td className="p-3.5 text-center font-bold text-brand-600">
                       {c._count?.repairOrders || 0} أمر
                     </td>

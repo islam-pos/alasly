@@ -33,6 +33,8 @@ export const Suppliers: React.FC = () => {
   const [clearingSubmitting, setClearingSubmitting] = useState(false);
   const [whatsappEdits, setWhatsappEdits] = useState<Record<string, { number: string; optIn: boolean }>>({});
   const [savingWhatsappId, setSavingWhatsappId] = useState<string | null>(null);
+  const [creditLimitEdits, setCreditLimitEdits] = useState<Record<string, string>>({});
+  const [savingCreditLimitId, setSavingCreditLimitId] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -51,6 +53,7 @@ export const Suppliers: React.FC = () => {
   const { success, error } = useToast();
   const { hasPermission } = useAuth();
   const canManageAccounting = hasPermission('manage_accounting');
+  const canManageSupplierCreditLimit = hasPermission('manage_purchases') || hasPermission('manage_expenses');
 
   useEffect(() => {
     loadSuppliers();
@@ -180,6 +183,32 @@ export const Suppliers: React.FC = () => {
     }
   };
 
+  const saveSupplierCreditLimit = async (supplier: any) => {
+    const rawValue = creditLimitEdits[supplier.id] ?? String(supplier.creditLimit ?? 0);
+    const creditLimit = Number(rawValue);
+    if (!rawValue.trim() || !Number.isFinite(creditLimit) || creditLimit < 0) {
+      error('أدخل حداً ائتمانياً صحيحاً غير سالب');
+      return;
+    }
+    try {
+      setSavingCreditLimitId(supplier.id);
+      const response = await api.updateSupplierCreditLimit(supplier.id, creditLimit);
+      setSuppliers((current) => current.map((entry) => entry.id === supplier.id
+        ? { ...entry, creditLimit: response.data.creditLimit }
+        : entry));
+      setCreditLimitEdits((current) => {
+        const next = { ...current };
+        delete next[supplier.id];
+        return next;
+      });
+      success('تم تحديث الحد الائتماني للمورد');
+    } catch (err: any) {
+      error(err.message || 'تعذر تحديث الحد الائتماني للمورد');
+    } finally {
+      setSavingCreditLimitId(null);
+    }
+  };
+
   const handleViewAllStatements = async () => {
     try {
       const res = await api.getAllSupplierStatements();
@@ -289,6 +318,7 @@ export const Suppliers: React.FC = () => {
                 <th className="p-3.5">الرقم الضريبي</th>
                 <th className="p-3.5">مدة السداد</th>
                 <th className="p-3.5">الرصيد المستحق (AP)</th>
+                <th className="p-3.5">الحد الائتماني</th>
                 <th className="p-3.5">فواتير الشراء</th>
                 <th className="p-3.5 text-center">الحسابات</th>
               </tr>
@@ -357,6 +387,34 @@ export const Suppliers: React.FC = () => {
                     >
                       {s.currentBalance.toLocaleString()} ج.م
                     </span>
+                  </td>
+                  <td className="p-3.5">
+                    {canManageSupplierCreditLimit ? (
+                      <div className="flex min-w-36 items-center gap-1">
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          aria-label={`الحد الائتماني للمورد ${s.name}`}
+                          value={creditLimitEdits[s.id] ?? String(s.creditLimit ?? 0)}
+                          onChange={(event) => setCreditLimitEdits((current) => ({
+                            ...current,
+                            [s.id]: event.target.value,
+                          }))}
+                          className="w-full rounded-md border px-2 py-1 font-mono text-slate-700"
+                        />
+                        <button
+                          type="button"
+                          disabled={savingCreditLimitId === s.id}
+                          onClick={() => void saveSupplierCreditLimit(s)}
+                          className="rounded bg-blue-50 px-2 py-1 font-bold text-blue-700 disabled:opacity-50"
+                        >
+                          {savingCreditLimitId === s.id ? '...' : 'حفظ'}
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="font-mono text-slate-500">{(s.creditLimit ?? 0).toLocaleString()} ج.م</span>
+                    )}
                   </td>
                   <td className="p-3.5 font-bold text-brand-700">
                     {s._count?.purchaseInvoices || 0} فاتورة

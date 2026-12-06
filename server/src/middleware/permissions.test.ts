@@ -34,3 +34,15 @@ test('payroll adjustments and payroll employee lookup require payroll access', (
   assert.deepEqual(getRequiredPermissions('/hr/custody', 'GET'), ['manage_employees']);
   assert.deepEqual(getRequiredPermissions('/hr/custody/custody-id/return', 'POST'), ['manage_employees']);
 });
+
+test('credit limit edits inherit customer and supplier master-data permissions', () => {
+  assert.deepEqual(
+    getRequiredPermissions('/master/customers/customer-id/credit-limit', 'PATCH'),
+    ['manage_sales', 'manage_workshop', 'manage_purchases'],
+  );
+  assert.deepEqual(
+    getRequiredPermissions('/master/suppliers/supplier-id/credit-limit', 'PATCH'),
+    ['manage_purchases', 'manage_expenses'],
+  );
+  assert.deepEqual(getRequiredPermissions('/inventory/items/item-id/prices', 'PUT'), ['manage_inventory']);
+});

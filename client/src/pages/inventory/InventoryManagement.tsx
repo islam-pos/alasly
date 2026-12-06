@@ -15,6 +15,7 @@ import { isBlindCountComplete } from './inventoryCount';
 export const InventoryManagement: React.FC = () => {
   const { showToast } = useToast();
   const { hasPermission, user } = useAuth();
+  const canManageInventory = hasPermission('manage_inventory');
   const canManageItems = hasPermission('manage_items');
   const canManagePrices = hasPermission('manage_item_prices');
   const [activeTab, setActiveTab] = useState<'balances' | 'transfers' | 'counts' | 'dismantling'>('balances');
@@ -37,6 +38,14 @@ export const InventoryManagement: React.FC = () => {
   const [editingLocationItemId, setEditingLocationItemId] = useState<string | null>(null);
   const [locationDraft, setLocationDraft] = useState('');
   const [savingLocation, setSavingLocation] = useState(false);
+  const [editingItem, setEditingItem] = useState<any | null>(null);
+  const [editWarehouseId, setEditWarehouseId] = useState('');
+  const [editPhysicalQty, setEditPhysicalQty] = useState('');
+  const [editCountNotes, setEditCountNotes] = useState('');
+  const [editPurchasePrice, setEditPurchasePrice] = useState('');
+  const [editSellPrice, setEditSellPrice] = useState('');
+  const [savingItemPrices, setSavingItemPrices] = useState(false);
+  const [savingStockAdjustment, setSavingStockAdjustment] = useState(false);
   const [barcodePrintItems, setBarcodePrintItems] = useState<BarcodeLabelItem[] | null>(null);
 
   // Filters
@@ -139,6 +148,88 @@ export const InventoryManagement: React.FC = () => {
       showToast(err.response?.data?.error || 'فشل تحديث موقع الصنف', 'error');
     } finally {
       setSavingLocation(false);
+    }
+  };
+
+  const openItemEditor = (item: any) => {
+    const warehouseId = selectedWarehouse || item.stockBalances?.[0]?.warehouseId || warehouses[0]?.id || '';
+    const balance = item.stockBalances?.find((stock: any) => stock.warehouseId === warehouseId);
+    setEditingItem(item);
+    setEditWarehouseId(warehouseId);
+    setEditPhysicalQty(String(balance?.quantity ?? 0));
+    setEditCountNotes('');
+    setEditPurchasePrice(String(item.purchasePrice ?? 0));
+    setEditSellPrice(String(item.sellPrice ?? 0));
+  };
+
+  const handleSaveItemPrices = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!editingItem) return;
+
+    const purchasePrice = Number(editPurchasePrice);
+    const sellPrice = Number(editSellPrice);
+    const hasForeignPricing = Number(editingItem.foreignPrice) > 0;
+    if (
+      !Number.isFinite(purchasePrice) || purchasePrice < 0 ||
+      (!hasForeignPricing && (!Number.isFinite(sellPrice) || sellPrice < 0))
+    ) {
+      showToast('أدخل أسعاراً صحيحة غير سالبة', 'error');
+      return;
+    }
+
+    try {
+      setSavingItemPrices(true);
+      await api.updateInventoryItemPrices(editingItem.id, {
+        purchasePrice,
+        ...(!hasForeignPricing ? { sellPrice } : {}),
+      });
+      showToast('تم تحديث أسعار الصنف بنجاح', 'success');
+      setEditingItem(null);
+      await loadData();
+    } catch (error: any) {
+      showToast(error.message || 'تعذر تحديث أسعار الصنف', 'error');
+    } finally {
+      setSavingItemPrices(false);
+    }
+  };
+
+  const handleSubmitStockAdjustment = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!editingItem || !editWarehouseId) {
+      showToast('اختر المستودع المطلوب أولاً', 'error');
+      return;
+    }
+    const physicalQty = Number(editPhysicalQty);
+    const currentQty = editingItem.stockBalances?.find(
+      (stock: any) => stock.warehouseId === editWarehouseId,
+    )?.quantity ?? 0;
+    if (!Number.isInteger(physicalQty) || physicalQty < 0) {
+      showToast('الكمية يجب أن تكون عدداً صحيحاً غير سالب', 'error');
+      return;
+    }
+    if (!editCountNotes.trim()) {
+      showToast('اكتب سبب تعديل الكمية', 'error');
+      return;
+    }
+    if (physicalQty === currentQty) {
+      showToast('الكمية المدخلة مطابقة للرصيد الحالي', 'error');
+      return;
+    }
+
+    try {
+      setSavingStockAdjustment(true);
+      await api.createCount({
+        warehouseId: editWarehouseId,
+        notes: editCountNotes.trim(),
+        items: [{ itemId: editingItem.id, physicalQty }],
+      });
+      showToast('تم تسجيل طلب تسوية الكمية؛ ستتغير الأرصدة بعد اعتماد مستخدم آخر', 'success');
+      setEditingItem(null);
+      await loadData();
+    } catch (error: any) {
+      showToast(error.message || 'تعذر تسجيل تسوية الكمية', 'error');
+    } finally {
+      setSavingStockAdjustment(false);
     }
   };
 
@@ -806,6 +897,17 @@ export const InventoryManagement: React.FC = () => {
                         }`}>
                           {item.totalQuantity} {item.unit?.nameAr || 'قطعة'}
                         </span>
+                        {canManageInventory && (
+                          <button
+                            type="button"
+                            onClick={() => openItemEditor(item)}
+                            aria-label={`تعديل كمية ${item.nameAr}`}
+                            title="تسجيل تسوية كمية"
+                            className="mr-1 rounded-lg p-1 text-blue-700 hover:bg-blue-50"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
+                        )}
                       </td>
                       <td className="py-3 px-4 text-center font-mono text-xs text-slate-500">
                         {item.minStock}
@@ -813,10 +915,32 @@ export const InventoryManagement: React.FC = () => {
                       {canManagePrices && (
                         <>
                           <td className="py-3 px-4 text-left font-mono text-xs">
-                            {(item.purchasePrice || 0).toLocaleString()} ج.م
+                            <span className="inline-flex items-center gap-1">
+                              {(item.purchasePrice || 0).toLocaleString()} ج.م
+                              <button
+                                type="button"
+                                onClick={() => openItemEditor(item)}
+                                aria-label={`تعديل سعر شراء ${item.nameAr}`}
+                                title="تعديل الأسعار"
+                                className="rounded-lg p-1 text-blue-700 hover:bg-blue-50"
+                              >
+                                <Pencil className="h-3 w-3" />
+                              </button>
+                            </span>
                           </td>
                           <td className="py-3 px-4 text-left font-mono font-bold text-slate-800">
-                            {(item.sellPrice || 0).toLocaleString()} ج.م
+                            <span className="inline-flex items-center gap-1">
+                              {(item.sellPrice || 0).toLocaleString()} ج.م
+                              <button
+                                type="button"
+                                onClick={() => openItemEditor(item)}
+                                aria-label={`تعديل سعر بيع ${item.nameAr}`}
+                                title="تعديل الأسعار"
+                                className="rounded-lg p-1 text-blue-700 hover:bg-blue-50"
+                              >
+                                <Pencil className="h-3 w-3" />
+                              </button>
+                            </span>
                           </td>
                           <td className="py-3 px-4 text-left font-mono font-bold text-emerald-700">
                             {(item.totalValue || 0).toLocaleString()} ج.م
@@ -942,6 +1066,151 @@ export const InventoryManagement: React.FC = () => {
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {editingItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="inventory-item-editor-title"
+            className="max-h-[90vh] w-full max-w-2xl space-y-5 overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 id="inventory-item-editor-title" className="text-lg font-bold text-slate-900">
+                  تعديل بيانات الصنف
+                </h3>
+                <p className="mt-1 text-sm text-slate-500">{editingItem.nameAr}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingItem(null)}
+                aria-label="إغلاق تعديل الصنف"
+                className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {canManagePrices && (
+              <form onSubmit={handleSaveItemPrices} className="space-y-3 rounded-xl border border-emerald-100 bg-emerald-50/40 p-4">
+                <h4 className="font-bold text-slate-800">أسعار الصنف</h4>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="text-xs font-bold text-slate-700">
+                    سعر الشراء المرجعي (ج.م)
+                    <input
+                      type="number"
+                      min="0"
+                      max="1000000000"
+                      step="0.01"
+                      required
+                      value={editPurchasePrice}
+                      onChange={(event) => setEditPurchasePrice(event.target.value)}
+                      className="mt-1 w-full rounded-lg border bg-white px-3 py-2 font-mono"
+                    />
+                  </label>
+                  {Number(editingItem.foreignPrice) > 0 ? (
+                    <p className="self-end text-xs text-amber-700">
+                      سعر البيع لهذا الصنف محسوب من العملة الأجنبية وهامش الربح؛ عدّله من بيانات الصنف.
+                    </p>
+                  ) : (
+                    <label className="text-xs font-bold text-slate-700">
+                      سعر البيع (ج.م)
+                      <input
+                        type="number"
+                        min="0"
+                        max="1000000000"
+                        step="0.01"
+                        required
+                        value={editSellPrice}
+                        onChange={(event) => setEditSellPrice(event.target.value)}
+                        className="mt-1 w-full rounded-lg border bg-white px-3 py-2 font-mono"
+                      />
+                    </label>
+                  )}
+                </div>
+                <p className="text-[11px] text-slate-500">
+                  تعديل سعر الشراء المرجعي لا يغيّر متوسط تكلفة المخزون أو الفواتير السابقة.
+                </p>
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={savingItemPrices}
+                    className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                  >
+                    {savingItemPrices ? 'جارٍ حفظ الأسعار...' : 'حفظ الأسعار'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {canManageInventory && (
+              <form onSubmit={handleSubmitStockAdjustment} className="space-y-3 rounded-xl border border-blue-100 bg-blue-50/40 p-4">
+                <h4 className="font-bold text-slate-800">تسوية كمية المخزون</h4>
+                <p className="text-xs text-slate-600">
+                  تُسجّل الكمية كجرد معلّق للمراجعة، ولا يتغير الرصيد قبل اعتماد مستخدم آخر.
+                </p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="text-xs font-bold text-slate-700">
+                    المستودع
+                    <select
+                      required
+                      value={editWarehouseId}
+                      onChange={(event) => {
+                        const warehouseId = event.target.value;
+                        const balance = editingItem.stockBalances?.find(
+                          (stock: any) => stock.warehouseId === warehouseId,
+                        );
+                        setEditWarehouseId(warehouseId);
+                        setEditPhysicalQty(String(balance?.quantity ?? 0));
+                      }}
+                      className="mt-1 w-full rounded-lg border bg-white px-3 py-2"
+                    >
+                      <option value="">اختر مستودعاً</option>
+                      {warehouses.map((warehouse) => (
+                        <option key={warehouse.id} value={warehouse.id}>{warehouse.name}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="text-xs font-bold text-slate-700">
+                    الكمية الفعلية
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      required
+                      value={editPhysicalQty}
+                      onChange={(event) => setEditPhysicalQty(event.target.value)}
+                      className="mt-1 w-full rounded-lg border bg-white px-3 py-2 font-mono"
+                    />
+                  </label>
+                </div>
+                <label className="block text-xs font-bold text-slate-700">
+                  سبب التسوية
+                  <input
+                    type="text"
+                    required
+                    maxLength={500}
+                    value={editCountNotes}
+                    onChange={(event) => setEditCountNotes(event.target.value)}
+                    className="mt-1 w-full rounded-lg border bg-white px-3 py-2"
+                    placeholder="مثال: تصحيح نتيجة جرد فعلي"
+                  />
+                </label>
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={savingStockAdjustment || !editWarehouseId}
+                    className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+                  >
+                    {savingStockAdjustment ? 'جارٍ تسجيل الطلب...' : 'تسجيل طلب تسوية الكمية'}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
         </div>
       )}
 

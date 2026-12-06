@@ -5,6 +5,7 @@ import { AuthenticatedRequest, authenticate, loadUserPermissions, requirePermiss
 import { consumeInventoryLots, receiveInventoryLot, transferInventoryLots } from '../services/inventoryLots';
 import { allocateDismantlingCost } from '../services/dismantling';
 import { postJournalEntry } from '../services/accounting';
+import { parseItemPriceTier } from '../services/itemPriceTiers';
 
 const router = Router();
 
@@ -32,6 +33,76 @@ const sanitizeInventoryRecord = (record: any, canViewPrices: boolean) => ({
     }),
   } : {}),
 });
+
+router.put(
+  '/items/:id/prices',
+  authenticate,
+  loadUserPermissions,
+  requirePermission('manage_inventory'),
+  requirePermission('manage_item_prices'),
+  async (req, res) => {
+    const body = (req.body || {}) as { purchasePrice?: unknown; sellPrice?: unknown };
+    const hasPurchasePrice = Object.prototype.hasOwnProperty.call(body, 'purchasePrice');
+    const hasSellPrice = Object.prototype.hasOwnProperty.call(body, 'sellPrice');
+    if (!hasPurchasePrice && !hasSellPrice) {
+      return res.status(400).json({ error: 'أدخل سعر الشراء أو سعر البيع للتحديث' });
+    }
+
+    const purchasePrice = hasPurchasePrice ? parseItemPriceTier(body.purchasePrice) : undefined;
+    const sellPrice = hasSellPrice ? parseItemPriceTier(body.sellPrice) : undefined;
+    if ((hasPurchasePrice && purchasePrice === null) || (hasSellPrice && sellPrice === null)) {
+      return res.status(400).json({ error: 'يجب أن تكون الأسعار أرقاماً غير سالبة ولا تتجاوز الحد المسموح' });
+    }
+
+    const authenticatedReq = req as AuthenticatedRequest;
+    try {
+      const result = await prisma.$transaction(async (transaction) => {
+        const item = await transaction.item.findUnique({
+          where: { id: req.params.id },
+          select: { id: true, nameAr: true, foreignPrice: true },
+        });
+        if (!item) return null;
+        if (hasSellPrice && item.foreignPrice > 0) {
+          throw new Error('هذا الصنف مسعّر بعملة أجنبية؛ عدّل التكلفة الأجنبية وهامش الربح من بيانات الصنف');
+        }
+
+        const data = {
+          ...(hasPurchasePrice ? { purchasePrice: purchasePrice! } : {}),
+          ...(hasSellPrice ? { sellPrice: sellPrice! } : {}),
+        };
+        const updatedItem = await transaction.item.update({
+          where: { id: item.id },
+          data,
+          select: { id: true, purchasePrice: true, sellPrice: true },
+        });
+        const changedPrices = [
+          ...(hasPurchasePrice ? [`سعر الشراء ${purchasePrice!.toFixed(2)}`] : []),
+          ...(hasSellPrice ? [`سعر البيع ${sellPrice!.toFixed(2)}`] : []),
+        ];
+        await transaction.auditLog.create({
+          data: {
+            userId: authenticatedReq.user!.id,
+            action: 'UPDATE',
+            entity: 'ItemPrice',
+            entityId: item.id,
+            details: `تعديل ${changedPrices.join(' و ')} للصنف ${item.nameAr}`,
+            ipAddress: req.ip,
+          },
+        });
+        return updatedItem;
+      });
+
+      if (!result) return res.status(404).json({ error: 'الصنف غير موجود' });
+      res.json(result);
+    } catch (error) {
+      if (error instanceof Error && error.message.startsWith('هذا الصنف مسعّر')) {
+        return res.status(400).json({ error: error.message });
+      }
+      console.error('Failed to update inventory item prices:', error);
+      res.status(500).json({ error: 'تعذر تحديث أسعار الصنف' });
+    }
+  },
+);
 
 router.put('/items/:id/location', async (req, res) => {
   const location = req.body?.location;

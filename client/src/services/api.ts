@@ -305,6 +305,13 @@ const apiClient = {
       body: JSON.stringify(data),
     }).then((res) => handleResponse<any>(res)),
 
+  updateSupplierCreditLimit: (id: string, creditLimit: number) =>
+    fetch(`${BASE_URL}/master/suppliers/${encodeURIComponent(id)}/credit-limit`, {
+      method: 'PATCH',
+      headers: getHeaders(),
+      body: JSON.stringify({ creditLimit }),
+    }).then((res) => handleResponse<any>(res)),
+
   getCustomers: () =>
     fetch(`${BASE_URL}/master/customers`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
 
@@ -320,6 +327,13 @@ const apiClient = {
       method: 'PUT',
       headers: getHeaders(),
       body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  updateCustomerCreditLimit: (id: string, creditLimit: number) =>
+    fetch(`${BASE_URL}/master/customers/${encodeURIComponent(id)}/credit-limit`, {
+      method: 'PATCH',
+      headers: getHeaders(),
+      body: JSON.stringify({ creditLimit }),
     }).then((res) => handleResponse<any>(res)),
 
   getVehicles: () =>
@@ -1033,6 +1047,13 @@ const apiClient = {
       headers: getHeaders(),
       body: JSON.stringify({ location }),
     }).then((res) => handleResponse<any>(res)),
+
+  updateInventoryItemPrices: (itemId: string, data: { purchasePrice?: number; sellPrice?: number }) =>
+    fetch(`${BASE_URL}/inventory/items/${encodeURIComponent(itemId)}/prices`, {
+      method: 'PUT',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<{ id: string; purchasePrice: number; sellPrice: number }>(res)),
 
   getTransfers: () =>
     fetch(`${BASE_URL}/inventory/transfers`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
