@@ -26,6 +26,66 @@ import { exportToExcel, exportToPdf, formatExportDate } from '../../utils/export
 import { SearchableSelect } from '../../components/common/SearchableSelect';
 import { PurchaseReturnsList } from '../invoices/InvoiceReturns';
 
+const escapePrintText = (value: unknown) =>
+  String(value ?? '').replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;',
+  })[character] || character);
+
+const printPurchaseReceipt = (supplierName: string, warehouseName: string, items: any[]) => {
+  const validItems = items.filter((item) => item.itemId && Number(item.quantity) > 0);
+  const printWindow = window.open('', '_blank');
+  if (!printWindow) return false;
+  printWindow.document.open();
+  printWindow.document.write(`<!doctype html>
+    <html lang="ar" dir="rtl">
+      <head>
+        <meta charset="utf-8">
+        <title>إذن استلام بضاعة</title>
+        <style>
+          body { font-family: Arial, sans-serif; max-width: 210mm; margin: 20px auto; color: #111827; }
+          header { text-align: center; border-bottom: 2px solid #111827; padding-bottom: 12px; }
+          .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0; }
+          .meta div { border: 1px solid #d1d5db; border-radius: 8px; padding: 10px; }
+          table { width: 100%; border-collapse: collapse; }
+          th, td { border: 1px solid #d1d5db; padding: 8px; text-align: right; }
+          th { background: #f3f4f6; }
+          .quantity { text-align: center; font-weight: bold; font-family: monospace; }
+          footer { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+          .sign { border-top: 1px solid #374151; text-align: center; padding-top: 8px; }
+          @media print { body { margin: 8mm; } }
+        </style>
+      </head>
+      <body>
+        <header><h1>إذن استلام بضاعة</h1><div>تاريخ الاستلام: ${escapePrintText(new Date().toLocaleDateString('ar-EG'))}</div></header>
+        <section class="meta">
+          <div><strong>المورد:</strong> ${escapePrintText(supplierName || '-')}</div>
+          <div><strong>المستودع:</strong> ${escapePrintText(warehouseName || '-')}</div>
+        </section>
+        <table>
+          <thead><tr><th style="width:60px">م</th><th>الصنف</th><th style="width:100px">الكمية المستلمة</th><th style="width:150px">ملاحظات الاستلام</th></tr></thead>
+          <tbody>
+            ${validItems.map((row, index) => `
+              <tr>
+                <td class="quantity">${index + 1}</td>
+                <td>${escapePrintText(row.nameAr || row.itemName || '-')}</td>
+                <td class="quantity">${escapePrintText(row.quantity)}</td>
+                <td></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <footer><div class="sign">توقيع المستلم</div><div class="sign">توقيع مندوب المورد</div></footer>
+        <script>window.addEventListener('load', () => setTimeout(() => window.print(), 200));</script>
+      </body>
+    </html>`);
+  printWindow.document.close();
+  return true;
+};
+
 export const PurchasesList: React.FC = () => {
   const [invoices, setInvoices] = useState<any[]>([]);
   const [purchaseRequests, setPurchaseRequests] = useState<any[]>([]);
@@ -48,6 +108,7 @@ export const PurchasesList: React.FC = () => {
 
   // New Invoice Form
   const [selectedSupplierId, setSelectedSupplierId] = useState('');
+  const [selectedSupplierName, setSelectedSupplierName] = useState('');
   const [selectedWarehouseId, setSelectedWarehouseId] = useState('');
   const [supplierInvoiceNo, setSupplierInvoiceNo] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('CREDIT');
@@ -182,16 +243,57 @@ export const PurchasesList: React.FC = () => {
   };
 
   const handleSupplierChange = (value: string) => {
-    setSelectedSupplierId(value);
+    if (suppliers.some((supplier) => supplier.id === value)) {
+      setSelectedSupplierId(value);
+      setSelectedSupplierName(suppliers.find((supplier) => supplier.id === value)?.name || '');
+      return;
+    }
+    setSelectedSupplierId('');
+    setSelectedSupplierName(value);
   };
 
   const handleSupplierSearchBlur = (query: string) => {
-    if (!query) return;
+    if (!query) {
+      setSelectedSupplierName('');
+      setSelectedSupplierId('');
+      return;
+    }
     const normalizedQuery = query.toLocaleLowerCase();
     const matchingSupplier = suppliers.find(
       (supplier) => supplier.name.trim().toLocaleLowerCase() === normalizedQuery,
     );
-    setSelectedSupplierId(matchingSupplier?.id || '');
+    if (matchingSupplier) {
+      setSelectedSupplierId(matchingSupplier.id);
+      setSelectedSupplierName(matchingSupplier.name);
+    } else {
+      setSelectedSupplierId('');
+      setSelectedSupplierName(query.trim());
+    }
+  };
+
+  const handleCustomSupplier = async (name: string) => {
+    const trimmedName = name.trim();
+    if (!trimmedName) return;
+    const existing = suppliers.find((supplier) =>
+      supplier.name.trim().toLocaleLowerCase() === trimmedName.toLocaleLowerCase());
+    if (existing) {
+      setSelectedSupplierId(existing.id);
+      setSelectedSupplierName(existing.name);
+      return;
+    }
+    try {
+      const response = await api.createSupplier({
+        name: trimmedName,
+        active: true,
+      });
+      const supplier = response.data || response;
+      setSuppliers((current) => [supplier, ...current]);
+      setSelectedSupplierId(supplier.id);
+      setSelectedSupplierName(supplier.name);
+      success(`تمت إضافة المورد ${supplier.name}`);
+    } catch (err: any) {
+      error(err.message || 'تعذر إضافة المورد');
+    }
   };
 
   const handleExistingItemChange = (idx: number, value: string) => {
@@ -295,11 +397,38 @@ export const PurchasesList: React.FC = () => {
 
   const openInvoiceModal = () => {
     setSelectedSupplierId('');
+    setSelectedSupplierName('');
     setSupplierInvoiceNo('');
     setPaymentMethod('CREDIT');
     setPaidAmount(0);
     setInvoiceItems([{ itemId: '', quantity: 10, unitPrice: 0, expiresAt: '' }]);
     setModalOpen(true);
+  };
+
+  const handlePrintReceipt = () => {
+    if (!selectedSupplierName.trim() && !selectedSupplierId) {
+      error('اختر المورد أولاً قبل طباعة إذن الاستلام');
+      return;
+    }
+    const receiptItems = invoiceItems.map((row) => {
+      const item = items.find((entry) => entry.id === row.itemId);
+      return {
+        ...row,
+        nameAr: item?.nameAr || '',
+      };
+    }).filter((row) => row.itemId && Number(row.quantity) > 0);
+    if (receiptItems.length === 0) {
+      error('أضف صنفًا وكمية صحيحة قبل طباعة إذن الاستلام');
+      return;
+    }
+    const supplierName = selectedSupplierName.trim()
+      || suppliers.find((supplier) => supplier.id === selectedSupplierId)?.name
+      || '';
+    const warehouseName = warehouses.find((warehouse) => warehouse.id === selectedWarehouseId)?.name
+      || '';
+    if (!printPurchaseReceipt(supplierName, warehouseName, receiptItems)) {
+      error('يرجى السماح بالنوافذ المنبثقة لطباعة إذن الاستلام');
+    }
   };
 
   const subtotal = invoiceItems.reduce(
@@ -310,7 +439,7 @@ export const PurchasesList: React.FC = () => {
 
   const handleSaveInvoice = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedSupplierId || invoiceItems.length === 0) {
+    if ((!selectedSupplierId && !selectedSupplierName.trim()) || invoiceItems.length === 0) {
       error('يرجى اختيار المورد وإضافة الأصناف');
       return;
     }
@@ -323,8 +452,24 @@ export const PurchasesList: React.FC = () => {
 
     setSubmitting(true);
     try {
+      let supplierId = selectedSupplierId;
+      if (!supplierId && selectedSupplierName.trim()) {
+        const existing = suppliers.find((supplier) =>
+          supplier.name.trim().toLocaleLowerCase() === selectedSupplierName.trim().toLocaleLowerCase());
+        if (existing) {
+          supplierId = existing.id;
+        } else {
+          const supplierResponse = await api.createSupplier({
+            name: selectedSupplierName.trim(),
+            active: true,
+          });
+          const supplier = supplierResponse.data || supplierResponse;
+          supplierId = supplier.id;
+          setSuppliers((current) => [supplier, ...current]);
+        }
+      }
       const createdInvoice = await api.createPurchaseInvoice({
-        supplierId: selectedSupplierId,
+        supplierId,
         supplierInvoiceNumber: supplierInvoiceNo,
         paymentMethod,
         paidAmount,
@@ -334,6 +479,7 @@ export const PurchasesList: React.FC = () => {
       success(`تم حفظ الفاتورة ${createdInvoice.invoiceNumber} كمسودة؛ المخزون والحسابات لن يتغيرا قبل اعتماد مستخدم آخر`);
       setModalOpen(false);
       setSelectedSupplierId('');
+      setSelectedSupplierName('');
       setInvoiceItems([{ itemId: '', quantity: 10, unitPrice: 0, expiresAt: '' }]);
       setSupplierInvoiceNo('');
       setPaymentMethod('CREDIT');
@@ -396,7 +542,7 @@ export const PurchasesList: React.FC = () => {
   const openShortageRequest = () => {
     setShortageQuantities(Object.fromEntries(lowStockItems.map((item) => [
       item.id,
-      Math.max(1, (Number(item.maxStock) || Number(item.minStock) || 1) - (Number(item.totalQuantity) || 0)),
+      0,
     ])));
     setShortageModalOpen(true);
   };
@@ -655,7 +801,7 @@ export const PurchasesList: React.FC = () => {
             <div className="max-h-80 overflow-auto rounded-xl border">
               <table className="w-full text-right text-xs">
                 <thead className="sticky top-0 bg-slate-50">
-                  <tr><th className="p-3">الصنف</th><th className="p-3">المتاح</th><th className="p-3">حد الطلب</th><th className="p-3">كمية الطلب المقترحة</th><th className="p-3">الأسعار</th></tr>
+                  <tr><th className="p-3">الصنف</th><th className="p-3">المتاح</th><th className="p-3">حد الطلب</th><th className="p-3">الكمية المطلوبة</th><th className="p-3">الأسعار</th></tr>
                 </thead>
                 <tbody className="divide-y">
                   {lowStockItems.map((item) => (
@@ -669,6 +815,7 @@ export const PurchasesList: React.FC = () => {
                           min="0"
                           step="1"
                           value={shortageQuantities[item.id] || 0}
+                          aria-label={`الكمية المطلوبة لـ ${item.nameAr}`}
                           onChange={(e) => setShortageQuantities((current) => ({
                             ...current,
                             [item.id]: Math.max(0, parseInt(e.target.value, 10) || 0),
@@ -843,9 +990,19 @@ export const PurchasesList: React.FC = () => {
                 <ShoppingCart className="w-5 h-5 text-brand-600" />
                 <span>تسجيل فاتورة مشتريات واستلام بضاعة</span>
               </h3>
-              <button type="button" onClick={closeInvoiceModal} className="text-slate-400">
-                <X className="w-5 h-5" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handlePrintReceipt}
+                  className="flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200"
+                >
+                  <Printer className="h-4 w-4" />
+                  طباعة إذن استلام بدون أسعار
+                </button>
+                <button type="button" onClick={closeInvoiceModal} className="text-slate-400">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
             <form onSubmit={handleSaveInvoice} className="space-y-4 text-xs">
@@ -861,8 +1018,10 @@ export const PurchasesList: React.FC = () => {
                     value={selectedSupplierId}
                     onChange={handleSupplierChange}
                     onInputBlur={handleSupplierSearchBlur}
+                    onCommit={handleCustomSupplier}
                     placeholder="اكتب للبحث ثم اختر المورد"
                     allowClear
+                    allowCustom
                   />
                   <p className="mt-1 text-[10px] text-slate-500">اكتب اسم المورد لاختياره من القائمة؛ أضف المورد مرة واحدة من صفحة الموردين إذا لم يظهر.</p>
                 </div>
@@ -954,15 +1113,28 @@ export const PurchasesList: React.FC = () => {
                       className="w-20 p-2 bg-slate-50 border border-slate-200 rounded-xl text-center font-mono font-bold"
                     />
 
-                    <input
-                      type="number"
-                      value={row.unitPrice}
-                      onChange={(e) =>
-                        handleItemChange(idx, 'unitPrice', parseFloat(e.target.value) || 0)
-                      }
-                      placeholder="سعر الشراء"
-                      className="w-24 p-2 bg-slate-50 border border-slate-200 rounded-xl text-center font-mono font-bold"
-                    />
+                    <div className="w-32 space-y-1">
+                      {row.itemId && (() => {
+                        const selectedItem = items.find((item) => item.id === row.itemId);
+                        return (
+                          <div className="text-[10px] font-bold text-slate-500">
+                            آخر سعر شراء: {Number(selectedItem?.purchasePrice || 0).toLocaleString('ar-EG')} ج.م
+                          </div>
+                        );
+                      })()}
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={row.unitPrice}
+                        onChange={(e) =>
+                          handleItemChange(idx, 'unitPrice', parseFloat(e.target.value) || 0)
+                        }
+                        aria-label="سعر شراء الصنف"
+                        placeholder="سعر الشراء"
+                        className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-center font-mono font-bold"
+                      />
+                    </div>
 
                     <input
                       type="date"

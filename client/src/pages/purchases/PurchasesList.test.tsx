@@ -148,6 +148,19 @@ describe('PurchasesList invoice entry', () => {
     expect(screen.queryByText('لا توجد مستودعات مسجلة')).toBeNull();
   });
 
+  it('starts shortage request quantities at zero for manual entry', async () => {
+    await renderPurchaseForm([], [], [], [
+      { id: 'item-1', nameAr: 'فلتر زيت', totalQuantity: 1, minStock: 5, isLowStock: true },
+    ]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'طلب النواقص من مورد' }));
+    const quantityInput = await screen.findByRole('spinbutton', { name: 'الكمية المطلوبة لـ فلتر زيت' });
+    expect((quantityInput as HTMLInputElement).value).toBe('0');
+
+    fireEvent.change(quantityInput, { target: { value: '12' } });
+    expect((quantityInput as HTMLInputElement).value).toBe('12');
+  });
+
   it('shows historical price summaries and supplier credit terms for a low-stock item', async () => {
     vi.mocked(api.getSupplierPriceHistory).mockResolvedValue({
       item: { id: 'item-1', nameAr: 'فلتر زيت', sku: 'FLT-1' },

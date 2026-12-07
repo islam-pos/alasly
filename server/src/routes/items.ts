@@ -551,7 +551,12 @@ router.get('/lookup/:code', authenticate, loadUserPermissions, async (req, res) 
     const code = req.params.code.trim();
     const item = await prisma.item.findFirst({
       where: {
-        OR: [{ barcode: code }, { sku: code }],
+        OR: [
+          { barcode: code },
+          { sku: code },
+          { partNumber: code },
+          { oemPartNumber: code },
+        ],
         active: true,
       },
       include: {
@@ -562,7 +567,7 @@ router.get('/lookup/:code', authenticate, loadUserPermissions, async (req, res) 
     });
 
     if (!item) {
-      return res.status(404).json({ error: 'لم يتم العثور على صنف بهذا الباركود أو كود SKU' });
+      return res.status(404).json({ error: 'لم يتم العثور على صنف بهذا الباركود أو كود المصنع أو كود SKU' });
     }
 
     const totalQty = item.stockBalances.reduce((sum, sb) => sum + sb.quantity, 0);

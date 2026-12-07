@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Fragment } from 'react';
 import { 
   Boxes, ArrowLeftRight, ClipboardCheck, AlertTriangle, 
   Search, Plus, Filter, Warehouse, CheckCircle2, 
@@ -47,6 +47,7 @@ export const InventoryManagement: React.FC = () => {
   const [savingItemPrices, setSavingItemPrices] = useState(false);
   const [savingStockAdjustment, setSavingStockAdjustment] = useState(false);
   const [barcodePrintItems, setBarcodePrintItems] = useState<BarcodeLabelItem[] | null>(null);
+  const [expandedCountId, setExpandedCountId] = useState<string | null>(null);
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -1105,7 +1106,7 @@ export const InventoryManagement: React.FC = () => {
             {canManagePrices && (
               <form onSubmit={handleSaveItemPrices} className="space-y-3 rounded-xl border border-emerald-100 bg-emerald-50/40 p-4">
                 <h4 className="font-bold text-slate-800">أسعار الصنف</h4>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-3 sm:grid-cols-3">
                   <label className="text-xs font-bold text-slate-700">
                     سعر الشراء المرجعي (ج.م)
                     <input
@@ -1192,6 +1193,24 @@ export const InventoryManagement: React.FC = () => {
                       value={editPhysicalQty}
                       onChange={(event) => setEditPhysicalQty(event.target.value)}
                       className="mt-1 w-full rounded-lg border bg-white px-3 py-2 font-mono"
+                    />
+                  </label>
+                  <label className="text-xs font-bold text-slate-700">
+                    الرصيد الكلي بعد التسوية
+                    <input
+                      type="text"
+                      readOnly
+                      value={(() => {
+                        const currentQty = editingItem.stockBalances?.find(
+                          (stock: any) => stock.warehouseId === editWarehouseId,
+                        )?.quantity ?? 0;
+                        const physicalQty = Number.isInteger(Number(editPhysicalQty))
+                          ? Number(editPhysicalQty)
+                          : currentQty;
+                        const totalQuantity = Number(editingItem.totalQuantity) || 0;
+                        return `${Math.max(0, totalQuantity - currentQty + physicalQty)} ${editingItem.unit?.nameAr || 'قطعة'}`;
+                      })()}
+                      className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 font-mono font-bold text-slate-700"
                     />
                   </label>
                 </div>
@@ -1289,6 +1308,7 @@ export const InventoryManagement: React.FC = () => {
                   <th className="py-3 px-4 text-center">حالة الفروقات</th>
                   <th className="py-3 px-4">الملاحظات</th>
                   <th className="py-3 px-4 text-center">الحالة</th>
+                  <th className="py-3 px-4 text-center">مراجعة الأصناف والفروق</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -1300,7 +1320,8 @@ export const InventoryManagement: React.FC = () => {
                   counts.map(cnt => {
                     const diffCount = cnt.items?.filter((i: any) => i.difference !== 0).length || 0;
                     return (
-                      <tr key={cnt.id} className="hover:bg-slate-50/80">
+                      <Fragment key={cnt.id}>
+                      <tr className="hover:bg-slate-50/80">
                         <td className="py-3 px-4 font-mono font-bold text-slate-900">{cnt.countNumber}</td>
                         <td className="py-3 px-4 text-xs text-slate-500">{new Date(cnt.createdAt).toLocaleDateString('ar-SA')}</td>
                         <td className="py-3 px-4 font-semibold text-slate-800">{cnt.warehouse?.name}</td>
@@ -1323,15 +1344,71 @@ export const InventoryManagement: React.FC = () => {
                           </span>
                         </td>
                         <td className="py-3 px-4 text-center">
-                          {cnt.status === 'PENDING_APPROVAL' && user?.id !== cnt.createdById && (
-                            <div className="flex justify-center gap-2">
-                              <button onClick={() => handleReviewCount(cnt.id, 'approve')} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white">اعتماد</button>
-                              <button onClick={() => handleReviewCount(cnt.id, 'reject')} className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white">رفض</button>
-                            </div>
-                          )}
-                          {cnt.status === 'REJECTED' && <span className="text-xs text-slate-500">{cnt.rejectionReason}</span>}
+                          <div className="flex flex-col items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setExpandedCountId(expandedCountId === cnt.id ? null : cnt.id)}
+                              className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-100"
+                            >
+                              {expandedCountId === cnt.id ? 'إخفاء التفاصيل' : 'عرض الجرد والفروق'}
+                            </button>
+                            {cnt.status === 'PENDING_APPROVAL' && user?.id !== cnt.createdById && (
+                              <div className="flex justify-center gap-2">
+                                <button onClick={() => handleReviewCount(cnt.id, 'approve')} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white">اعتماد</button>
+                                <button onClick={() => handleReviewCount(cnt.id, 'reject')} className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white">رفض</button>
+                              </div>
+                            )}
+                            {cnt.status === 'REJECTED' && <span className="text-xs text-slate-500">{cnt.rejectionReason}</span>}
+                          </div>
                         </td>
                       </tr>
+                      {expandedCountId === cnt.id && (
+                        <tr>
+                          <td colSpan={8} className="bg-slate-50/70 p-4">
+                            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                              <table className="w-full text-right text-xs">
+                                <thead className="border-b bg-slate-100 text-slate-700">
+                                  <tr>
+                                    <th className="p-3">الصنف</th>
+                                    <th className="p-3 text-center">الكمية الدفترية</th>
+                                    <th className="p-3 text-center">الكمية الفعلية</th>
+                                    <th className="p-3 text-center">فرق الجرد</th>
+                                    <th className="p-3">ملاحظات الصنف</th>
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y">
+                                  {(cnt.items || []).map((entry: any) => (
+                                    <tr key={entry.id}>
+                                      <td className="p-3 font-bold text-slate-900">
+                                        {entry.item?.nameAr || '-'}
+                                        <div className="mt-0.5 font-mono text-[10px] text-slate-500">{entry.item?.partNumber || entry.item?.sku || ''}</div>
+                                      </td>
+                                      <td className="p-3 text-center font-mono">{entry.bookQty}</td>
+                                      <td className="p-3 text-center font-mono">{entry.physicalQty}</td>
+                                      <td className="p-3 text-center">
+                                        <span className={`rounded-full px-2 py-1 font-mono font-bold ${
+                                          Number(entry.difference) > 0
+                                            ? 'bg-emerald-100 text-emerald-800'
+                                            : Number(entry.difference) < 0
+                                              ? 'bg-rose-100 text-rose-800'
+                                              : 'bg-slate-100 text-slate-700'
+                                        }`}>
+                                          {Number(entry.difference) > 0 ? '+' : ''}{entry.difference}
+                                        </span>
+                                      </td>
+                                      <td className="p-3 text-slate-500">{entry.notes || cnt.notes || '-'}</td>
+                                    </tr>
+                                  ))}
+                                  {(!cnt.items || cnt.items.length === 0) && (
+                                    <tr><td colSpan={5} className="p-5 text-center text-slate-500">لا توجد أصناف مسجلة لهذا الجرد.</td></tr>
+                                  )}
+                                </tbody>
+                              </table>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                      </Fragment>
                     );
                   })
                 )}
