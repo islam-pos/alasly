@@ -165,10 +165,22 @@ export const JobCardDetail: React.FC = () => {
   const [activeTab, setActiveTab] = useState<number>(1);
   const [availableItems, setAvailableItems] = useState<any[]>([]);
   const [availableLaborServices, setAvailableLaborServices] = useState<{ name: string; rate: number }[]>([]);
+  const [availableSuppliers, setAvailableSuppliers] = useState<any[]>([]);
+  const [availableEmployees, setAvailableEmployees] = useState<any[]>([]);
   const [servicePackages, setServicePackages] = useState<any[]>([]);
   const [packageForm, setPackageForm] = useState({ name: '', description: '', standardHours: '1', rate: '0' });
   const [taskForm, setTaskForm] = useState({ title: '', stage: 'DIAGNOSIS', estimatedHours: '0' });
-  const [subletForm, setSubletForm] = useState({ workType: 'OTHER', supplierName: '', description: '', cost: '0', charge: '0', expectedReturnAt: '' });
+  const [subletForm, setSubletForm] = useState({
+    workType: 'OTHER',
+    supplierId: '',
+    supplierName: '',
+    technicianId: '',
+    technicianCommissionRate: '0',
+    description: '',
+    cost: '0',
+    charge: '0',
+    expectedReturnAt: '',
+  });
   const [warrantyIssue, setWarrantyIssue] = useState('');
   const [warrantyResolutions, setWarrantyResolutions] = useState<Record<string, string>>({});
   const [estimatePartSearch, setEstimatePartSearch] = useState<Record<number, string>>({});
@@ -209,6 +221,10 @@ export const JobCardDetail: React.FC = () => {
   ]);
   const [estimateDiscount, setEstimateDiscount] = useState<number>(0);
   const [savingEstimate, setSavingEstimate] = useState(false);
+  const [editingEstimateId, setEditingEstimateId] = useState<string | null>(null);
+  const [editingEstimateItems, setEditingEstimateItems] = useState<any[]>([]);
+  const [editingEstimateDiscount, setEditingEstimateDiscount] = useState<number>(0);
+  const [savingEditedEstimate, setSavingEditedEstimate] = useState(false);
 
   // Inspection state
   const [inspectionData, setInspectionData] = useState<any>({
@@ -240,6 +256,12 @@ export const JobCardDetail: React.FC = () => {
       api.getWorkshopServicePackages()
         .then(setServicePackages)
         .catch((err) => error(err.message || 'تعذر تحميل باقات الخدمات'));
+      api.getSuppliers()
+        .then((res) => setAvailableSuppliers(res.data || []))
+        .catch((err) => error(err.message || 'تعذر تحميل الموردين'));
+      api.master.getEmployees()
+        .then((res) => setAvailableEmployees(res.data || []))
+        .catch((err) => error(err.message || 'تعذر تحميل الفنيين'));
     }
   }, [id]);
 
@@ -423,6 +445,47 @@ export const JobCardDetail: React.FC = () => {
       error(err.message || 'فشل إنشاء عرض السعر');
     } finally {
       setSavingEstimate(false);
+    }
+  };
+
+  const startEditingEstimate = (estimate: any) => {
+    setEditingEstimateId(estimate.id);
+    setEditingEstimateItems((estimate.items || []).map((item: any) => ({
+      type: item.type,
+      itemId: item.itemId || '',
+      description: item.description,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+    })));
+    setEditingEstimateDiscount(Number(estimate.discount || 0));
+  };
+
+  const cancelEditingEstimate = () => {
+    setEditingEstimateId(null);
+    setEditingEstimateItems([]);
+    setEditingEstimateDiscount(0);
+  };
+
+  const handleSaveEditedEstimate = async () => {
+    if (!editingEstimateId) return;
+    const validItems = editingEstimateItems.filter((item) => String(item.description || '').trim());
+    if (validItems.length === 0) {
+      error('يجب إضافة بند واحد على الأقل');
+      return;
+    }
+    setSavingEditedEstimate(true);
+    try {
+      await api.updateEstimate(jobCard.id, editingEstimateId, {
+        items: validItems,
+        discount: editingEstimateDiscount,
+      });
+      success('تم تعديل عرض السعر وإعادة حساب الإجماليات');
+      cancelEditingEstimate();
+      loadDetails();
+    } catch (err: any) {
+      error(err.message || 'فشل تعديل عرض السعر');
+    } finally {
+      setSavingEditedEstimate(false);
     }
   };
 
@@ -623,13 +686,26 @@ export const JobCardDetail: React.FC = () => {
     const created = await runWorkshopAction(
       () => api.createRepairSublet(jobCard.id, {
         ...subletForm,
+        supplierId: subletForm.supplierId || null,
+        technicianId: subletForm.technicianId || null,
         cost: Number(subletForm.cost),
         charge: Number(subletForm.charge),
+        technicianCommissionRate: Number(subletForm.technicianCommissionRate),
         expectedReturnAt: subletForm.expectedReturnAt || null,
       }),
       'تم تسجيل العمل الخارجي',
     );
-    if (created) setSubletForm({ workType: 'OTHER', supplierName: '', description: '', cost: '0', charge: '0', expectedReturnAt: '' });
+    if (created) setSubletForm({
+      workType: 'OTHER',
+      supplierId: '',
+      supplierName: '',
+      technicianId: '',
+      technicianCommissionRate: '0',
+      description: '',
+      cost: '0',
+      charge: '0',
+      expectedReturnAt: '',
+    });
   };
 
   const handleCreateWarrantyClaim = async (event: React.FormEvent) => {
@@ -1167,6 +1243,14 @@ export const JobCardDetail: React.FC = () => {
                         <button onClick={() => exportEstimate(est, 'pdf')} className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-bold text-white">
                           تنزيل PDF
                         </button>
+                        {est.status === 'PENDING' && editingEstimateId !== est.id && (
+                          <button
+                            onClick={() => startEditingEstimate(est)}
+                            className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700"
+                          >
+                            تعديل عرض السعر
+                          </button>
+                        )}
                       {/* Approval Actions */}
                       {est.status === 'PENDING' && (
                         <div className="flex items-center gap-2">
@@ -1233,20 +1317,129 @@ export const JobCardDetail: React.FC = () => {
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-200/60 font-medium">
-                          {est.items?.map((it: any) => (
-                            <tr key={it.id}>
-                              <td className="py-2 text-slate-500">
-                                {it.type === 'PART' ? 'قطعة غيار' : 'أجور يد'}
-                              </td>
-                              <td className="py-2 font-bold text-slate-800">{it.description}</td>
-                              <td className="py-2 font-mono">{it.quantity}</td>
-                              <td className="py-2 font-mono">{it.unitPrice} ج.م</td>
-                              <td className="py-2 font-bold text-slate-900">{it.total} ج.م</td>
-                            </tr>
-                          ))}
+                          {editingEstimateId === est.id ? (
+                            editingEstimateItems.map((item, index) => (
+                              <tr key={index}>
+                                <td className="py-2">
+                                  <select
+                                    value={item.type}
+                                    onChange={(event) => setEditingEstimateItems((current) =>
+                                      current.map((row, rowIndex) => rowIndex === index
+                                        ? { ...row, type: event.target.value }
+                                        : row))}
+                                    className="rounded-lg border border-slate-200 bg-white p-2"
+                                  >
+                                    <option value="PART">قطعة غيار</option>
+                                    <option value="LABOR">أجور يد / خدمة</option>
+                                  </select>
+                                </td>
+                                <td className="py-2">
+                                  <input
+                                    value={item.description}
+                                    onChange={(event) => setEditingEstimateItems((current) =>
+                                      current.map((row, rowIndex) => rowIndex === index
+                                        ? { ...row, description: event.target.value }
+                                        : row))}
+                                    className="w-56 rounded-lg border border-slate-200 bg-white p-2"
+                                  />
+                                </td>
+                                <td className="py-2">
+                                  <input
+                                    type="number"
+                                    min="1"
+                                    value={item.quantity}
+                                    onChange={(event) => setEditingEstimateItems((current) =>
+                                      current.map((row, rowIndex) => rowIndex === index
+                                        ? { ...row, quantity: parseInt(event.target.value) || 1 }
+                                        : row))}
+                                    className="w-16 rounded-lg border border-slate-200 bg-white p-2 text-center"
+                                  />
+                                </td>
+                                <td className="py-2">
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    value={item.unitPrice}
+                                    onChange={(event) => setEditingEstimateItems((current) =>
+                                      current.map((row, rowIndex) => rowIndex === index
+                                        ? { ...row, unitPrice: parseFloat(event.target.value) || 0 }
+                                        : row))}
+                                    className="w-24 rounded-lg border border-slate-200 bg-white p-2 text-center"
+                                  />
+                                </td>
+                                <td className="py-2">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="font-bold">{(Number(item.quantity) * Number(item.unitPrice)).toFixed(2)} ج.م</span>
+                                    <button
+                                      type="button"
+                                      onClick={() => setEditingEstimateItems((current) => current.filter((_, rowIndex) => rowIndex !== index))}
+                                      className="text-rose-500"
+                                      aria-label="حذف البند"
+                                    >
+                                      <X className="h-4 w-4" />
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            ))
+                          ) : (
+                            est.items?.map((it: any) => (
+                              <tr key={it.id}>
+                                <td className="py-2 text-slate-500">
+                                  {it.type === 'PART' ? 'قطعة غيار' : 'أجور يد'}
+                                </td>
+                                <td className="py-2 font-bold text-slate-800">{it.description}</td>
+                                <td className="py-2 font-mono">{it.quantity}</td>
+                                <td className="py-2 font-mono">{it.unitPrice} ج.م</td>
+                                <td className="py-2 font-bold text-slate-900">{it.total} ج.م</td>
+                              </tr>
+                            ))
+                          )}
                         </tbody>
                       </table>
                     </div>
+
+                    {editingEstimateId === est.id && (
+                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50 p-3">
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setEditingEstimateItems((current) => [
+                              ...current,
+                              { type: 'PART', itemId: '', description: '', quantity: 1, unitPrice: 0 },
+                            ])}
+                            className="rounded-lg bg-white px-3 py-2 font-bold text-brand-700"
+                          >
+                            <Plus className="ml-1 inline h-4 w-4" /> إضافة قطعة أو خدمة
+                          </button>
+                          <label className="text-slate-600">
+                            الخصم
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={editingEstimateDiscount}
+                              onChange={(event) => setEditingEstimateDiscount(parseFloat(event.target.value) || 0)}
+                              className="mr-2 w-24 rounded-lg border border-slate-200 bg-white p-2 text-center"
+                            />
+                          </label>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button type="button" onClick={cancelEditingEstimate} className="rounded-lg px-3 py-2 font-bold text-slate-600">
+                            إلغاء
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleSaveEditedEstimate}
+                            disabled={savingEditedEstimate}
+                            className="rounded-lg bg-brand-600 px-4 py-2 font-bold text-white"
+                          >
+                            {savingEditedEstimate ? 'جاري الحفظ...' : 'حفظ تعديل عرض السعر'}
+                          </button>
+                        </div>
+                      </div>
+                    )}
 
                     <div className="pt-3 border-t border-slate-200 flex justify-end gap-6 text-xs font-bold">
                       <div>
@@ -1990,11 +2183,46 @@ export const JobCardDetail: React.FC = () => {
                       <option value="OTHER">عمل خارجي عام</option>
                       <option value="LATHE">مخرطة</option>
                     </select>
-                    <input required maxLength={160} value={subletForm.supplierName} onChange={(event) => setSubletForm((current) => ({ ...current, supplierName: event.target.value }))} placeholder="المورد / الورشة الخارجية" className="rounded-xl border px-3 py-2" />
+                    <select
+                      value={subletForm.supplierId}
+                      onChange={(event) => {
+                        const supplier = availableSuppliers.find((item) => item.id === event.target.value);
+                        setSubletForm((current) => ({
+                          ...current,
+                          supplierId: event.target.value,
+                          supplierName: supplier?.name || (event.target.value ? current.supplierName : ''),
+                        }));
+                      }}
+                      className="rounded-xl border bg-white px-3 py-2"
+                    >
+                      <option value="">جهة خارجية غير مسجلة</option>
+                      {availableSuppliers.map((supplier) => (
+                        <option key={supplier.id} value={supplier.id}>{supplier.name}</option>
+                      ))}
+                    </select>
+                    <input required maxLength={160} value={subletForm.supplierName} onChange={(event) => setSubletForm((current) => ({ ...current, supplierName: event.target.value }))} placeholder="اسم الورشة / الفني / الجهة يدوياً" className="rounded-xl border px-3 py-2" />
                     <input required maxLength={500} value={subletForm.description} onChange={(event) => setSubletForm((current) => ({ ...current, description: event.target.value }))} placeholder="وصف العمل الخارجي" className="rounded-xl border px-3 py-2" />
+                    <select
+                      value={subletForm.technicianId}
+                      onChange={(event) => {
+                        const technician = availableEmployees.find((item) => item.id === event.target.value);
+                        setSubletForm((current) => ({
+                          ...current,
+                          technicianId: event.target.value,
+                          technicianCommissionRate: technician ? String(technician.commissionRate || 0) : current.technicianCommissionRate,
+                        }));
+                      }}
+                      className="rounded-xl border bg-white px-3 py-2"
+                    >
+                      <option value="">بدون فني حساب مسجل</option>
+                      {availableEmployees.map((employee) => (
+                        <option key={employee.id} value={employee.id}>{employee.name}</option>
+                      ))}
+                    </select>
                     <input type="date" value={subletForm.expectedReturnAt} onChange={(event) => setSubletForm((current) => ({ ...current, expectedReturnAt: event.target.value }))} aria-label="موعد الإرجاع المتوقع" className="rounded-xl border px-3 py-2" />
                     <label className="text-slate-600">التكلفة<input type="number" min="0" step="0.01" value={subletForm.cost} onChange={(event) => setSubletForm((current) => ({ ...current, cost: event.target.value }))} className="mt-1 w-full rounded-xl border px-3 py-2 text-slate-900" /></label>
                     <label className="text-slate-600">المبلغ على العميل<input type="number" min="0" step="0.01" value={subletForm.charge} onChange={(event) => setSubletForm((current) => ({ ...current, charge: event.target.value }))} className="mt-1 w-full rounded-xl border px-3 py-2 text-slate-900" /></label>
+                    <label className="text-slate-600">نسبة الفني %<input type="number" min="0" max="100" step="0.01" value={subletForm.technicianCommissionRate} onChange={(event) => setSubletForm((current) => ({ ...current, technicianCommissionRate: event.target.value }))} className="mt-1 w-full rounded-xl border px-3 py-2 text-slate-900" /></label>
                     <button className="rounded-xl bg-brand-600 px-4 py-2 font-bold text-white">تسجيل عمل خارجي</button>
                   </form>
                 )}
@@ -2002,7 +2230,18 @@ export const JobCardDetail: React.FC = () => {
                   <div className="space-y-2">
                     {jobCard.subletWorks.map((sublet: any) => (
                       <div key={sublet.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3">
-                        <div><b>{sublet.workType === 'LATHE' ? 'مخرطة · ' : ''}{sublet.description}</b><div className="mt-1 text-slate-500">{sublet.supplierName} · تكلفة {Number(sublet.cost).toLocaleString()} ج.م · العميل {Number(sublet.charge).toLocaleString()} ج.م</div></div>
+                        <div>
+                          <b>{sublet.workType === 'LATHE' ? 'مخرطة · ' : ''}{sublet.description}</b>
+                          <div className="mt-1 text-slate-500">
+                            {sublet.supplierName} · تكلفة {Number(sublet.cost).toLocaleString()} ج.م · العميل {Number(sublet.charge).toLocaleString()} ج.م
+                            {sublet.technician?.name && (
+                              <> · الفني المسجل {sublet.technician.name}</>
+                            )}
+                            {sublet.technicianCommissionAmount > 0 && (
+                              <> · عمولة الفني {Number(sublet.technicianCommissionAmount).toLocaleString()} ج.م ({sublet.technicianCommissionRate}%)</>
+                            )}
+                          </div>
+                        </div>
                         <div className="flex items-center gap-2">
                           <span className="text-slate-600">{sublet.expectedReturnAt ? new Date(sublet.expectedReturnAt).toLocaleDateString('ar-EG') : 'بدون موعد محدد'}</span>
                           <select disabled={['CLOSED', 'CANCELLED'].includes(jobCard.status)} value={sublet.status} onChange={(event) => void runWorkshopAction(() => api.updateRepairSublet(jobCard.id, sublet.id, { status: event.target.value }), 'تم تحديث حالة العمل الخارجي')} className="rounded-lg border px-2 py-2">

@@ -924,6 +924,13 @@ const apiClient = {
       body: JSON.stringify(data),
     }).then((res) => handleResponse<any>(res)),
 
+  updateEstimate: (jobCardId: string, estimateId: string, data: any) =>
+    fetch(`${BASE_URL}/workshop/job-cards/${jobCardId}/estimate/${estimateId}`, {
+      method: 'PUT',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
   approveEstimate: (jobCardId: string, estimateId: string, approved: boolean, customerNotes?: string) =>
     fetch(`${BASE_URL}/workshop/job-cards/${jobCardId}/estimate/${estimateId}/approve`, {
       method: 'POST',

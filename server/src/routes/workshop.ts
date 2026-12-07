@@ -471,7 +471,10 @@ router.get('/job-cards/:id', async (req, res) => {
           include: { employee: true },
         },
         tasks: { include: { technician: true }, orderBy: { createdAt: 'asc' } },
-        subletWorks: { orderBy: { createdAt: 'desc' } },
+        subletWorks: {
+          include: { supplier: true, technician: true },
+          orderBy: { createdAt: 'desc' },
+        },
         warrantyClaims: { orderBy: { claimedAt: 'desc' } },
         salesInvoice: {
           include: {
@@ -822,7 +825,18 @@ router.post('/job-cards', async (req: AuthenticatedRequest, res) => {
     });
 
     router.post('/job-cards/:id/sublets', async (req, res) => {
-      const { supplierName, description, cost = 0, charge = 0, expectedReturnAt, notes, workType = 'OTHER' } = req.body || {};
+      const {
+        supplierId = null,
+        supplierName,
+        technicianId = null,
+        technicianCommissionRate,
+        description,
+        cost = 0,
+        charge = 0,
+        expectedReturnAt,
+        notes,
+        workType = 'OTHER',
+      } = req.body || {};
       const subletCost = Number(cost);
       const customerCharge = Number(charge);
       if (typeof supplierName !== 'string' || !supplierName.trim() || supplierName.trim().length > 160
@@ -833,20 +847,72 @@ router.post('/job-cards', async (req: AuthenticatedRequest, res) => {
         return res.status(400).json({ error: 'بيانات العمل الخارجي غير صحيحة' });
       }
       try {
-        const order = await prisma.repairOrder.findUnique({ where: { id: req.params.id }, select: { id: true, status: true } });
+        const order = await prisma.repairOrder.findUnique({ where: { id: req.params.id }, select: { id: true, status: true, discount: true } });
         if (!order) return res.status(404).json({ error: 'أمر الإصلاح غير موجود' });
         if (order.status === 'CLOSED' || order.status === 'CANCELLED') return res.status(409).json({ error: 'لا يمكن إضافة عمل خارجي إلى أمر مغلق' });
+
+        let resolvedSupplierId: string | null = null;
+        if (supplierId !== null && typeof supplierId === 'string' && supplierId.trim()) {
+          const supplier = await prisma.supplier.findUnique({ where: { id: supplierId.trim() }, select: { id: true } }).catch(() => null);
+          if (!supplier) return res.status(400).json({ error: 'المورد المحدد غير موجود' });
+          resolvedSupplierId = supplier.id;
+        }
+
+        let resolvedTechnicianId: string | null = null;
+        let commissionRate = 0;
+        if (technicianId !== null && typeof technicianId === 'string' && technicianId.trim()) {
+          const technician = await prisma.employee.findUnique({ where: { id: technicianId.trim() }, select: { id: true, commissionRate: true } });
+          if (!technician) return res.status(400).json({ error: 'الفني المحدد غير موجود' });
+          resolvedTechnicianId = technician.id;
+          commissionRate = technicianCommissionRate === undefined
+            ? technician.commissionRate
+            : Number(technicianCommissionRate);
+          if (!Number.isFinite(commissionRate) || commissionRate < 0 || commissionRate > 100) {
+            return res.status(400).json({ error: 'نسبة فني العمل الخارجي غير صحيحة' });
+          }
+        }
+        const commissionAmount = resolvedTechnicianId ? customerCharge * commissionRate / 100 : 0;
+
         const sublet = await prisma.repairSublet.create({
           data: {
             repairOrderId: order.id,
+            supplierId: resolvedSupplierId,
+            technicianId: resolvedTechnicianId,
             workType,
             supplierName: supplierName.trim(),
             description: description.trim(),
             cost: subletCost,
             charge: customerCharge,
+            technicianCommissionRate: commissionRate,
+            technicianCommissionAmount: commissionAmount,
             expectedReturnAt: expectedReturnAt ? new Date(expectedReturnAt) : null,
             notes: typeof notes === 'string' ? notes.trim().slice(0, 1000) || null : null,
           },
+        });
+
+        if (resolvedTechnicianId && commissionAmount >= 0) {
+          await prisma.commission.create({
+            data: {
+              employeeId: resolvedTechnicianId,
+              repairOrderId: order.id,
+              amount: commissionAmount,
+              rate: commissionRate,
+              calculatedOn: customerCharge,
+              status: 'PENDING',
+              notes: `عمولة عمل خارجي: ${sublet.id}`,
+            },
+          });
+        }
+
+        const [labors, sublets] = await Promise.all([
+          prisma.repairLabor.findMany({ where: { repairOrderId: order.id }, select: { total: true } }),
+          prisma.repairSublet.findMany({ where: { repairOrderId: order.id, status: { not: 'CANCELLED' } }, select: { charge: true } }),
+        ]);
+        const laborTotal = labors.reduce((sum, labor) => sum + labor.total, 0)
+          + sublets.reduce((sum, work) => sum + work.charge, 0);
+        await prisma.repairOrder.update({
+          where: { id: order.id },
+          data: { totalLabor: laborTotal },
         });
         res.status(201).json(sublet);
       } catch (error) {
@@ -856,22 +922,94 @@ router.post('/job-cards', async (req: AuthenticatedRequest, res) => {
     });
 
     router.patch('/job-cards/:id/sublets/:subletId', async (req, res) => {
-      const { status, notes } = req.body || {};
+      const { status, notes, supplierName, description, cost, charge, supplierId, technicianId, technicianCommissionRate, workType, expectedReturnAt } = req.body || {};
       const allowedStatuses = ['SENT', 'IN_PROGRESS', 'RETURNED', 'CANCELLED'];
       if ((status !== undefined && !allowedStatuses.includes(status))
-        || (notes !== undefined && typeof notes !== 'string')) {
+        || (notes !== undefined && typeof notes !== 'string')
+        || (supplierName !== undefined && (typeof supplierName !== 'string' || !supplierName.trim() || supplierName.trim().length > 160))
+        || (description !== undefined && (typeof description !== 'string' || !description.trim() || description.trim().length > 500))
+        || (cost !== undefined && (!Number.isFinite(Number(cost)) || Number(cost) < 0))
+        || (charge !== undefined && (!Number.isFinite(Number(charge)) || Number(charge) < 0))
+        || (workType !== undefined && !['LATHE', 'OTHER'].includes(workType))) {
         return res.status(400).json({ error: 'تحديث العمل الخارجي غير صحيح' });
       }
       try {
         const sublet = await prisma.repairSublet.findFirst({ where: { id: req.params.subletId, repairOrderId: req.params.id } });
         if (!sublet) return res.status(404).json({ error: 'العمل الخارجي غير موجود' });
+
+        let resolvedSupplierId = sublet.supplierId;
+        if (supplierId !== undefined) {
+          resolvedSupplierId = typeof supplierId === 'string' && supplierId.trim()
+            ? supplierId.trim()
+            : null;
+          if (resolvedSupplierId) {
+            const supplier = await prisma.supplier.findUnique({ where: { id: resolvedSupplierId }, select: { id: true } });
+            if (!supplier) return res.status(400).json({ error: 'المورد المحدد غير موجود' });
+          }
+        }
+
+        let resolvedTechnicianId = sublet.technicianId;
+        let commissionRate = sublet.technicianCommissionRate;
+        if (technicianId !== undefined) {
+          resolvedTechnicianId = typeof technicianId === 'string' && technicianId.trim() ? technicianId.trim() : null;
+          if (resolvedTechnicianId) {
+            const technician = await prisma.employee.findUnique({ where: { id: resolvedTechnicianId }, select: { id: true, commissionRate: true } });
+            if (!technician) return res.status(400).json({ error: 'الفني المحدد غير موجود' });
+            commissionRate = technicianCommissionRate !== undefined ? Number(technicianCommissionRate) : technician.commissionRate;
+          } else {
+            commissionRate = 0;
+          }
+        } else if (technicianCommissionRate !== undefined) {
+          commissionRate = Number(technicianCommissionRate);
+        }
+        if (!Number.isFinite(commissionRate) || commissionRate < 0 || commissionRate > 100) {
+          return res.status(400).json({ error: 'نسبة فني العمل الخارجي غير صحيحة' });
+        }
+
+        const nextCharge = charge !== undefined ? Number(charge) : sublet.charge;
+        const commissionAmount = resolvedTechnicianId ? nextCharge * commissionRate / 100 : 0;
         const updated = await prisma.repairSublet.update({
           where: { id: sublet.id },
           data: {
             ...(status !== undefined ? { status, ...(status === 'RETURNED' ? { returnedAt: new Date() } : {}) } : {}),
             ...(notes !== undefined ? { notes: notes.trim().slice(0, 1000) || null } : {}),
+            ...(supplierName !== undefined ? { supplierName: supplierName.trim() } : {}),
+            ...(description !== undefined ? { description: description.trim() } : {}),
+            ...(cost !== undefined ? { cost: Number(cost) } : {}),
+            ...(charge !== undefined ? { charge: nextCharge } : {}),
+            ...(workType !== undefined ? { workType } : {}),
+            ...(expectedReturnAt !== undefined ? { expectedReturnAt: expectedReturnAt ? new Date(expectedReturnAt) : null } : {}),
+            supplierId: resolvedSupplierId,
+            technicianId: resolvedTechnicianId,
+            technicianCommissionRate: resolvedTechnicianId ? commissionRate : 0,
+            technicianCommissionAmount: commissionAmount,
           },
         });
+
+        await prisma.commission.deleteMany({
+          where: { repairOrderId: sublet.repairOrderId, notes: `عمولة عمل خارجي: ${sublet.id}` },
+        });
+        if (resolvedTechnicianId && commissionAmount > 0 && status !== 'CANCELLED') {
+          await prisma.commission.create({
+            data: {
+              employeeId: resolvedTechnicianId,
+              repairOrderId: sublet.repairOrderId,
+              amount: commissionAmount,
+              rate: commissionRate,
+              calculatedOn: nextCharge,
+              status: 'PENDING',
+              notes: `عمولة عمل خارجي: ${sublet.id}`,
+            },
+          });
+        }
+
+        const [labors, sublets] = await Promise.all([
+          prisma.repairLabor.findMany({ where: { repairOrderId: sublet.repairOrderId }, select: { total: true } }),
+          prisma.repairSublet.findMany({ where: { repairOrderId: sublet.repairOrderId, status: { not: 'CANCELLED' } }, select: { charge: true } }),
+        ]);
+        const laborTotal = labors.reduce((sum, labor) => sum + labor.total, 0)
+          + sublets.reduce((sum, work) => sum + work.charge, 0);
+        await prisma.repairOrder.update({ where: { id: sublet.repairOrderId }, data: { totalLabor: laborTotal } });
         res.json(updated);
       } catch (error) {
         console.error('Updating sublet work failed:', error);
@@ -1118,6 +1256,108 @@ router.post('/job-cards/:id/estimate', async (req, res) => {
     });
 
     res.status(201).json(estimate);
+  } catch (err: any) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Update an estimate while it is still awaiting the customer's decision.
+router.put('/job-cards/:id/estimate/:estimateId', async (req, res) => {
+  try {
+    const repairOrderId = req.params.id;
+    const estimateId = req.params.estimateId;
+    const { items, discount = 0, customerNotes } = req.body;
+
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ error: 'يجب إضافة بند واحد على الأقل إلى عرض السعر' });
+    }
+    if (items.length > 200) {
+      return res.status(400).json({ error: 'عدد بنود عرض السعر يتجاوز الحد المسموح' });
+    }
+
+    const normalizedItems = items.map((item: any) => {
+      const quantity = Number(item.quantity);
+      const unitPrice = Number(item.unitPrice);
+      const description = typeof item.description === 'string' ? item.description.trim().slice(0, 500) : '';
+      const type = item.type === 'LABOR' ? 'LABOR' : 'PART';
+
+      if (!description) throw new Error('يرجى كتابة البيان لكل بند في عرض السعر');
+      if (!Number.isInteger(quantity) || quantity <= 0) throw new Error('الكمية يجب أن تكون عدداً صحيحاً موجباً');
+      if (!Number.isFinite(unitPrice) || unitPrice < 0) throw new Error('سعر الوحدة غير صالح');
+
+      return {
+        type,
+        itemId: type === 'PART' && typeof item.itemId === 'string' && item.itemId ? item.itemId : null,
+        description,
+        quantity,
+        unitPrice,
+        total: quantity * unitPrice,
+      };
+    });
+
+    const disc = Number(discount);
+    if (!Number.isFinite(disc) || disc < 0) {
+      return res.status(400).json({ error: 'الخصم غير صالح' });
+    }
+
+    const estimate = await prisma.repairEstimate.findFirst({
+      where: { id: estimateId, repairOrderId },
+    });
+    if (!estimate) return res.status(404).json({ error: 'عرض السعر غير موجود في أمر الإصلاح المحدد' });
+    if (estimate.status !== 'PENDING' && estimate.status !== 'DRAFT') {
+      return res.status(409).json({ error: 'لا يمكن تعديل عرض سعر تمت الموافقة عليه أو رفضه' });
+    }
+
+    let subtotalParts = 0;
+    let subtotalLabor = 0;
+    for (const item of normalizedItems) {
+      if (item.type === 'PART') subtotalParts += item.total;
+      else subtotalLabor += item.total;
+    }
+    const subtotal = subtotalParts + subtotalLabor;
+    if (disc > subtotal) {
+      return res.status(400).json({ error: 'الخصم أكبر من إجمالي عرض السعر' });
+    }
+
+    const grandTotal = subtotal - disc;
+    const updated = await prisma.$transaction(async (tx) => {
+      await tx.repairEstimateItem.deleteMany({ where: { estimateId } });
+      return tx.repairEstimate.update({
+        where: { id: estimateId },
+        data: {
+          subtotalParts,
+          subtotalLabor,
+          discount: disc,
+          taxAmount: 0,
+          grandTotal,
+          customerNotes: typeof customerNotes === 'string' ? customerNotes.slice(0, 1000) : estimate.customerNotes,
+          approvalTokenHash: null,
+          approvalTokenExpiresAt: null,
+          items: { create: normalizedItems },
+        },
+        include: { items: true },
+      });
+    });
+
+    await prisma.repairOrder.update({
+      where: { id: repairOrderId },
+      data: {
+        totalParts: subtotalParts,
+        totalLabor: subtotalLabor,
+        discount: disc,
+        taxAmount: 0,
+        grandTotal,
+      },
+    });
+
+    await logAudit({
+      action: 'UPDATE_ESTIMATE',
+      entity: 'RepairOrder',
+      entityId: repairOrderId,
+      details: `تعديل عرض السعر ${estimate.estimateNumber} بإجمالي ${grandTotal} ج.م`,
+    });
+
+    res.json(updated);
   } catch (err: any) {
     res.status(400).json({ error: err.message });
   }
@@ -1599,6 +1839,7 @@ router.post('/job-cards/:id/invoice', async (req, res) => {
         vehicle: true,
         parts: { include: { item: true } },
         labors: { include: { technician: true } },
+        subletWorks: { where: { status: { not: 'CANCELLED' } }, include: { technician: true, supplier: true } },
       },
     });
 
@@ -1609,7 +1850,8 @@ router.post('/job-cards/:id/invoice', async (req, res) => {
     }
 
     const partsTotal = jobCard.parts.reduce((sum, part) => sum + part.unitPrice * part.usedQty, 0);
-    const laborTotal = jobCard.labors.reduce((sum, l) => sum + l.total, 0);
+    const subletLaborTotal = jobCard.subletWorks.reduce((sum, work) => sum + work.charge, 0);
+    const laborTotal = jobCard.labors.reduce((sum, l) => sum + l.total, 0) + subletLaborTotal;
     const disc = req.body.discount === undefined ? jobCard.discount : Number(req.body.discount);
     if (!Number.isFinite(disc) || disc < 0 || disc > partsTotal + laborTotal) {
       return res.status(400).json({ error: 'قيمة الخصم غير صحيحة' });
@@ -1698,6 +1940,18 @@ router.post('/job-cards/:id/invoice', async (req, res) => {
                 total: l.total * (1 + taxRate / 100),
                 itemType: 'LABOR',
                 technicianId: l.technicianId,
+              })),
+              ...jobCard.subletWorks.map((work) => ({
+                description: `عمل خارجي - ${work.description}${work.supplierName ? ` (${work.supplierName})` : ''}`,
+                quantity: 1,
+                unitPrice: work.charge,
+                costPrice: work.cost,
+                discount: 0,
+                taxRate,
+                taxAmount: (work.charge * taxRate) / 100,
+                total: work.charge * (1 + taxRate / 100),
+                itemType: 'LABOR',
+                technicianId: work.technicianId,
               })),
             ],
           },

@@ -280,6 +280,7 @@ model Employee {
   advisedRepairs      RepairOrder[]      @relation("ServiceAdvisorRepairs")
   performedLabor      RepairLabor[]
   assignedRepairTasks RepairTask[]
+  subletWorks        RepairSublet[]
 }
 
 model HrSetting {
@@ -460,6 +461,7 @@ model Supplier {
   dismantlings     Dismantling[]
   cashTransactions CashTransaction[]          @relation("SupplierCashTransactions")
   clearings        CustomerSupplierClearing[]
+  subletWorks      RepairSublet[]
 }
 
 model Customer {
@@ -1465,11 +1467,17 @@ model RepairSublet {
   id               String      @id @default(uuid())
   repairOrderId    String
   repairOrder      RepairOrder @relation(fields: [repairOrderId], references: [id], onDelete: Cascade)
+  supplierId       String?
+  supplier         Supplier?   @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  technicianId     String?
+  technician       Employee?   @relation(fields: [technicianId], references: [id], onDelete: SetNull)
   workType         String      @default("OTHER") // LATHE, OTHER
   supplierName     String
   description      String
   cost             Float       @default(0)
   charge           Float       @default(0)
+  technicianCommissionRate   Float @default(0)
+  technicianCommissionAmount Float @default(0)
   status           String      @default("SENT")
   expectedReturnAt DateTime?
   returnedAt       DateTime?

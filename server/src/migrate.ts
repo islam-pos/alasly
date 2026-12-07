@@ -1193,6 +1193,17 @@ const migrations: { id: string; apply: () => Promise<void> }[] = [
       });
     },
   },
+  {
+    id: '0031-repair-sublet-parties',
+    apply: async () => {
+      await ensureColumn('RepairSublet', 'supplierId', 'TEXT');
+      await ensureColumn('RepairSublet', 'technicianId', 'TEXT');
+      await ensureColumn('RepairSublet', 'technicianCommissionRate', 'REAL NOT NULL DEFAULT 0');
+      await ensureColumn('RepairSublet', 'technicianCommissionAmount', 'REAL NOT NULL DEFAULT 0');
+      await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "RepairSublet_supplierId_idx" ON "RepairSublet"("supplierId")`;
+      await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "RepairSublet_technicianId_idx" ON "RepairSublet"("technicianId")`;
+    },
+  },
 ];
 
 const runMigrations = async () => {
