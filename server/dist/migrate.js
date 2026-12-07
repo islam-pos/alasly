@@ -1133,6 +1133,26 @@ const migrations = [
         id: '0030-manual-appointment-customer-vehicle',
         apply: async () => {
             await prisma_1.prisma.$transaction(async (transaction) => {
+                await transaction.$executeRaw `
+          CREATE TABLE IF NOT EXISTS "Appointment" (
+            "id" TEXT NOT NULL PRIMARY KEY,
+            "appointmentNumber" TEXT NOT NULL UNIQUE,
+            "customerId" TEXT,
+            "customerName" TEXT,
+            "vehicleId" TEXT,
+            "vehicleName" TEXT,
+            "branchId" TEXT,
+            "startsAt" DATETIME NOT NULL,
+            "endsAt" DATETIME NOT NULL,
+            "serviceName" TEXT NOT NULL,
+            "status" TEXT NOT NULL DEFAULT 'SCHEDULED',
+            "notes" TEXT,
+            "repairOrderId" TEXT,
+            "reminderSentAt" DATETIME,
+            "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+          )
+        `;
                 await transaction.$executeRaw `DROP TABLE IF EXISTS "Appointment_manual_0030"`;
                 await transaction.$executeRaw `
           CREATE TABLE "Appointment_manual_0030" (
