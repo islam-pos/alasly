@@ -26,6 +26,12 @@ test('local help gives workflow and navigation guidance without needing an exter
   assert.match(answerLocalHelp('ازاي اعمل نسخة احتياطية'), /النسخ الاحتياطي/);
 });
 
+test('local help responds to greetings naturally in Egyptian Arabic', () => {
+  assert.match(answerLocalHelp('إزيك يا مساعد؟'), /أهلًا|أهلا/);
+  assert.match(answerLocalHelp('مين أنت؟'), /مساعد Alasly الذكي/);
+  assert.match(answerLocalHelp('شكرا لك'), /العفو/);
+});
+
 test('provider request uses a server-side key and returns only the model text', async () => {
   let requestUrl = '';
   let authorization = '';

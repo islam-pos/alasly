@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Wrench, Lock, User as UserIcon, ArrowLeft } from 'lucide-react';
+import { Wrench, Lock, User as UserIcon, ArrowLeft, Moon, Sun } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { useTheme } from '../context/ThemeContext';
 
 export const Login: React.FC = () => {
   const [username, setUsername] = useState('');
@@ -12,6 +13,7 @@ export const Login: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const { login } = useAuth();
   const { success, error } = useToast();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -49,7 +51,16 @@ export const Login: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4 selection:bg-brand-500 selection:text-white">
+    <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4 selection:bg-brand-500 selection:text-white relative">
+      <button
+        type="button"
+        onClick={toggleTheme}
+        title={theme === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن'}
+        aria-label={theme === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن'}
+        className="absolute top-4 left-4 p-2.5 rounded-xl border border-white/10 bg-white/10 text-white hover:bg-white/20 transition-colors"
+      >
+        {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+      </button>
       <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 sm:p-8 border border-slate-100 relative overflow-hidden">
         {/* Background accent */}
         <div className="absolute top-0 right-0 left-0 h-2 bg-gradient-to-r from-brand-600 via-amber-500 to-emerald-500"></div>

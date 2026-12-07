@@ -41,6 +41,7 @@ const createEmptyRepairDraft = (): RepairOrderDraft => ({
 });
 
 const quickPrompts = [
+  'إزايك؟',
   'أين قطعة فلتر الزيت؟',
   'افتح أمر إصلاح جديد',
   'كيف أفتح أمر إصلاح؟',
