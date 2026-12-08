@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { api } from '../../services/api';
-import { PurchasesList } from './PurchasesList';
+import { mergeDuplicatePurchaseRows, PurchasesList } from './PurchasesList';
 
 vi.mock('../../services/api', () => ({
   api: {
@@ -48,6 +48,14 @@ const renderPurchaseForm = async (
 };
 
 describe('PurchasesList invoice entry', () => {
+  it('merges duplicate purchase rows and adds their quantities', () => {
+    expect(mergeDuplicatePurchaseRows([
+      { itemId: 'item-1', quantity: 1, unitPrice: 25, expiresAt: '' },
+      { itemId: 'item-1', quantity: 3, unitPrice: 25, expiresAt: '' },
+    ])).toEqual([
+      { itemId: 'item-1', quantity: 4, unitPrice: 25, expiresAt: '' },
+    ]);
+  });
   it('searches and selects an existing supplier without offering to register a new one', async () => {
     const supplierInput = await renderPurchaseForm([], [], [
       { id: 'supplier-1', name: 'مورد موجود' },

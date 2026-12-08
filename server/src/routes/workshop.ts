@@ -1425,6 +1425,16 @@ router.post('/job-cards/:id/parts/issue', async (req: AuthenticatedRequest, res)
     const whId = requestingUser?.allowedWarehouseId || warehouseId || part.warehouseId
       || (await prisma.warehouse.findFirst({ where: { code: 'WH-SHOP' } }))?.id;
     if (!whId) return res.status(400).json({ error: 'لم يتم تحديد مستودع للصرف' });
+    const selectedWarehouse = await prisma.warehouse.findFirst({
+      where: {
+        id: whId,
+        active: true,
+        ...(req.authenticatedRole === 'admin' ? {} : branchWhere(req)),
+      },
+    });
+    if (!selectedWarehouse) {
+      return res.status(400).json({ error: 'المستودع المحدد غير موجود أو خارج فرعك' });
+    }
 
     // Check stock
     const balance = await prisma.stockBalance.findUnique({

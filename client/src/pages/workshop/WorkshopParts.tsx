@@ -38,6 +38,7 @@ export const WorkshopParts: React.FC = () => {
   const [requestSearch, setRequestSearch] = useState('');
   const [requestFilter, setRequestFilter] = useState<'PENDING' | 'ALL' | 'ISSUED'>('PENDING');
   const [selectedWarehouseId, setSelectedWarehouseId] = useState('');
+  const [requestWarehouseIds, setRequestWarehouseIds] = useState<Record<string, string>>({});
   const [issueQuantities, setIssueQuantities] = useState<Record<string, number>>({});
   const [issuingId, setIssuingId] = useState<string | null>(null);
 
@@ -147,7 +148,8 @@ export const WorkshopParts: React.FC = () => {
 
   const issuePart = async (request: RequestedPart) => {
     const quantity = issueQuantities[request.id] ?? request.remainingQty;
-    if (!selectedWarehouseId) {
+    const warehouseId = requestWarehouseIds[request.id] || selectedWarehouseId;
+    if (!warehouseId) {
       error('اختر مستودع الصرف');
       return;
     }
@@ -159,7 +161,7 @@ export const WorkshopParts: React.FC = () => {
     try {
       await api.issuePartToWorkshop(request.repairOrderId, {
         partId: request.id,
-        warehouseId: selectedWarehouseId,
+        warehouseId,
         quantity,
       });
       success('تم صرف القطع للورشة وتسجيل الحركة بالمخزون');
@@ -388,6 +390,20 @@ export const WorkshopParts: React.FC = () => {
                       <td className="p-3">
                         {request.remainingQty > 0 ? (
                           <div className="flex items-center gap-2">
+                            <select
+                              value={requestWarehouseIds[request.id] || selectedWarehouseId}
+                              onChange={(event) => setRequestWarehouseIds((current) => ({
+                                ...current,
+                                [request.id]: event.target.value,
+                              }))}
+                              aria-label={`مستودع صرف ${request.item?.nameAr}`}
+                              className="min-w-36 rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs"
+                            >
+                              <option value="">اختر المستودع...</option>
+                              {warehouses.map((warehouse) => (
+                                <option key={warehouse.id} value={warehouse.id}>{warehouse.name}</option>
+                              ))}
+                            </select>
                             <input
                               type="number"
                               min="1"
@@ -403,7 +419,7 @@ export const WorkshopParts: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => issuePart(request)}
-                              disabled={issuingId === request.id || !selectedWarehouseId}
+                              disabled={issuingId === request.id || !(requestWarehouseIds[request.id] || selectedWarehouseId)}
                               className="inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-3 py-2 font-bold text-white disabled:opacity-50"
                             >
                               <CheckCircle2 className="h-4 w-4" />

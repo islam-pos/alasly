@@ -1104,6 +1104,12 @@ const apiClient = {
       headers: getHeaders(),
       body: JSON.stringify({ reason }),
     }).then((res) => handleResponse<any>(res)),
+  reviewCountItem: (countId: string, itemId: string, data: { physicalQty?: number; question?: string }) =>
+    fetch(`${BASE_URL}/inventory/counts/${encodeURIComponent(countId)}/items/${encodeURIComponent(itemId)}`, {
+      method: 'PATCH',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
 
   // Financials
   getExpenses: () =>

@@ -48,6 +48,8 @@ export const InventoryManagement: React.FC = () => {
   const [savingStockAdjustment, setSavingStockAdjustment] = useState(false);
   const [barcodePrintItems, setBarcodePrintItems] = useState<BarcodeLabelItem[] | null>(null);
   const [expandedCountId, setExpandedCountId] = useState<string | null>(null);
+  const [countItemQtyDrafts, setCountItemQtyDrafts] = useState<Record<string, number>>({});
+  const [savingCountItemId, setSavingCountItemId] = useState<string | null>(null);
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -500,6 +502,39 @@ export const InventoryManagement: React.FC = () => {
       await loadData();
     } catch (err: any) {
       showToast(err.message || 'تعذرت مراجعة الجرد', 'error');
+    }
+  };
+
+  const handleSaveCountItemQuantity = async (countId: string, entry: any) => {
+    const physicalQty = countItemQtyDrafts[entry.id];
+    if (!Number.isSafeInteger(physicalQty) || physicalQty < 0) {
+      showToast('أدخل كمية فعلية صحيحة وغير سالبة', 'error');
+      return;
+    }
+    try {
+      setSavingCountItemId(entry.id);
+      await api.reviewCountItem(countId, entry.itemId, { physicalQty });
+      showToast(`تم تعديل الكمية الفعلية للصنف ${entry.item?.nameAr || ''}`, 'success');
+      await loadData();
+    } catch (reviewError: any) {
+      showToast(reviewError.response?.data?.error || reviewError.message || 'تعذر تعديل كمية الصنف', 'error');
+    } finally {
+      setSavingCountItemId(null);
+    }
+  };
+
+  const handleAskCountItem = async (countId: string, entry: any) => {
+    const question = window.prompt(`اكتب استفسارك عن صنف: ${entry.item?.nameAr || 'الصنف'}`);
+    if (!question?.trim()) return;
+    try {
+      setSavingCountItemId(entry.id);
+      await api.reviewCountItem(countId, entry.itemId, { question: question.trim() });
+      showToast('تم تسجيل الاستفسار وإرساله للمراجعة', 'success');
+      await loadData();
+    } catch (reviewError: any) {
+      showToast(reviewError.response?.data?.error || reviewError.message || 'تعذر تسجيل الاستفسار', 'error');
+    } finally {
+      setSavingCountItemId(null);
     }
   };
 
@@ -1352,7 +1387,7 @@ export const InventoryManagement: React.FC = () => {
                             >
                               {expandedCountId === cnt.id ? 'إخفاء التفاصيل' : 'عرض الجرد والفروق'}
                             </button>
-                            {cnt.status === 'PENDING_APPROVAL' && user?.id !== cnt.createdById && (
+                            {cnt.status === 'PENDING_APPROVAL' && (user?.role === 'admin' || user?.id !== cnt.createdById) && (
                               <div className="flex justify-center gap-2">
                                 <button onClick={() => handleReviewCount(cnt.id, 'approve')} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white">اعتماد</button>
                                 <button onClick={() => handleReviewCount(cnt.id, 'reject')} className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white">رفض</button>
@@ -1374,6 +1409,9 @@ export const InventoryManagement: React.FC = () => {
                                     <th className="p-3 text-center">الكمية الفعلية</th>
                                     <th className="p-3 text-center">فرق الجرد</th>
                                     <th className="p-3">ملاحظات الصنف</th>
+                                    {user?.role === 'admin' && cnt.status === 'PENDING_APPROVAL' && (
+                                      <th className="p-3 text-center">مراجعة المدير</th>
+                                    )}
                                   </tr>
                                 </thead>
                                 <tbody className="divide-y">
@@ -1397,10 +1435,44 @@ export const InventoryManagement: React.FC = () => {
                                         </span>
                                       </td>
                                       <td className="p-3 text-slate-500">{entry.notes || cnt.notes || '-'}</td>
+                                       {user?.role === 'admin' && cnt.status === 'PENDING_APPROVAL' && (
+                                         <td className="p-3">
+                                           <div className="flex min-w-52 items-center justify-end gap-2">
+                                             <input
+                                               type="number"
+                                               min="0"
+                                               step="1"
+                                               value={countItemQtyDrafts[entry.id] ?? entry.physicalQty}
+                                               onChange={(event) => setCountItemQtyDrafts((current) => ({
+                                                 ...current,
+                                                 [entry.id]: Math.max(0, Number.parseInt(event.target.value, 10) || 0),
+                                               }))}
+                                               aria-label={`الكمية المعدلة لـ ${entry.item?.nameAr || 'الصنف'}`}
+                                               className="w-20 rounded-lg border border-slate-300 px-2 py-1.5 text-center font-mono"
+                                             />
+                                             <button
+                                               type="button"
+                                               onClick={() => handleSaveCountItemQuantity(cnt.id, entry)}
+                                               disabled={savingCountItemId === entry.id}
+                                               className="rounded-lg bg-blue-600 px-2 py-1.5 text-xs font-bold text-white disabled:opacity-50"
+                                             >
+                                               حفظ الكمية
+                                             </button>
+                                             <button
+                                               type="button"
+                                               onClick={() => handleAskCountItem(cnt.id, entry)}
+                                               disabled={savingCountItemId === entry.id}
+                                               className="rounded-lg border border-amber-300 bg-amber-50 px-2 py-1.5 text-xs font-bold text-amber-800 disabled:opacity-50"
+                                             >
+                                               استفسار
+                                             </button>
+                                           </div>
+                                         </td>
+                                       )}
                                     </tr>
                                   ))}
                                   {(!cnt.items || cnt.items.length === 0) && (
-                                    <tr><td colSpan={5} className="p-5 text-center text-slate-500">لا توجد أصناف مسجلة لهذا الجرد.</td></tr>
+                                    <tr><td colSpan={user?.role === 'admin' && cnt.status === 'PENDING_APPROVAL' ? 6 : 5} className="p-5 text-center text-slate-500">لا توجد أصناف مسجلة لهذا الجرد.</td></tr>
                                   )}
                                 </tbody>
                               </table>

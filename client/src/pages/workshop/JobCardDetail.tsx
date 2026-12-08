@@ -53,6 +53,53 @@ type BodyCondition = typeof bodyConditions[number]['value'];
 type BodyPanelState = { condition: BodyCondition; notes: string };
 type BodyDamageState = Record<typeof bodyPanels[number]['id'], BodyPanelState>;
 
+const escapePrintHtml = (value: unknown) =>
+  String(value ?? '').replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;',
+  })[character] || character);
+
+const openWorkshopPrintWindow = (title: string, bodyHtml: string) => {
+  const printWindow = window.open('', '_blank');
+  if (!printWindow) return false;
+  printWindow.document.open();
+  printWindow.document.write(`<!doctype html>
+    <html lang="ar" dir="rtl">
+      <head>
+        <meta charset="utf-8">
+        <title>${escapePrintHtml(title)}</title>
+        <style>
+          @page { size: A4; margin: 12mm; }
+          body { font-family: Arial, sans-serif; color: #111827; margin: 0; font-size: 12px; }
+          .document { max-width: 210mm; margin: 0 auto; }
+          .document-header { display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 2px solid #111827; padding-bottom: 10px; margin-bottom: 14px; }
+          .company-name { font-size: 20px; font-weight: 900; margin: 0 0 4px; }
+          .muted { color: #4b5563; }
+          .document-title { background: #111827; color: #fff; border-radius: 6px; padding: 6px 10px; font-weight: bold; text-align: left; }
+          .meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+          .meta { border: 1px solid #d1d5db; border-radius: 8px; padding: 8px; min-height: 38px; }
+          .meta strong { display: block; margin-bottom: 4px; }
+          table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+          th, td { border: 1px solid #d1d5db; padding: 7px; text-align: right; }
+          th { background: #f3f4f6; }
+          .signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 32px; }
+          .signature { border-top: 1px solid #374151; text-align: center; padding-top: 8px; }
+          .no-break { break-inside: avoid; }
+          @media print { body { background: #fff; } }
+        </style>
+      </head>
+      <body>
+        <main class="document">${bodyHtml}</main>
+        <script>window.addEventListener('load', () => setTimeout(() => window.print(), 200));</script>
+      </body>
+    </html>`);
+  printWindow.document.close();
+  return true;
+};
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -161,6 +208,7 @@ const SignaturePad: React.FC<{ onChange: (value: string) => void }> = ({ onChang
 export const JobCardDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const [data, setData] = useState<any>(null);
+  const [company, setCompany] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<number>(1);
   const [availableItems, setAvailableItems] = useState<any[]>([]);
@@ -304,6 +352,12 @@ export const JobCardDetail: React.FC = () => {
     try {
       const res = await api.getJobCardById(id!);
       setData(res);
+      try {
+        const companyResult = await api.master.getCompany();
+        setCompany(companyResult.data || companyResult);
+      } catch (companyError) {
+        console.error('Could not load company details for printing:', companyError);
+      }
       if (res.jobCard.inspections && res.jobCard.inspections.length > 0) {
         const latestInspection = res.jobCard.inspections[0];
         setInspectionData({
@@ -319,6 +373,101 @@ export const JobCardDetail: React.FC = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const printJobCardDocument = () => {
+    const jobCard = data?.jobCard;
+    if (!jobCard) return;
+    const companyName = company?.name || 'مركز المحترف لصيانة السيارات وقطع الغيار';
+    const parts = Array.isArray(jobCard.parts) ? jobCard.parts : [];
+    const labors = Array.isArray(jobCard.labors) ? jobCard.labors : [];
+    const bodyHtml = `
+      <header class="document-header">
+        <div>
+          <h1 class="company-name">${escapePrintHtml(companyName)}</h1>
+          <div class="muted">${escapePrintHtml(company?.address || '')}</div>
+          ${company?.phone ? `<div class="muted">هاتف: ${escapePrintHtml(company.phone)}</div>` : ''}
+          ${company?.taxNumber ? `<div class="muted">الرقم الضريبي: ${escapePrintHtml(company.taxNumber)}</div>` : ''}
+        </div>
+        <div>
+          <div class="document-title">أمر إصلاح</div>
+          <div style="margin-top:8px;text-align:left;font-weight:bold">${escapePrintHtml(jobCard.orderNumber)}</div>
+          <div class="muted" style="text-align:left;margin-top:4px">${escapePrintHtml(jobCard.createdAt ? new Date(jobCard.createdAt).toLocaleString('ar-EG') : '')}</div>
+        </div>
+      </header>
+      <section class="meta-grid">
+        <div class="meta"><strong>العميل</strong>${escapePrintHtml(jobCard.customer?.name || '-')}<div class="muted">${escapePrintHtml(jobCard.customer?.phone || '')}</div></div>
+        <div class="meta"><strong>السيارة</strong>${escapePrintHtml([jobCard.vehicle?.make, jobCard.vehicle?.model].filter(Boolean).join(' '))}<div class="muted">${escapePrintHtml(jobCard.vehicle?.plateNumber || '')}</div></div>
+        <div class="meta"><strong>رقم الشاسيه / VIN</strong>${escapePrintHtml(jobCard.vehicle?.vin || '-')}<div class="muted">العداد: ${escapePrintHtml(jobCard.currentOdometer ?? '-')} كم</div></div>
+      </section>
+      <section class="meta-grid">
+        <div class="meta"><strong>استقبال العميل</strong>${escapePrintHtml(jobCard.serviceAdvisorName || '-')}</div>
+        <div class="meta"><strong>الفني</strong>${escapePrintHtml(jobCard.assigneeName || '-')}</div>
+        <div class="meta"><strong>حالة الأمر</strong>${escapePrintHtml(jobCard.status || '-')}</div>
+      </section>
+      <section class="no-break">
+        <strong>شكوى العميل</strong>
+        <p style="border:1px solid #d1d5db;border-radius:8px;padding:8px;min-height:38px">${escapePrintHtml(jobCard.customerComplaint || '-')}</p>
+      </section>
+      ${parts.length ? `
+        <table>
+          <thead><tr><th>م</th><th>القطعة / الصنف</th><th>الكمية</th><th>السعر</th></tr></thead>
+          <tbody>${parts.map((part: any, index: number) =>
+            `<tr><td>${index + 1}</td><td>${escapePrintHtml(part.item?.nameAr || part.itemName || '-')}</td><td>${escapePrintHtml(part.quantity ?? part.requestedQty ?? '-')}</td><td>${escapePrintHtml(part.unitPrice ?? '-')}</td></tr>`
+          ).join('')}</tbody>
+        </table>` : ''}
+      ${labors.length ? `
+        <table>
+          <thead><tr><th>م</th><th>الخدمة / أجور اليد</th><th>الفني</th><th>السعر</th></tr></thead>
+          <tbody>${labors.map((labor: any, index: number) =>
+            `<tr><td>${index + 1}</td><td>${escapePrintHtml(labor.description || labor.name || '-')}</td><td>${escapePrintHtml(labor.technicianName || '-')}</td><td>${escapePrintHtml(labor.cost ?? '-')}</td></tr>`
+          ).join('')}</tbody>
+        </table>` : ''}
+      <div class="signatures">
+        <div class="signature">توقيع مسؤول الاستلام</div>
+        <div class="signature">توقيع العميل</div>
+      </div>
+    `;
+    openWorkshopPrintWindow(`أمر إصلاح ${jobCard.orderNumber}`, bodyHtml);
+  };
+
+  const printHandoverDocument = () => {
+    const jobCard = data?.jobCard;
+    if (!jobCard) return;
+    const companyName = company?.name || 'مركز المحترف لصيانة السيارات وقطع الغيار';
+    const bodyHtml = `
+      <header class="document-header">
+        <div>
+          <h1 class="company-name">${escapePrintHtml(companyName)}</h1>
+          <div class="muted">${escapePrintHtml(company?.address || '')}</div>
+          ${company?.phone ? `<div class="muted">هاتف: ${escapePrintHtml(company.phone)}</div>` : ''}
+        </div>
+        <div>
+          <div class="document-title">محضر تسليم سيارة</div>
+          <div style="margin-top:8px;text-align:left;font-weight:bold">${escapePrintHtml(jobCard.orderNumber)}</div>
+        </div>
+      </header>
+      <section class="meta-grid">
+        <div class="meta"><strong>العميل</strong>${escapePrintHtml(jobCard.customer?.name || jobCard.handoverCustomerName || '-')}</div>
+        <div class="meta"><strong>السيارة</strong>${escapePrintHtml([jobCard.vehicle?.make, jobCard.vehicle?.model].filter(Boolean).join(' '))}<div class="muted">${escapePrintHtml(jobCard.vehicle?.plateNumber || '')}</div></div>
+        <div class="meta"><strong>تاريخ التسليم</strong>${escapePrintHtml(jobCard.deliveredAt ? new Date(jobCard.deliveredAt).toLocaleString('ar-EG') : '-')}<div class="muted">العداد: ${escapePrintHtml(jobCard.deliveryOdometer ?? '-')} كم</div></div>
+      </section>
+      <section class="no-break">
+        <strong>قائمة التسليم / الملاحظات</strong>
+        <p style="border:1px solid #d1d5db;border-radius:8px;padding:10px;min-height:80px">${escapePrintHtml(jobCard.handoverChecklist || 'تم تسليم السيارة بحالة موثقة.')}</p>
+      </section>
+      ${jobCard.handoverSignatureData ? `<div style="margin-top:16px"><strong>توقيع المستلم:</strong><br><img src="${escapePrintHtml(jobCard.handoverSignatureData)}" style="max-width:280px;height:120px;border:1px solid #d1d5db;margin-top:6px"></div>` : ''}
+      <section class="meta-grid" style="margin-top:18px">
+        <div class="meta"><strong>الضمان</strong>${escapePrintHtml(jobCard.warrantyMonths ?? '-')} شهر</div>
+        <div class="meta"><strong>شروط الضمان</strong>${escapePrintHtml(jobCard.warrantyTerms || '-')}</div>
+        <div class="meta"><strong>استلمها</strong>${escapePrintHtml(jobCard.handoverCustomerName || '-')}</div>
+      </section>
+      <div class="signatures">
+        <div class="signature">توقيع المستلم</div>
+        <div class="signature">توقيع مسؤول التسليم</div>
+      </div>
+    `;
+    openWorkshopPrintWindow(`محضر تسليم ${jobCard.orderNumber}`, bodyHtml);
   };
 
   if (loading) {
@@ -808,7 +957,7 @@ export const JobCardDetail: React.FC = () => {
             )}
 
             <button
-              onClick={() => window.print()}
+              onClick={printJobCardDocument}
               className="p-2 border border-slate-200 text-slate-600 hover:bg-slate-50 rounded-xl"
               title="طباعة أمر الإصلاح"
             >
@@ -2035,7 +2184,7 @@ export const JobCardDetail: React.FC = () => {
                       <p>استلمها: <b>{jobCard.handoverCustomerName || '—'}</b> · العداد: <b>{jobCard.deliveryOdometer ?? '—'} كم</b></p>
                       <p>الضمان: <b>{jobCard.warrantyMonths} شهر</b> {jobCard.warrantyTerms || ''}</p>
                       {jobCard.handoverSignatureData && <img src={jobCard.handoverSignatureData} alt="توقيع مستلم السيارة" className="h-28 max-w-sm rounded-xl border bg-white object-contain p-2" />}
-                      <button onClick={() => window.print()} className="rounded-xl border px-4 py-2 font-bold">طباعة محضر التسليم</button>
+                      <button onClick={printHandoverDocument} className="rounded-xl border px-4 py-2 font-bold">طباعة محضر التسليم</button>
                     </section>
                   )}
                 </>

@@ -26,6 +26,32 @@ import { exportToExcel, exportToPdf, formatExportDate } from '../../utils/export
 import { SearchableSelect } from '../../components/common/SearchableSelect';
 import { PurchaseReturnsList } from '../invoices/InvoiceReturns';
 
+export const mergeDuplicatePurchaseRows = (rows: any[]) => {
+  const merged: any[] = [];
+
+  rows.forEach((row) => {
+    if (!row.itemId) {
+      merged.push(row);
+      return;
+    }
+
+    const existingIndex = merged.findIndex((entry) => entry.itemId === row.itemId);
+    if (existingIndex === -1) {
+      merged.push({ ...row });
+      return;
+    }
+
+    merged[existingIndex] = {
+      ...merged[existingIndex],
+      quantity: (Number(merged[existingIndex].quantity) || 0) + (Number(row.quantity) || 0),
+      unitPrice: Number(row.unitPrice) || Number(merged[existingIndex].unitPrice) || 0,
+      expiresAt: merged[existingIndex].expiresAt || row.expiresAt || '',
+    };
+  });
+
+  return merged;
+};
+
 const escapePrintText = (value: unknown) =>
   String(value ?? '').replace(/[&<>"']/g, (character) => ({
     '&': '&amp;',
@@ -35,7 +61,7 @@ const escapePrintText = (value: unknown) =>
     "'": '&#039;',
   })[character] || character);
 
-const printPurchaseReceipt = (supplierName: string, warehouseName: string, items: any[]) => {
+const printPurchaseReceipt = (supplierName: string, warehouseName: string, items: any[], companyName = 'مركز المحترف لصيانة السيارات وقطع الغيار') => {
   const validItems = items.filter((item) => item.itemId && Number(item.quantity) > 0);
   const printWindow = window.open('', '_blank');
   if (!printWindow) return false;
@@ -60,7 +86,11 @@ const printPurchaseReceipt = (supplierName: string, warehouseName: string, items
         </style>
       </head>
       <body>
-        <header><h1>إذن استلام بضاعة</h1><div>تاريخ الاستلام: ${escapePrintText(new Date().toLocaleDateString('ar-EG'))}</div></header>
+        <header>
+          <h1>${escapePrintText(companyName)}</h1>
+          <h2>إذن استلام بضاعة</h2>
+          <div>تاريخ الاستلام: ${escapePrintText(new Date().toLocaleDateString('ar-EG'))}</div>
+        </header>
         <section class="meta">
           <div><strong>المورد:</strong> ${escapePrintText(supplierName || '-')}</div>
           <div><strong>المستودع:</strong> ${escapePrintText(warehouseName || '-')}</div>
@@ -302,15 +332,42 @@ export const PurchasesList: React.FC = () => {
       handleItemChange(idx, 'itemId', value);
       return;
     }
-    if (idx === invoiceItems.length - 1) setAutoFocusItemRow(idx + 1);
     setInvoiceItems((current) => {
+      const existingRowIndex = current.findIndex((row) =>
+        row.itemId === existing.id && row !== current[idx],
+      );
+
+      if (existingRowIndex !== -1) {
+        const quantity = (Number(current[existingRowIndex].quantity) || 0)
+          + (Number(current[idx].quantity) || 0);
+        const next = current
+          .map((row, rowIndex) => rowIndex === existingRowIndex
+            ? {
+              ...row,
+              itemId: existing.id,
+              quantity,
+              unitPrice: Number(row.unitPrice) || Number(existing.purchasePrice) || 0,
+              expiresAt: row.expiresAt || current[idx].expiresAt || '',
+            }
+            : row)
+          .filter((_, rowIndex) => rowIndex !== idx);
+
+        setAutoFocusItemRow(next.length > 0 ? next.findIndex((row) => !row.itemId) : null);
+        if (next.every((row) => row.itemId)) {
+          next.push({ itemId: '', quantity: 1, unitPrice: 0, expiresAt: '' });
+          setAutoFocusItemRow(next.length - 1);
+        }
+        return next;
+      }
+
       const next = current.map((row, rowIndex) =>
         rowIndex === idx
           ? { ...row, itemId: existing.id, unitPrice: existing.purchasePrice || 0 }
-          : row
+          : row,
       );
       if (idx === current.length - 1) {
         next.push({ itemId: '', quantity: 1, unitPrice: 0, expiresAt: '' });
+        setAutoFocusItemRow(next.length - 1);
       }
       return next;
     });
@@ -426,7 +483,14 @@ export const PurchasesList: React.FC = () => {
       || '';
     const warehouseName = warehouses.find((warehouse) => warehouse.id === selectedWarehouseId)?.name
       || '';
-    if (!printPurchaseReceipt(supplierName, warehouseName, receiptItems)) {
+    let companyName = 'مركز المحترف لصيانة السيارات وقطع الغيار';
+    try {
+      const cachedCompany = JSON.parse(localStorage.getItem('alasly-print-company') || '{}');
+      if (typeof cachedCompany.name === 'string' && cachedCompany.name.trim()) companyName = cachedCompany.name.trim();
+    } catch {
+      // Keep the default company name if no cached company settings exist.
+    }
+    if (!printPurchaseReceipt(supplierName, warehouseName, receiptItems, companyName)) {
       error('يرجى السماح بالنوافذ المنبثقة لطباعة إذن الاستلام');
     }
   };
@@ -444,7 +508,9 @@ export const PurchasesList: React.FC = () => {
       return;
     }
 
-    const validItems = invoiceItems.filter((i) => i.itemId && i.quantity > 0);
+    const validItems = mergeDuplicatePurchaseRows(
+      invoiceItems.filter((i) => i.itemId && i.quantity > 0),
+    );
     if (validItems.length === 0) {
       error('يرجى اختيار صنف صالح وكمية صحيحة');
       return;

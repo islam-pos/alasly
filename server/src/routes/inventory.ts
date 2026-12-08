@@ -711,7 +711,10 @@ router.post('/counts/:id/approve', authenticate, loadUserPermissions, requirePer
       });
       if (!count) throw new Error('الجرد غير موجود');
       if (count.status !== 'PENDING_APPROVAL') throw new Error('الجرد ليس بانتظار الاعتماد');
-      if (count.createdById === authenticatedReq.user!.id) throw new Error('لا يمكن اعتماد جرد أنشأته بنفسك');
+      if (
+        authenticatedReq.authenticatedRole !== 'admin'
+        && count.createdById === authenticatedReq.user!.id
+      ) throw new Error('لا يمكن اعتماد جرد أنشأته بنفسك');
 
       for (const entry of count.items) {
         const current = await tx.stockBalance.findUnique({
@@ -789,6 +792,68 @@ router.post('/counts/:id/approve', authenticate, loadUserPermissions, requirePer
   }
 });
 
+router.patch('/counts/:id/items/:itemId', authenticate, loadUserPermissions, requirePermission('manage_inventory'), async (req: AuthenticatedRequest, res) => {
+  try {
+    if (req.authenticatedRole !== 'admin') {
+      return res.status(403).json({ error: 'تعديل مراجعة صنف الجرد والاستفسار عنـه متاح للمدير فقط' });
+    }
+
+    const count = await prisma.inventoryCount.findUnique({
+      where: { id: req.params.id },
+      include: { items: true, warehouse: true },
+    });
+    if (!count) return res.status(404).json({ error: 'الجرد غير موجود' });
+    if (count.status !== 'PENDING_APPROVAL') {
+      return res.status(400).json({ error: 'لا يمكن مراجعة صنف من جرد غير بانتظار الاعتماد' });
+    }
+
+    const entry = count.items.find((item) => item.itemId === req.params.itemId);
+    if (!entry) return res.status(404).json({ error: 'الصنف غير موجود في هذا الجرد' });
+
+    const hasPhysicalQty = Object.prototype.hasOwnProperty.call(req.body || {}, 'physicalQty');
+    const question = typeof req.body?.question === 'string' ? req.body.question.trim() : '';
+    if (question.length > 500) return res.status(400).json({ error: 'نص الاستفسار لا يزيد عن 500 حرف' });
+
+    let physicalQty = entry.physicalQty;
+    if (hasPhysicalQty) {
+      physicalQty = Number(req.body.physicalQty);
+      if (!Number.isSafeInteger(physicalQty) || physicalQty < 0) {
+        return res.status(400).json({ error: 'الكمية الفعلية المعدلة يجب أن تكون عدداً صحيحاً غير سالب' });
+      }
+    }
+
+    const notes = question
+      ? [entry.notes, `استفسار المدير: ${question}`].filter((note): note is string => Boolean(note?.trim())).join('\n').slice(0, 2000)
+      : entry.notes;
+
+    const updated = await prisma.inventoryCountItem.update({
+      where: { id: entry.id },
+      data: {
+        physicalQty,
+        difference: physicalQty - entry.bookQty,
+        ...(notes ? { notes } : {}),
+      },
+      include: { item: true },
+    });
+
+    await logAudit({
+      userId: req.user?.id,
+      action: 'UPDATE',
+      entity: 'InventoryCountItem',
+      entityId: entry.id,
+      details: hasPhysicalQty
+        ? `تعديل الكمية الفعلية في جرد ${count.countNumber}: ${entry.physicalQty} إلى ${physicalQty}`
+        : `استفسار مدير عن صنف في جرد ${count.countNumber}: ${question}`,
+      ipAddress: req.ip,
+    });
+
+    res.json(updated);
+  } catch (error) {
+    console.error('Failed to review inventory count item:', error);
+    res.status(500).json({ error: 'تعذر حفظ مراجعة صنف الجرد' });
+  }
+});
+
 router.post('/counts/:id/reject', authenticate, loadUserPermissions, requirePermission('manage_inventory'), async (req, res) => {
   const authenticatedReq = req as AuthenticatedRequest;
   const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
@@ -797,7 +862,10 @@ router.post('/counts/:id/reject', authenticate, loadUserPermissions, requirePerm
     const count = await prisma.inventoryCount.findUnique({ where: { id: req.params.id } });
     if (!count) return res.status(404).json({ error: 'الجرد غير موجود' });
     if (count.status !== 'PENDING_APPROVAL') return res.status(400).json({ error: 'الجرد ليس بانتظار المراجعة' });
-    if (count.createdById === authenticatedReq.user!.id) return res.status(400).json({ error: 'لا يمكن رفض جرد أنشأته بنفسك' });
+    if (
+      authenticatedReq.authenticatedRole !== 'admin'
+      && count.createdById === authenticatedReq.user!.id
+    ) return res.status(400).json({ error: 'لا يمكن رفض جرد أنشأته بنفسك' });
     const rejected = await prisma.inventoryCount.update({
       where: { id: count.id },
       data: {

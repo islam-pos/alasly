@@ -112,6 +112,18 @@
     background: #ffffff !important;
     color: #000000 !important;
   }
+  body * {
+    visibility: hidden !important;
+  }
+  #printable-document,
+  #printable-document * {
+    visibility: visible !important;
+  }
+  #printable-document {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+  }
   .no-print {
     display: none !important;
   }
