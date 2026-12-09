@@ -252,23 +252,23 @@ model JobTitle {
 }
 
 model Employee {
-  id                  String             @id @default(uuid())
-  code                String             @unique
+  id                  String                  @id @default(uuid())
+  code                String                  @unique
   name                String
   phone               String
   email               String?
-  nationalId          String?            @unique
+  nationalId          String?                 @unique
   jobId               String
-  job                 JobTitle           @relation(fields: [jobId], references: [id])
-  department          String             @default("الورشة") // الورشة، الإدارة، المستودع، الحسابات
-  hireDate            DateTime           @default(now())
-  salary              Float              @default(0)
-  commissionType      String             @default("PERCENTAGE") // PERCENTAGE, FIXED
-  commissionRate      Float              @default(0) // e.g. 10 for 10%
-  active              Boolean            @default(true)
+  job                 JobTitle                @relation(fields: [jobId], references: [id])
+  department          String                  @default("الورشة") // الورشة، الإدارة، المستودع، الحسابات
+  hireDate            DateTime                @default(now())
+  salary              Float                   @default(0)
+  commissionType      String                  @default("PERCENTAGE") // PERCENTAGE, FIXED
+  commissionRate      Float                   @default(0) // e.g. 10 for 10%
+  active              Boolean                 @default(true)
   branchId            String?
-  branch              Branch?            @relation(fields: [branchId], references: [id])
-  createdAt           DateTime           @default(now())
+  branch              Branch?                 @relation(fields: [branchId], references: [id])
+  createdAt           DateTime                @default(now())
   user                User?
   attendances         Attendance[]
   commissions         Commission[]
@@ -276,8 +276,9 @@ model Employee {
   salaryAdjustments   SalaryAdjustment[]
   advances            EmployeeAdvance[]
   custodyItems        EmployeeCustody[]
-  assignedRepairs     RepairOrder[]      @relation("TechnicianRepairs")
-  advisedRepairs      RepairOrder[]      @relation("ServiceAdvisorRepairs")
+  assignedRepairs     RepairOrder[]           @relation("TechnicianRepairs")
+  assignedRepairTeams RepairOrderTechnician[]
+  advisedRepairs      RepairOrder[]           @relation("ServiceAdvisorRepairs")
   performedLabor      RepairLabor[]
   assignedRepairTasks RepairTask[]
   subletWorks         RepairSublet[]
@@ -1250,50 +1251,51 @@ model SalesReturnItem {
 }
 
 model RepairOrder {
-  id                    String                @id @default(uuid())
-  orderNumber           String                @unique
+  id                    String                  @id @default(uuid())
+  orderNumber           String                  @unique
   customerId            String
-  customer              Customer              @relation(fields: [customerId], references: [id])
+  customer              Customer                @relation(fields: [customerId], references: [id])
   vehicleId             String
-  vehicle               Vehicle               @relation(fields: [vehicleId], references: [id])
+  vehicle               Vehicle                 @relation(fields: [vehicleId], references: [id])
   currentOdometer       Int
-  fuelLevel             String?               @default("50%") // 0%, 25%, 50%, 75%, 100%
+  fuelLevel             String?                 @default("50%") // 0%, 25%, 50%, 75%, 100%
   technicianId          String?
-  technician            Employee?             @relation("TechnicianRepairs", fields: [technicianId], references: [id])
+  technician            Employee?               @relation("TechnicianRepairs", fields: [technicianId], references: [id])
   technicianName        String?
   serviceAdvisorId      String?
-  serviceAdvisor        Employee?             @relation("ServiceAdvisorRepairs", fields: [serviceAdvisorId], references: [id])
-  serviceBayAssignment  WorkshopServiceBay?   @relation("WorkshopBayAssignment")
+  serviceAdvisor        Employee?               @relation("ServiceAdvisorRepairs", fields: [serviceAdvisorId], references: [id])
+  serviceBayAssignment  WorkshopServiceBay?     @relation("WorkshopBayAssignment")
   serviceAdvisorName    String?
   branchId              String?
-  branch                Branch?               @relation(fields: [branchId], references: [id])
+  branch                Branch?                 @relation(fields: [branchId], references: [id])
   customerComplaint     String
   intakeNotes           String?
   customerBelongings    String?
   estimatedCompletion   DateTime?
   actualCompletion      DateTime?
-  status                String                @default("NEW") // NEW, PENDING_INSPECTION, PENDING_APPROVAL, APPROVED, IN_PROGRESS, WAITING_PARTS, COMPLETED, READY_FOR_DELIVERY, CLOSED, CANCELLED
-  totalParts            Float                 @default(0)
-  totalLabor            Float                 @default(0)
-  discount              Float                 @default(0)
-  taxAmount             Float                 @default(0)
-  grandTotal            Float                 @default(0)
-  paidAmount            Float                 @default(0)
-  remainingAmount       Float                 @default(0)
+  status                String                  @default("NEW") // NEW, PENDING_INSPECTION, PENDING_APPROVAL, APPROVED, IN_PROGRESS, WAITING_PARTS, COMPLETED, READY_FOR_DELIVERY, CLOSED, CANCELLED
+  totalParts            Float                   @default(0)
+  totalLabor            Float                   @default(0)
+  discount              Float                   @default(0)
+  taxAmount             Float                   @default(0)
+  grandTotal            Float                   @default(0)
+  paidAmount            Float                   @default(0)
+  remainingAmount       Float                   @default(0)
   notes                 String?
   deliveryOdometer      Int?
   deliveredAt           DateTime?
   handoverCustomerName  String?
   handoverSignatureData String?
   handoverChecklist     String?
-  warrantyMonths        Int                   @default(1)
+  warrantyMonths        Int                     @default(1)
   warrantyTerms         String?
   createdById           String?
-  createdAt             DateTime              @default(now())
-  updatedAt             DateTime              @updatedAt
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime                @updatedAt
   inspections           RepairInspection[]
   estimates             RepairEstimate[]
   parts                 RepairPart[]
+  assignedTechnicians   RepairOrderTechnician[]
   labors                RepairLabor[]
   salesInvoice          SalesInvoice?
   commissions           Commission[]
@@ -1378,8 +1380,9 @@ model RepairPart {
   id            String      @id @default(uuid())
   repairOrderId String
   repairOrder   RepairOrder @relation(fields: [repairOrderId], references: [id], onDelete: Cascade)
-  itemId        String
-  item          Item        @relation(fields: [itemId], references: [id])
+  itemId        String?
+  item          Item?       @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  description   String?
   warehouseId   String?
   warehouse     Warehouse?  @relation(fields: [warehouseId], references: [id])
   requestedQty  Int         @default(1)
@@ -1393,6 +1396,16 @@ model RepairPart {
   requestedById String?
   issuedAt      DateTime?
   createdAt     DateTime    @default(now())
+}
+
+model RepairOrderTechnician {
+  repairOrderId String
+  repairOrder   RepairOrder @relation(fields: [repairOrderId], references: [id], onDelete: Cascade)
+  employeeId    String
+  employee      Employee    @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  assignedAt    DateTime    @default(now())
+
+  @@id([repairOrderId, employeeId])
 }
 
 model RepairLabor {

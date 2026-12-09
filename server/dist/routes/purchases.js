@@ -13,6 +13,7 @@ const customerShortageRequests_1 = require("../services/customerShortageRequests
 const purchaseReturns_1 = require("../services/purchaseReturns");
 const purchaseInvoiceDefaults_1 = require("../services/purchaseInvoiceDefaults");
 const inventoryLots_1 = require("../services/inventoryLots");
+const purchaseRequestEdits_1 = require("../services/purchaseRequestEdits");
 const router = (0, express_1.Router)();
 router.get('/supplier-price-comparisons', async (_req, res) => {
     try {
@@ -172,6 +173,144 @@ router.get('/requests', async (req, res) => {
     }
     catch (err) {
         res.status(500).json({ error: err.message });
+    }
+});
+router.put('/requests/:id', async (req, res) => {
+    const supplierId = typeof req.body?.supplierId === 'string' ? req.body.supplierId.trim() : '';
+    const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim().slice(0, 500) || null : null;
+    if (!supplierId)
+        return res.status(400).json({ error: 'حدد المورد للطلب' });
+    let normalizedItems;
+    try {
+        normalizedItems = (0, purchaseRequestEdits_1.normalizePurchaseRequestEditItems)(req.body?.items);
+    }
+    catch (validationError) {
+        return res.status(400).json({ error: validationError instanceof Error ? validationError.message : 'بيانات أصناف طلب النواقص غير صالحة' });
+    }
+    try {
+        const supplier = await prisma_1.prisma.supplier.findFirst({
+            where: { id: supplierId, active: true },
+            select: { id: true },
+        });
+        if (!supplier)
+            return res.status(400).json({ error: 'المورد المحدد غير موجود أو غير نشط' });
+        const matchingItems = await prisma_1.prisma.item.findMany({
+            where: { id: { in: normalizedItems.map((item) => item.itemId) }, active: true },
+            select: { id: true },
+        });
+        if (matchingItems.length !== normalizedItems.length) {
+            return res.status(400).json({ error: 'يوجد صنف غير موجود أو مؤرشف ضمن الطلب' });
+        }
+        const updated = await prisma_1.prisma.$transaction(async (tx) => {
+            const updateResult = await tx.purchaseRequest.updateMany({
+                where: {
+                    id: req.params.id,
+                    requestType: 'SHORTAGE',
+                    status: 'PENDING',
+                    supplierResponse: null,
+                },
+                data: {
+                    supplierId: supplier.id,
+                    reason,
+                    publicTokenHash: null,
+                    publicTokenExpiresAt: null,
+                },
+            });
+            if (updateResult.count !== 1)
+                throw new Error('REQUEST_NOT_EDITABLE');
+            await tx.purchaseRequestItem.deleteMany({ where: { requestId: req.params.id } });
+            await tx.purchaseRequestItem.createMany({
+                data: normalizedItems.map((item) => ({ ...item, requestId: req.params.id })),
+            });
+            return tx.purchaseRequest.findUnique({
+                where: { id: req.params.id },
+                include: {
+                    supplier: true,
+                    warehouse: true,
+                    items: { include: { item: true } },
+                },
+            });
+        });
+        if (!updated)
+            return res.status(404).json({ error: 'طلب النواقص غير موجود' });
+        await (0, audit_1.logAudit)({
+            userId: req.user?.id,
+            action: 'UPDATE',
+            entity: 'PurchaseRequest',
+            entityId: updated.id,
+            details: `تعديل طلب النواقص ${updated.requestNumber} وتحديث المورد والأصناف`,
+            ipAddress: req.ip,
+        });
+        let whatsappNotification = {
+            sent: false,
+            reason: 'no_supplier_or_opt_in',
+        };
+        if (updated.supplier?.whatsappOptIn && updated.supplier.whatsappNumber) {
+            try {
+                whatsappNotification = await (0, whatsapp_1.sendShortageRequest)(updated, updated.supplier);
+            }
+            catch (whatsappError) {
+                console.error(`Updated shortage request send failed for ${updated.requestNumber}:`, whatsappError);
+                whatsappNotification = { sent: false, error: whatsappError.message || 'تعذر إرسال تحديث الطلب عبر واتساب' };
+            }
+        }
+        res.json({ ...updated, whatsappNotification });
+    }
+    catch (error) {
+        if (error.message === 'REQUEST_NOT_EDITABLE') {
+            const request = await prisma_1.prisma.purchaseRequest.findUnique({
+                where: { id: req.params.id },
+                select: { id: true },
+            });
+            return res.status(request ? 409 : 404).json({
+                error: request
+                    ? 'لا يمكن تعديل الطلب بعد تسجيل رد المورد أو تغيير حالته'
+                    : 'طلب النواقص غير موجود',
+            });
+        }
+        console.error('Purchase request update failed:', error);
+        res.status(400).json({ error: error.message || 'تعذر تعديل طلب النواقص' });
+    }
+});
+router.patch('/requests/:id/cancel', async (req, res) => {
+    try {
+        const result = await prisma_1.prisma.purchaseRequest.updateMany({
+            where: {
+                id: req.params.id,
+                requestType: 'SHORTAGE',
+                status: 'PENDING',
+                supplierResponse: null,
+            },
+            data: {
+                status: 'CANCELLED',
+                publicTokenHash: null,
+                publicTokenExpiresAt: null,
+            },
+        });
+        if (result.count !== 1) {
+            const request = await prisma_1.prisma.purchaseRequest.findUnique({
+                where: { id: req.params.id },
+                select: { id: true },
+            });
+            return res.status(request ? 409 : 404).json({
+                error: request
+                    ? 'لا يمكن إلغاء الطلب بعد تسجيل رد المورد أو تغيير حالته'
+                    : 'طلب النواقص غير موجود',
+            });
+        }
+        await (0, audit_1.logAudit)({
+            userId: req.user?.id,
+            action: 'CANCEL',
+            entity: 'PurchaseRequest',
+            entityId: req.params.id,
+            details: `إلغاء طلب النواقص ${req.params.id}`,
+            ipAddress: req.ip,
+        });
+        res.json({ success: true });
+    }
+    catch (error) {
+        console.error('Purchase request cancellation failed:', error);
+        res.status(500).json({ error: 'تعذر إلغاء طلب النواقص' });
     }
 });
 router.post('/requests', async (req, res) => {

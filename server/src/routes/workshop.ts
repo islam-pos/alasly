@@ -13,6 +13,7 @@ import { approveRepairEstimate } from '../services/repairEstimates';
 import { isRepairInvoiceSettled, isRepairTaskStage } from '../services/workshopStages';
 import { consumeInventoryLots, restoreInventoryLots } from '../services/inventoryLots';
 import { assertCustomerCreditAvailable } from '../services/customerCreditLimit';
+import { normalizeWorkshopPartRequestItems } from '../services/workshopPartRequests';
 
 const router = Router();
 const attachmentDirectory = path.join(
@@ -42,6 +43,71 @@ router.get('/service-bays', async (req: AuthenticatedRequest, res) => {
   } catch (error) {
     console.error('Workshop service bays load failed:', error);
     res.status(500).json({ error: 'تعذر تحميل باكيات الورشة' });
+  }
+});
+
+router.patch('/job-cards/:id/parts/:partId/catalog-item', async (req: AuthenticatedRequest, res) => {
+  const itemId = typeof req.body?.itemId === 'string' ? req.body.itemId.trim() : '';
+  if (!itemId) return res.status(400).json({ error: 'اختر صنفًا مخزنيًا لربطه بالبند الحر' });
+
+  try {
+    const [order, item, part] = await Promise.all([
+      prisma.repairOrder.findFirst({
+        where: { id: req.params.id, ...branchWhere(req) },
+        select: { id: true, status: true, orderNumber: true },
+      }),
+      prisma.item.findFirst({
+        where: { id: itemId, active: true },
+        select: { id: true, nameAr: true, sellPrice: true, avgCost: true },
+      }),
+      prisma.repairPart.findFirst({
+        where: { id: req.params.partId, repairOrderId: req.params.id },
+        select: { id: true, itemId: true, requestedQty: true, issuedQty: true, usedQty: true, returnedQty: true },
+      }),
+    ]);
+    if (!order) return res.status(404).json({ error: 'أمر الإصلاح غير موجود أو خارج فرعك' });
+    if (['CLOSED', 'CANCELLED'].includes(order.status)) {
+      return res.status(409).json({ error: 'لا يمكن ربط بند بأمر إصلاح مغلق أو ملغى' });
+    }
+    if (!part) return res.status(404).json({ error: 'بند قطع الغيار غير موجود في أمر الإصلاح' });
+    if (part.itemId || part.issuedQty > 0 || part.usedQty > 0 || part.returnedQty > 0) {
+      return res.status(409).json({ error: 'يمكن ربط بند حر غير مصروف فقط بصنف مخزني' });
+    }
+    if (!item) return res.status(404).json({ error: 'الصنف المخزني غير موجود أو مؤرشف' });
+
+    const updated = await prisma.repairPart.updateMany({
+      where: {
+        id: part.id,
+        itemId: null,
+        issuedQty: 0,
+        usedQty: 0,
+        returnedQty: 0,
+      },
+      data: {
+        itemId: item.id,
+        unitPrice: item.sellPrice,
+        costPrice: item.avgCost,
+        total: item.sellPrice * part.requestedQty,
+      },
+    });
+    if (updated.count !== 1) return res.status(409).json({ error: 'تم تعديل بند قطع الغيار؛ حدّث الصفحة ثم حاول مجددًا' });
+
+    await logAudit({
+      userId: req.user?.id,
+      action: 'LINK_WORKSHOP_PART_ITEM',
+      entity: 'RepairOrder',
+      entityId: order.id,
+      details: `ربط بند قطع غيار في أمر الإصلاح ${order.orderNumber} بالصنف ${item.nameAr}`,
+      ipAddress: req.ip,
+    });
+    const result = await prisma.repairPart.findUnique({
+      where: { id: part.id },
+      include: { item: true, warehouse: true },
+    });
+    res.json(result);
+  } catch (error) {
+    console.error('Linking workshop free part to inventory item failed:', error);
+    res.status(500).json({ error: 'تعذر ربط البند الحر بالصنف المخزني' });
   }
 });
 
@@ -269,6 +335,7 @@ router.get('/parts/requests', async (req: AuthenticatedRequest, res) => {
         id: true,
         repairOrderId: true,
         itemId: true,
+        description: true,
         warehouseId: true,
         requestedQty: true,
         issuedQty: true,
@@ -315,20 +382,19 @@ router.get('/parts/requests', async (req: AuthenticatedRequest, res) => {
 
 router.post('/parts/requests', async (req: AuthenticatedRequest, res) => {
   const repairOrderId = req.body?.repairOrderId;
-  const requestedItems = req.body?.items;
-  if (typeof repairOrderId !== 'string' || !repairOrderId.trim()
-    || !Array.isArray(requestedItems) || requestedItems.length === 0 || requestedItems.length > 100) {
+  if (typeof repairOrderId !== 'string' || !repairOrderId.trim()) {
     return res.status(400).json({ error: 'حدد أمر الإصلاح وقطعة واحدة على الأقل للطلب' });
   }
-  if (requestedItems.some((entry: any) => !entry || typeof entry.itemId !== 'string'
-    || !Number.isInteger(Number(entry.quantity)) || Number(entry.quantity) < 1 || Number(entry.quantity) > 10000)) {
-    return res.status(400).json({ error: 'تحقق من الأصناف والكميات المطلوبة؛ الكمية يجب أن تكون عددًا صحيحًا من 1 إلى 10000' });
+  let normalizedItems: ReturnType<typeof normalizeWorkshopPartRequestItems>;
+  try {
+    normalizedItems = normalizeWorkshopPartRequestItems(req.body?.items);
+  } catch (validationError) {
+    return res.status(400).json({ error: validationError instanceof Error ? validationError.message : 'بيانات أصناف طلب الورشة غير صالحة' });
   }
-  const requestedItemIds = requestedItems.map((entry: any) => entry.itemId);
+  const requestedItemIds = normalizedItems.map((entry) => entry.itemId).filter((itemId): itemId is string => Boolean(itemId));
   if (new Set(requestedItemIds).size !== requestedItemIds.length) {
     return res.status(400).json({ error: 'لا تكرر الصنف نفسه في الطلب؛ اجمع الكمية في سطر واحد' });
   }
-
   try {
     const repairOrder = await prisma.repairOrder.findFirst({
       where: { id: repairOrderId, ...branchWhere(req) },
@@ -349,16 +415,17 @@ router.post('/parts/requests', async (req: AuthenticatedRequest, res) => {
     const itemsById = new Map(items.map((item) => [item.id, item]));
     const createdParts = await prisma.$transaction(async (tx) => {
       const created = [];
-      for (const entry of requestedItems as { itemId: string; quantity: number }[]) {
-        const item = itemsById.get(entry.itemId)!;
+      for (const entry of normalizedItems) {
+        const item = entry.itemId ? itemsById.get(entry.itemId)! : null;
         created.push(await tx.repairPart.create({
           data: {
             repairOrderId,
-            itemId: item.id,
-            requestedQty: Number(entry.quantity),
-            unitPrice: item.sellPrice,
-            costPrice: item.avgCost,
-            total: item.sellPrice * Number(entry.quantity),
+            itemId: item?.id || null,
+            description: item?.id ? null : entry.description,
+            requestedQty: entry.quantity,
+            unitPrice: item?.sellPrice || 0,
+            costPrice: item?.avgCost || 0,
+            total: (item?.sellPrice || 0) * entry.quantity,
             status: 'REQUESTED',
             requestedById: req.user?.id,
           },
@@ -366,6 +433,7 @@ router.post('/parts/requests', async (req: AuthenticatedRequest, res) => {
             id: true,
             repairOrderId: true,
             itemId: true,
+            description: true,
             requestedQty: true,
             issuedQty: true,
             status: true,
@@ -424,6 +492,7 @@ router.get('/job-cards', async (req: AuthenticatedRequest, res) => {
         vehicle: true,
         technician: true,
         serviceAdvisor: true,
+        assignedTechnicians: { include: { employee: true }, orderBy: { assignedAt: 'asc' } },
         serviceBayAssignment: true,
         branch: true,
         _count: { select: { parts: true, labors: true, estimates: true } },
@@ -447,6 +516,7 @@ router.get('/job-cards/:id', async (req, res) => {
         vehicle: true,
         technician: true,
         serviceAdvisor: true,
+        assignedTechnicians: { include: { employee: true }, orderBy: { assignedAt: 'asc' } },
         serviceBayAssignment: true,
         branch: true,
         inspections: { orderBy: { createdAt: 'desc' } },
@@ -1064,6 +1134,100 @@ router.post('/job-cards', async (req: AuthenticatedRequest, res) => {
       }
     });
 
+router.put('/job-cards/:id/assignees', async (req: AuthenticatedRequest, res) => {
+ const technicianId = typeof req.body?.technicianId === 'string' ? req.body.technicianId.trim() || null : null;
+ const technicianName = typeof req.body?.technicianName === 'string' ? req.body.technicianName.trim().slice(0, 160) || null : null;
+ const serviceAdvisorId = typeof req.body?.serviceAdvisorId === 'string' ? req.body.serviceAdvisorId.trim() || null : null;
+ const serviceAdvisorName = typeof req.body?.serviceAdvisorName === 'string' ? req.body.serviceAdvisorName.trim().slice(0, 160) || null : null;
+ const additionalTechnicianIds = req.body?.technicianIds;
+ if ((req.body?.technicianId !== undefined && req.body.technicianId !== null && typeof req.body.technicianId !== 'string')
+   || (req.body?.technicianName !== undefined && req.body.technicianName !== null && typeof req.body.technicianName !== 'string')
+   || (req.body?.serviceAdvisorId !== undefined && req.body.serviceAdvisorId !== null && typeof req.body.serviceAdvisorId !== 'string')
+   || (req.body?.serviceAdvisorName !== undefined && req.body.serviceAdvisorName !== null && typeof req.body.serviceAdvisorName !== 'string')
+   || !Array.isArray(additionalTechnicianIds)
+   || additionalTechnicianIds.length > 20
+   || additionalTechnicianIds.some((employeeId: unknown) => typeof employeeId !== 'string' || !employeeId.trim())) {
+   return res.status(400).json({ error: 'بيانات إسناد الفنيين ومهندس الاستقبال غير صالحة' });
+ }
+ if (technicianName && technicianId) {
+   return res.status(400).json({ error: 'اختر فنيًا من القائمة أو أدخل اسمًا يدويًا، وليس الاثنين معًا' });
+ }
+ if (serviceAdvisorName && serviceAdvisorId) {
+   return res.status(400).json({ error: 'اختر مهندس استقبال من القائمة أو أدخل اسمًا يدويًا، وليس الاثنين معًا' });
+ }
+
+ const technicianIds = [...new Set([
+   ...additionalTechnicianIds.map((employeeId: string) => employeeId.trim()),
+   ...(technicianId ? [technicianId] : []),
+ ])];
+ const assigneeIds = [...new Set([
+   ...technicianIds,
+   ...(serviceAdvisorId ? [serviceAdvisorId] : []),
+ ])];
+
+ try {
+   const order = await prisma.repairOrder.findFirst({
+     where: { id: req.params.id, ...branchWhere(req) },
+     select: { id: true, orderNumber: true, branchId: true, status: true },
+   });
+   if (!order) return res.status(404).json({ error: 'أمر الإصلاح غير موجود أو خارج فرعك' });
+   if (['CLOSED', 'CANCELLED'].includes(order.status)) {
+     return res.status(409).json({ error: 'لا يمكن تغيير الإسناد في أمر إصلاح مغلق أو ملغى' });
+   }
+
+   if (assigneeIds.length) {
+     const activeEmployees = await prisma.employee.findMany({
+       where: {
+         id: { in: assigneeIds },
+         active: true,
+         ...(order.branchId ? { OR: [{ branchId: order.branchId }, { branchId: null }] } : {}),
+       },
+       select: { id: true },
+     });
+     if (activeEmployees.length !== assigneeIds.length) {
+       return res.status(400).json({ error: 'يوجد فني أو مهندس استقبال غير نشط أو خارج فرع أمر الإصلاح' });
+     }
+   }
+
+   const updated = await prisma.$transaction(async (tx) => {
+     await tx.repairOrder.update({
+       where: { id: order.id },
+       data: {
+         technicianId,
+         technicianName: technicianId ? null : technicianName,
+         serviceAdvisorId,
+         serviceAdvisorName: serviceAdvisorId ? null : serviceAdvisorName,
+       },
+     });
+     await tx.repairOrderTechnician.deleteMany({ where: { repairOrderId: order.id } });
+     for (const employeeId of technicianIds) {
+       await tx.repairOrderTechnician.create({ data: { repairOrderId: order.id, employeeId } });
+     }
+     return tx.repairOrder.findUnique({
+       where: { id: order.id },
+       include: {
+         technician: true,
+         serviceAdvisor: true,
+         assignedTechnicians: { include: { employee: true }, orderBy: { assignedAt: 'asc' } },
+       },
+     });
+   });
+
+   await logAudit({
+     userId: req.user?.id,
+     action: 'UPDATE_ASSIGNEES',
+     entity: 'RepairOrder',
+     entityId: order.id,
+     details: `تحديث الفنيين ومهندس الاستقبال لأمر الإصلاح ${order.orderNumber}`,
+     ipAddress: req.ip,
+   });
+   res.json(updated);
+ } catch (error) {
+   console.error('Updating repair order assignees failed:', error);
+   res.status(500).json({ error: 'تعذر تحديث الفنيين ومهندس الاستقبال' });
+ }
+});
+
 // --- Update Job Card Status ---
 router.patch('/job-cards/:id/status', async (req: AuthenticatedRequest, res) => {
   try {
@@ -1085,7 +1249,12 @@ router.patch('/job-cards/:id/status', async (req: AuthenticatedRequest, res) => 
     if (!currentOrder) return res.status(404).json({ error: 'أمر الإصلاح غير موجود' });
 
     if (status === 'IN_PROGRESS' && !currentOrder.technicianId && !currentOrder.technicianName) {
-      return res.status(400).json({ error: 'يجب تعيين فني قبل بدء الإصلاح' });
+      const assignedTechnicians = await prisma.repairOrderTechnician.count({
+        where: { repairOrderId: currentOrder.id },
+      });
+      if (!assignedTechnicians) {
+        return res.status(400).json({ error: 'يجب تعيين فني واحد على الأقل قبل بدء الإصلاح' });
+      }
     }
 
     // Business Rule Section 19: Cannot approve job card without customer approval on estimate!
@@ -1407,10 +1576,18 @@ router.post('/job-cards/:id/parts/issue', async (req: AuthenticatedRequest, res)
         repairOrderId,
         repairOrder: branchWhere(req),
       },
-      include: { item: true },
+      include: { item: true, repairOrder: { select: { status: true } } },
     });
 
     if (!part) return res.status(404).json({ error: 'طلب القطعة غير موجود في أمر الإصلاح أو خارج فرعك' });
+    if (['CLOSED', 'CANCELLED'].includes(part.repairOrder.status)) {
+      return res.status(409).json({ error: 'لا يمكن صرف قطع لأمر إصلاح مغلق أو ملغى' });
+    }
+    if (!part.itemId || !part.item) {
+      return res.status(409).json({ error: 'هذا بند حر؛ أضفه إلى الأصناف المخزنية قبل صرفه من المستودع' });
+    }
+    const itemId = part.itemId;
+    const item = part.item;
     if (part.issuedQty + qty > part.requestedQty) {
       return res.status(400).json({ error: 'الكمية تتجاوز الكمية المطلوبة غير المصروفة' });
     }
@@ -1419,11 +1596,13 @@ router.post('/job-cards/:id/parts/issue', async (req: AuthenticatedRequest, res)
       where: { id: req.user!.id },
       select: { allowedWarehouseId: true },
     });
+    if (warehouseId !== undefined && warehouseId !== null && typeof warehouseId !== 'string') {
+      return res.status(400).json({ error: 'مستودع الصرف غير صالح' });
+    }
     if (requestingUser?.allowedWarehouseId && warehouseId && warehouseId !== requestingUser.allowedWarehouseId) {
       return res.status(403).json({ error: 'لا يمكنك الصرف من مستودع غير المستودع المحدد لحسابك' });
     }
-    const whId = requestingUser?.allowedWarehouseId || warehouseId || part.warehouseId
-      || (await prisma.warehouse.findFirst({ where: { code: 'WH-SHOP' } }))?.id;
+    const whId = requestingUser?.allowedWarehouseId || (typeof warehouseId === 'string' ? warehouseId.trim() : '');
     if (!whId) return res.status(400).json({ error: 'لم يتم تحديد مستودع للصرف' });
     const selectedWarehouse = await prisma.warehouse.findFirst({
       where: {
@@ -1439,13 +1618,13 @@ router.post('/job-cards/:id/parts/issue', async (req: AuthenticatedRequest, res)
     // Check stock
     const balance = await prisma.stockBalance.findUnique({
       where: {
-        itemId_warehouseId: { itemId: part.itemId, warehouseId: whId! },
+        itemId_warehouseId: { itemId, warehouseId: whId },
       },
     });
 
     if (!balance || balance.quantity - balance.reservedQty < qty) {
       return res.status(400).json({
-        error: `رصيد القطعة (${part.item.nameAr}) في المخزن غير كافٍ للصرف! المتاح: ${balance ? balance.quantity - balance.reservedQty : 0}`,
+        error: `رصيد القطعة (${item.nameAr}) في المخزن غير كافٍ للصرف! المتاح: ${balance ? balance.quantity - balance.reservedQty : 0}`,
       });
     }
 
@@ -1464,20 +1643,20 @@ router.post('/job-cards/:id/parts/issue', async (req: AuthenticatedRequest, res)
       // 2. Record StockTransaction
       const issueTransaction = await tx.stockTransaction.create({
         data: {
-          itemId: part.itemId,
-          warehouseId: whId!,
+          itemId,
+          warehouseId: whId,
           type: 'WORKSHOP_ISSUE',
           quantity: -qty,
-          unitCost: part.item.avgCost,
-          totalCost: -(qty * part.item.avgCost),
+          unitCost: item.avgCost,
+          totalCost: -(qty * item.avgCost),
           referenceType: 'RepairOrder',
           referenceId: repairOrderId,
           notes: `صرف داخلي للورشة لأمر إصلاح رقم ${repairOrderId}`,
         },
       });
       await consumeInventoryLots(tx, {
-        itemId: part.itemId,
-        warehouseId: whId!,
+        itemId,
+        warehouseId: whId,
         stockTransactionId: issueTransaction.id,
         quantity: qty,
       });
@@ -1504,7 +1683,7 @@ router.post('/job-cards/:id/parts/issue', async (req: AuthenticatedRequest, res)
       action: 'ISSUE_PART',
       entity: 'RepairOrder',
       entityId: repairOrderId,
-      details: `صرف عدد ${qty} من القطعة ${part.item.nameAr} للورشة`,
+      details: `صرف عدد ${qty} من القطعة ${item.nameAr} للورشة`,
     });
 
     res.json({ success: true, message: 'تم صرف القطعة للورشة وخصمها من المخزون بنجاح' });
@@ -1559,6 +1738,11 @@ router.post('/job-cards/:id/parts/:partId/return', async (req, res) => {
       include: { item: true },
     });
     if (!part) return res.status(404).json({ error: 'طلب القطعة غير موجود في أمر الإصلاح' });
+    if (!part.itemId || !part.item) {
+      return res.status(409).json({ error: 'البند الحر غير مرتبط بصنف مخزني ولا يمكن إرجاعه من المخزون' });
+    }
+    const itemId = part.itemId;
+    const item = part.item;
     const availableToReturn = part.issuedQty - part.usedQty - part.returnedQty;
     if (quantity > availableToReturn) return res.status(400).json({ error: 'يمكن إرجاع القطع المصروفة وغير المستخدمة فقط' });
     const warehouseId = part.warehouseId;
@@ -1579,13 +1763,13 @@ router.post('/job-cards/:id/parts/:partId/return', async (req, res) => {
       });
       if (partUpdate.count !== 1) throw new Error('تغير رصيد القطع المصروفة؛ أعد محاولة الإرجاع');
       await tx.stockBalance.upsert({
-        where: { itemId_warehouseId: { itemId: part.itemId, warehouseId } },
-        create: { itemId: part.itemId, warehouseId, quantity },
+        where: { itemId_warehouseId: { itemId, warehouseId } },
+        create: { itemId, warehouseId, quantity },
         update: { quantity: { increment: quantity } },
       });
       const returnTransaction = await tx.stockTransaction.create({
         data: {
-          itemId: part.itemId,
+          itemId,
           warehouseId,
           type: 'WORKSHOP_RETURN',
           quantity,
@@ -1597,7 +1781,7 @@ router.post('/job-cards/:id/parts/:partId/return', async (req, res) => {
         },
       });
       await restoreInventoryLots(tx, {
-        itemId: part.itemId,
+        itemId,
         warehouseId,
         stockTransactionId: returnTransaction.id,
         quantity,
@@ -1612,7 +1796,7 @@ router.post('/job-cards/:id/parts/:partId/return', async (req, res) => {
       action: 'RETURN_PART',
       entity: 'RepairOrder',
       entityId: req.params.id,
-      details: `إرجاع ${quantity} من القطعة ${part.item.nameAr} إلى المخزون`,
+      details: `إرجاع ${quantity} من القطعة ${item.nameAr} إلى المخزون`,
     });
     res.json({ success: true, returnedQty: part.returnedQty + quantity });
   } catch (error: any) {
@@ -1928,8 +2112,8 @@ router.post('/job-cards/:id/invoice', async (req, res) => {
           items: {
             create: [
               ...jobCard.parts.filter((part) => part.usedQty > 0).map((p) => ({
-                itemId: p.itemId,
-                description: p.item.nameAr,
+                itemId: p.itemId || null,
+                description: p.item?.nameAr || p.description || 'قطعة غيار',
                 quantity: p.usedQty,
                 unitPrice: p.unitPrice,
                 costPrice: p.costPrice,

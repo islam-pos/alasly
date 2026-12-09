@@ -11,6 +11,8 @@ vi.mock('../../services/api', () => ({
     getWarehouses: vi.fn(),
     getItems: vi.fn(),
     getPurchaseRequests: vi.fn(),
+    updatePurchaseRequest: vi.fn(),
+    cancelPurchaseRequest: vi.fn(),
     getCategories: vi.fn(),
     getUnits: vi.fn(),
     getSupplierPriceHistory: vi.fn(),
@@ -147,6 +149,80 @@ describe('PurchasesList invoice entry', () => {
     expect(screen.getByText('PR-002')).toBeTruthy();
     expect(screen.queryByText('PO-001')).toBeNull();
     expect(screen.queryByRole('heading', { name: 'مورد آخر' })).toBeNull();
+  });
+
+  it('lets users edit a pending shortage request and resend it to a different supplier', async () => {
+    const request = {
+      id: 'request-edit',
+      requestType: 'SHORTAGE',
+      requestNumber: 'PR-EDIT',
+      supplierId: 'supplier-1',
+      supplier: { id: 'supplier-1', name: 'المورد الأول' },
+      warehouse: { name: 'المخزن الرئيسي' },
+      items: [{ id: 'line-1', itemId: 'item-1', item: { id: 'item-1', nameAr: 'فلتر' }, quantity: 2, estimatedPrice: 40 }],
+      createdAt: '2026-01-03T10:00:00.000Z',
+      status: 'PENDING',
+      supplierResponse: null,
+    };
+    vi.mocked(api.updatePurchaseRequest).mockResolvedValue({ whatsappNotification: { sent: true } });
+    await renderPurchaseForm([request], [], [
+      { id: 'supplier-1', name: 'المورد الأول' },
+      { id: 'supplier-2', name: 'المورد الثاني' },
+    ], [{ id: 'item-1', nameAr: 'فلتر', sku: 'FLT-1', purchasePrice: 40 }]);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'تعديل الطلب' }));
+    expect(await screen.findByRole('heading', { name: /تعديل طلب النواقص PR-EDIT/ })).toBeTruthy();
+    const supplierSelect = screen.getAllByRole('combobox').find((element) =>
+      element.tagName === 'SELECT' && (element as HTMLSelectElement).value === 'supplier-1',
+    );
+    expect(supplierSelect).toBeTruthy();
+    fireEvent.change(supplierSelect!, { target: { value: 'supplier-2' } });
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'الكمية 1' }), { target: { value: '5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'حفظ وإرسال للمورد' }));
+
+    await waitFor(() => {
+      expect(api.updatePurchaseRequest).toHaveBeenCalledWith('request-edit', expect.objectContaining({
+        supplierId: 'supplier-2',
+        items: [expect.objectContaining({ itemId: 'item-1', quantity: 5 })],
+      }));
+    });
+  });
+
+  it('hides edit and cancellation controls after the supplier responds', async () => {
+    await renderPurchaseForm([{
+      id: 'request-replied',
+      requestType: 'SHORTAGE',
+      requestNumber: 'PR-REPLIED',
+      supplier: { id: 'supplier-1', name: 'مورد القطع' },
+      warehouse: { name: 'المخزن الرئيسي' },
+      items: [],
+      createdAt: '2026-01-03T10:00:00.000Z',
+      status: 'SUPPLIER_CONFIRMED',
+      supplierResponse: 'ACCEPTED',
+    }]);
+
+    expect(screen.queryByRole('button', { name: 'تعديل الطلب' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'إلغاء الطلب' })).toBeNull();
+  });
+
+  it('cancels a pending shortage request only after confirmation', async () => {
+    vi.mocked(api.cancelPurchaseRequest).mockResolvedValue({ success: true });
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    await renderPurchaseForm([{
+      id: 'request-cancel',
+      requestType: 'SHORTAGE',
+      requestNumber: 'PR-CANCEL',
+      supplier: { id: 'supplier-1', name: 'مورد القطع' },
+      warehouse: { name: 'المخزن الرئيسي' },
+      items: [],
+      createdAt: '2026-01-03T10:00:00.000Z',
+      status: 'PENDING',
+      supplierResponse: null,
+    }]);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'إلغاء الطلب' }));
+    await waitFor(() => expect(api.cancelPurchaseRequest).toHaveBeenCalledWith('request-cancel'));
+    confirmSpy.mockRestore();
   });
 
   it('does not ask for a warehouse when entering a purchase invoice', async () => {

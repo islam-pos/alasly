@@ -542,6 +542,19 @@ const apiClient = {
       body: JSON.stringify(data),
     }).then((res) => handleResponse<any>(res)),
 
+  updatePurchaseRequest: (id: string, data: any) =>
+    fetch(`${BASE_URL}/purchases/requests/${id}`, {
+      method: 'PUT',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  cancelPurchaseRequest: (id: string) =>
+    fetch(`${BASE_URL}/purchases/requests/${id}/cancel`, {
+      method: 'PATCH',
+      headers: getHeaders(),
+    }).then((res) => handleResponse<any>(res)),
+
   getPurchaseInvoices: () =>
     fetch(`${BASE_URL}/purchases/invoices`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
 
@@ -855,9 +868,32 @@ const apiClient = {
   getWorkshopPartRequests: () =>
     fetch(`${BASE_URL}/workshop/parts/requests`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
 
-  createWorkshopPartRequest: (data: { repairOrderId: string; items: { itemId: string; quantity: number }[] }) =>
+  createWorkshopPartRequest: (data: {
+    repairOrderId: string;
+    items: { itemId?: string | null; description?: string; quantity: number }[];
+  }) =>
     fetch(`${BASE_URL}/workshop/parts/requests`, {
       method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  linkWorkshopPartToItem: (jobCardId: string, partId: string, itemId: string) =>
+    fetch(`${BASE_URL}/workshop/job-cards/${jobCardId}/parts/${partId}/catalog-item`, {
+      method: 'PATCH',
+      headers: getHeaders(),
+      body: JSON.stringify({ itemId }),
+    }).then((res) => handleResponse<any>(res)),
+
+  updateJobCardAssignees: (jobCardId: string, data: {
+    technicianId: string | null;
+    technicianName: string | null;
+    technicianIds: string[];
+    serviceAdvisorId: string | null;
+    serviceAdvisorName: string | null;
+  }) =>
+    fetch(`${BASE_URL}/workshop/job-cards/${jobCardId}/assignees`, {
+      method: 'PUT',
       headers: getHeaders(),
       body: JSON.stringify(data),
     }).then((res) => handleResponse<any>(res)),

@@ -23,7 +23,10 @@ import {
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
+import { useAuth } from '../../context/AuthContext';
 import { exportToExcel, exportToPdf } from '../../utils/exports';
+import { SearchableSelect } from '../../components/common/SearchableSelect';
+import { getWorkshopEmployeesForRole, toWorkshopEmployeeOption } from '../../utils/workshopEmployees';
 
 const bodyPanels = [
   { id: 'frontBumper', label: 'الإكصدام الأمامي', x: 98, y: 22, width: 104, height: 28 },
@@ -212,12 +215,15 @@ export const JobCardDetail: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<number>(1);
   const [availableItems, setAvailableItems] = useState<any[]>([]);
+  const [availableCategories, setAvailableCategories] = useState<any[]>([]);
+  const [availableUnits, setAvailableUnits] = useState<any[]>([]);
+  const [availableWarehouses, setAvailableWarehouses] = useState<any[]>([]);
   const [availableLaborServices, setAvailableLaborServices] = useState<{ name: string; rate: number }[]>([]);
   const [availableSuppliers, setAvailableSuppliers] = useState<any[]>([]);
   const [availableEmployees, setAvailableEmployees] = useState<any[]>([]);
   const [servicePackages, setServicePackages] = useState<any[]>([]);
   const [packageForm, setPackageForm] = useState({ name: '', description: '', standardHours: '1', rate: '0' });
-  const [taskForm, setTaskForm] = useState({ title: '', stage: 'DIAGNOSIS', estimatedHours: '0' });
+  const [taskForm, setTaskForm] = useState({ title: '', stage: 'DIAGNOSIS', technicianId: '', estimatedHours: '0' });
   const [subletForm, setSubletForm] = useState({
     workType: 'OTHER',
     supplierId: '',
@@ -232,6 +238,19 @@ export const JobCardDetail: React.FC = () => {
   const [warrantyIssue, setWarrantyIssue] = useState('');
   const [warrantyResolutions, setWarrantyResolutions] = useState<Record<string, string>>({});
   const [estimatePartSearch, setEstimatePartSearch] = useState<Record<number, string>>({});
+  const [assignedTechnicianValue, setAssignedTechnicianValue] = useState('');
+  const [additionalTechnicianIds, setAdditionalTechnicianIds] = useState<string[]>([]);
+  const [assignedAdvisorValue, setAssignedAdvisorValue] = useState('');
+  const [savingAssignees, setSavingAssignees] = useState(false);
+  const [requestingItemId, setRequestingItemId] = useState('');
+  const [freePartDescription, setFreePartDescription] = useState('');
+  const [requestedPartQuantity, setRequestedPartQuantity] = useState(1);
+  const [partRequestDraft, setPartRequestDraft] = useState<{ itemId: string | null; description: string; quantity: number }[]>([]);
+  const [submittingPartRequest, setSubmittingPartRequest] = useState(false);
+  const [partWarehouseIds, setPartWarehouseIds] = useState<Record<string, string>>({});
+  const [stockItemPart, setStockItemPart] = useState<any>(null);
+  const [stockItemForm, setStockItemForm] = useState({ nameAr: '', categoryId: '', unitId: '', purchasePrice: '0', sellPrice: '0' });
+  const [savingStockItem, setSavingStockItem] = useState(false);
 
   // Modals
   const [invoiceModalOpen, setInvoiceModalOpen] = useState(false);
@@ -293,11 +312,28 @@ export const JobCardDetail: React.FC = () => {
   const [savingInspection, setSavingInspection] = useState(false);
 
   const { success, error } = useToast();
+  const { hasPermission, user } = useAuth();
+  const canIssueParts = hasPermission('issue_parts') || hasPermission('manage_inventory');
+  const canManageItems = hasPermission('manage_items');
 
   useEffect(() => {
     if (id) {
       loadDetails();
       api.getItems().then((res) => setAvailableItems(res.data)).catch(console.error);
+      if (canManageItems) {
+        api.getCategories().then((res) => setAvailableCategories(res.data || [])).catch((err) => error(err.message || 'تعذر تحميل تصنيفات الأصناف'));
+        api.getUnits().then((res) => setAvailableUnits(res.data || [])).catch((err) => error(err.message || 'تعذر تحميل وحدات القياس'));
+      }
+      if (canIssueParts) {
+        api.getWarehouses()
+          .then((res) => {
+            const warehouses = res.data || [];
+            setAvailableWarehouses(user?.allowedWarehouseId
+              ? warehouses.filter((warehouse: any) => warehouse.id === user.allowedWarehouseId)
+              : warehouses);
+          })
+          .catch((err) => error(err.message || 'تعذر تحميل المستودعات'));
+      }
       api.getLaborServices()
         .then((res) => setAvailableLaborServices(res.services))
         .catch((err) => error(err.message || 'تعذر تحميل خدمات وأجور الورشة'));
@@ -307,11 +343,11 @@ export const JobCardDetail: React.FC = () => {
       api.getSuppliers()
         .then((res) => setAvailableSuppliers(res.data || []))
         .catch((err) => error(err.message || 'تعذر تحميل الموردين'));
-      api.master.getEmployees()
+      api.getWorkshopEmployees()
         .then((res) => setAvailableEmployees(res.data || []))
         .catch((err) => error(err.message || 'تعذر تحميل الفنيين'));
     }
-  }, [id]);
+  }, [id, user?.allowedWarehouseId, canIssueParts, canManageItems]);
 
   useEffect(() => {
     const interval = window.setInterval(() => setClockNow(Date.now()), 60_000);
@@ -325,6 +361,17 @@ export const JobCardDetail: React.FC = () => {
     setWarrantyMonths(data.jobCard.warrantyMonths ?? 1);
     setWarrantyTerms(data.jobCard.warrantyTerms || '');
   }, [data?.jobCard?.id, data?.jobCard?.currentOdometer]);
+
+  useEffect(() => {
+    const jobCard = data?.jobCard;
+    if (!jobCard) return;
+    setAssignedTechnicianValue(jobCard.technicianId || jobCard.technicianName || '');
+    setAssignedAdvisorValue(jobCard.serviceAdvisorId || jobCard.serviceAdvisorName || '');
+    const assignedIds = (jobCard.assignedTechnicians || [])
+      .map((assignment: any) => assignment.employee?.id)
+      .filter((employeeId: unknown): employeeId is string => typeof employeeId === 'string');
+    setAdditionalTechnicianIds(assignedIds.filter((employeeId: string) => employeeId !== jobCard.technicianId));
+  }, [data?.jobCard?.id, data?.jobCard?.technicianId, data?.jobCard?.technicianName, data?.jobCard?.serviceAdvisorId, data?.jobCard?.serviceAdvisorName, data?.jobCard?.assignedTechnicians]);
 
   useEffect(() => {
     const attachments = data?.jobCard?.attachments || [];
@@ -375,12 +422,19 @@ export const JobCardDetail: React.FC = () => {
     }
   };
 
-  const printJobCardDocument = () => {
+  const printJobCardDocument = (includePrices: boolean) => {
     const jobCard = data?.jobCard;
     if (!jobCard) return;
     const companyName = company?.name || 'مركز المحترف لصيانة السيارات وقطع الغيار';
     const parts = Array.isArray(jobCard.parts) ? jobCard.parts : [];
     const labors = Array.isArray(jobCard.labors) ? jobCard.labors : [];
+    const assignedTechnicians = (jobCard.assignedTechnicians || [])
+      .map((assignment: any) => assignment.employee?.name)
+      .filter(Boolean);
+    const technicianNames = [...new Set([
+      jobCard.technician?.name || jobCard.technicianName,
+      ...assignedTechnicians,
+    ].filter(Boolean))].join('، ') || '-';
     const bodyHtml = `
       <header class="document-header">
         <div>
@@ -401,8 +455,8 @@ export const JobCardDetail: React.FC = () => {
         <div class="meta"><strong>رقم الشاسيه / VIN</strong>${escapePrintHtml(jobCard.vehicle?.vin || '-')}<div class="muted">العداد: ${escapePrintHtml(jobCard.currentOdometer ?? '-')} كم</div></div>
       </section>
       <section class="meta-grid">
-        <div class="meta"><strong>استقبال العميل</strong>${escapePrintHtml(jobCard.serviceAdvisorName || '-')}</div>
-        <div class="meta"><strong>الفني</strong>${escapePrintHtml(jobCard.assigneeName || '-')}</div>
+        <div class="meta"><strong>استقبال العميل</strong>${escapePrintHtml(jobCard.serviceAdvisor?.name || jobCard.serviceAdvisorName || '-')}</div>
+        <div class="meta"><strong>الفنيون</strong>${escapePrintHtml(technicianNames)}</div>
         <div class="meta"><strong>حالة الأمر</strong>${escapePrintHtml(jobCard.status || '-')}</div>
       </section>
       <section class="no-break">
@@ -411,16 +465,16 @@ export const JobCardDetail: React.FC = () => {
       </section>
       ${parts.length ? `
         <table>
-          <thead><tr><th>م</th><th>القطعة / الصنف</th><th>الكمية</th><th>السعر</th></tr></thead>
+          <thead><tr><th>م</th><th>القطعة / الصنف</th><th>الكمية</th>${includePrices ? '<th>السعر</th>' : ''}</tr></thead>
           <tbody>${parts.map((part: any, index: number) =>
-            `<tr><td>${index + 1}</td><td>${escapePrintHtml(part.item?.nameAr || part.itemName || '-')}</td><td>${escapePrintHtml(part.quantity ?? part.requestedQty ?? '-')}</td><td>${escapePrintHtml(part.unitPrice ?? '-')}</td></tr>`
+            `<tr><td>${index + 1}</td><td>${escapePrintHtml(part.item?.nameAr || part.description || part.itemName || '-')}</td><td>${escapePrintHtml(part.quantity ?? part.requestedQty ?? '-')}</td>${includePrices ? `<td>${escapePrintHtml(part.unitPrice ?? '-')}</td>` : ''}</tr>`
           ).join('')}</tbody>
         </table>` : ''}
       ${labors.length ? `
         <table>
-          <thead><tr><th>م</th><th>الخدمة / أجور اليد</th><th>الفني</th><th>السعر</th></tr></thead>
+          <thead><tr><th>م</th><th>الخدمة / أجور اليد</th><th>الفني</th>${includePrices ? '<th>السعر</th>' : ''}</tr></thead>
           <tbody>${labors.map((labor: any, index: number) =>
-            `<tr><td>${index + 1}</td><td>${escapePrintHtml(labor.description || labor.name || '-')}</td><td>${escapePrintHtml(labor.technicianName || '-')}</td><td>${escapePrintHtml(labor.cost ?? '-')}</td></tr>`
+            `<tr><td>${index + 1}</td><td>${escapePrintHtml(labor.serviceName || labor.description || labor.name || '-')}</td><td>${escapePrintHtml(labor.technician?.name || labor.technicianName || '-')}</td>${includePrices ? `<td>${escapePrintHtml(labor.total ?? labor.cost ?? '-')}</td>` : ''}</tr>`
           ).join('')}</tbody>
         </table>` : ''}
       <div class="signatures">
@@ -428,7 +482,7 @@ export const JobCardDetail: React.FC = () => {
         <div class="signature">توقيع العميل</div>
       </div>
     `;
-    openWorkshopPrintWindow(`أمر إصلاح ${jobCard.orderNumber}`, bodyHtml);
+    openWorkshopPrintWindow(`أمر إصلاح ${jobCard.orderNumber}${includePrices ? ' بالسعر' : ' بدون سعر'}`, bodyHtml);
   };
 
   const printHandoverDocument = () => {
@@ -491,6 +545,8 @@ export const JobCardDetail: React.FC = () => {
   }
 
   const { jobCard, auditLogs } = data;
+  const technicianRoster = getWorkshopEmployeesForRole(availableEmployees, 'technician').employees;
+  const advisorRoster = getWorkshopEmployeesForRole(availableEmployees, 'serviceAdvisor').employees;
   const invoicePartsTotal = (jobCard.parts || []).reduce(
     (total: number, part: any) => total + Number(part.unitPrice || 0) * Number(part.usedQty || 0),
     0,
@@ -555,6 +611,138 @@ export const JobCardDetail: React.FC = () => {
       loadDetails();
     } catch (err: any) {
       error(err.message || 'فشل تحديث الحالة');
+    }
+  };
+
+  const handleSaveAssignees = async () => {
+    const technician = technicianRoster.find((employee: any) => employee.id === assignedTechnicianValue);
+    const advisor = advisorRoster.find((employee: any) => employee.id === assignedAdvisorValue);
+    setSavingAssignees(true);
+    try {
+      await api.updateJobCardAssignees(jobCard.id, {
+        technicianId: technician?.id || null,
+        technicianName: technician ? null : assignedTechnicianValue.trim() || null,
+        technicianIds: additionalTechnicianIds.filter((employeeId) => employeeId !== technician?.id),
+        serviceAdvisorId: advisor?.id || null,
+        serviceAdvisorName: advisor ? null : assignedAdvisorValue.trim() || null,
+      });
+      success('تم تحديث الفنيين ومهندس الاستقبال');
+      await loadDetails();
+    } catch (err: any) {
+      error(err.message || 'تعذر تحديث الفنيين ومهندس الاستقبال');
+    } finally {
+      setSavingAssignees(false);
+    }
+  };
+
+  const handleAddPartRequestLine = () => {
+    const description = freePartDescription.trim();
+    if (requestingItemId && description) {
+      error('اختر صنفًا مخزنيًا أو اكتب وصف بند حر، وليس الاثنين معًا');
+      return;
+    }
+    const selectedItem = requestingItemId
+      ? availableItems.find((item) => item.id === requestingItemId)
+      : null;
+    if (requestingItemId && !selectedItem) {
+      error('الصنف المحدد غير موجود؛ أعد اختياره');
+      return;
+    }
+    if (!selectedItem && !description) {
+      error('اختر صنفًا أو اكتب وصف البند الحر');
+      return;
+    }
+    const nextLine = {
+      itemId: selectedItem?.id || null,
+      description: selectedItem ? '' : description,
+      quantity: requestedPartQuantity,
+    };
+    setPartRequestDraft((current) => {
+      const existing = current.find((line) => selectedItem
+        ? line.itemId === selectedItem.id
+        : !line.itemId && line.description.toLocaleLowerCase() === description.toLocaleLowerCase());
+      return existing
+        ? current.map((line) => line === existing ? { ...line, quantity: line.quantity + nextLine.quantity } : line)
+        : [...current, nextLine];
+    });
+    setRequestingItemId('');
+    setFreePartDescription('');
+    setRequestedPartQuantity(1);
+  };
+
+  const handleSubmitPartRequest = async () => {
+    if (!partRequestDraft.length) {
+      error('أضف صنفًا أو بندًا حرًا واحدًا على الأقل');
+      return;
+    }
+    setSubmittingPartRequest(true);
+    try {
+      await api.createWorkshopPartRequest({
+        repairOrderId: jobCard.id,
+        items: partRequestDraft.map((line) => ({
+          itemId: line.itemId,
+          description: line.itemId ? undefined : line.description,
+          quantity: line.quantity,
+        })),
+      });
+      success('تم إضافة قطع الغيار المطلوبة إلى أمر الإصلاح');
+      setPartRequestDraft([]);
+      await loadDetails();
+    } catch (err: any) {
+      error(err.message || 'تعذر إضافة قطع الغيار المطلوبة');
+    } finally {
+      setSubmittingPartRequest(false);
+    }
+  };
+
+  const openStockItemForm = (part: any) => {
+    setStockItemPart(part);
+    setStockItemForm({
+      nameAr: part.description || '',
+      categoryId: availableCategories[0]?.id || '',
+      unitId: availableUnits[0]?.id || '',
+      purchasePrice: '0',
+      sellPrice: '0',
+    });
+  };
+
+  const handleCreateStockItemFromPart = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!stockItemPart || !canManageItems) return;
+    const purchasePrice = Number(stockItemForm.purchasePrice);
+    const sellPrice = Number(stockItemForm.sellPrice);
+    if (!stockItemForm.nameAr.trim() || !stockItemForm.categoryId || !stockItemForm.unitId
+      || !Number.isFinite(purchasePrice) || purchasePrice < 0
+      || !Number.isFinite(sellPrice) || sellPrice < 0) {
+      error('أكمل اسم الصنف والتصنيف والوحدة والأسعار الصحيحة');
+      return;
+    }
+
+    setSavingStockItem(true);
+    let createdItemName = '';
+    try {
+      const createResult = await api.createItem({
+        nameAr: stockItemForm.nameAr.trim(),
+        categoryId: stockItemForm.categoryId,
+        unitId: stockItemForm.unitId,
+        purchasePrice,
+        sellPrice,
+        currency: 'EGP',
+      });
+      const createdItem = createResult?.item || createResult?.data?.item || createResult?.data || createResult;
+      if (!createdItem?.id) throw new Error('تم إنشاء الصنف لكن لم يُرجع النظام معرّفه؛ تحقق من قائمة الأصناف');
+      createdItemName = createdItem.nameAr || stockItemForm.nameAr.trim();
+      await api.linkWorkshopPartToItem(jobCard.id, stockItemPart.id, createdItem.id);
+      const itemsResult = await api.getItems();
+      setAvailableItems(itemsResult.data || []);
+      setStockItemPart(null);
+      success('تم إنشاء الصنف المخزني وربطه ببند أمر الإصلاح');
+      await loadDetails();
+    } catch (err: any) {
+      const message = err.message || 'تعذر إنشاء الصنف المخزني أو ربطه';
+      error(createdItemName ? `تم إنشاء الصنف "${createdItemName}" لكن تعذر ربطه بالبند: ${message}` : message);
+    } finally {
+      setSavingStockItem(false);
     }
   };
 
@@ -650,15 +838,23 @@ export const JobCardDetail: React.FC = () => {
   };
 
   // Issue Part to workshop
-  const handleIssuePart = async (partId: string, quantity: number) => {
+  const handleIssuePart = async (partId: string, quantity: number, warehouseId: string) => {
+    if (!warehouseId) {
+      error('اختر مستودع الصرف قبل صرف القطعة');
+      return;
+    }
     try {
-      await api.issuePartToWorkshop(jobCard.id, { partId, quantity });
+      await api.issuePartToWorkshop(jobCard.id, { partId, quantity, warehouseId });
       success('تم صرف القطعة للورشة بنجاح وخصمها من المخزون');
       await loadDetails();
     } catch (err: any) {
       error(err.message || 'فشل صرف القطعة');
     }
   };
+
+  const getPartWarehouseId = (part: any) =>
+    partWarehouseIds[part.id]
+    || (availableWarehouses.some((warehouse) => warehouse.id === part.warehouseId) ? part.warehouseId || '' : '');
 
   const handlePartAction = async (partId: string, action: 'use' | 'return', quantity: number) => {
     try {
@@ -827,7 +1023,7 @@ export const JobCardDetail: React.FC = () => {
       }),
       'تمت إضافة مهمة العمل',
     );
-    if (created) setTaskForm({ title: '', stage: 'DIAGNOSIS', estimatedHours: '0' });
+    if (created) setTaskForm({ title: '', stage: 'DIAGNOSIS', technicianId: '', estimatedHours: '0' });
   };
 
   const handleCreateSublet = async (event: React.FormEvent) => {
@@ -957,11 +1153,22 @@ export const JobCardDetail: React.FC = () => {
             )}
 
             <button
-              onClick={printJobCardDocument}
-              className="p-2 border border-slate-200 text-slate-600 hover:bg-slate-50 rounded-xl"
-              title="طباعة أمر الإصلاح"
+              type="button"
+              onClick={() => printJobCardDocument(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
+              title="طباعة أمر الإصلاح مع الأسعار"
             >
-              <Printer className="w-4 h-4" />
+              <Printer className="h-4 w-4" />
+              بالسعر
+            </button>
+            <button
+              type="button"
+              onClick={() => printJobCardDocument(false)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
+              title="طباعة أمر الإصلاح بدون أسعار"
+            >
+              <Printer className="h-4 w-4" />
+              بدون سعر
             </button>
           </div>
         </div>
@@ -997,9 +1204,11 @@ export const JobCardDetail: React.FC = () => {
           </div>
 
           <div>
-            <span className="text-slate-400 block font-medium">الفني المسؤول:</span>
+            <span className="text-slate-400 block font-medium">الفنيون:</span>
             <span className="font-bold text-slate-900 text-sm">
-              {jobCard.technician?.name || jobCard.technicianName || 'غير محدد'}
+              {[jobCard.technician?.name || jobCard.technicianName, ...(jobCard.assignedTechnicians || []).map((assignment: any) => assignment.employee?.name)]
+                .filter((name: string | null | undefined, index: number, names: (string | null | undefined)[]) => Boolean(name) && names.indexOf(name) === index)
+                .join('، ') || 'غير محدد'}
             </span>
           </div>
 
@@ -1010,6 +1219,73 @@ export const JobCardDetail: React.FC = () => {
             </span>
           </div>
         </div>
+
+        <section className="rounded-2xl border border-slate-200 bg-white p-4">
+          <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">إسناد الفنيين ومهندس الاستقبال</h3>
+              <p className="mt-1 text-[11px] text-slate-500">يمكن تعديل فريق العمل في أي مرحلة من مراحل أمر الإصلاح.</p>
+            </div>
+            {['CLOSED', 'CANCELLED'].includes(jobCard.status) && (
+              <span className="text-[11px] font-semibold text-slate-500">الأمر مغلق؛ التعديل غير متاح.</span>
+            )}
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            <label className="text-xs font-bold text-slate-700">
+              الفني المسؤول
+              <SearchableSelect
+                options={technicianRoster.map((employee: any) => toWorkshopEmployeeOption(employee))}
+                value={assignedTechnicianValue}
+                onChange={setAssignedTechnicianValue}
+                placeholder="اختر فنيًا أو اكتب اسمًا"
+                allowClear
+                allowCustom
+                disabled={['CLOSED', 'CANCELLED'].includes(jobCard.status)}
+              />
+            </label>
+            <label className="text-xs font-bold text-slate-700">
+              مهندس الاستقبال
+              <SearchableSelect
+                options={advisorRoster.map((employee: any) => toWorkshopEmployeeOption(employee))}
+                value={assignedAdvisorValue}
+                onChange={setAssignedAdvisorValue}
+                placeholder="اختر مهندس استقبال أو اكتب اسمًا"
+                allowClear
+                allowCustom
+                disabled={['CLOSED', 'CANCELLED'].includes(jobCard.status)}
+              />
+            </label>
+          </div>
+          <div className="mt-3">
+            <div className="mb-2 text-xs font-bold text-slate-700">فنيون إضافيون</div>
+            <div className="flex flex-wrap gap-2">
+              {technicianRoster
+                .filter((employee: any) => employee.id !== assignedTechnicianValue)
+                .map((employee: any) => (
+                  <label key={employee.id} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={additionalTechnicianIds.includes(employee.id)}
+                      disabled={['CLOSED', 'CANCELLED'].includes(jobCard.status)}
+                      onChange={(event) => setAdditionalTechnicianIds((current) => event.target.checked
+                        ? [...new Set([...current, employee.id])]
+                        : current.filter((employeeId) => employeeId !== employee.id))}
+                    />
+                    {employee.name}
+                  </label>
+                ))}
+              {!technicianRoster.length && <span className="text-xs text-slate-500">لا يوجد فنيون نشطون للاختيار.</span>}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={handleSaveAssignees}
+            disabled={savingAssignees || ['CLOSED', 'CANCELLED'].includes(jobCard.status)}
+            className="mt-3 rounded-xl bg-brand-600 px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+          >
+            {savingAssignees ? 'جارٍ حفظ الإسناد...' : 'حفظ فريق العمل'}
+          </button>
+        </section>
 
         {/* Visual Progress Bar (Section 23) */}
         <div>
@@ -1784,10 +2060,108 @@ export const JobCardDetail: React.FC = () => {
                 <div>
                   <h3 className="text-sm font-bold text-slate-900">قطع الغيار المطلوبة لأمر الإصلاح</h3>
                   <p className="text-slate-500 text-[11px] mt-0.5">
-                    القطع المعتمدة من العميل، حالة صرفها من المستودع واستخدامها الفعلي
+                    أضف صنفًا مخزنيًا أو بندًا حرًا، وتابع الصرف والاستخدام الفعلي لكل قطعة
                   </p>
                 </div>
               </div>
+
+              {!['CLOSED', 'CANCELLED'].includes(jobCard.status) && (
+                <section className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <h4 className="font-bold text-slate-800">إضافة قطع مطلوبة</h4>
+                  <div className="grid gap-3 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_100px_auto]">
+                    <div>
+                      <label className="mb-1 block font-semibold text-slate-600">صنف مخزني (اختياري)</label>
+                      <SearchableSelect
+                        options={availableItems.map((item) => ({
+                          value: item.id,
+                          label: `${item.nameAr} (${item.sku || 'بدون SKU'})`,
+                          searchText: `${item.barcode || ''} ${item.nameEn || ''}`,
+                        }))}
+                        value={requestingItemId}
+                        onChange={setRequestingItemId}
+                        placeholder="ابحث واختر صنفًا"
+                        allowClear
+                      />
+                    </div>
+                    <label className="font-semibold text-slate-600">
+                      بند حر (اختياري)
+                      <input
+                        value={freePartDescription}
+                        onChange={(event) => setFreePartDescription(event.target.value)}
+                        maxLength={250}
+                        placeholder="مثال: مشبك بلاستيك خاص"
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-2.5"
+                      />
+                    </label>
+                    <label className="font-semibold text-slate-600">
+                      الكمية
+                      <input
+                        type="number"
+                        min="1"
+                        max="10000"
+                        step="1"
+                        value={requestedPartQuantity}
+                        onChange={(event) => setRequestedPartQuantity(Math.max(1, Number(event.target.value) || 1))}
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-2.5 text-center"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={handleAddPartRequestLine}
+                      className="self-end rounded-xl bg-slate-800 px-4 py-2.5 font-bold text-white"
+                    >
+                      إضافة للسلة
+                    </button>
+                  </div>
+                  {partRequestDraft.length > 0 && (
+                    <div className="space-y-2 border-t border-slate-200 pt-3">
+                      {partRequestDraft.map((line, index) => {
+                        const item = availableItems.find((candidate) => candidate.id === line.itemId);
+                        const label = item?.nameAr || line.description;
+                        return (
+                          <div key={`${line.itemId || line.description}-${index}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-2.5">
+                            <span className="font-semibold text-slate-800">
+                              {label} {line.itemId ? <small className="text-slate-400">({item?.sku})</small> : <small className="text-amber-700">بند حر</small>}
+                            </span>
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="number"
+                                min="1"
+                                max="10000"
+                                value={line.quantity}
+                                aria-label={`كمية ${label}`}
+                                onChange={(event) => setPartRequestDraft((current) => current.map((entry, entryIndex) =>
+                                  entryIndex === index
+                                    ? { ...entry, quantity: Math.max(1, Number(event.target.value) || 1) }
+                                    : entry,
+                                ))}
+                                className="w-20 rounded-lg border p-2 text-center"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setPartRequestDraft((current) => current.filter((_, entryIndex) => entryIndex !== index))}
+                                aria-label={`حذف ${label}`}
+                                className="rounded-lg p-2 text-rose-700 hover:bg-rose-50"
+                              >
+                                <X className="h-4 w-4" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                      <button
+                        type="button"
+                        onClick={handleSubmitPartRequest}
+                        disabled={submittingPartRequest}
+                        className="rounded-xl bg-brand-600 px-4 py-2.5 font-bold text-white disabled:opacity-50"
+                      >
+                        {submittingPartRequest ? 'جارٍ حفظ القطع...' : 'حفظ القطع في أمر الإصلاح'}
+                      </button>
+                    </div>
+                  )}
+                  <p className="text-[10px] text-slate-500">البند الحر لا يخصم من المخزون. يمكنك تحويله إلى صنف مخزني لاحقًا.</p>
+                </section>
+              )}
 
               <div className="bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden">
                 <table className="w-full text-right text-xs">
@@ -1808,14 +2182,18 @@ export const JobCardDetail: React.FC = () => {
                       jobCard.parts.map((p: any) => (
                         <tr key={p.id}>
                           <td className="p-3 font-bold text-slate-800">
-                            <div>{p.item?.nameAr}</div>
-                            <div className="text-[10px] text-slate-400 font-mono">SKU: {p.item?.sku}</div>
+                            <div>{p.item?.nameAr || p.description || 'بند حر'}</div>
+                            <div className="text-[10px] text-slate-400 font-mono">
+                              {p.item?.sku ? `SKU: ${p.item.sku}` : 'غير مرتبط بصنف مخزني'}
+                            </div>
                           </td>
                           <td className="p-3 font-bold">{p.requestedQty}</td>
                           <td className="p-3 text-brand-700 font-bold">{p.issuedQty}</td>
                           <td className="p-3 text-emerald-700 font-bold">{p.usedQty}</td>
                           <td className="p-3 text-amber-700 font-bold">{p.returnedQty}</td>
-                          <td className="p-3 font-bold">{p.unitPrice} ج.م</td>
+                          <td className="p-3 font-bold">
+                            {p.itemId ? `${p.unitPrice} ج.م` : 'يحدد عند ربطه بصنف مخزني'}
+                          </td>
                           <td className="p-3">
                             <span
                               className={`px-2 py-0.5 rounded text-[10px] font-bold ${
@@ -1831,40 +2209,81 @@ export const JobCardDetail: React.FC = () => {
                           </td>
                           <td className="p-3 text-center">
                             <div className="flex min-w-52 flex-wrap justify-center gap-1.5">
-                              <input
-                                type="number"
-                                min="1"
-                                max={Math.max(p.requestedQty - p.issuedQty, p.issuedQty - p.usedQty - p.returnedQty)}
-                                value={partActionQuantities[p.id] ?? 1}
-                                onChange={(event) => setPartActionQuantities((current) => ({
-                                  ...current,
-                                  [p.id]: Number(event.target.value) || 0,
-                                }))}
-                                className="w-16 rounded-lg border px-2 py-1 text-center"
-                                aria-label={`كمية حركة ${p.item?.nameAr}`}
-                              />
-                              {p.issuedQty < p.requestedQty && jobCard.status !== 'CLOSED' && (
-                                <button
-                                  onClick={() => handleIssuePart(p.id, partActionQuantities[p.id] ?? 1)}
-                                  className="rounded-lg bg-brand-600 px-2 py-1 font-bold text-white"
-                                >
-                                  صرف
-                                </button>
-                              )}
-                              {p.issuedQty - p.usedQty - p.returnedQty > 0 && jobCard.status !== 'CLOSED' && (
+                              {!p.itemId ? (
                                 <>
-                                  <button
-                                    onClick={() => handlePartAction(p.id, 'use', partActionQuantities[p.id] ?? 1)}
-                                    className="rounded-lg bg-emerald-600 px-2 py-1 font-bold text-white"
-                                  >
-                                    تسجيل استخدام
-                                  </button>
-                                  <button
-                                    onClick={() => handlePartAction(p.id, 'return', partActionQuantities[p.id] ?? 1)}
-                                    className="rounded-lg bg-amber-600 px-2 py-1 font-bold text-white"
-                                  >
-                                    إرجاع للمخزن
-                                  </button>
+                                  {canManageItems && (
+                                    <button
+                                      type="button"
+                                      onClick={() => openStockItemForm(p)}
+                                      className="rounded-lg bg-blue-700 px-2 py-1 font-bold text-white"
+                                    >
+                                      إضافة كصنف مخزني
+                                    </button>
+                                  )}
+                                  <span className="w-full text-[10px] text-slate-500">لا يمكن صرف البند الحر حتى ربطه بصنف مخزني.</span>
+                                </>
+                              ) : (
+                                <>
+                                  {canIssueParts && (
+                                    <select
+                                      value={getPartWarehouseId(p)}
+                                      onChange={(event) => setPartWarehouseIds((current) => ({ ...current, [p.id]: event.target.value }))}
+                                      aria-label={`مستودع صرف ${p.item?.nameAr || p.description || 'القطعة'}`}
+                                      className="min-w-36 rounded-lg border px-2 py-1"
+                                    >
+                                      <option value="">اختر مستودع الصرف</option>
+                                      {availableWarehouses.map((warehouse) => (
+                                        <option key={warehouse.id} value={warehouse.id}>{warehouse.name}</option>
+                                      ))}
+                                    </select>
+                                  )}
+                                  <input
+                                    type="number"
+                                    min="1"
+                                    max={Math.max(p.requestedQty - p.issuedQty, p.issuedQty - p.usedQty - p.returnedQty)}
+                                    value={partActionQuantities[p.id] ?? 1}
+                                    onChange={(event) => setPartActionQuantities((current) => ({
+                                      ...current,
+                                      [p.id]: Number(event.target.value) || 0,
+                                    }))}
+                                    className="w-16 rounded-lg border px-2 py-1 text-center"
+                                    aria-label={`كمية حركة ${p.item?.nameAr || p.description || 'القطعة'}`}
+                                  />
+                                  {canIssueParts && p.issuedQty < p.requestedQty && !['CLOSED', 'CANCELLED'].includes(jobCard.status) && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleIssuePart(
+                                        p.id,
+                                        partActionQuantities[p.id] ?? 1,
+                                        getPartWarehouseId(p),
+                                      )}
+                                      disabled={!getPartWarehouseId(p)}
+                                      className="rounded-lg bg-brand-600 px-2 py-1 font-bold text-white disabled:opacity-50"
+                                    >
+                                      صرف
+                                    </button>
+                                  )}
+                                  {!canIssueParts && p.issuedQty < p.requestedQty && (
+                                    <span className="text-[10px] text-slate-500">تحتاج صلاحية صرف القطع لتنفيذ الصرف.</span>
+                                  )}
+                                  {p.issuedQty - p.usedQty - p.returnedQty > 0 && !['CLOSED', 'CANCELLED'].includes(jobCard.status) && (
+                                    <>
+                                      <button
+                                        type="button"
+                                        onClick={() => handlePartAction(p.id, 'use', partActionQuantities[p.id] ?? 1)}
+                                        className="rounded-lg bg-emerald-600 px-2 py-1 font-bold text-white"
+                                      >
+                                        تسجيل استخدام
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => handlePartAction(p.id, 'return', partActionQuantities[p.id] ?? 1)}
+                                        className="rounded-lg bg-amber-600 px-2 py-1 font-bold text-white"
+                                      >
+                                        إرجاع للمخزن
+                                      </button>
+                                    </>
+                                  )}
                                 </>
                               )}
                             </div>
@@ -2282,10 +2701,14 @@ export const JobCardDetail: React.FC = () => {
                   <p className="mt-1 text-slate-500">تابع المرحلة والفني والساعات المخططة والفعلية لكل مهمة.</p>
                 </div>
                 {!['CLOSED', 'CANCELLED'].includes(jobCard.status) && (
-                  <form onSubmit={handleCreateRepairTask} className="grid gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-4">
+                  <form onSubmit={handleCreateRepairTask} className="grid gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-5">
                     <input required maxLength={160} value={taskForm.title} onChange={(event) => setTaskForm((current) => ({ ...current, title: event.target.value }))} placeholder="وصف المهمة" className="rounded-xl border px-3 py-2" />
                     <select value={taskForm.stage} onChange={(event) => setTaskForm((current) => ({ ...current, stage: event.target.value }))} className="rounded-xl border bg-white px-3 py-2">
                       {repairStages.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                    </select>
+                    <select value={taskForm.technicianId} onChange={(event) => setTaskForm((current) => ({ ...current, technicianId: event.target.value }))} className="rounded-xl border bg-white px-3 py-2">
+                      <option value="">الفني المسؤول افتراضيًا</option>
+                      {technicianRoster.map((employee: any) => <option key={employee.id} value={employee.id}>{employee.name}</option>)}
                     </select>
                     <label className="text-slate-600">الساعات المتوقعة<input type="number" min="0" max="1000" step="0.1" value={taskForm.estimatedHours} onChange={(event) => setTaskForm((current) => ({ ...current, estimatedHours: event.target.value }))} className="mt-1 w-full rounded-xl border px-3 py-2 text-slate-900" /></label>
                     <button className="rounded-xl bg-brand-600 px-4 py-2 font-bold text-white">إضافة مهمة</button>
@@ -2293,12 +2716,16 @@ export const JobCardDetail: React.FC = () => {
                 )}
                 <div className="space-y-2">
                   {(jobCard.tasks || []).length ? jobCard.tasks.map((task: any) => (
-                    <div key={task.id} className="grid gap-3 rounded-xl border border-slate-200 bg-white p-3 md:grid-cols-[1fr_150px_130px_150px] md:items-center">
+                    <div key={task.id} className="grid gap-3 rounded-xl border border-slate-200 bg-white p-3 md:grid-cols-[1fr_180px_150px_130px_150px] md:items-center">
                       <div>
                         <div className="font-bold text-slate-900">{task.title}</div>
                         {task.description && <div className="mt-1 text-slate-500">{task.description}</div>}
                         <div className="mt-1 text-slate-500">الفني: {task.technician?.name || 'غير محدد'} · متوقع {task.estimatedHours} س · فعلي {task.actualHours} س</div>
                       </div>
+                      <select disabled={['CLOSED', 'CANCELLED'].includes(jobCard.status)} value={task.technicianId || ''} onChange={(event) => void runWorkshopAction(() => api.updateRepairTask(jobCard.id, task.id, { technicianId: event.target.value || null }), 'تم تحديث فني المهمة')} className="rounded-lg border bg-white px-2 py-2">
+                        <option value="">غير مسند لفني</option>
+                        {technicianRoster.map((employee: any) => <option key={employee.id} value={employee.id}>{employee.name}</option>)}
+                      </select>
                       <select disabled={['CLOSED', 'CANCELLED'].includes(jobCard.status)} value={task.stage} onChange={(event) => void runWorkshopAction(() => api.updateRepairTask(jobCard.id, task.id, { stage: event.target.value }), 'تم تحديث مرحلة المهمة')} className="rounded-lg border px-2 py-2">
                         {repairStages.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                       </select>
@@ -2438,6 +2865,91 @@ export const JobCardDetail: React.FC = () => {
           )}
         </div>
       </div>
+
+      {stockItemPart && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+          <form onSubmit={handleCreateStockItemFromPart} className="w-full max-w-xl space-y-4 rounded-2xl bg-white p-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b pb-3">
+              <div>
+                <h3 className="font-bold text-slate-900">إضافة البند إلى الأصناف المخزنية</h3>
+                <p className="mt-1 text-[11px] text-slate-500">سيُنشأ الصنف دون رصيد افتتاحي، ثم يُربط بطلب القطعة.</p>
+              </div>
+              <button type="button" onClick={() => setStockItemPart(null)} aria-label="إغلاق" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <label className="block text-xs font-bold text-slate-700">
+              اسم الصنف
+              <input
+                value={stockItemForm.nameAr}
+                onChange={(event) => setStockItemForm((current) => ({ ...current, nameAr: event.target.value }))}
+                maxLength={200}
+                className="mt-1 w-full rounded-xl border border-slate-200 p-2.5"
+              />
+            </label>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="text-xs font-bold text-slate-700">
+                التصنيف *
+                <select
+                  required
+                  value={stockItemForm.categoryId}
+                  onChange={(event) => setStockItemForm((current) => ({ ...current, categoryId: event.target.value }))}
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-2.5"
+                >
+                  <option value="">اختر تصنيفًا</option>
+                  {availableCategories.map((category) => <option key={category.id} value={category.id}>{category.nameAr || category.name}</option>)}
+                </select>
+              </label>
+              <label className="text-xs font-bold text-slate-700">
+                وحدة القياس *
+                <select
+                  required
+                  value={stockItemForm.unitId}
+                  onChange={(event) => setStockItemForm((current) => ({ ...current, unitId: event.target.value }))}
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-2.5"
+                >
+                  <option value="">اختر وحدة</option>
+                  {availableUnits.map((unit) => <option key={unit.id} value={unit.id}>{unit.nameAr || unit.name}</option>)}
+                </select>
+              </label>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="text-xs font-bold text-slate-700">
+                تكلفة الشراء
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={stockItemForm.purchasePrice}
+                  onChange={(event) => setStockItemForm((current) => ({ ...current, purchasePrice: event.target.value }))}
+                  className="mt-1 w-full rounded-xl border border-slate-200 p-2.5"
+                />
+              </label>
+              <label className="text-xs font-bold text-slate-700">
+                سعر البيع
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={stockItemForm.sellPrice}
+                  onChange={(event) => setStockItemForm((current) => ({ ...current, sellPrice: event.target.value }))}
+                  className="mt-1 w-full rounded-xl border border-slate-200 p-2.5"
+                />
+              </label>
+            </div>
+            <div className="flex justify-end gap-2 border-t pt-3">
+              <button type="button" onClick={() => setStockItemPart(null)} className="rounded-xl border px-4 py-2 text-xs font-bold text-slate-700">إلغاء</button>
+              <button
+                type="submit"
+                disabled={savingStockItem || !availableCategories.length || !availableUnits.length}
+                className="rounded-xl bg-blue-700 px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+              >
+                {savingStockItem ? 'جارٍ الإنشاء والربط...' : 'إنشاء الصنف وربطه'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Final Invoice Modal (Section 7) */}
       {invoiceModalOpen && (

@@ -60,13 +60,22 @@ router.post('/:token/respond', async (req, res) => {
     if (req.body.response !== 'ACCEPTED' && req.body.response !== 'DECLINED') {
       return res.status(400).json({ error: 'نوع الرد غير صالح' });
     }
-    await prisma.purchaseRequest.update({
-      where: { id: request.id },
+    const updated = await prisma.purchaseRequest.updateMany({
+      where: {
+        id: request.id,
+        publicTokenHash: request.publicTokenHash,
+        publicTokenExpiresAt: { gt: new Date() },
+        supplierResponse: null,
+        status: 'PENDING',
+      },
       data: {
         supplierResponse: req.body.response,
         status: req.body.response === 'ACCEPTED' ? 'SUPPLIER_CONFIRMED' : 'SUPPLIER_DECLINED',
       },
     });
+    if (updated.count !== 1) {
+      return res.status(409).json({ error: 'تم تحديث الطلب أو إلغاؤه قبل تسجيل ردك؛ اطلب رابطًا محدثًا من المرسل' });
+    }
     res.json({ message: req.body.response === 'ACCEPTED' ? 'تم تأكيد الطلب بنجاح' : 'تم تسجيل الاعتذار عن الطلب' });
   } catch (error) {
     console.error('Public purchase request response failed:', error);

@@ -448,8 +448,8 @@ router.get('/vehicles/:id', async (req, res) => {
                     replacedParts.push({
                         date: ro.createdAt,
                         orderNumber: ro.orderNumber,
-                        partName: p.item.nameAr,
-                        sku: p.item.sku,
+                        partName: p.item?.nameAr || p.description || 'قطعة غيار',
+                        sku: p.item?.sku || null,
                         quantity: p.usedQty,
                         unitPrice: p.unitPrice,
                         total: p.total,

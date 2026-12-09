@@ -1235,6 +1235,69 @@ const migrations: { id: string; apply: () => Promise<void> }[] = [
       await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "RepairSublet_technicianId_idx" ON "RepairSublet"("technicianId")`;
     },
   },
+  {
+    id: '0033-workshop-teams-and-free-parts',
+    apply: async () => {
+      await prisma.$transaction(async (transaction) => {
+        await transaction.$executeRaw`
+          CREATE TABLE IF NOT EXISTS "RepairOrderTechnician" (
+            "repairOrderId" TEXT NOT NULL,
+            "employeeId" TEXT NOT NULL,
+            "assignedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY ("repairOrderId", "employeeId"),
+            CONSTRAINT "RepairOrderTechnician_repairOrderId_fkey"
+              FOREIGN KEY ("repairOrderId") REFERENCES "RepairOrder"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+            CONSTRAINT "RepairOrderTechnician_employeeId_fkey"
+              FOREIGN KEY ("employeeId") REFERENCES "Employee"("id") ON DELETE RESTRICT ON UPDATE CASCADE
+          )
+        `;
+        await transaction.$executeRaw`
+          INSERT OR IGNORE INTO "RepairOrderTechnician" ("repairOrderId", "employeeId")
+          SELECT "id", "technicianId" FROM "RepairOrder" WHERE "technicianId" IS NOT NULL
+        `;
+        await transaction.$executeRaw`
+          CREATE TABLE "RepairPart_new" (
+            "id" TEXT NOT NULL PRIMARY KEY,
+            "repairOrderId" TEXT NOT NULL,
+            "itemId" TEXT,
+            "description" TEXT,
+            "warehouseId" TEXT,
+            "requestedQty" INTEGER NOT NULL DEFAULT 1,
+            "issuedQty" INTEGER NOT NULL DEFAULT 0,
+            "usedQty" INTEGER NOT NULL DEFAULT 0,
+            "returnedQty" INTEGER NOT NULL DEFAULT 0,
+            "unitPrice" REAL NOT NULL DEFAULT 0,
+            "costPrice" REAL NOT NULL DEFAULT 0,
+            "total" REAL NOT NULL DEFAULT 0,
+            "status" TEXT NOT NULL DEFAULT 'REQUESTED',
+            "requestedById" TEXT,
+            "issuedAt" DATETIME,
+            "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            CONSTRAINT "RepairPart_repairOrderId_fkey"
+              FOREIGN KEY ("repairOrderId") REFERENCES "RepairOrder"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+            CONSTRAINT "RepairPart_itemId_fkey"
+              FOREIGN KEY ("itemId") REFERENCES "Item"("id") ON DELETE SET NULL ON UPDATE CASCADE,
+            CONSTRAINT "RepairPart_warehouseId_fkey"
+              FOREIGN KEY ("warehouseId") REFERENCES "Warehouse"("id") ON DELETE RESTRICT ON UPDATE CASCADE
+          )
+        `;
+        await transaction.$executeRaw`
+          INSERT INTO "RepairPart_new" (
+            "id", "repairOrderId", "itemId", "warehouseId", "requestedQty",
+            "issuedQty", "usedQty", "returnedQty", "unitPrice", "costPrice",
+            "total", "status", "requestedById", "issuedAt", "createdAt"
+          )
+          SELECT
+            "id", "repairOrderId", "itemId", "warehouseId", "requestedQty",
+            "issuedQty", "usedQty", "returnedQty", "unitPrice", "costPrice",
+            "total", "status", "requestedById", "issuedAt", "createdAt"
+          FROM "RepairPart"
+        `;
+        await transaction.$executeRaw`DROP TABLE "RepairPart"`;
+        await transaction.$executeRaw`ALTER TABLE "RepairPart_new" RENAME TO "RepairPart"`;
+      });
+    },
+  },
 ];
 
 const runMigrations = async () => {

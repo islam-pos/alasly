@@ -7,13 +7,15 @@ import { useAuth } from '../../context/AuthContext';
 type RequestedPart = {
   id: string;
   repairOrderId: string;
+  itemId: string | null;
+  description?: string | null;
   requestedQty: number;
   issuedQty: number;
   remainingQty: number;
   status: string;
   requestedByName: string;
   createdAt: string;
-  item: any;
+  item?: any;
   repairOrder: any;
   warehouse?: any;
 };
@@ -107,6 +109,7 @@ export const WorkshopParts: React.FC = () => {
         request.repairOrder?.customer?.name,
         request.repairOrder?.vehicle?.plateNumber,
         request.requestedByName,
+        request.description,
       ].filter(Boolean).join(' ').toLocaleLowerCase();
       return matchesFilter && (!query || searchText.includes(query));
     });
@@ -375,8 +378,10 @@ export const WorkshopParts: React.FC = () => {
                 {visibleRequests.map((request) => (
                   <tr key={request.id} className="align-middle">
                     <td className="p-3">
-                      <p className="font-bold text-slate-800">{request.item?.nameAr}</p>
-                      <p className="font-mono text-xs text-slate-500">SKU: {request.item?.sku}</p>
+                      <p className="font-bold text-slate-800">{request.item?.nameAr || request.description || 'بند حر'}</p>
+                      <p className="font-mono text-xs text-slate-500">
+                        {request.item?.sku ? `SKU: ${request.item.sku}` : 'غير مرتبط بصنف مخزني'}
+                      </p>
                     </td>
                     <td className="p-3">
                       <p className="font-semibold">{request.repairOrder?.orderNumber}</p>
@@ -388,7 +393,9 @@ export const WorkshopParts: React.FC = () => {
                     <td className="p-3 font-bold text-amber-700">{request.remainingQty}</td>
                     {canIssue && (
                       <td className="p-3">
-                        {request.remainingQty > 0 ? (
+                        {!request.itemId || !request.item ? (
+                          <span className="text-xs text-slate-500">بند حر؛ اربطه بصنف مخزني من أمر الإصلاح قبل الصرف.</span>
+                        ) : request.remainingQty > 0 ? (
                           <div className="flex items-center gap-2">
                             <select
                               value={requestWarehouseIds[request.id] || selectedWarehouseId}

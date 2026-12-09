@@ -1172,6 +1172,7 @@ exports.Prisma.RepairPartScalarFieldEnum = {
   id: 'id',
   repairOrderId: 'repairOrderId',
   itemId: 'itemId',
+  description: 'description',
   warehouseId: 'warehouseId',
   requestedQty: 'requestedQty',
   issuedQty: 'issuedQty',
@@ -1184,6 +1185,12 @@ exports.Prisma.RepairPartScalarFieldEnum = {
   requestedById: 'requestedById',
   issuedAt: 'issuedAt',
   createdAt: 'createdAt'
+};
+
+exports.Prisma.RepairOrderTechnicianScalarFieldEnum = {
+  repairOrderId: 'repairOrderId',
+  employeeId: 'employeeId',
+  assignedAt: 'assignedAt'
 };
 
 exports.Prisma.RepairLaborScalarFieldEnum = {
@@ -1667,6 +1674,7 @@ exports.Prisma.ModelName = {
   RepairEstimate: 'RepairEstimate',
   RepairEstimateItem: 'RepairEstimateItem',
   RepairPart: 'RepairPart',
+  RepairOrderTechnician: 'RepairOrderTechnician',
   RepairLabor: 'RepairLabor',
   WorkshopServicePackage: 'WorkshopServicePackage',
   WorkshopServiceBay: 'WorkshopServiceBay',

@@ -18,6 +18,8 @@ import {
   Download,
   Printer,
   RotateCcw,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -119,6 +121,11 @@ const printPurchaseReceipt = (supplierName: string, warehouseName: string, items
 export const PurchasesList: React.FC = () => {
   const [invoices, setInvoices] = useState<any[]>([]);
   const [purchaseRequests, setPurchaseRequests] = useState<any[]>([]);
+  const [editingPurchaseRequest, setEditingPurchaseRequest] = useState<any>(null);
+  const [purchaseRequestEditSupplierId, setPurchaseRequestEditSupplierId] = useState('');
+  const [purchaseRequestEditReason, setPurchaseRequestEditReason] = useState('');
+  const [purchaseRequestEditItems, setPurchaseRequestEditItems] = useState<any[]>([]);
+  const [savingPurchaseRequest, setSavingPurchaseRequest] = useState(false);
   const [suppliers, setSuppliers] = useState<any[]>([]);
   const [warehouses, setWarehouses] = useState<any[]>([]);
   const [items, setItems] = useState<any[]>([]);
@@ -199,6 +206,74 @@ export const PurchasesList: React.FC = () => {
       error(err instanceof Error ? err.message : 'تعذر تحميل بيانات المشتريات');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const startEditingPurchaseRequest = (request: any) => {
+    if (request.status !== 'PENDING' || request.supplierResponse) {
+      error('لا يمكن تعديل طلب سجّل المورد ردًا عليه أو تغيّرت حالته');
+      return;
+    }
+    setEditingPurchaseRequest(request);
+    setPurchaseRequestEditSupplierId(request.supplierId || '');
+    setPurchaseRequestEditReason(request.reason || '');
+    setPurchaseRequestEditItems((request.items || []).map((row: any) => ({
+      itemId: row.itemId || row.item?.id || '',
+      quantity: Number(row.quantity) || 1,
+      estimatedPrice: Number(row.estimatedPrice) || 0,
+      notes: row.notes || '',
+    })));
+  };
+
+  const updatePurchaseRequestItem = (index: number, patch: Record<string, unknown>) => {
+    setPurchaseRequestEditItems((current) => current.map((row, rowIndex) =>
+      rowIndex === index ? { ...row, ...patch } : row,
+    ));
+  };
+
+  const savePurchaseRequest = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!editingPurchaseRequest) return;
+    if (!purchaseRequestEditSupplierId || !purchaseRequestEditItems.length
+      || purchaseRequestEditItems.some((row) => !row.itemId
+        || !Number.isSafeInteger(Number(row.quantity)) || Number(row.quantity) < 1
+        || !Number.isFinite(Number(row.estimatedPrice)) || Number(row.estimatedPrice) < 0)) {
+      error('حدد المورد وأكمل الأصناف والكميات الصحيحة');
+      return;
+    }
+    const itemIds = purchaseRequestEditItems.map((row) => row.itemId);
+    if (new Set(itemIds).size !== itemIds.length) {
+      error('لا تكرر الصنف نفسه في الطلب؛ اجمع الكمية في سطر واحد');
+      return;
+    }
+
+    setSavingPurchaseRequest(true);
+    try {
+      const updated = await api.updatePurchaseRequest(editingPurchaseRequest.id, {
+        supplierId: purchaseRequestEditSupplierId,
+        reason: purchaseRequestEditReason,
+        items: purchaseRequestEditItems,
+      });
+      setEditingPurchaseRequest(null);
+      success(updated.whatsappNotification?.sent
+        ? 'تم تحديث الطلب وإرسال رابط جديد للمورد'
+        : 'تم تحديث الطلب وإبطال الرابط السابق؛ لم يُرسل رابط واتساب جديد');
+      await loadData();
+    } catch (requestError: any) {
+      error(requestError.message || 'تعذر تعديل طلب النواقص');
+    } finally {
+      setSavingPurchaseRequest(false);
+    }
+  };
+
+  const cancelShortageRequest = async (request: any) => {
+    if (!window.confirm(`هل تريد إلغاء طلب النواقص ${request.requestNumber}؟ سيبقى محفوظًا في السجل.`)) return;
+    try {
+      await api.cancelPurchaseRequest(request.id);
+      success('تم إلغاء طلب النواقص وإبطال رابط المورد');
+      await loadData();
+    } catch (requestError: any) {
+      error(requestError.message || 'تعذر إلغاء طلب النواقص');
     }
   };
 
@@ -910,6 +985,112 @@ export const PurchasesList: React.FC = () => {
         </div>
       )}
 
+      {editingPurchaseRequest && (
+        <div className="fixed inset-0 z-[65] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+          <form onSubmit={savePurchaseRequest} className="max-h-[90vh] w-full max-w-3xl space-y-4 overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b pb-3">
+              <div>
+                <h2 className="font-bold text-slate-900">تعديل طلب النواقص {editingPurchaseRequest.requestNumber}</h2>
+                <p className="mt-1 text-xs text-amber-700">التعديل متاح قبل رد المورد فقط، وسيُبطل الرابط السابق.</p>
+              </div>
+              <button type="button" onClick={() => setEditingPurchaseRequest(null)} aria-label="إغلاق" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <label className="block text-xs font-bold text-slate-700">
+              المورد
+              <select
+                required
+                value={purchaseRequestEditSupplierId}
+                onChange={(event) => setPurchaseRequestEditSupplierId(event.target.value)}
+                className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-2.5"
+              >
+                <option value="">اختر المورد</option>
+                {suppliers.filter((supplier) => supplier.active !== false).map((supplier) => (
+                  <option key={supplier.id} value={supplier.id}>{supplier.name}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-xs font-bold text-slate-700">
+              ملاحظات الطلب
+              <input
+                value={purchaseRequestEditReason}
+                onChange={(event) => setPurchaseRequestEditReason(event.target.value)}
+                maxLength={500}
+                className="mt-1 w-full rounded-xl border border-slate-200 p-2.5"
+              />
+            </label>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-slate-800">الأصناف والكميات</h3>
+                <button
+                  type="button"
+                  onClick={() => setPurchaseRequestEditItems((current) => [...current, { itemId: '', quantity: 1, estimatedPrice: 0, notes: '' }])}
+                  className="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700"
+                >
+                  إضافة صنف
+                </button>
+              </div>
+              {purchaseRequestEditItems.map((row, index) => (
+                <div key={`${row.itemId || 'new'}-${index}`} className="grid gap-2 rounded-xl border border-slate-200 p-3 sm:grid-cols-[minmax(0,1fr)_110px_130px_auto]">
+                  <select
+                    value={row.itemId}
+                    onChange={(event) => {
+                      const selectedItem = items.find((item) => item.id === event.target.value);
+                      updatePurchaseRequestItem(index, {
+                        itemId: event.target.value,
+                        estimatedPrice: Number(selectedItem?.purchasePrice) || 0,
+                      });
+                    }}
+                    aria-label={`الصنف ${index + 1}`}
+                    className="min-w-0 rounded-lg border border-slate-200 bg-white p-2 text-xs"
+                  >
+                    <option value="">اختر صنفًا</option>
+                    {items.filter((item) => item.active !== false).map((item) => (
+                      <option key={item.id} value={item.id}>{item.nameAr} ({item.sku})</option>
+                    ))}
+                  </select>
+                  <input
+                    type="number"
+                    min="1"
+                    max="10000"
+                    step="1"
+                    value={row.quantity}
+                    onChange={(event) => updatePurchaseRequestItem(index, { quantity: Number(event.target.value) || 0 })}
+                    aria-label={`الكمية ${index + 1}`}
+                    className="rounded-lg border border-slate-200 p-2 text-center text-xs"
+                  />
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={row.estimatedPrice}
+                    onChange={(event) => updatePurchaseRequestItem(index, { estimatedPrice: Number(event.target.value) || 0 })}
+                    aria-label={`السعر التقديري ${index + 1}`}
+                    className="rounded-lg border border-slate-200 p-2 text-center text-xs"
+                    placeholder="سعر تقديري"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setPurchaseRequestEditItems((current) => current.filter((_, rowIndex) => rowIndex !== index))}
+                    aria-label={`حذف الصنف ${index + 1}`}
+                    className="rounded-lg p-2 text-rose-700 hover:bg-rose-50"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="flex justify-end gap-2 border-t pt-3">
+              <button type="button" onClick={() => setEditingPurchaseRequest(null)} className="rounded-xl border px-4 py-2 text-xs font-bold text-slate-700">إغلاق</button>
+              <button type="submit" disabled={savingPurchaseRequest} className="rounded-xl bg-blue-700 px-4 py-2 text-xs font-bold text-white disabled:opacity-50">
+                {savingPurchaseRequest ? 'جارٍ حفظ التعديلات...' : 'حفظ وإرسال للمورد'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
       {(priceHistory || priceHistoryLoading) && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
           <div className="max-h-[80vh] w-full max-w-2xl overflow-auto rounded-2xl bg-white p-5 shadow-2xl">
@@ -1037,6 +1218,26 @@ export const PurchasesList: React.FC = () => {
                                 : 'بانتظار رد المورد'}
                           </span>
                         </div>
+                        {request.requestType === 'SHORTAGE' && request.status === 'PENDING' && !request.supplierResponse && (
+                          <div className="flex gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => startEditingPurchaseRequest(request)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 font-bold text-blue-700 hover:bg-blue-100"
+                            >
+                              <Pencil className="h-3 w-3" />
+                              تعديل الطلب
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void cancelShortageRequest(request)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 font-bold text-rose-700 hover:bg-rose-100"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                              إلغاء الطلب
+                            </button>
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
