@@ -108,6 +108,7 @@ export const PosScreen: React.FC = () => {
   const [savingQuickPurchase, setSavingQuickPurchase] = useState(false);
   const [customers, setCustomers] = useState<any[]>([]);
   const [selectedCustomerId, setSelectedCustomerId] = useState<string>('');
+  const [selectedCustomerName, setSelectedCustomerName] = useState('');
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>('');
   const [compatibleOnly, setCompatibleOnly] = useState(false);
   const [discount, setDiscount] = useState<number>(0);
@@ -484,6 +485,7 @@ export const PosScreen: React.FC = () => {
     setCart([]);
     setDiscount(0);
     setSelectedCustomerId('');
+    setSelectedCustomerName('');
     setSelectedVehicleId('');
     setTrialIssueInvoiceId('');
   };
@@ -501,6 +503,7 @@ export const PosScreen: React.FC = () => {
     try {
       const response = await api.holdPosInvoice({
         customerId: selectedCustomerId || null,
+        customerName: selectedCustomerId ? null : selectedCustomerName.trim() || null,
         vehicleId: selectedVehicleId || null,
         discount,
         items: serializeCartLines(cart),
@@ -593,6 +596,11 @@ export const PosScreen: React.FC = () => {
       setCart(restoredItems);
       setDiscount(heldInvoice.discount);
       setSelectedCustomerId(heldInvoice.customerId || '');
+      setSelectedCustomerName(
+        heldInvoice.customerName
+        || customers.find((customer) => customer.id === heldInvoice.customerId)?.name
+        || '',
+      );
       setSelectedVehicleId(heldInvoice.vehicleId || '');
       setHeldInvoices((prev) => prev.filter((invoice) => invoice.id !== heldInvoice.id));
       setHeldInvoicesOpen(false);
@@ -712,6 +720,9 @@ export const PosScreen: React.FC = () => {
         : current));
       setCart(invoiceItems);
       setSelectedCustomerId(response.data.customerId || issue.customerId || '');
+      setSelectedCustomerName(
+        customers.find((customer) => customer.id === (response.data.customerId || issue.customerId))?.name || '',
+      );
       setSelectedVehicleId(response.data.vehicleId || issue.vehicleId || '');
       setDiscount(0);
       setTrialIssueInvoiceId(response.data.trialIssueId || '');
@@ -1009,6 +1020,7 @@ export const PosScreen: React.FC = () => {
     try {
       const payload = {
         customerId: selectedCustomerId || null,
+        customerName: selectedCustomerId ? null : selectedCustomerName.trim() || null,
         vehicleId: selectedVehicleId || null,
         items: serializeCartLines(cart),
         discount,
@@ -1022,6 +1034,12 @@ export const PosScreen: React.FC = () => {
       };
 
       const res = await api.posCheckout(payload);
+      if (res.customer?.id) {
+        setCustomers((previous) => [
+          res.customer,
+          ...previous.filter((customer) => customer.id !== res.customer.id),
+        ]);
+      }
       setCompletedInvoice(res);
       setPaymentModalOpen(false);
       clearCart();
@@ -1551,20 +1569,36 @@ export const PosScreen: React.FC = () => {
 
           {/* Customer Selection */}
           <div className="relative">
-            <select
-              value={selectedCustomerId}
-              onChange={(e) => setSelectedCustomerId(e.target.value)}
+            <input
+              type="text"
+              list="pos-customer-options"
+              value={selectedCustomerName}
+              onChange={(event) => {
+                const name = event.target.value;
+                const matchingCustomer = customers.find(
+                  (customer) => customer.name?.trim().toLocaleLowerCase() === name.trim().toLocaleLowerCase(),
+                );
+                setSelectedCustomerName(name);
+                setSelectedCustomerId(matchingCustomer?.id || '');
+                if (!matchingCustomer || matchingCustomer.id !== selectedCustomerId) setSelectedVehicleId('');
+              }}
+              maxLength={150}
+              placeholder="اسم العميل (اختياري)"
+              aria-label="اسم العميل"
               className="w-full py-2 pr-8 pl-3 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 outline-none focus:border-brand-500"
-            >
-              <option value="">عميل نقدي سريع (افتراضي)</option>
-              {customers.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} ({c.phone}) - {c.customerType === 'COMPANY' ? 'شركة' : 'فرد'}
+            />
+            <datalist id="pos-customer-options">
+              {customers.filter((customer) => customer.active !== false).map((customer) => (
+                <option key={customer.id} value={customer.name}>
+                  {customer.phone ? `${customer.phone} - ${customer.customerType === 'COMPANY' ? 'شركة' : 'فرد'}` : ''}
                 </option>
               ))}
-            </select>
+            </datalist>
             <User className="w-4 h-4 text-slate-400 absolute right-2.5 top-2.5 pointer-events-none" />
           </div>
+          <p className="text-[10px] text-slate-500">
+            اكتب اسم عميل جديد وسيتم تسجيله تلقائيًا مع الفاتورة.
+          </p>
           {selectedCustomerId && (
             <select
               value={selectedVehicleId}

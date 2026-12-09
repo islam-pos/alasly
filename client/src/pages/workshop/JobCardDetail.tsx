@@ -237,7 +237,6 @@ export const JobCardDetail: React.FC = () => {
   });
   const [warrantyIssue, setWarrantyIssue] = useState('');
   const [warrantyResolutions, setWarrantyResolutions] = useState<Record<string, string>>({});
-  const [estimatePartSearch, setEstimatePartSearch] = useState<Record<number, string>>({});
   const [assignedTechnicianValue, setAssignedTechnicianValue] = useState('');
   const [additionalTechnicianIds, setAdditionalTechnicianIds] = useState<string[]>([]);
   const [assignedAdvisorValue, setAssignedAdvisorValue] = useState('');
@@ -1908,53 +1907,48 @@ export const JobCardDetail: React.FC = () => {
                       </select>
 
                       {item.type === 'PART' ? (
-                        <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row">
+                        <>
                           <input
-                            type="search"
-                            value={estimatePartSearch[idx] || ''}
-                            onChange={(event) => setEstimatePartSearch((current) => ({
-                              ...current,
-                              [idx]: event.target.value,
-                            }))}
-                            placeholder="ابحث عن قطعة غيار..."
-                            aria-label="البحث عن قطعة غيار"
-                            className="w-full rounded-lg border border-slate-200 bg-white p-2 text-xs sm:w-48"
-                          />
-                          <select
-                            value={item.itemId}
-                            onChange={(e) => {
-                              const found = availableItems.find((ai) => ai.id === e.target.value);
+                            type="text"
+                            list={`estimate-part-options-${idx}`}
+                            value={item.description}
+                            onChange={(event) => {
+                              const description = event.target.value;
+                              const normalizedDescription = description.trim().toLocaleLowerCase();
+                              const found = availableItems.find((availableItem) =>
+                                [availableItem.nameAr, availableItem.sku, availableItem.barcode]
+                                  .some((value) => typeof value === 'string'
+                                    && value.trim().toLocaleLowerCase() === normalizedDescription),
+                              );
                               setEstimateItems((prev) =>
                                 prev.map((it, i) =>
                                   i === idx
                                     ? {
                                         ...it,
-                                        itemId: e.target.value,
-                                        description: found?.nameAr || '',
-                                        unitPrice: found?.sellPrice || 0,
+                                        itemId: found?.id || '',
+                                        description: found?.nameAr || description,
+                                        ...(found
+                                          ? { unitPrice: found.sellPrice }
+                                          : it.itemId ? { unitPrice: 0 } : {}),
                                       }
                                     : it
                                 )
                               );
-                              setEstimatePartSearch((current) => ({ ...current, [idx]: '' }));
                             }}
+                            placeholder="ابحث أو اكتب اسم قطعة الغيار..."
+                            aria-label="اسم قطعة الغيار"
                             className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white p-2 text-xs"
-                          >
-                            <option value="">-- اختر قطعة الغيار --</option>
-                            {availableItems
-                              .filter((availableItem) => {
-                                const query = (estimatePartSearch[idx] || '').trim().toLocaleLowerCase();
-                                if (!query || availableItem.id === item.itemId) return true;
-                                return [availableItem.nameAr, availableItem.sku, availableItem.barcode]
-                                  .some((value) => typeof value === 'string' && value.toLocaleLowerCase().includes(query));
-                              })
-                              .map((availableItem) => (
-                                <option key={availableItem.id} value={availableItem.id}>
-                                  {availableItem.nameAr} ({availableItem.sellPrice} ج.م)
-                                </option>
-                              ))}
-                          </select>
-                        </div>
+                          />
+                          <datalist id={`estimate-part-options-${idx}`}>
+                            {availableItems.map((availableItem) => (
+                              <option
+                                key={availableItem.id}
+                                value={availableItem.nameAr}
+                                label={`${availableItem.sku || 'بدون SKU'} • ${availableItem.sellPrice} ج.م`}
+                              />
+                            ))}
+                          </datalist>
+                        </>
                       ) : (
                         <>
                           <input

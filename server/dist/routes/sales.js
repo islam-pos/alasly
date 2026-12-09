@@ -297,10 +297,13 @@ router.get('/pos/held', async (req, res) => {
     }
 });
 router.post('/pos/held', async (req, res) => {
-    const { customerId = null, vehicleId = null, items, discount = 0 } = req.body || {};
+    const { customerId = null, customerName = null, vehicleId = null, items, discount = 0 } = req.body || {};
+    const normalizedCustomerName = typeof customerName === 'string' ? customerName.trim() : '';
     if (!(0, posLineValidation_1.isValidPosLines)(items)
         || !Number.isFinite(Number(discount)) || Number(discount) < 0
         || (customerId !== null && typeof customerId !== 'string')
+        || (customerName !== null && typeof customerName !== 'string')
+        || normalizedCustomerName.length > 150
         || (vehicleId !== null && typeof vehicleId !== 'string')) {
         return res.status(400).json({ error: 'بيانات الفاتورة المعلقة غير مكتملة أو غير صالحة' });
     }
@@ -311,6 +314,7 @@ router.post('/pos/held', async (req, res) => {
                 createdById: req.user?.id || null,
                 payload: JSON.stringify({
                     customerId,
+                    customerName: customerId ? null : normalizedCustomerName || null,
                     vehicleId,
                     discount: Number(discount),
                     items: items.map((item) => ({
@@ -335,6 +339,7 @@ router.post('/pos/held', async (req, res) => {
             createdAt: heldInvoice.createdAt,
             updatedAt: heldInvoice.updatedAt,
             customerId,
+            customerName: customerId ? null : normalizedCustomerName || null,
             vehicleId,
             discount: Number(discount),
             items: items.map((item) => ({
@@ -1259,9 +1264,16 @@ router.get('/pos/payment-banks', async (_req, res) => {
 router.post('/pos', async (req, res) => {
     try {
         const { customerId, vehicleId, warehouseId, branchId, discount = 0, paymentMethod = 'CASH', cashPaid = 0, cardPaid = 0, bankPaid = 0, bankId, notes, trialIssueId, } = req.body;
+        const enteredCustomerName = typeof req.body?.customerName === 'string' ? req.body.customerName.trim() : '';
+        let resolvedCustomerId = typeof customerId === 'string' && customerId.trim() ? customerId.trim() : null;
         let items = req.body?.items;
         if (!(0, posLineValidation_1.isValidPosLines)(items)) {
             return res.status(400).json({ error: 'يجب اختيار أصناف صالحة للبيع مع تحديد السعر والكمية' });
+        }
+        if ((customerId !== undefined && customerId !== null && typeof customerId !== 'string')
+            || (req.body?.customerName !== undefined && req.body?.customerName !== null && typeof req.body.customerName !== 'string')
+            || enteredCustomerName.length > 150) {
+            return res.status(400).json({ error: 'اسم العميل أو معرّف العميل غير صالح' });
         }
         if (!Number.isFinite(Number(discount)) || Number(discount) < 0) {
             return res.status(400).json({ error: 'قيمة الخصم غير صالحة' });
@@ -1305,9 +1317,12 @@ router.post('/pos', async (req, res) => {
         }
         if (trialIssue && (!defaultWarehouse
             || trialIssue.warehouseId !== defaultWarehouse
-            || (customerId || null) !== trialIssue.customerId
+            || resolvedCustomerId !== trialIssue.customerId
             || (vehicleId || null) !== trialIssue.vehicleId)) {
             return res.status(400).json({ error: 'بيانات العميل أو المخزن لا تطابق إذن التجربة' });
+        }
+        if (trialIssue && enteredCustomerName && !resolvedCustomerId) {
+            return res.status(400).json({ error: 'اختر العميل المسجل المرتبط بإذن التجربة' });
         }
         if (trialIssue) {
             const submittedQuantities = new Map();
@@ -1397,12 +1412,51 @@ router.post('/pos', async (req, res) => {
                 : null;
             if (bank > 0 && !bankAccount)
                 throw new Error('حساب إنستاباي غير موجود أو غير نشط');
+            if (resolvedCustomerId) {
+                const customer = await tx.customer.findFirst({
+                    where: { id: resolvedCustomerId, active: true },
+                    select: { id: true },
+                });
+                if (!customer)
+                    throw new Error('العميل المحدد غير موجود أو غير نشط');
+            }
+            else if (enteredCustomerName) {
+                const activeCustomers = await tx.customer.findMany({
+                    where: { active: true },
+                    select: { id: true, name: true },
+                });
+                const normalizedName = enteredCustomerName.toLocaleLowerCase();
+                const matchingCustomer = activeCustomers.find((customer) => customer.name.trim().toLocaleLowerCase() === normalizedName);
+                if (matchingCustomer) {
+                    resolvedCustomerId = matchingCustomer.id;
+                }
+                else {
+                    const customerCodes = await tx.customer.findMany({
+                        where: { code: { startsWith: 'CUS-' } },
+                        select: { code: true },
+                    });
+                    const nextCustomerNumber = customerCodes.reduce((highest, customer) => {
+                        const match = /^CUS-(\d+)$/.exec(customer.code);
+                        return match ? Math.max(highest, Number(match[1])) : highest;
+                    }, 0) + 1;
+                    const customer = await tx.customer.create({
+                        data: {
+                            code: `CUS-${String(nextCustomerNumber).padStart(3, '0')}`,
+                            name: enteredCustomerName,
+                            phone: '',
+                            customerType: 'INDIVIDUAL',
+                        },
+                        select: { id: true },
+                    });
+                    resolvedCustomerId = customer.id;
+                }
+            }
             const invoiceNumber = await (0, documentNumbers_1.nextInvoiceNumber)(tx, 'POS');
             // 1. Create Invoice
             const inv = await tx.salesInvoice.create({
                 data: {
                     invoiceNumber,
-                    customerId: customerId || null,
+                    customerId: resolvedCustomerId,
                     vehicleId: vehicleId || null,
                     warehouseId: defaultWarehouse,
                     branchId: saleBranchId,
@@ -1515,7 +1569,7 @@ router.post('/pos', async (req, res) => {
                         debit: remainingAmount,
                         label: 'ذمم العميل',
                         partnerType: 'CUSTOMER',
-                        partnerId: customerId || undefined,
+                        partnerId: resolvedCustomerId || undefined,
                     }] : []),
                 ...((grandTotal - taxAmount) > 0 ? [{ accountCode: '4000', credit: grandTotal - taxAmount, label: 'إيراد بيع قطع غيار' }] : []),
                 ...(taxAmount > 0 ? [{ accountCode: '2100', credit: taxAmount, label: 'ضريبة قيمة مضافة - مخرجات' }] : []),
@@ -1533,9 +1587,9 @@ router.post('/pos', async (req, res) => {
                 lines: accountingLines,
             });
             // 3. Update customer balance if credit sale
-            if (customerId && remainingAmount > 0) {
+            if (resolvedCustomerId && remainingAmount > 0) {
                 await tx.customer.update({
-                    where: { id: customerId },
+                    where: { id: resolvedCustomerId },
                     data: { currentBalance: { increment: remainingAmount } },
                 });
             }
