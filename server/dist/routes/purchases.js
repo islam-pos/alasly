@@ -522,10 +522,32 @@ router.patch('/returns/:id/resolution', async (req, res) => {
 });
 router.post('/invoices', async (req, res) => {
     try {
-        const { items, ...data } = req.body;
-        if (!Array.isArray(items) || items.length === 0 ||
+        const { items: submittedItems, ...data } = req.body;
+        const items = [];
+        if (Array.isArray(submittedItems)) {
+            for (const submittedItem of submittedItems) {
+                const itemId = typeof submittedItem?.itemId === 'string' ? submittedItem.itemId : '';
+                if (!itemId)
+                    continue;
+                const existingItem = items.find((item) => item.itemId === itemId);
+                if (existingItem) {
+                    existingItem.quantity = Number(existingItem.quantity) + Number(submittedItem.quantity);
+                    existingItem.unitPrice = Number(submittedItem.unitPrice) || Number(existingItem.unitPrice) || 0;
+                    existingItem.expiresAt = existingItem.expiresAt || submittedItem.expiresAt || '';
+                }
+                else {
+                    items.push({
+                        itemId,
+                        quantity: Number(submittedItem.quantity),
+                        unitPrice: Number(submittedItem.unitPrice) || 0,
+                        expiresAt: submittedItem.expiresAt || '',
+                    });
+                }
+            }
+        }
+        if (!Array.isArray(submittedItems) || submittedItems.length === 0 || items.length === 0 ||
             typeof data.supplierId !== 'string' ||
-            items.some((item) => typeof item?.itemId !== 'string' ||
+            submittedItems.some((item) => typeof item?.itemId !== 'string' ||
                 !Number.isInteger(Number(item.quantity)) || Number(item.quantity) <= 0 ||
                 !Number.isFinite(Number(item.unitPrice)) || Number(item.unitPrice) < 0 ||
                 !(0, inventoryLots_1.parseLotExpiryDate)(item?.expiresAt).valid))

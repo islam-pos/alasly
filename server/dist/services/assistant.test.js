@@ -27,6 +27,11 @@ const assistant_1 = require("./assistant");
     strict_1.default.match((0, assistant_1.answerLocalHelp)('كيف أضيف صيانة دورية للسيارة؟'), /أمر إصلاح/);
     strict_1.default.match((0, assistant_1.answerLocalHelp)('ازاي اعمل نسخة احتياطية'), /النسخ الاحتياطي/);
 });
+(0, node_test_1.default)('local help responds to greetings naturally in Egyptian Arabic', () => {
+    strict_1.default.match((0, assistant_1.answerLocalHelp)('إزيك يا مساعد؟'), /أهلًا|أهلا/);
+    strict_1.default.match((0, assistant_1.answerLocalHelp)('مين أنت؟'), /مساعد Alasly الذكي/);
+    strict_1.default.match((0, assistant_1.answerLocalHelp)('شكرا لك'), /العفو/);
+});
 (0, node_test_1.default)('provider request uses a server-side key and returns only the model text', async () => {
     let requestUrl = '';
     let authorization = '';

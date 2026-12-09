@@ -7,6 +7,7 @@ const auth_1 = require("../middleware/auth");
 const inventoryLots_1 = require("../services/inventoryLots");
 const dismantling_1 = require("../services/dismantling");
 const accounting_1 = require("../services/accounting");
+const itemPriceTiers_1 = require("../services/itemPriceTiers");
 const router = (0, express_1.Router)();
 const canViewItemPrices = (req) => req.authenticatedRole === 'admin' || req.rolePermissions?.includes('manage_item_prices') === true;
 const withoutItemPrices = (item) => {
@@ -27,6 +28,67 @@ const sanitizeInventoryRecord = (record, canViewPrices) => ({
             };
         }),
     } : {}),
+});
+router.put('/items/:id/prices', auth_1.authenticate, auth_1.loadUserPermissions, (0, auth_1.requirePermission)('manage_inventory'), (0, auth_1.requirePermission)('manage_item_prices'), async (req, res) => {
+    const body = (req.body || {});
+    const hasPurchasePrice = Object.prototype.hasOwnProperty.call(body, 'purchasePrice');
+    const hasSellPrice = Object.prototype.hasOwnProperty.call(body, 'sellPrice');
+    if (!hasPurchasePrice && !hasSellPrice) {
+        return res.status(400).json({ error: 'أدخل سعر الشراء أو سعر البيع للتحديث' });
+    }
+    const purchasePrice = hasPurchasePrice ? (0, itemPriceTiers_1.parseItemPriceTier)(body.purchasePrice) : undefined;
+    const sellPrice = hasSellPrice ? (0, itemPriceTiers_1.parseItemPriceTier)(body.sellPrice) : undefined;
+    if ((hasPurchasePrice && purchasePrice === null) || (hasSellPrice && sellPrice === null)) {
+        return res.status(400).json({ error: 'يجب أن تكون الأسعار أرقاماً غير سالبة ولا تتجاوز الحد المسموح' });
+    }
+    const authenticatedReq = req;
+    try {
+        const result = await prisma_1.prisma.$transaction(async (transaction) => {
+            const item = await transaction.item.findUnique({
+                where: { id: req.params.id },
+                select: { id: true, nameAr: true, foreignPrice: true },
+            });
+            if (!item)
+                return null;
+            if (hasSellPrice && item.foreignPrice > 0) {
+                throw new Error('هذا الصنف مسعّر بعملة أجنبية؛ عدّل التكلفة الأجنبية وهامش الربح من بيانات الصنف');
+            }
+            const data = {
+                ...(hasPurchasePrice ? { purchasePrice: purchasePrice } : {}),
+                ...(hasSellPrice ? { sellPrice: sellPrice } : {}),
+            };
+            const updatedItem = await transaction.item.update({
+                where: { id: item.id },
+                data,
+                select: { id: true, purchasePrice: true, sellPrice: true },
+            });
+            const changedPrices = [
+                ...(hasPurchasePrice ? [`سعر الشراء ${purchasePrice.toFixed(2)}`] : []),
+                ...(hasSellPrice ? [`سعر البيع ${sellPrice.toFixed(2)}`] : []),
+            ];
+            await transaction.auditLog.create({
+                data: {
+                    userId: authenticatedReq.user.id,
+                    action: 'UPDATE',
+                    entity: 'ItemPrice',
+                    entityId: item.id,
+                    details: `تعديل ${changedPrices.join(' و ')} للصنف ${item.nameAr}`,
+                    ipAddress: req.ip,
+                },
+            });
+            return updatedItem;
+        });
+        if (!result)
+            return res.status(404).json({ error: 'الصنف غير موجود' });
+        res.json(result);
+    }
+    catch (error) {
+        if (error instanceof Error && error.message.startsWith('هذا الصنف مسعّر')) {
+            return res.status(400).json({ error: error.message });
+        }
+        console.error('Failed to update inventory item prices:', error);
+        res.status(500).json({ error: 'تعذر تحديث أسعار الصنف' });
+    }
 });
 router.put('/items/:id/location', async (req, res) => {
     const location = req.body?.location;
@@ -601,7 +663,8 @@ router.post('/counts/:id/approve', auth_1.authenticate, auth_1.loadUserPermissio
                 throw new Error('الجرد غير موجود');
             if (count.status !== 'PENDING_APPROVAL')
                 throw new Error('الجرد ليس بانتظار الاعتماد');
-            if (count.createdById === authenticatedReq.user.id)
+            if (authenticatedReq.authenticatedRole !== 'admin'
+                && count.createdById === authenticatedReq.user.id)
                 throw new Error('لا يمكن اعتماد جرد أنشأته بنفسك');
             for (const entry of count.items) {
                 const current = await tx.stockBalance.findUnique({
@@ -682,6 +745,63 @@ router.post('/counts/:id/approve', auth_1.authenticate, auth_1.loadUserPermissio
         res.status(message === 'الجرد غير موجود' ? 404 : 400).json({ error: message });
     }
 });
+router.patch('/counts/:id/items/:itemId', auth_1.authenticate, auth_1.loadUserPermissions, (0, auth_1.requirePermission)('manage_inventory'), async (req, res) => {
+    try {
+        if (req.authenticatedRole !== 'admin') {
+            return res.status(403).json({ error: 'تعديل مراجعة صنف الجرد والاستفسار عنـه متاح للمدير فقط' });
+        }
+        const count = await prisma_1.prisma.inventoryCount.findUnique({
+            where: { id: req.params.id },
+            include: { items: true, warehouse: true },
+        });
+        if (!count)
+            return res.status(404).json({ error: 'الجرد غير موجود' });
+        if (count.status !== 'PENDING_APPROVAL') {
+            return res.status(400).json({ error: 'لا يمكن مراجعة صنف من جرد غير بانتظار الاعتماد' });
+        }
+        const entry = count.items.find((item) => item.itemId === req.params.itemId);
+        if (!entry)
+            return res.status(404).json({ error: 'الصنف غير موجود في هذا الجرد' });
+        const hasPhysicalQty = Object.prototype.hasOwnProperty.call(req.body || {}, 'physicalQty');
+        const question = typeof req.body?.question === 'string' ? req.body.question.trim() : '';
+        if (question.length > 500)
+            return res.status(400).json({ error: 'نص الاستفسار لا يزيد عن 500 حرف' });
+        let physicalQty = entry.physicalQty;
+        if (hasPhysicalQty) {
+            physicalQty = Number(req.body.physicalQty);
+            if (!Number.isSafeInteger(physicalQty) || physicalQty < 0) {
+                return res.status(400).json({ error: 'الكمية الفعلية المعدلة يجب أن تكون عدداً صحيحاً غير سالب' });
+            }
+        }
+        const notes = question
+            ? [entry.notes, `استفسار المدير: ${question}`].filter((note) => Boolean(note?.trim())).join('\n').slice(0, 2000)
+            : entry.notes;
+        const updated = await prisma_1.prisma.inventoryCountItem.update({
+            where: { id: entry.id },
+            data: {
+                physicalQty,
+                difference: physicalQty - entry.bookQty,
+                ...(notes ? { notes } : {}),
+            },
+            include: { item: true },
+        });
+        await (0, audit_1.logAudit)({
+            userId: req.user?.id,
+            action: 'UPDATE',
+            entity: 'InventoryCountItem',
+            entityId: entry.id,
+            details: hasPhysicalQty
+                ? `تعديل الكمية الفعلية في جرد ${count.countNumber}: ${entry.physicalQty} إلى ${physicalQty}`
+                : `استفسار مدير عن صنف في جرد ${count.countNumber}: ${question}`,
+            ipAddress: req.ip,
+        });
+        res.json(updated);
+    }
+    catch (error) {
+        console.error('Failed to review inventory count item:', error);
+        res.status(500).json({ error: 'تعذر حفظ مراجعة صنف الجرد' });
+    }
+});
 router.post('/counts/:id/reject', auth_1.authenticate, auth_1.loadUserPermissions, (0, auth_1.requirePermission)('manage_inventory'), async (req, res) => {
     const authenticatedReq = req;
     const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
@@ -693,7 +813,8 @@ router.post('/counts/:id/reject', auth_1.authenticate, auth_1.loadUserPermission
             return res.status(404).json({ error: 'الجرد غير موجود' });
         if (count.status !== 'PENDING_APPROVAL')
             return res.status(400).json({ error: 'الجرد ليس بانتظار المراجعة' });
-        if (count.createdById === authenticatedReq.user.id)
+        if (authenticatedReq.authenticatedRole !== 'admin'
+            && count.createdById === authenticatedReq.user.id)
             return res.status(400).json({ error: 'لا يمكن رفض جرد أنشأته بنفسك' });
         const rejected = await prisma_1.prisma.inventoryCount.update({
             where: { id: count.id },

@@ -9,6 +9,7 @@ const audit_1 = require("../middleware/audit");
 const auth_1 = require("../middleware/auth");
 const permissions_1 = require("../lib/permissions");
 const vehicleValidation_1 = require("../services/vehicleValidation");
+const creditLimit_1 = require("../services/creditLimit");
 const qrcode_1 = __importDefault(require("qrcode"));
 const router = (0, express_1.Router)();
 // --- Company Settings ---
@@ -246,6 +247,44 @@ router.put('/suppliers/:id', async (req, res) => {
         res.status(400).json({ error: err.message });
     }
 });
+router.patch('/suppliers/:id/credit-limit', async (req, res) => {
+    const creditLimit = (0, creditLimit_1.parseCreditLimit)(req.body?.creditLimit);
+    if (creditLimit === null) {
+        return res.status(400).json({ error: 'الحد الائتماني يجب أن يكون رقماً غير سالب' });
+    }
+    try {
+        const supplier = await prisma_1.prisma.$transaction(async (transaction) => {
+            const current = await transaction.supplier.findUnique({
+                where: { id: req.params.id },
+                select: { id: true, name: true, creditLimit: true },
+            });
+            if (!current)
+                return null;
+            const updated = await transaction.supplier.update({
+                where: { id: current.id },
+                data: { creditLimit },
+            });
+            await transaction.auditLog.create({
+                data: {
+                    userId: req.user?.id,
+                    action: 'UPDATE',
+                    entity: 'SupplierCreditLimit',
+                    entityId: current.id,
+                    details: `تعديل الحد الائتماني للمورد ${current.name} من ${current.creditLimit} إلى ${creditLimit} ج.م`,
+                    ipAddress: req.ip,
+                },
+            });
+            return updated;
+        });
+        if (!supplier)
+            return res.status(404).json({ error: 'المورد غير موجود' });
+        res.json(supplier);
+    }
+    catch (error) {
+        console.error('Failed to update supplier credit limit:', error);
+        res.status(500).json({ error: 'تعذر تحديث الحد الائتماني للمورد' });
+    }
+});
 // --- Customers ---
 router.get('/customers', async (req, res) => {
     try {
@@ -319,6 +358,44 @@ router.put('/customers/:id', async (req, res) => {
     }
     catch (err) {
         res.status(400).json({ error: err.message });
+    }
+});
+router.patch('/customers/:id/credit-limit', async (req, res) => {
+    const creditLimit = (0, creditLimit_1.parseCreditLimit)(req.body?.creditLimit);
+    if (creditLimit === null) {
+        return res.status(400).json({ error: 'الحد الائتماني يجب أن يكون رقماً غير سالب' });
+    }
+    try {
+        const customer = await prisma_1.prisma.$transaction(async (transaction) => {
+            const current = await transaction.customer.findUnique({
+                where: { id: req.params.id },
+                select: { id: true, name: true, creditLimit: true },
+            });
+            if (!current)
+                return null;
+            const updated = await transaction.customer.update({
+                where: { id: current.id },
+                data: { creditLimit },
+            });
+            await transaction.auditLog.create({
+                data: {
+                    userId: req.user?.id,
+                    action: 'UPDATE',
+                    entity: 'CustomerCreditLimit',
+                    entityId: current.id,
+                    details: `تعديل الحد الائتماني للعميل ${current.name} من ${current.creditLimit} إلى ${creditLimit} ج.م`,
+                    ipAddress: req.ip,
+                },
+            });
+            return updated;
+        });
+        if (!customer)
+            return res.status(404).json({ error: 'العميل غير موجود' });
+        res.json(customer);
+    }
+    catch (error) {
+        console.error('Failed to update customer credit limit:', error);
+        res.status(500).json({ error: 'تعذر تحديث الحد الائتماني للعميل' });
     }
 });
 // --- Vehicles (Section 22: Vehicle Profile with tabs) ---
