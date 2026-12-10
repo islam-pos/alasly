@@ -114,11 +114,23 @@ const isStaticAssetRequest = (reqPath) => {
         return true;
     return ['.js', '.css', '.map', '.png', '.jpg', '.jpeg', '.svg', '.ico', '.webmanifest', '.woff', '.woff2', '.ttf', '.otf', '.json'].some((ext) => reqPath.endsWith(ext));
 };
+const setNoCacheHeaders = (res) => {
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+};
 if ((0, fs_1.existsSync)(clientDistPath)) {
-    app.use(express_1.default.static(clientDistPath));
+    app.use(express_1.default.static(clientDistPath, {
+        setHeaders: (res, filePath) => {
+            if (['sw.js', 'registerSW.js', 'index.html'].includes(path_1.default.basename(filePath))) {
+                setNoCacheHeaders(res);
+            }
+        },
+    }));
     app.get('*', (req, res, next) => {
         if (isStaticAssetRequest(req.path))
             return next();
+        setNoCacheHeaders(res);
         res.sendFile(path_1.default.join(clientDistPath, 'index.html'));
     });
 }
