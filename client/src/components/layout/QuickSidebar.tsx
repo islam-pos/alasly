@@ -73,6 +73,7 @@ export const QuickSidebar: React.FC = () => {
   const shortcuts = [
     { label: 'الفواتير', to: '/invoices', icon: Receipt, color: 'text-brand-600 bg-brand-50' },
     { label: 'فاتورة بيع (POS)', to: '/pos', icon: ShoppingCart, color: 'text-emerald-600 bg-emerald-50' },
+    { label: 'كل أوامر الإصلاح', to: '/workshop/job-cards', icon: Wrench, color: 'text-amber-700 bg-amber-50' },
     { label: 'فتح أمر إصلاح', to: '/workshop/job-cards?action=new', icon: Wrench, color: 'text-amber-600 bg-amber-50' },
     { label: 'فاتورة صيانة', to: '/sales?type=MAINTENANCE', icon: Receipt, color: 'text-blue-600 bg-blue-50' },
     { label: 'فاتورة مشتريات', to: '/purchases?action=new', icon: FileSpreadsheet, color: 'text-indigo-600 bg-indigo-50' },

@@ -32,6 +32,7 @@ describe('QuickSidebar account shortcuts', () => {
     expect(screen.getByRole('link', { name: 'حسابات العملاء' }).getAttribute('href')).toBe('/customers');
     expect(screen.getByRole('link', { name: 'حسابات الموردين' }).getAttribute('href')).toBe('/suppliers');
     expect(screen.getByRole('link', { name: 'كشكول النواقص' }).getAttribute('href')).toBe('/purchases?tab=shortages');
+    expect(screen.getByRole('link', { name: 'كل أوامر الإصلاح' }).getAttribute('href')).toBe('/workshop/job-cards');
   });
 
   it('shows account and shortage shortcuts only to users with matching permissions', () => {
@@ -41,5 +42,6 @@ describe('QuickSidebar account shortcuts', () => {
     expect(screen.getByRole('link', { name: 'حسابات العملاء' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'حسابات الموردين' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'كشكول النواقص' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'كل أوامر الإصلاح' })).toBeNull();
   });
 });

@@ -12,6 +12,8 @@ import {
   ChevronLeft,
   X,
   Check,
+  Pencil,
+  Wallet,
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -29,6 +31,7 @@ export const CustomersVehicles: React.FC = () => {
 
   // Modals
   const [customerModalOpen, setCustomerModalOpen] = useState(false);
+  const [editingCustomerId, setEditingCustomerId] = useState<string | null>(null);
   const [vehicleModalOpen, setVehicleModalOpen] = useState(false);
   const [whatsappEdits, setWhatsappEdits] = useState<Record<string, { number: string; optIn: boolean }>>({});
   const [savingWhatsappId, setSavingWhatsappId] = useState<string | null>(null);
@@ -68,6 +71,7 @@ export const CustomersVehicles: React.FC = () => {
   const { hasPermission } = useAuth();
   const canViewVehicles = hasPermission('manage_workshop') || hasPermission('manage_sales');
   const canManageCustomers = canViewVehicles || hasPermission('manage_purchases');
+  const canViewCustomerAccount = hasPermission('manage_sales') || hasPermission('manage_purchases');
 
   useEffect(() => {
     setActiveTab(location.pathname === '/vehicles' ? 'vehicles' : 'customers');
@@ -107,9 +111,18 @@ export const CustomersVehicles: React.FC = () => {
 
     setSubmitting(true);
     try {
-      await api.createCustomer(customerForm);
-      success('تمت إضافة العميل بنجاح');
+      const { alsoSupplier, ...customerData } = customerForm;
+      const response = editingCustomerId
+        ? await api.updateCustomer(editingCustomerId, customerData)
+        : await api.createCustomer({ ...customerData, alsoSupplier });
+      if (editingCustomerId) {
+        setCustomers((current) => current.map((customer) => customer.id === editingCustomerId
+          ? { ...customer, ...response.data }
+          : customer));
+      }
+      success(editingCustomerId ? 'تم تحديث بيانات العميل' : 'تمت إضافة العميل بنجاح');
       setCustomerModalOpen(false);
+      setEditingCustomerId(null);
       setCustomerForm({
         name: '',
         phone: '',
@@ -123,12 +136,42 @@ export const CustomersVehicles: React.FC = () => {
         creditLimit: 5000,
         alsoSupplier: false,
       });
-      loadData();
+      if (!editingCustomerId) await loadData();
     } catch (err: any) {
       error(err.message || 'فشل حفظ العميل');
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const openCustomerModal = (customer?: any) => {
+    setEditingCustomerId(customer?.id || null);
+    setCustomerForm(customer ? {
+      name: customer.name || '',
+      phone: customer.phone || '',
+      mobile: customer.mobile || '',
+      whatsappNumber: customer.whatsappNumber || '',
+      whatsappOptIn: Boolean(customer.whatsappOptIn),
+      email: customer.email || '',
+      address: customer.address || '',
+      taxNumber: customer.taxNumber || '',
+      customerType: customer.customerType || 'INDIVIDUAL',
+      creditLimit: Number(customer.creditLimit) || 0,
+      alsoSupplier: false,
+    } : {
+      name: '',
+      phone: '',
+      mobile: '',
+      whatsappNumber: '',
+      whatsappOptIn: false,
+      email: '',
+      address: 'القاهرة',
+      taxNumber: '',
+      customerType: 'INDIVIDUAL',
+      creditLimit: 5000,
+      alsoSupplier: false,
+    });
+    setCustomerModalOpen(true);
   };
 
   const saveCustomerWhatsapp = async (customer: any) => {
@@ -240,7 +283,7 @@ export const CustomersVehicles: React.FC = () => {
 
         <div className="flex items-center gap-2">
           {canManageCustomers && <button
-            onClick={() => setCustomerModalOpen(true)}
+            onClick={() => openCustomerModal()}
             className="flex items-center gap-2 px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold shadow-md shadow-brand-500/20"
           >
             <Plus className="w-4 h-4" />
@@ -312,6 +355,7 @@ export const CustomersVehicles: React.FC = () => {
                   <th className="p-3.5">الرصيد المالي الحالي</th>
                   <th className="p-3.5">الحد الائتماني</th>
                   <th className="p-3.5 text-center">أوامر الصيانة</th>
+                  <th className="p-3.5 text-center">إجراءات</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-medium text-slate-800">
@@ -438,6 +482,30 @@ export const CustomersVehicles: React.FC = () => {
                     <td className="p-3.5 text-center font-bold text-brand-600">
                       {c._count?.repairOrders || 0} أمر
                     </td>
+                    <td className="p-3.5">
+                      <div className="flex items-center justify-center gap-1">
+                        {canViewCustomerAccount && (
+                          <Link
+                            to={`/customers/${encodeURIComponent(c.id)}/account`}
+                            className="inline-flex items-center gap-1 rounded-lg bg-cyan-50 px-2 py-1 font-bold text-cyan-800 hover:bg-cyan-100"
+                          >
+                            <Wallet className="h-3.5 w-3.5" />
+                            عرض الحساب
+                          </Link>
+                        )}
+                        {canManageCustomers && (
+                          <button
+                            type="button"
+                            aria-label={`تعديل بيانات العميل ${c.name}`}
+                            onClick={() => openCustomerModal(c)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 font-bold text-slate-700 hover:bg-slate-200"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                            تعديل
+                          </button>
+                        )}
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -493,16 +561,16 @@ export const CustomersVehicles: React.FC = () => {
         )}
       </div>
 
-      {/* Add Customer Modal */}
+      {/* Customer Modal */}
       {customerModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+          <div className="max-h-[90vh] w-full max-w-md space-y-4 overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
                 <Users className="w-5 h-5 text-brand-600" />
-                <span>إضافة عميل جديد</span>
+                <span>{editingCustomerId ? 'تعديل بيانات العميل' : 'إضافة عميل جديد'}</span>
               </h3>
-              <button onClick={() => setCustomerModalOpen(false)} className="text-slate-400">
+              <button onClick={() => { setCustomerModalOpen(false); setEditingCustomerId(null); }} className="text-slate-400">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -513,6 +581,7 @@ export const CustomersVehicles: React.FC = () => {
                 <input
                   type="text"
                   required
+                  aria-label="اسم العميل"
                   value={customerForm.name}
                   onChange={(e) => setCustomerForm({ ...customerForm, name: e.target.value })}
                   placeholder="الاسم الكامل أو اسم الشركة"
@@ -538,12 +607,47 @@ export const CustomersVehicles: React.FC = () => {
                   <input
                     type="text"
                     required
+                    aria-label="رقم هاتف العميل"
                     value={customerForm.phone}
                     onChange={(e) => setCustomerForm({ ...customerForm, phone: e.target.value })}
                     placeholder="05XXXXXXXX"
                     className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono"
                   />
                 </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">الجوال الإضافي</label>
+                  <input
+                    type="tel"
+                    aria-label="الجوال الإضافي للعميل"
+                    value={customerForm.mobile}
+                    onChange={(e) => setCustomerForm({ ...customerForm, mobile: e.target.value })}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
+                  <input
+                    type="email"
+                    aria-label="البريد الإلكتروني"
+                    value={customerForm.email}
+                    onChange={(e) => setCustomerForm({ ...customerForm, email: e.target.value })}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">العنوان</label>
+                <input
+                  type="text"
+                  aria-label="عنوان العميل"
+                  value={customerForm.address}
+                  onChange={(e) => setCustomerForm({ ...customerForm, address: e.target.value })}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5"
+                />
               </div>
 
               <div>
@@ -585,7 +689,7 @@ export const CustomersVehicles: React.FC = () => {
                 <p className="mt-1 text-[11px] text-slate-500">عند تجاوز الحد يُمنع البيع الآجل؛ الصفر يعني عدم تحديد حد.</p>
               </div>
 
-              <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 font-semibold text-slate-700">
+              {!editingCustomerId && <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 font-semibold text-slate-700">
                 <input
                   type="checkbox"
                   checked={customerForm.alsoSupplier}
@@ -593,7 +697,7 @@ export const CustomersVehicles: React.FC = () => {
                   className="h-4 w-4 accent-brand-600"
                 />
                 تسجيل هذا العميل كمورد أيضًا
-              </label>
+              </label>}
 
               <div className="flex gap-2 pt-3">
                 <button
@@ -602,11 +706,11 @@ export const CustomersVehicles: React.FC = () => {
                   className="flex-1 py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow-md shadow-brand-500/20"
                 >
                   <Check className="w-4 h-4" />
-                  <span>حفظ العميل</span>
+                  <span>{editingCustomerId ? 'حفظ التعديلات' : 'حفظ العميل'}</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => setCustomerModalOpen(false)}
+                  onClick={() => { setCustomerModalOpen(false); setEditingCustomerId(null); }}
                   className="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs"
                 >
                   إلغاء

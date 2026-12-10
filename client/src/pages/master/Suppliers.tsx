@@ -11,6 +11,7 @@ import {
   Download,
   Printer,
   ArrowLeftRight,
+  Pencil,
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -22,6 +23,7 @@ export const Suppliers: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingSupplierId, setEditingSupplierId] = useState<string | null>(null);
   const [statementModalOpen, setStatementModalOpen] = useState(false);
   const [selectedStatement, setSelectedStatement] = useState<any>(null);
   const [allStatements, setAllStatements] = useState<any[] | null>(null);
@@ -43,6 +45,8 @@ export const Suppliers: React.FC = () => {
     mobile: '',
     whatsappNumber: '',
     whatsappOptIn: false,
+    email: '',
+    address: '',
     taxNumber: '',
     paymentTermsDays: 30,
     creditLimit: 50000,
@@ -80,9 +84,18 @@ export const Suppliers: React.FC = () => {
 
     setSubmitting(true);
     try {
-      await api.createSupplier(formData);
-      success('تمت إضافة المورد بنجاح');
+      const { alsoCustomer, ...supplierData } = formData;
+      const response = editingSupplierId
+        ? await api.updateSupplier(editingSupplierId, supplierData)
+        : await api.createSupplier({ ...supplierData, alsoCustomer });
+      if (editingSupplierId) {
+        setSuppliers((current) => current.map((supplier) => supplier.id === editingSupplierId
+          ? { ...supplier, ...response.data }
+          : supplier));
+      }
+      success(editingSupplierId ? 'تم تحديث بيانات المورد' : 'تمت إضافة المورد بنجاح');
       setModalOpen(false);
+      setEditingSupplierId(null);
       setFormData({
         name: '',
         company: '',
@@ -90,17 +103,51 @@ export const Suppliers: React.FC = () => {
         mobile: '',
         whatsappNumber: '',
         whatsappOptIn: false,
+        email: '',
+        address: '',
         taxNumber: '',
         paymentTermsDays: 30,
         creditLimit: 50000,
         alsoCustomer: false,
       });
-      loadSuppliers();
+      if (!editingSupplierId) await loadSuppliers();
     } catch (err: any) {
       error(err.message || 'فشل حفظ المورد');
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const openSupplierModal = (supplier?: any) => {
+    setEditingSupplierId(supplier?.id || null);
+    setFormData(supplier ? {
+      name: supplier.name || '',
+      company: supplier.company || '',
+      phone: supplier.phone || '',
+      mobile: supplier.mobile || '',
+      whatsappNumber: supplier.whatsappNumber || '',
+      whatsappOptIn: Boolean(supplier.whatsappOptIn),
+      email: supplier.email || '',
+      address: supplier.address || '',
+      taxNumber: supplier.taxNumber || '',
+      paymentTermsDays: Number(supplier.paymentTermsDays) || 30,
+      creditLimit: Number(supplier.creditLimit) || 0,
+      alsoCustomer: false,
+    } : {
+      name: '',
+      company: '',
+      phone: '',
+      mobile: '',
+      whatsappNumber: '',
+      whatsappOptIn: false,
+      email: '',
+      address: '',
+      taxNumber: '',
+      paymentTermsDays: 30,
+      creditLimit: 50000,
+      alsoCustomer: false,
+    });
+    setModalOpen(true);
   };
 
   const handleViewStatement = async (supplierId: string) => {
@@ -276,7 +323,7 @@ export const Suppliers: React.FC = () => {
         </div>
 
         <button
-          onClick={() => setModalOpen(true)}
+          onClick={() => openSupplierModal()}
           className="flex items-center gap-2 px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold shadow-md shadow-brand-500/20"
         >
           <Plus className="w-4 h-4" />
@@ -436,6 +483,14 @@ export const Suppliers: React.FC = () => {
                           <ArrowLeftRight className="h-3 w-3" /> مقاصة
                         </button>
                       )}
+                      <button
+                        type="button"
+                        aria-label={`تعديل بيانات المورد ${s.name}`}
+                        onClick={() => openSupplierModal(s)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-700 hover:bg-slate-200"
+                      >
+                        <Pencil className="h-3 w-3" /> تعديل
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -448,13 +503,13 @@ export const Suppliers: React.FC = () => {
       {/* Add Supplier Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+          <div className="max-h-[90vh] w-full max-w-md space-y-4 overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
                 <Building2 className="w-5 h-5 text-brand-600" />
-                <span>إضافة مورد جديد</span>
+                <span>{editingSupplierId ? 'تعديل بيانات المورد' : 'إضافة مورد جديد'}</span>
               </h3>
-              <button onClick={() => setModalOpen(false)} className="text-slate-400">
+              <button onClick={() => { setModalOpen(false); setEditingSupplierId(null); }} className="text-slate-400">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -465,6 +520,7 @@ export const Suppliers: React.FC = () => {
                 <input
                   type="text"
                   required
+                  aria-label="اسم المورد"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="شركة الزيوت أو وكالة قطع الغيار"
@@ -489,10 +545,45 @@ export const Suppliers: React.FC = () => {
                   <input
                     type="text"
                     required
+                    aria-label="رقم هاتف المورد"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     placeholder="011XXXXXXX"
                     className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">الجوال الإضافي</label>
+                    <input
+                      type="tel"
+                      aria-label="الجوال الإضافي للمورد"
+                      value={formData.mobile}
+                      onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
+                    <input
+                      type="email"
+                      aria-label="البريد الإلكتروني"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">العنوان</label>
+                  <input
+                    type="text"
+                    aria-label="عنوان المورد"
+                    value={formData.address}
+                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5"
                   />
                 </div>
 
@@ -536,7 +627,7 @@ export const Suppliers: React.FC = () => {
                 />
               </div>
 
-              <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 font-semibold text-slate-700">
+              {!editingSupplierId && <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 font-semibold text-slate-700">
                 <input
                   type="checkbox"
                   checked={formData.alsoCustomer}
@@ -544,7 +635,7 @@ export const Suppliers: React.FC = () => {
                   className="h-4 w-4 accent-brand-600"
                 />
                 تسجيل هذا المورد كعميل أيضًا
-              </label>
+              </label>}
 
               <div className="flex gap-2 pt-3">
                 <button
@@ -553,11 +644,11 @@ export const Suppliers: React.FC = () => {
                   className="flex-1 py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow-md shadow-brand-500/20"
                 >
                   <Check className="w-4 h-4" />
-                  <span>حفظ المورد</span>
+                  <span>{editingSupplierId ? 'حفظ التعديلات' : 'حفظ المورد'}</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => setModalOpen(false)}
+                  onClick={() => { setModalOpen(false); setEditingSupplierId(null); }}
                   className="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs"
                 >
                   إلغاء

@@ -2307,16 +2307,24 @@ router.get('/customers/:id/statement', async (req, res) => {
     const customer = await prisma.customer.findUnique({
       where: { id: req.params.id },
       include: {
-        salesInvoices: { where: { invoiceType: { not: 'QUOTATION' } }, orderBy: { date: 'desc' } },
+        salesInvoices: {
+          where: { invoiceType: { not: 'QUOTATION' } },
+          orderBy: { date: 'desc' },
+          include: { items: { include: { item: true } } },
+        },
         repairOrders: { orderBy: { createdAt: 'desc' } },
         vehicles: true,
+        supplier: { select: { id: true, name: true, currentBalance: true } },
       },
     });
 
     if (!customer) return res.status(404).json({ error: 'العميل غير موجود' });
 
     res.json({
-      customer,
+      customer: {
+        ...customer,
+        salesInvoices: customer.salesInvoices.map((invoice) => presentSalesInvoice(invoice, req)),
+      },
       totalSpent: customer.salesInvoices.reduce((sum, inv) => sum + inv.grandTotal, 0),
       currentBalance: customer.currentBalance,
       invoicesCount: customer.salesInvoices.length,

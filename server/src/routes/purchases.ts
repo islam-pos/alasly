@@ -1024,7 +1024,10 @@ router.get('/suppliers/:id/statement', async (req, res) => {
     const supplier = await prisma.supplier.findUnique({
       where: { id: req.params.id },
       include: {
-        purchaseInvoices: { orderBy: { date: 'desc' } },
+        purchaseInvoices: {
+          orderBy: { date: 'desc' },
+          include: { items: { include: { item: true } } },
+        },
         purchaseReturns: { orderBy: { date: 'desc' } },
         cashTransactions: { where: { type: 'PAYMENT' }, orderBy: { date: 'desc' } },
         clearings: { orderBy: { createdAt: 'desc' }, include: { customer: { select: { name: true } } } },
@@ -1075,6 +1078,7 @@ router.get('/suppliers/:id/statement', async (req, res) => {
 
     res.json({
       supplier: { ...supplierDetails, statement: transactions },
+      purchaseInvoices,
       invoicesCount: purchaseInvoices.length,
       totalPurchases: purchaseInvoices.reduce((sum, i) => sum + i.grandTotal, 0),
       totalPaid: purchaseInvoices.reduce((sum, i) => sum + i.paidAmount, 0)

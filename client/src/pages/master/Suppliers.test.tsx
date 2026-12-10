@@ -8,6 +8,7 @@ vi.mock('../../services/api', () => ({
     getSuppliers: vi.fn(),
     getAllSupplierStatements: vi.fn(),
     getSupplierStatement: vi.fn(),
+    updateSupplier: vi.fn(),
     getCustomerSupplierClearingEligibility: vi.fn(),
     createCustomerSupplierClearing: vi.fn(),
   },
@@ -24,6 +25,35 @@ vi.mock('../../context/ToastContext', () => ({
 afterEach(cleanup);
 
 describe('Supplier customer clearing', () => {
+  it('updates supplier name and contact details from the suppliers list', async () => {
+    const supplier = {
+      id: 'supplier-1',
+      code: 'SUP-01',
+      name: 'مورد قطع الغيار',
+      company: 'شركة قطع الغيار',
+      phone: '01000000000',
+      mobile: '01100000000',
+      email: 'old@example.com',
+      address: 'القاهرة',
+      currentBalance: 80,
+      paymentTermsDays: 30,
+      _count: { purchaseInvoices: 2, purchaseOrders: 0 },
+    };
+    vi.mocked(api.getSuppliers).mockResolvedValue({ data: [supplier] } as any);
+    vi.mocked(api.updateSupplier).mockResolvedValue({ data: { ...supplier, name: 'مورد محدث' } } as any);
+
+    render(<Suppliers />);
+    fireEvent.click(await screen.findByRole('button', { name: 'تعديل بيانات المورد مورد قطع الغيار' }));
+    fireEvent.change(screen.getByLabelText('اسم المورد'), { target: { value: 'مورد محدث' } });
+    fireEvent.change(screen.getByLabelText('البريد الإلكتروني'), { target: { value: 'new@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'حفظ التعديلات' }));
+
+    await waitFor(() => expect(api.updateSupplier).toHaveBeenCalledWith(
+      'supplier-1',
+      expect.objectContaining({ name: 'مورد محدث', email: 'new@example.com', phone: '01000000000' }),
+    ));
+  });
+
   it('limits clearing to the linked balances and submits against the linked customer', async () => {
     vi.mocked(api.getSuppliers).mockResolvedValue({
       data: [{
