@@ -79,6 +79,8 @@ export const SettingsScreen: React.FC = () => {
     phone: '',
     roleId: '',
     employeeId: '',
+    branchId: '',
+    allowedWarehouseId: '',
     active: true,
     customPermissions: false,
     permissions: [] as string[],
@@ -453,6 +455,11 @@ export const SettingsScreen: React.FC = () => {
       phone: account?.phone || '',
       roleId: account?.role?.id || roles[0]?.id || '',
       employeeId: account?.employee?.id || '',
+      branchId: account?.branchId
+        || account?.branch?.id
+        || warehouses.find((warehouse) => warehouse.id === account?.allowedWarehouseId)?.branchId
+        || '',
+      allowedWarehouseId: account?.allowedWarehouseId || '',
       active: account?.active ?? true,
       customPermissions: account?.permissionOverrides != null,
       permissions: account?.permissions || [],
@@ -470,6 +477,8 @@ export const SettingsScreen: React.FC = () => {
       phone: userForm.phone || null,
       roleId: userForm.roleId,
       employeeId: userForm.employeeId || null,
+      branchId: userForm.branchId || null,
+      allowedWarehouseId: userForm.allowedWarehouseId || null,
       active: userForm.active,
       permissionOverrides: userForm.customPermissions ? userForm.permissions : null,
     };
@@ -1092,6 +1101,8 @@ export const SettingsScreen: React.FC = () => {
                   <th className="py-3 px-4">الدور</th>
                   <th className="py-3 px-4">الحالة</th>
                   <th className="py-3 px-4">الموظف</th>
+                  <th className="py-3 px-4">الفرع</th>
+                  <th className="py-3 px-4">المستودع المسموح</th>
                   <th className="py-3 px-4">الصلاحيات</th>
                   <th className="py-3 px-4">إدارة الحساب</th>
                   <th className="py-3 px-4">تعيين كلمة مرور جديدة</th>
@@ -1107,6 +1118,10 @@ export const SettingsScreen: React.FC = () => {
                     <td className="py-3 px-4 text-xs">{account.role?.nameAr || account.role?.name || '-'}</td>
                     <td className="py-3 px-4 text-xs">{account.active ? 'نشط' : 'معطل'}</td>
                     <td className="py-3 px-4 text-xs">{account.employee?.name || '-'}</td>
+                    <td className="py-3 px-4 text-xs">{account.branch?.name || '-'}</td>
+                    <td className="py-3 px-4 text-xs">
+                      {warehouses.find((warehouse) => warehouse.id === account.allowedWarehouseId)?.name || '-'}
+                    </td>
                     <td className="py-3 px-4 text-xs">{account.permissionOverrides != null ? 'مخصصة' : 'من الدور'}</td>
                     <td className="py-3 px-4">
                       <div className="flex min-w-[10rem] gap-2">
@@ -1381,6 +1396,57 @@ export const SettingsScreen: React.FC = () => {
                 </select>
               </label>
               <label className="space-y-1 text-xs font-semibold text-slate-700">
+                الفرع المسموح للمستخدم
+                <select
+                  value={userForm.branchId}
+                  onChange={(event) => {
+                    const branchId = event.target.value;
+                    const selectedWarehouse = warehouses.find((warehouse) => warehouse.id === userForm.allowedWarehouseId);
+                    setUserForm((current) => ({
+                      ...current,
+                      branchId,
+                      allowedWarehouseId: selectedWarehouse?.branchId && selectedWarehouse.branchId !== branchId
+                        ? ''
+                        : current.allowedWarehouseId,
+                    }));
+                  }}
+                  className="w-full rounded-lg border bg-white px-3 py-2 text-sm"
+                >
+                  <option value="">بدون تقييد بفرع</option>
+                  {branches.filter((branch) => branch.active).map((branch) => (
+                    <option key={branch.id} value={branch.id}>{branch.name} ({branch.code})</option>
+                  ))}
+                </select>
+              </label>
+              <label className="space-y-1 text-xs font-semibold text-slate-700">
+                المستودع المسموح للمستخدم
+                <select
+                  value={userForm.allowedWarehouseId}
+                  onChange={(event) => {
+                    const allowedWarehouseId = event.target.value;
+                    const selectedWarehouse = warehouses.find((warehouse) => warehouse.id === allowedWarehouseId);
+                    setUserForm((current) => ({
+                      ...current,
+                      allowedWarehouseId,
+                      ...(selectedWarehouse?.branchId ? { branchId: selectedWarehouse.branchId } : {}),
+                    }));
+                  }}
+                  className="w-full rounded-lg border bg-white px-3 py-2 text-sm"
+                >
+                  <option value="">بدون تقييد بمستودع</option>
+                  {warehouses
+                    .filter((warehouse) => warehouse.active && (
+                      !userForm.branchId || !warehouse.branchId || warehouse.branchId === userForm.branchId
+                    ))
+                    .map((warehouse) => (
+                      <option key={warehouse.id} value={warehouse.id}>{warehouse.name} ({warehouse.code})</option>
+                    ))}
+                </select>
+                <span className="block text-[11px] font-normal text-slate-500">
+                  عند اختيار مستودع مرتبط بفرع، يُربط المستخدم بذلك الفرع تلقائيًا.
+                </span>
+              </label>
+              <label className="space-y-1 text-xs font-semibold text-slate-700">
                 البريد الإلكتروني
                 <input type="email" value={userForm.email} onChange={(e) => setUserForm({ ...userForm, email: e.target.value })} className="w-full rounded-lg border px-3 py-2 text-sm" dir="ltr" />
               </label>
@@ -1608,7 +1674,9 @@ export const SettingsScreen: React.FC = () => {
               <Users className="h-5 w-5 text-blue-600" />
               فريق {staffModal.type === 'branch' ? 'الفرع' : 'المستودع'}: {staffModal.name}
             </h3>
-            <p className="mb-5 text-xs text-slate-500">يمكن تعيين الموظف في أكثر من فرع أو مستودع. لا تتغير صلاحيات حساب مدير الموقع تلقائيًا.</p>
+            <p className="mb-5 text-xs text-slate-500">
+              يمكن تعيين الموظف في أكثر من فرع أو مستودع. ربط حساب المستخدم بالفرع والمستودع يتم من إدارة المستخدمين.
+            </p>
             <form onSubmit={handleSaveLocationStaff} className="space-y-5">
               <div>
                 <label className="mb-1 block text-sm font-bold text-slate-700">مدير الموقع (حساب مستخدم)</label>

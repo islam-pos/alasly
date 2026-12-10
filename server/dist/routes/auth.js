@@ -45,6 +45,28 @@ const requireAdmin = async (req, res) => {
 };
 const validPermissionOverrides = (value) => Array.isArray(value) &&
     value.every((permission) => typeof permission === 'string' && permissionKeys.has(permission));
+class UserLocationError extends Error {
+}
+const validateUserLocation = async (branchId, allowedWarehouseId, existing) => {
+    const branch = branchId
+        ? await prisma_1.prisma.branch.findUnique({ where: { id: branchId }, select: { id: true, active: true } })
+        : null;
+    if (branchId && (!branch || (!branch.active && branchId !== existing?.branchId))) {
+        throw new UserLocationError('الفرع المحدد غير موجود أو غير نشط');
+    }
+    const warehouse = allowedWarehouseId
+        ? await prisma_1.prisma.warehouse.findUnique({
+            where: { id: allowedWarehouseId },
+            select: { id: true, branchId: true, active: true },
+        })
+        : null;
+    if (allowedWarehouseId && (!warehouse || (!warehouse.active && allowedWarehouseId !== existing?.allowedWarehouseId))) {
+        throw new UserLocationError('المستودع المحدد غير موجود أو غير نشط');
+    }
+    if (branchId && warehouse?.branchId && warehouse.branchId !== branchId) {
+        throw new UserLocationError('المستودع المحدد لا يتبع الفرع المختار');
+    }
+};
 const registerFailedLogin = async (userId) => {
     const user = await prisma_1.prisma.user.update({
         where: { id: userId },
@@ -460,6 +482,9 @@ router.get('/users', auth_1.authenticate, async (req, res) => {
                 email: true,
                 phone: true,
                 active: true,
+                branchId: true,
+                allowedWarehouseId: true,
+                branch: { select: { id: true, name: true } },
                 permissionOverrides: true,
                 employee: { select: { id: true, name: true } },
                 role: { select: { id: true, name: true, nameAr: true, permissions: true } },
@@ -479,7 +504,7 @@ router.get('/users', auth_1.authenticate, async (req, res) => {
 router.post('/users', auth_1.authenticate, async (req, res) => {
     if (!await requireAdmin(req, res))
         return;
-    const { username, fullName, password, roleId, email, phone, employeeId, active, permissionOverrides } = req.body || {};
+    const { username, fullName, password, roleId, email, phone, employeeId, branchId, allowedWarehouseId, active, permissionOverrides, } = req.body || {};
     if (typeof username !== 'string' || !username.trim() ||
         typeof fullName !== 'string' || !fullName.trim() ||
         typeof roleId !== 'string' || !roleId ||
@@ -488,6 +513,8 @@ router.post('/users', auth_1.authenticate, async (req, res) => {
         (email !== undefined && email !== null && typeof email !== 'string') ||
         (phone !== undefined && phone !== null && typeof phone !== 'string') ||
         (employeeId !== undefined && employeeId !== null && typeof employeeId !== 'string') ||
+        (branchId !== undefined && branchId !== null && typeof branchId !== 'string') ||
+        (allowedWarehouseId !== undefined && allowedWarehouseId !== null && typeof allowedWarehouseId !== 'string') ||
         (active !== undefined && typeof active !== 'boolean') ||
         (permissionOverrides !== undefined && permissionOverrides !== null && !validPermissionOverrides(permissionOverrides))) {
         return res.status(400).json({ error: 'بيانات المستخدم أو الصلاحيات غير صالحة' });
@@ -499,6 +526,11 @@ router.post('/users', auth_1.authenticate, async (req, res) => {
         const role = await prisma_1.prisma.role.findUnique({ where: { id: roleId }, select: { id: true } });
         if (!role)
             return res.status(400).json({ error: 'الدور المحدد غير موجود' });
+        const normalizedBranchId = typeof branchId === 'string' && branchId.trim() ? branchId.trim() : null;
+        const normalizedWarehouseId = typeof allowedWarehouseId === 'string' && allowedWarehouseId.trim()
+            ? allowedWarehouseId.trim()
+            : null;
+        await validateUserLocation(normalizedBranchId, normalizedWarehouseId);
         const passwordHash = await bcryptjs_1.default.hash(password, 12);
         const user = await prisma_1.prisma.user.create({
             data: {
@@ -510,9 +542,11 @@ router.post('/users', auth_1.authenticate, async (req, res) => {
                 email: typeof email === 'string' && email.trim() ? email.trim() : null,
                 phone: typeof phone === 'string' && phone.trim() ? phone.trim() : null,
                 employeeId: typeof employeeId === 'string' && employeeId ? employeeId : null,
+                branchId: normalizedBranchId,
+                allowedWarehouseId: normalizedWarehouseId,
                 permissionOverrides: permissionOverrides == null ? null : JSON.stringify(permissionOverrides),
             },
-            select: { id: true, username: true, fullName: true },
+            select: { id: true, username: true, fullName: true, branchId: true, allowedWarehouseId: true },
         });
         await (0, audit_1.logAudit)({
             userId: req.user.id,
@@ -526,19 +560,24 @@ router.post('/users', auth_1.authenticate, async (req, res) => {
     }
     catch (error) {
         console.error('Failed to create user:', error);
-        res.status(400).json({ error: error.code === 'P2002' ? 'اسم المستخدم أو الموظف مرتبط بحساب آخر' : 'تعذر إنشاء المستخدم' });
+        const message = error instanceof UserLocationError
+            ? error.message
+            : error.code === 'P2002' ? 'اسم المستخدم أو الموظف مرتبط بحساب آخر' : 'تعذر إنشاء المستخدم';
+        res.status(400).json({ error: message });
     }
 });
 router.patch('/users/:id', auth_1.authenticate, async (req, res) => {
     if (!await requireAdmin(req, res))
         return;
-    const { username, fullName, email, phone, roleId, employeeId, active, permissionOverrides } = req.body || {};
+    const { username, fullName, email, phone, roleId, employeeId, branchId, allowedWarehouseId, active, permissionOverrides, } = req.body || {};
     if ((username !== undefined && (typeof username !== 'string' || !username.trim())) ||
         (fullName !== undefined && (typeof fullName !== 'string' || !fullName.trim())) ||
         (email !== undefined && email !== null && typeof email !== 'string') ||
         (phone !== undefined && phone !== null && typeof phone !== 'string') ||
         (roleId !== undefined && (typeof roleId !== 'string' || !roleId)) ||
         (employeeId !== undefined && employeeId !== null && typeof employeeId !== 'string') ||
+        (branchId !== undefined && branchId !== null && typeof branchId !== 'string') ||
+        (allowedWarehouseId !== undefined && allowedWarehouseId !== null && typeof allowedWarehouseId !== 'string') ||
         (active !== undefined && typeof active !== 'boolean') ||
         (permissionOverrides !== undefined && permissionOverrides !== null && !validPermissionOverrides(permissionOverrides))) {
         return res.status(400).json({ error: 'بيانات المستخدم أو الصلاحيات غير صالحة' });
@@ -558,6 +597,16 @@ router.patch('/users/:id', auth_1.authenticate, async (req, res) => {
             if (!role)
                 return res.status(400).json({ error: 'الدور المحدد غير موجود' });
         }
+        const nextBranchId = branchId === undefined
+            ? target.branchId
+            : typeof branchId === 'string' && branchId.trim() ? branchId.trim() : null;
+        const nextAllowedWarehouseId = allowedWarehouseId === undefined
+            ? target.allowedWarehouseId
+            : typeof allowedWarehouseId === 'string' && allowedWarehouseId.trim() ? allowedWarehouseId.trim() : null;
+        await validateUserLocation(nextBranchId, nextAllowedWarehouseId, {
+            branchId: target.branchId,
+            allowedWarehouseId: target.allowedWarehouseId,
+        });
         if (target.role.name === 'admin' && ((roleId !== undefined && roleId !== target.roleId) || active === false)) {
             const activeAdmins = await prisma_1.prisma.user.count({
                 where: { active: true, role: { name: 'admin' } },
@@ -574,10 +623,12 @@ router.patch('/users/:id', auth_1.authenticate, async (req, res) => {
                 ...(phone !== undefined ? { phone: typeof phone === 'string' && phone.trim() ? phone.trim() : null } : {}),
                 ...(roleId !== undefined ? { roleId } : {}),
                 ...(employeeId !== undefined ? { employeeId: employeeId || null } : {}),
+                ...(branchId !== undefined ? { branchId: nextBranchId } : {}),
+                ...(allowedWarehouseId !== undefined ? { allowedWarehouseId: nextAllowedWarehouseId } : {}),
                 ...(active !== undefined ? { active } : {}),
                 ...(permissionOverrides !== undefined ? { permissionOverrides: permissionOverrides === null ? null : JSON.stringify(permissionOverrides) } : {}),
             },
-            select: { id: true, username: true, fullName: true, active: true },
+            select: { id: true, username: true, fullName: true, active: true, branchId: true, allowedWarehouseId: true },
         });
         await (0, audit_1.logAudit)({
             userId: req.user.id,
@@ -591,7 +642,9 @@ router.patch('/users/:id', auth_1.authenticate, async (req, res) => {
     }
     catch (error) {
         console.error('Failed to update user:', error);
-        res.status(400).json({ error: 'تعذر تعديل المستخدم' });
+        res.status(400).json({
+            error: error instanceof UserLocationError ? error.message : 'تعذر تعديل المستخدم',
+        });
     }
 });
 router.delete('/users/:id', auth_1.authenticate, async (req, res) => {
