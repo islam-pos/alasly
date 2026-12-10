@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateAdvanceRepayments, calculatePayrollTotals } from './payrollCalculations';
+import {
+  calculateAdvanceRepayments,
+  calculatePayrollTotals,
+  calculatePayrollWithAdjustment,
+} from './payrollCalculations';
 
 test('payroll totals include monthly bonuses and deductions to piastres', () => {
   assert.deepEqual(calculatePayrollTotals({
@@ -42,6 +46,42 @@ test('payroll amounts are rounded before calculating the net total', () => {
     advances: 0,
     netSalary: 0,
   });
+});
+
+test('salary bonuses update allowances and net salary on an existing payroll', () => {
+  assert.deepEqual(calculatePayrollWithAdjustment({
+    basicSalary: 4000,
+    commissions: 200,
+    allowances: 100,
+    deductions: 50,
+    advances: 0,
+  }, 'BONUS', 250), {
+    basicSalary: 4000,
+    commissions: 200,
+    bonuses: 350,
+    deductions: 50,
+    advances: 0,
+    netSalary: 4500,
+  });
+});
+
+test('salary deductions update payroll totals and cannot exceed earnings', () => {
+  const payroll = {
+    basicSalary: 4000,
+    commissions: 200,
+    allowances: 100,
+    deductions: 50,
+    advances: 0,
+  };
+  assert.deepEqual(calculatePayrollWithAdjustment(payroll, 'DEDUCTION', 200), {
+    basicSalary: 4000,
+    commissions: 200,
+    bonuses: 100,
+    deductions: 250,
+    advances: 0,
+    netSalary: 4050,
+  });
+  assert.throws(() => calculatePayrollWithAdjustment(payroll, 'DEDUCTION', 5000), /يتجاوز إجمالي استحقاق الموظف/);
 });
 
 test('advance installments are capped by the balance, installment, and available net pay', () => {

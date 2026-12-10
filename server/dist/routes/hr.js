@@ -281,8 +281,11 @@ router.post('/attendance/check-in', async (req, res) => {
         if (!employeeId)
             return res.status(400).json({ error: 'يجب اختيار موظف صالح' });
         const faceImage = typeof req.body?.faceImage === 'string' ? req.body.faceImage : '';
-        if (!faceImage || !faceImage.startsWith('data:image/')) {
-            return res.status(400).json({ error: 'يجب فتح الكاميرا والتقاط صورة الوجه لبدء الوردية' });
+        if (req.body?.faceImage != null && typeof req.body.faceImage !== 'string') {
+            return res.status(400).json({ error: 'صورة الوردية غير صالحة' });
+        }
+        if (faceImage && !faceImage.startsWith('data:image/')) {
+            return res.status(400).json({ error: 'صيغة صورة الوردية غير صالحة' });
         }
         if (faceImage.length > 6_000_000) {
             return res.status(400).json({ error: 'صورة الوردية كبيرة جدًا' });
@@ -309,7 +312,9 @@ router.post('/attendance/check-in', async (req, res) => {
         if (existingToday)
             return res.status(409).json({ error: 'تم تسجيل حضور هذا الموظف بالفعل اليوم' });
         const notes = typeof req.body?.notes === 'string' ? req.body.notes.trim() : '';
-        const checkInPhotoUrl = saveAttendanceFaceImage(employeeId, 'check-in', faceImage);
+        const checkInPhotoUrl = faceImage
+            ? saveAttendanceFaceImage(employeeId, 'check-in', faceImage)
+            : null;
         const record = await prisma_1.prisma.attendance.create({
             data: {
                 employeeId,
@@ -453,13 +458,44 @@ router.post('/salary-adjustments', async (req, res) => {
                 throw new Error('الموظف غير موجود أو غير نشط');
             const existingPayroll = await transaction.payroll.findUnique({
                 where: { employeeId_year_month: { employeeId, year, month } },
-                select: { id: true },
+                select: {
+                    id: true,
+                    status: true,
+                    basicSalary: true,
+                    commissions: true,
+                    allowances: true,
+                    deductions: true,
+                    advances: true,
+                    netSalary: true,
+                },
             });
-            if (existingPayroll)
-                throw new Error('تم توليد مسير هذا الموظف للشهر؛ لا يمكن إضافة تعديل جديد');
+            if (existingPayroll && existingPayroll.status !== 'DRAFT') {
+                throw new Error('لا يمكن تعديل مسير تم صرفه');
+            }
+            if (existingPayroll) {
+                const totals = (0, payrollCalculations_1.calculatePayrollWithAdjustment)(existingPayroll, type, amount);
+                const updatedPayroll = await transaction.payroll.updateMany({
+                    where: {
+                        id: existingPayroll.id,
+                        status: 'DRAFT',
+                        allowances: existingPayroll.allowances,
+                        deductions: existingPayroll.deductions,
+                        netSalary: existingPayroll.netSalary,
+                    },
+                    data: {
+                        allowances: totals.bonuses,
+                        deductions: totals.deductions,
+                        netSalary: totals.netSalary,
+                    },
+                });
+                if (updatedPayroll.count !== 1) {
+                    throw new Error('تغير مسير الموظف أثناء حفظ التعديل؛ أعد المحاولة');
+                }
+            }
             return transaction.salaryAdjustment.create({
                 data: {
                     employeeId,
+                    payrollId: existingPayroll?.id,
                     month,
                     year,
                     type,
@@ -467,7 +503,10 @@ router.post('/salary-adjustments', async (req, res) => {
                     reason,
                     createdById: req.user?.id,
                 },
-                include: { employee: { select: { id: true, name: true } } },
+                include: {
+                    employee: { select: { id: true, name: true } },
+                    payroll: { select: { id: true, status: true, netSalary: true } },
+                },
             });
         });
         await (0, audit_1.logAudit)({
@@ -475,7 +514,7 @@ router.post('/salary-adjustments', async (req, res) => {
             action: 'CREATE',
             entity: 'SalaryAdjustment',
             entityId: adjustment.id,
-            details: `تسجيل ${type === 'BONUS' ? 'مكافأة' : 'خصم'} للموظف ${adjustment.employee.name} بمبلغ ${adjustment.amount} ج.م لشهر ${month}/${year}`,
+            details: `${adjustment.payrollId ? 'تطبيق' : 'تسجيل'} ${type === 'BONUS' ? 'مكافأة' : 'خصم'} للموظف ${adjustment.employee.name} بمبلغ ${adjustment.amount} ج.م لشهر ${month}/${year}`,
             ipAddress: req.ip,
         });
         res.status(201).json(adjustment);
@@ -978,6 +1017,132 @@ router.get('/payroll', async (req, res) => {
     }
     catch (err) {
         res.status(500).json({ error: err.message });
+    }
+});
+router.post('/payroll/:id/pay', async (req, res) => {
+    const paymentMethod = req.body?.paymentMethod;
+    const cashboxId = typeof req.body?.cashboxId === 'string' ? req.body.cashboxId.trim() : '';
+    const bankId = typeof req.body?.bankId === 'string' ? req.body.bankId.trim() : '';
+    if (!['CASH', 'BANK'].includes(paymentMethod)
+        || (paymentMethod === 'CASH' && !cashboxId)
+        || (paymentMethod === 'BANK' && !bankId)) {
+        return res.status(400).json({ error: 'اختر طريقة الصرف والحساب المطلوب' });
+    }
+    const requiredPermission = paymentMethod === 'CASH' ? 'manage_cashbox' : 'manage_banks';
+    if (!hasFinancialPermission(req, requiredPermission)) {
+        return res.status(403).json({ error: 'لا تملك صلاحية الصرف من هذا الحساب المالي' });
+    }
+    try {
+        const paidPayroll = await prisma_1.prisma.$transaction(async (transaction) => {
+            const payroll = await transaction.payroll.findUnique({
+                where: { id: req.params.id },
+                include: { employee: { select: { id: true, name: true } } },
+            });
+            if (!payroll)
+                throw new Error('مسير الرواتب غير موجود');
+            if (payroll.status !== 'DRAFT')
+                throw new Error('تم صرف هذا المسير من قبل');
+            const amount = roundMoney(payroll.netSalary);
+            if (!Number.isFinite(amount) || amount <= 0)
+                throw new Error('صافي المسير غير صالح للصرف');
+            const sourceAccount = paymentMethod === 'CASH' ? '1000' : '1020';
+            if (paymentMethod === 'CASH') {
+                const cashbox = await transaction.cashbox.findFirst({
+                    where: { id: cashboxId, active: true },
+                    select: { id: true, balance: true },
+                });
+                if (!cashbox)
+                    throw new Error('الخزينة غير موجودة أو غير نشطة');
+                const updatedCashbox = await transaction.cashbox.updateMany({
+                    where: { id: cashbox.id, active: true, balance: { gte: amount } },
+                    data: { balance: { decrement: amount } },
+                });
+                if (updatedCashbox.count !== 1)
+                    throw new Error('رصيد الخزينة لا يكفي أو تغير أثناء الصرف');
+                await transaction.cashTransaction.create({
+                    data: {
+                        cashboxId: cashbox.id,
+                        type: 'PAYMENT',
+                        amount,
+                        referenceType: 'PAYROLL',
+                        referenceId: payroll.id,
+                        partyType: 'EMPLOYEE',
+                        partyName: payroll.employee.name,
+                        description: `صرف مسير راتب ${payroll.month}/${payroll.year} للموظف ${payroll.employee.name}`,
+                        createdById: req.user?.id,
+                    },
+                });
+            }
+            else {
+                const bank = await transaction.bank.findFirst({
+                    where: { id: bankId, active: true },
+                    select: { id: true, currentBalance: true },
+                });
+                if (!bank)
+                    throw new Error('الحساب البنكي غير موجود أو غير نشط');
+                const updatedBank = await transaction.bank.updateMany({
+                    where: { id: bank.id, active: true, currentBalance: { gte: amount } },
+                    data: { currentBalance: { decrement: amount } },
+                });
+                if (updatedBank.count !== 1)
+                    throw new Error('رصيد البنك لا يكفي أو تغير أثناء الصرف');
+                await transaction.bankTransaction.create({
+                    data: {
+                        bankId: bank.id,
+                        type: 'WITHDRAWAL',
+                        amount,
+                        referenceNumber: `PAYROLL-${payroll.year}-${payroll.month}-${payroll.id}`,
+                        description: `صرف مسير راتب ${payroll.month}/${payroll.year} للموظف ${payroll.employee.name}`,
+                        createdById: req.user?.id,
+                    },
+                });
+            }
+            const updatedPayroll = await transaction.payroll.updateMany({
+                where: { id: payroll.id, status: 'DRAFT', netSalary: payroll.netSalary },
+                data: { status: 'PAID', paidAt: new Date() },
+            });
+            if (updatedPayroll.count !== 1)
+                throw new Error('تغيرت حالة المسير أثناء الصرف؛ أعد المحاولة');
+            await (0, accounting_1.postJournalEntry)(transaction, {
+                journalCode: paymentMethod === 'BANK' ? 'BNK' : 'CSH',
+                memo: `صرف مسير راتب ${payroll.month}/${payroll.year} للموظف ${payroll.employee.name}`,
+                referenceType: 'Payroll',
+                referenceId: payroll.id,
+                createdById: req.user?.id,
+                lines: [
+                    {
+                        accountCode: '6000',
+                        debit: amount,
+                        label: 'مصروف رواتب وأجور',
+                        partnerType: 'EMPLOYEE',
+                        partnerId: payroll.employee.id,
+                    },
+                    {
+                        accountCode: sourceAccount,
+                        credit: amount,
+                        label: paymentMethod === 'BANK' ? 'صرف من البنك' : 'صرف من الخزينة',
+                    },
+                ],
+            });
+            return transaction.payroll.findUniqueOrThrow({
+                where: { id: payroll.id },
+                include: { employee: { include: { job: true } } },
+            });
+        });
+        await (0, audit_1.logAudit)({
+            userId: req.user?.id,
+            action: 'UPDATE',
+            entity: 'Payroll',
+            entityId: paidPayroll.id,
+            details: `صرف صافي راتب ${paidPayroll.netSalary} ج.م للموظف ${paidPayroll.employee.name} من ${paymentMethod === 'BANK' ? 'البنك' : 'الخزينة'}`,
+            ipAddress: req.ip,
+        });
+        return res.json(paidPayroll);
+    }
+    catch (error) {
+        const message = error instanceof Error ? error.message : 'تعذر صرف مسير الرواتب';
+        const status = message.includes('غير موجود') ? 404 : message.includes('صلاحية') ? 403 : 400;
+        return res.status(status).json({ error: message });
     }
 });
 router.post('/payroll/generate', async (req, res) => {

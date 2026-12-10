@@ -1089,6 +1089,9 @@ export const PosScreen: React.FC = () => {
     || kit.code.toLocaleLowerCase().includes(searchQuery.trim().toLocaleLowerCase()),
   );
 
+  const selectedCustomer = customers.find((customer) => customer.id === selectedCustomerId);
+  const selectedCustomerBalance = Number(selectedCustomer?.currentBalance || 0);
+  const selectedCustomerCreditLimit = Number(selectedCustomer?.creditLimit || 0);
   const customerVehicles = vehicles.filter((vehicle) => vehicle.customerId === selectedCustomerId);
   const readyShortageCount = shortageRequests.filter((request) => request.status === 'READY_TO_CONTACT').length;
 
@@ -1599,6 +1602,30 @@ export const PosScreen: React.FC = () => {
           <p className="text-[10px] text-slate-500">
             اكتب اسم عميل جديد وسيتم تسجيله تلقائيًا مع الفاتورة.
           </p>
+          {selectedCustomer && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-950">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold">مديونية العميل الحالية</span>
+                <span className="font-black">
+                  {selectedCustomerBalance.toLocaleString()} ج.م
+                </span>
+              </div>
+              <div className="mt-1 flex items-center justify-between gap-2 text-amber-800">
+                <span>الحد الائتماني</span>
+                <span>
+                  {selectedCustomerCreditLimit > 0
+                    ? `${selectedCustomerCreditLimit.toLocaleString()} ج.م`
+                    : 'غير محدد'}
+                </span>
+              </div>
+              {selectedCustomerCreditLimit > 0 && (
+                <div className="mt-1 flex items-center justify-between gap-2 text-amber-800">
+                  <span>المتاح للبيع الآجل</span>
+                  <span>{Math.max(0, selectedCustomerCreditLimit - selectedCustomerBalance).toLocaleString()} ج.م</span>
+                </div>
+              )}
+            </div>
+          )}
           {selectedCustomerId && (
             <select
               value={selectedVehicleId}

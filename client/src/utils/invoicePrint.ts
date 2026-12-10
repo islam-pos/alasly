@@ -53,6 +53,9 @@ export const printSalesInvoice = (
 
   const customerDetails = [
     fields.customerName && `العميل: ${invoice.customer?.name || 'عميل نقدي'}`,
+    fields.customerBalance && invoice.customer
+      ? `رصيد العميل بعد الفاتورة: ${formatMoney(invoice.customer.currentBalance, currency)}`
+      : '',
     fields.customerPhone && invoice.customer?.phone ? `الهاتف: ${invoice.customer.phone}` : '',
     fields.customerTaxNumber && invoice.customer?.taxNumber ? `الرقم الضريبي: ${invoice.customer.taxNumber}` : '',
     fields.vehicleDetails && invoice.vehicle

@@ -1409,7 +1409,7 @@ const apiClient = {
     return fetch(`${BASE_URL}/hr/attendance?${query.toString()}`, { headers: getHeaders() }).then((res) => handleResponse<any>(res));
   },
 
-  checkIn: (data: { employeeId: string; notes?: string; faceImage: string; deviceName?: string }) =>
+  checkIn: (data: { employeeId: string; notes?: string; faceImage?: string; deviceName?: string }) =>
     fetch(`${BASE_URL}/hr/attendance/check-in`, {
       method: 'POST',
       headers: getHeaders(),
@@ -1436,6 +1436,13 @@ const apiClient = {
     if (params?.year) query.append('year', String(params.year));
     return fetch(`${BASE_URL}/hr/payroll?${query.toString()}`, { headers: getHeaders() }).then((res) => handleResponse<any>(res));
   },
+
+  payPayroll: (id: string, data: { paymentMethod: 'CASH' | 'BANK'; cashboxId?: string; bankId?: string }) =>
+    fetch(`${BASE_URL}/hr/payroll/${encodeURIComponent(id)}/pay`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
 
   getPayrollEmployees: () =>
     fetch(`${BASE_URL}/hr/payroll/employees`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
@@ -1801,6 +1808,7 @@ export const api = Object.assign(apiClient, {
     checkOut: apiClient.checkOut,
     getCommissions: apiClient.getCommissions,
     getPayroll: apiClient.getPayroll,
+    payPayroll: apiClient.payPayroll,
     getPayrollEmployees: apiClient.getPayrollEmployees,
     getEmployeeAdvances: apiClient.getEmployeeAdvances,
     createEmployeeAdvance: apiClient.createEmployeeAdvance,

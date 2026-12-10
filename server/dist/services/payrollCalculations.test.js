@@ -45,6 +45,40 @@ const payrollCalculations_1 = require("./payrollCalculations");
         netSalary: 0,
     });
 });
+(0, node_test_1.default)('salary bonuses update allowances and net salary on an existing payroll', () => {
+    strict_1.default.deepEqual((0, payrollCalculations_1.calculatePayrollWithAdjustment)({
+        basicSalary: 4000,
+        commissions: 200,
+        allowances: 100,
+        deductions: 50,
+        advances: 0,
+    }, 'BONUS', 250), {
+        basicSalary: 4000,
+        commissions: 200,
+        bonuses: 350,
+        deductions: 50,
+        advances: 0,
+        netSalary: 4500,
+    });
+});
+(0, node_test_1.default)('salary deductions update payroll totals and cannot exceed earnings', () => {
+    const payroll = {
+        basicSalary: 4000,
+        commissions: 200,
+        allowances: 100,
+        deductions: 50,
+        advances: 0,
+    };
+    strict_1.default.deepEqual((0, payrollCalculations_1.calculatePayrollWithAdjustment)(payroll, 'DEDUCTION', 200), {
+        basicSalary: 4000,
+        commissions: 200,
+        bonuses: 100,
+        deductions: 250,
+        advances: 0,
+        netSalary: 4050,
+    });
+    strict_1.default.throws(() => (0, payrollCalculations_1.calculatePayrollWithAdjustment)(payroll, 'DEDUCTION', 5000), /يتجاوز إجمالي استحقاق الموظف/);
+});
 (0, node_test_1.default)('advance installments are capped by the balance, installment, and available net pay', () => {
     strict_1.default.deepEqual((0, payrollCalculations_1.calculateAdvanceRepayments)([
         { id: 'first', remainingAmount: 125.25, installmentAmount: 100 },

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.calculateAdvanceRepayments = exports.calculatePayrollTotals = void 0;
+exports.calculateAdvanceRepayments = exports.calculatePayrollWithAdjustment = exports.calculatePayrollTotals = void 0;
 const roundMoney = (amount) => Math.round((amount + Number.EPSILON) * 100) / 100;
 const calculatePayrollTotals = ({ basicSalary, commissions, bonuses, deductions, advances = 0, }) => {
     const amounts = [basicSalary, commissions, bonuses, deductions, advances];
@@ -26,6 +26,19 @@ const calculatePayrollTotals = ({ basicSalary, commissions, bonuses, deductions,
     };
 };
 exports.calculatePayrollTotals = calculatePayrollTotals;
+const calculatePayrollWithAdjustment = (payroll, type, amount) => {
+    if (!Number.isFinite(amount) || amount <= 0) {
+        throw new Error('مبلغ التعديل غير صالح');
+    }
+    return (0, exports.calculatePayrollTotals)({
+        basicSalary: payroll.basicSalary,
+        commissions: payroll.commissions,
+        bonuses: payroll.allowances + (type === 'BONUS' ? amount : 0),
+        deductions: payroll.deductions + (type === 'DEDUCTION' ? amount : 0),
+        advances: payroll.advances,
+    });
+};
+exports.calculatePayrollWithAdjustment = calculatePayrollWithAdjustment;
 const calculateAdvanceRepayments = (advances, availableAmount) => {
     if (!Number.isFinite(availableAmount) || availableAmount < 0) {
         throw new Error('المبلغ المتاح لخصم السلف غير صالح');

@@ -38,6 +38,30 @@ export const calculatePayrollTotals = ({
   };
 };
 
+export const calculatePayrollWithAdjustment = (
+  payroll: {
+    basicSalary: number;
+    commissions: number;
+    allowances: number;
+    deductions: number;
+    advances: number;
+  },
+  type: 'BONUS' | 'DEDUCTION',
+  amount: number,
+) => {
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw new Error('مبلغ التعديل غير صالح');
+  }
+
+  return calculatePayrollTotals({
+    basicSalary: payroll.basicSalary,
+    commissions: payroll.commissions,
+    bonuses: payroll.allowances + (type === 'BONUS' ? amount : 0),
+    deductions: payroll.deductions + (type === 'DEDUCTION' ? amount : 0),
+    advances: payroll.advances,
+  });
+};
+
 export const calculateAdvanceRepayments = (
   advances: { id: string; remainingAmount: number; installmentAmount: number }[],
   availableAmount: number,

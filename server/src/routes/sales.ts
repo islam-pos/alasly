@@ -1514,6 +1514,17 @@ router.post('/pos', async (req: AuthenticatedRequest, res) => {
           resolvedCustomerId = customer.id;
         }
       }
+      if (remainingAmount > 0 && !resolvedCustomerId) {
+        throw new Error('يجب اختيار عميل مسجل لإتمام البيع الآجل');
+      }
+      if (remainingAmount > 0 && resolvedCustomerId) {
+        const customer = await tx.customer.findFirst({
+          where: { id: resolvedCustomerId, active: true },
+          select: { currentBalance: true, creditLimit: true },
+        });
+        if (!customer) throw new Error('العميل المحدد غير موجود أو غير نشط');
+        assertCustomerCreditAvailable(customer.currentBalance, customer.creditLimit, remainingAmount);
+      }
       const invoiceNumber = await nextInvoiceNumber(tx, 'POS');
       // 1. Create Invoice
       const inv = await tx.salesInvoice.create({
@@ -1656,10 +1667,14 @@ router.post('/pos', async (req: AuthenticatedRequest, res) => {
 
       // 3. Update customer balance if credit sale
       if (resolvedCustomerId && remainingAmount > 0) {
-        await tx.customer.update({
+        const updatedCustomer = await tx.customer.update({
           where: { id: resolvedCustomerId },
           data: { currentBalance: { increment: remainingAmount } },
+          select: { currentBalance: true },
         });
+        if (inv.customer) {
+          inv.customer = { ...inv.customer, currentBalance: updatedCustomer.currentBalance };
+        }
       }
 
       // 4. Update Cashbox if cash received

@@ -19,6 +19,7 @@ export const EmployeesScreen: React.FC = () => {
   const canManagePayroll = hasPermission('manage_payroll');
   const canManageCashbox = hasPermission('manage_cashbox');
   const canManageBanks = hasPermission('manage_banks');
+  const canPayPayroll = canManageCashbox || canManageBanks;
   const [activeTab, setActiveTab] = useState<'employees' | 'attendance' | 'commissions' | 'payroll' | 'advances' | 'custody'>('employees');
 
   // Data
@@ -38,6 +39,10 @@ export const EmployeesScreen: React.FC = () => {
   const [savingHrSettings, setSavingHrSettings] = useState(false);
   const [savingSalaryAdjustment, setSavingSalaryAdjustment] = useState(false);
   const [isSalaryAdjustmentFormOpen, setIsSalaryAdjustmentFormOpen] = useState(false);
+  const [payrollBeingPaid, setPayrollBeingPaid] = useState<any>(null);
+  const [payrollPaymentMethod, setPayrollPaymentMethod] = useState<'CASH' | 'BANK'>('CASH');
+  const [payrollPaymentAccountId, setPayrollPaymentAccountId] = useState('');
+  const [payingPayroll, setPayingPayroll] = useState(false);
   const [savingAdvance, setSavingAdvance] = useState(false);
   const [savingRepayment, setSavingRepayment] = useState(false);
   const [savingCustody, setSavingCustody] = useState(false);
@@ -185,6 +190,9 @@ export const EmployeesScreen: React.FC = () => {
   const techniciansCount = employees.filter(e => e.active && (getJobTitleName(e.job).includes('فني') || getJobTitleName(e.job).includes('ميكانيك') || getJobTitleName(e.job).includes('كهربائي'))).length;
   const pendingCommissionsSum = commissions.filter(c => c.status === 'PENDING').reduce((sum, c) => sum + (c.amount || 0), 0);
   const currentMonthPayrollSum = payrolls.reduce((sum, p) => sum + (p.netSalary || 0), 0);
+  const payrollPaymentAccounts = payrollPaymentMethod === 'CASH'
+    ? cashboxes.filter((account) => account.active)
+    : banks.filter((account) => account.active);
 
   // Handle Add Employee
   const resetEmployeeForm = () => setEmployeeForm({
@@ -336,10 +344,9 @@ export const EmployeesScreen: React.FC = () => {
   const handleCheckIn = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      if (!capturedFace) throw new Error('التقط صورة الوجه قبل بدء الوردية');
       await api.hr.checkIn({
         ...checkInForm,
-        faceImage: capturedFace,
+        ...(capturedFace ? { faceImage: capturedFace } : {}),
         deviceName: navigator.userAgent,
       });
       showToast('تم تسجيل حضور الموظف بنجاح', 'success');
@@ -408,14 +415,19 @@ export const EmployeesScreen: React.FC = () => {
 
     try {
       setSavingSalaryAdjustment(true);
-      await api.hr.createSalaryAdjustment({
+      const result = await api.hr.createSalaryAdjustment({
         ...salaryAdjustmentForm,
         amount,
         reason: salaryAdjustmentForm.reason.trim(),
         month: payrollForm.month,
         year: payrollForm.year,
       });
-      showToast('تم تسجيل الاستحقاق أو الخصم للشهر المحدد', 'success');
+      showToast(
+        result.data?.payrollId
+          ? 'تم تطبيق التعديل وتحديث صافي مسير الشهر'
+          : 'تم حفظ التعديل وسيُطبق عند توليد مسير الشهر',
+        'success',
+      );
       setSalaryAdjustmentForm({ employeeId: '', type: 'BONUS', amount: '', reason: '' });
       setIsSalaryAdjustmentFormOpen(false);
       await loadData();
@@ -434,6 +446,41 @@ export const EmployeesScreen: React.FC = () => {
       await loadData();
     } catch (err: any) {
       showToast(err.response?.data?.error || 'تعذر حذف التعديل', 'error');
+    }
+  };
+
+  const openPayrollPayment = (payroll: any) => {
+    const hasActiveCashbox = canManageCashbox && cashboxes.some((account) => account.active);
+    const hasActiveBank = canManageBanks && banks.some((account) => account.active);
+    const method = hasActiveCashbox || !hasActiveBank ? 'CASH' : 'BANK';
+    const accounts = method === 'CASH' ? cashboxes : banks;
+    setPayrollPaymentMethod(method);
+    setPayrollPaymentAccountId(accounts.find((account) => account.active)?.id || '');
+    setPayrollBeingPaid(payroll);
+  };
+
+  const handlePayPayroll = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!payrollBeingPaid || !payrollPaymentAccountId) {
+      showToast('اختر خزينة أو حسابًا بنكيًا نشطًا', 'error');
+      return;
+    }
+
+    try {
+      setPayingPayroll(true);
+      await api.hr.payPayroll(payrollBeingPaid.id, {
+        paymentMethod: payrollPaymentMethod,
+        ...(payrollPaymentMethod === 'CASH'
+          ? { cashboxId: payrollPaymentAccountId }
+          : { bankId: payrollPaymentAccountId }),
+      });
+      showToast(`تم صرف راتب ${payrollBeingPaid.employee?.name || 'الموظف'} وتسجيل الحركة`, 'success');
+      setPayrollBeingPaid(null);
+      await loadData();
+    } catch (err: any) {
+      showToast(err.response?.data?.error || 'تعذر صرف مسير الرواتب', 'error');
+    } finally {
+      setPayingPayroll(false);
     }
   };
 
@@ -842,19 +889,19 @@ export const EmployeesScreen: React.FC = () => {
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
             <div>
               <h3 className="font-black text-emerald-900">وردية الموظف</h3>
-              <p className="mt-1 text-xs text-emerald-700">ابدأ الوردية بالكاميرا، وأمنع الانصراف بدون صورة وجه جديدة.</p>
+              <p className="mt-1 text-xs text-emerald-700">يمكن بدء الوردية بدون صورة، أو التقاط صورة للوجه اختياريًا.</p>
             </div>
             <button
               type="button"
               onClick={() => {
                 setCheckInForm({ employeeId: checkInForm.employeeId, notes: '' });
                 setCapturedFace('');
+                setCameraOpen(false);
                 setIsCheckInModalOpen(true);
-                void openCamera();
               }}
               className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-black text-white shadow"
             >
-              <Camera className="h-5 w-5" /> بدء وردية الموظف
+              <Clock className="h-5 w-5" /> بدء وردية الموظف
             </button>
           </div>
           <div className="overflow-x-auto border rounded-xl">
@@ -992,7 +1039,7 @@ export const EmployeesScreen: React.FC = () => {
               <div>
                 <h3 className="text-sm font-bold text-slate-800">المكافآت والخصومات الإضافية</h3>
                 <p className="mt-1 text-xs text-slate-500">
-                  تُربط التعديلات بمسير الشهر عند توليده، ولا يمكن تغييرها بعد إنشاء المسير.
+                  تُضاف التعديلات للمسير عند توليده، أو تُطبق مباشرة إذا كان مسير الشهر موجودًا ولم يُصرف بعد.
                 </p>
               </div>
               <button
@@ -1021,13 +1068,14 @@ export const EmployeesScreen: React.FC = () => {
                   </select>
                 </label>
                 <label className="text-xs font-semibold text-slate-600">
-                  النوع
+                  التصنيف
                   <select
+                    aria-label="تصنيف استحقاق الموظف"
                     value={salaryAdjustmentForm.type}
-                    onChange={(event) => setSalaryAdjustmentForm({
-                      ...salaryAdjustmentForm,
-                      type: event.target.value as 'BONUS' | 'DEDUCTION',
-                    })}
+                    onChange={(event) => setSalaryAdjustmentForm((current) => ({
+                      ...current,
+                      type: event.target.value === 'DEDUCTION' ? 'DEDUCTION' : 'BONUS',
+                    }))}
                     className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
                   >
                     <option value="BONUS">مكافأة / إضافة</option>
@@ -1070,7 +1118,7 @@ export const EmployeesScreen: React.FC = () => {
                     disabled={savingSalaryAdjustment || payrollEmployees.length === 0}
                     className="rounded-lg bg-violet-600 px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
                   >
-                    {savingSalaryAdjustment ? 'جارٍ التسجيل...' : 'حفظ للشهر المحدد'}
+                    {savingSalaryAdjustment ? 'جارٍ التسجيل...' : 'حفظ وتطبيق على الشهر المحدد'}
                   </button>
                 </div>
               </form>
@@ -1100,7 +1148,7 @@ export const EmployeesScreen: React.FC = () => {
                       <td className="px-3 py-2 text-left font-mono">{adjustment.amount.toLocaleString()} ج.م</td>
                       <td className="px-3 py-2 text-center">
                         {adjustment.payrollId ? (
-                          'أُدرج في المسير'
+                          'تم تطبيقه على المسير'
                         ) : (
                           <button
                             type="button"
@@ -1175,9 +1223,24 @@ export const EmployeesScreen: React.FC = () => {
                       <td className="py-3 px-4 text-left font-mono text-amber-700">{(pay.advances || 0).toLocaleString()} ج.م</td>
                       <td className="py-3 px-4 text-left font-mono font-black text-blue-700 text-base">{pay.netSalary.toLocaleString()} ج.م</td>
                       <td className="py-3 px-4 text-center">
-                        <span className="bg-blue-100 text-blue-800 text-xs px-2.5 py-1 rounded-full font-bold">
-                          معتمد للمراجعة
-                        </span>
+                        <div className="flex flex-col items-center gap-2">
+                          <span className={`text-xs px-2.5 py-1 rounded-full font-bold ${
+                            pay.status === 'PAID'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-blue-100 text-blue-800'
+                          }`}>
+                            {pay.status === 'PAID' ? 'تم الصرف' : 'معتمد للمراجعة'}
+                          </span>
+                          {pay.status !== 'PAID' && canPayPayroll && Number(pay.netSalary) > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => openPayrollPayment(pay)}
+                              className="rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700"
+                            >
+                              صرف المسير
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -1688,7 +1751,7 @@ export const EmployeesScreen: React.FC = () => {
 
               <div className="rounded-xl border border-slate-200 p-3 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-700">صورة الوجه لبدء الوردية *</span>
+                  <span className="text-xs font-bold text-slate-700">صورة الوجه لبدء الوردية (اختياري)</span>
                   <button type="button" onClick={openCamera} className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-xs font-bold text-white">
                     <Camera className="h-4 w-4" /> فتح الكاميرا
                   </button>
@@ -1711,7 +1774,12 @@ export const EmployeesScreen: React.FC = () => {
               <div className="flex justify-end gap-2 pt-4 border-t">
                 <button
                   type="button"
-                  onClick={() => setIsCheckInModalOpen(false)}
+                  onClick={() => {
+                    setIsCheckInModalOpen(false);
+                    setCameraOpen(false);
+                    setCapturedFace('');
+                    stopCamera();
+                  }}
                   className="px-4 py-2 border rounded-xl text-sm font-semibold hover:bg-slate-100"
                 >
                   إلغاء
@@ -1780,6 +1848,81 @@ export const EmployeesScreen: React.FC = () => {
                   className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold shadow-md"
                 >
                   بدء التوليد التلقائي
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {payrollBeingPaid && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+            <h3 className="mb-2 flex items-center gap-2 text-lg font-bold text-slate-900">
+              <DollarSign className="h-5 w-5 text-emerald-600" />
+              صرف مسير الراتب
+            </h3>
+            <p className="mb-4 text-sm text-slate-600">
+              سيتم صرف كامل صافي راتب {payrollBeingPaid.employee?.name} بمبلغ{' '}
+              <strong className="font-mono text-slate-900">
+                {Number(payrollBeingPaid.netSalary).toLocaleString()} ج.م
+              </strong>
+              {' '}وتسجيل حركة مالية وقيد محاسبي.
+            </p>
+            <form onSubmit={handlePayPayroll} className="space-y-4">
+              <label className="block text-xs font-semibold text-slate-600">
+                طريقة الصرف
+                <select
+                  required
+                  value={payrollPaymentMethod}
+                  onChange={(event) => {
+                    const method = event.target.value as 'CASH' | 'BANK';
+                    const accounts = method === 'CASH' ? cashboxes : banks;
+                    setPayrollPaymentMethod(method);
+                    setPayrollPaymentAccountId(accounts.find((account) => account.active)?.id || '');
+                  }}
+                  className="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm"
+                >
+                  {canManageCashbox && <option value="CASH">الخزينة</option>}
+                  {canManageBanks && <option value="BANK">حساب بنكي</option>}
+                </select>
+              </label>
+              <label className="block text-xs font-semibold text-slate-600">
+                {payrollPaymentMethod === 'CASH' ? 'الخزينة' : 'الحساب البنكي'}
+                <select
+                  required
+                  value={payrollPaymentAccountId}
+                  onChange={(event) => setPayrollPaymentAccountId(event.target.value)}
+                  className="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm"
+                >
+                  <option value="">اختر {payrollPaymentMethod === 'CASH' ? 'خزينة' : 'حسابًا بنكيًا'}</option>
+                  {payrollPaymentAccounts.map((account) => (
+                    <option key={account.id} value={account.id}>
+                      {payrollPaymentMethod === 'CASH' ? account.name : account.bankName}
+                      {' — الرصيد '}
+                      {Number(payrollPaymentMethod === 'CASH' ? account.balance : account.currentBalance).toLocaleString()} ج.م
+                    </option>
+                  ))}
+                </select>
+                {payrollPaymentAccounts.length === 0 && (
+                  <span className="mt-1 block text-amber-700">لا يوجد حساب نشط متاح بهذه الطريقة.</span>
+                )}
+              </label>
+              <div className="flex justify-end gap-2 border-t pt-4">
+                <button
+                  type="button"
+                  onClick={() => setPayrollBeingPaid(null)}
+                  disabled={payingPayroll}
+                  className="rounded-xl border px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-50"
+                >
+                  إلغاء
+                </button>
+                <button
+                  type="submit"
+                  disabled={payingPayroll || !payrollPaymentAccountId}
+                  className="rounded-xl bg-emerald-600 px-5 py-2 text-sm font-bold text-white shadow hover:bg-emerald-700 disabled:opacity-50"
+                >
+                  {payingPayroll ? 'جارٍ الصرف...' : 'تأكيد الصرف'}
                 </button>
               </div>
             </form>

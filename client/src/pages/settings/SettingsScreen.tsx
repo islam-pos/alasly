@@ -24,6 +24,7 @@ const invoicePrintFieldLabels: { key: keyof PrintSettings['invoiceFields']; labe
   { key: 'commercialRegister', label: 'السجل التجاري' },
   { key: 'invoiceDate', label: 'تاريخ ووقت الفاتورة' },
   { key: 'customerName', label: 'اسم العميل' },
+  { key: 'customerBalance', label: 'مديونية العميل' },
   { key: 'customerPhone', label: 'هاتف العميل' },
   { key: 'customerTaxNumber', label: 'الرقم الضريبي للعميل' },
   { key: 'vehicleDetails', label: 'بيانات المركبة' },

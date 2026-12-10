@@ -27,6 +27,7 @@ export interface PrintSettings {
     commercialRegister: boolean;
     invoiceDate: boolean;
     customerName: boolean;
+    customerBalance: boolean;
     customerPhone: boolean;
     customerTaxNumber: boolean;
     vehicleDetails: boolean;
@@ -55,6 +56,7 @@ export const defaultPrintSettings: PrintSettings = {
     commercialRegister: true,
     invoiceDate: true,
     customerName: true,
+    customerBalance: true,
     customerPhone: true,
     customerTaxNumber: true,
     vehicleDetails: true,
