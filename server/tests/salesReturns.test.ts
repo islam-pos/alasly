@@ -8,7 +8,15 @@ test('uses original invoice price, tax, discount, and cost for returned quantiti
     discount: 10,
     taxAmount: 14,
     items: [
-      { itemId: 'part-a', itemType: 'PART', quantity: 2, unitPrice: 40, total: 80, costPrice: 20 },
+      {
+        itemId: 'part-a',
+        warehouseId: 'warehouse-a',
+        itemType: 'PART',
+        quantity: 2,
+        unitPrice: 40,
+        total: 80,
+        costPrice: 20,
+      },
       { itemId: 'labor', itemType: 'LABOR', quantity: 1, unitPrice: 20, total: 20, costPrice: 0 },
     ],
     existingReturns: [],
@@ -16,7 +24,14 @@ test('uses original invoice price, tax, discount, and cost for returned quantiti
   });
 
   assert.deepEqual(snapshot, {
-    items: [{ itemId: 'part-a', quantity: 1, unitPrice: 40, total: 40, costPrice: 20 }],
+    items: [{
+      itemId: 'part-a',
+      quantity: 1,
+      unitPrice: 40,
+      total: 40,
+      costPrice: 20,
+      warehouseId: 'warehouse-a',
+    }],
     subtotal: 40,
     discount: 4,
     taxAmount: 5.6,

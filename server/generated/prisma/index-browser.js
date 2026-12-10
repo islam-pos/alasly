@@ -249,10 +249,12 @@ exports.Prisma.BranchScalarFieldEnum = {
   id: 'id',
   code: 'code',
   name: 'name',
+  city: 'city',
   address: 'address',
   phone: 'phone',
   isMain: 'isMain',
   active: 'active',
+  managerUserId: 'managerUserId',
   createdAt: 'createdAt'
 };
 
@@ -672,8 +674,21 @@ exports.Prisma.WarehouseScalarFieldEnum = {
   name: 'name',
   location: 'location',
   branchId: 'branchId',
+  managerUserId: 'managerUserId',
   active: 'active',
   createdAt: 'createdAt'
+};
+
+exports.Prisma.BranchEmployeeScalarFieldEnum = {
+  branchId: 'branchId',
+  employeeId: 'employeeId',
+  assignedAt: 'assignedAt'
+};
+
+exports.Prisma.WarehouseEmployeeScalarFieldEnum = {
+  warehouseId: 'warehouseId',
+  employeeId: 'employeeId',
+  assignedAt: 'assignedAt'
 };
 
 exports.Prisma.WarehouseLocationScalarFieldEnum = {
@@ -959,6 +974,7 @@ exports.Prisma.SalesInvoiceItemScalarFieldEnum = {
   id: 'id',
   invoiceId: 'invoiceId',
   itemId: 'itemId',
+  warehouseId: 'warehouseId',
   description: 'description',
   quantity: 'quantity',
   unitPrice: 'unitPrice',
@@ -1640,6 +1656,8 @@ exports.Prisma.ModelName = {
   ItemCategory: 'ItemCategory',
   Unit: 'Unit',
   Warehouse: 'Warehouse',
+  BranchEmployee: 'BranchEmployee',
+  WarehouseEmployee: 'WarehouseEmployee',
   WarehouseLocation: 'WarehouseLocation',
   Item: 'Item',
   ExchangeRate: 'ExchangeRate',

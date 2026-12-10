@@ -26,3 +26,9 @@ test('estimate approval and job-card reads retain dedicated access rules', () =>
 test('unknown endpoints do not gain an implicit permission rule', () => {
   assert.equal(getRequiredPermissions('/unmapped-endpoint', 'GET'), null);
 });
+
+test('location team and manager assignment require settings access', () => {
+  assert.deepEqual(getRequiredPermissions('/master/location-staff', 'GET'), ['manage_settings']);
+  assert.deepEqual(getRequiredPermissions('/master/branches/branch-id/staff', 'PATCH'), ['manage_settings']);
+  assert.deepEqual(getRequiredPermissions('/master/warehouses/warehouse-id/staff', 'PATCH'), ['manage_settings']);
+});

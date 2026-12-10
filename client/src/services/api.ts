@@ -279,6 +279,16 @@ const apiClient = {
       body: JSON.stringify(data),
     }).then((res) => handleResponse<any>(res)),
 
+  updateBranchStaff: (id: string, data: { managerUserId: string | null; teamEmployeeIds: string[] }) =>
+    fetch(`${BASE_URL}/master/branches/${encodeURIComponent(id)}/staff`, {
+      method: 'PATCH',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  getLocationStaff: () =>
+    fetch(`${BASE_URL}/master/location-staff`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
+
   getCategories: () =>
     fetch(`${BASE_URL}/master/categories`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
 
@@ -287,6 +297,20 @@ const apiClient = {
 
   getWarehouses: () =>
     fetch(`${BASE_URL}/master/warehouses`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
+
+  createWarehouse: (data: any) =>
+    fetch(`${BASE_URL}/master/warehouses`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  updateWarehouseStaff: (id: string, data: { managerUserId: string | null; teamEmployeeIds: string[] }) =>
+    fetch(`${BASE_URL}/master/warehouses/${encodeURIComponent(id)}/staff`, {
+      method: 'PATCH',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
 
   getSuppliers: () =>
     fetch(`${BASE_URL}/master/suppliers`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
@@ -1693,9 +1717,13 @@ export const api = Object.assign(apiClient, {
     updateCompany: apiClient.updateCompany,
     getBranches: apiClient.getBranches,
     createBranch: apiClient.createBranch,
+    updateBranchStaff: apiClient.updateBranchStaff,
+    getLocationStaff: apiClient.getLocationStaff,
     getCategories: apiClient.getCategories,
     getUnits: apiClient.getUnits,
     getWarehouses: apiClient.getWarehouses,
+    createWarehouse: apiClient.createWarehouse,
+    updateWarehouseStaff: apiClient.updateWarehouseStaff,
     getSuppliers: apiClient.getSuppliers,
     createSupplier: apiClient.createSupplier,
     getCustomers: apiClient.getCustomers,

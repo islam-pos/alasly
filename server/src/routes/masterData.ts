@@ -85,6 +85,8 @@ router.get('/branches', async (req, res) => {
       include: {
         warehouses: true,
         cashboxes: true,
+        manager: { select: { id: true, username: true, fullName: true, active: true, role: { select: { nameAr: true } } } },
+        teamMembers: { include: { employee: { select: { id: true, code: true, name: true, department: true, active: true } } } },
         _count: { select: { employees: true, repairOrders: true, salesInvoices: true } },
       },
     });
@@ -96,10 +98,115 @@ router.get('/branches', async (req, res) => {
 
 router.post('/branches', async (req, res) => {
   try {
-    const branch = await prisma.branch.create({ data: req.body });
+    const { name, code, city, address, phone, managerUserId, teamEmployeeIds = [] } = req.body || {};
+    if (
+      typeof name !== 'string' || !name.trim()
+      || typeof code !== 'string' || !code.trim()
+      || (city !== undefined && city !== null && typeof city !== 'string')
+      || (address !== undefined && address !== null && typeof address !== 'string')
+      || (phone !== undefined && phone !== null && typeof phone !== 'string')
+      || (managerUserId !== undefined && managerUserId !== null && typeof managerUserId !== 'string')
+      || !Array.isArray(teamEmployeeIds)
+      || !teamEmployeeIds.every((id: unknown) => typeof id === 'string' && id.length > 0)
+      || new Set(teamEmployeeIds).size !== teamEmployeeIds.length
+    ) {
+      return res.status(400).json({ error: 'بيانات الفرع أو فريق العمل غير صالحة' });
+    }
+    const employeeIds = teamEmployeeIds as string[];
+    const managerId = typeof managerUserId === 'string' && managerUserId.trim() ? managerUserId : null;
+    if (managerId && await prisma.user.count({ where: { id: managerId, active: true } }) !== 1) {
+      return res.status(400).json({ error: 'حساب مدير الفرع غير موجود أو غير نشط' });
+    }
+    if (employeeIds.length && await prisma.employee.count({ where: { id: { in: employeeIds } } }) !== employeeIds.length) {
+      return res.status(400).json({ error: 'أحد الموظفين المحددين غير موجود' });
+    }
+    const branch = await prisma.branch.create({
+      data: {
+        name: name.trim(),
+        code: code.trim(),
+        city: typeof city === 'string' && city.trim() ? city.trim() : null,
+        address: typeof address === 'string' && address.trim() ? address.trim() : null,
+        phone: typeof phone === 'string' && phone.trim() ? phone.trim() : null,
+        managerUserId: managerId,
+        teamMembers: { create: employeeIds.map((employeeId) => ({ employeeId })) },
+      },
+    });
     res.status(201).json(branch);
   } catch (err: any) {
     res.status(400).json({ error: err.message });
+  }
+});
+
+router.patch('/branches/:id/staff', async (req, res) => {
+  const { managerUserId, teamEmployeeIds } = req.body || {};
+  if (
+    (managerUserId !== null && typeof managerUserId !== 'string')
+    || !Array.isArray(teamEmployeeIds)
+    || !teamEmployeeIds.every((id: unknown) => typeof id === 'string' && id.length > 0)
+    || new Set(teamEmployeeIds).size !== teamEmployeeIds.length
+  ) {
+    return res.status(400).json({ error: 'بيانات مدير الفرع أو فريق العمل غير صالحة' });
+  }
+  const managerId = typeof managerUserId === 'string' && managerUserId.trim() ? managerUserId : null;
+  try {
+    if (managerId && await prisma.user.count({ where: { id: managerId, active: true } }) !== 1) {
+      const currentManager = await prisma.branch.findUnique({
+        where: { id: req.params.id },
+        select: { managerUserId: true },
+      });
+      if (currentManager?.managerUserId !== managerId) {
+        return res.status(400).json({ error: 'حساب مدير الفرع غير موجود أو غير نشط' });
+      }
+    }
+    if (teamEmployeeIds.length && await prisma.employee.count({ where: { id: { in: teamEmployeeIds } } }) !== teamEmployeeIds.length) {
+      return res.status(400).json({ error: 'أحد الموظفين المحددين غير موجود' });
+    }
+    const branch = await prisma.$transaction(async (transaction) => {
+      const current = await transaction.branch.findUnique({ where: { id: req.params.id }, select: { id: true } });
+      if (!current) return null;
+      await transaction.branch.update({ where: { id: current.id }, data: { managerUserId: managerId } });
+      await transaction.branchEmployee.deleteMany({ where: { branchId: current.id } });
+      if (teamEmployeeIds.length) {
+        await transaction.branchEmployee.createMany({
+          data: teamEmployeeIds.map((employeeId: string) => ({ branchId: current.id, employeeId })),
+        });
+      }
+      return transaction.branch.findUnique({
+        where: { id: current.id },
+        include: {
+          manager: { select: { id: true, username: true, fullName: true, active: true, role: { select: { nameAr: true } } } },
+          teamMembers: { include: { employee: { select: { id: true, code: true, name: true, department: true, active: true } } } },
+        },
+      });
+    });
+    if (!branch) return res.status(404).json({ error: 'الفرع غير موجود' });
+    res.json(branch);
+  } catch (err: any) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.get('/location-staff', async (_req, res) => {
+  try {
+    const [users, employees] = await Promise.all([
+      prisma.user.findMany({
+        select: {
+          id: true,
+          username: true,
+          fullName: true,
+          active: true,
+          role: { select: { nameAr: true } },
+        },
+        orderBy: { fullName: 'asc' },
+      }),
+      prisma.employee.findMany({
+        select: { id: true, code: true, name: true, department: true, active: true, branchId: true },
+        orderBy: { name: 'asc' },
+      }),
+    ]);
+    res.json({ users, employees });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
   }
 });
 
@@ -155,6 +262,8 @@ router.get('/warehouses', async (req, res) => {
     const warehouses = await prisma.warehouse.findMany({
       include: {
         branch: true,
+        manager: { select: { id: true, username: true, fullName: true, active: true, role: { select: { nameAr: true } } } },
+        teamMembers: { include: { employee: { select: { id: true, code: true, name: true, department: true, active: true } } } },
         locations: true,
         _count: { select: { stockBalances: true } },
       },
@@ -167,8 +276,91 @@ router.get('/warehouses', async (req, res) => {
 
 router.post('/warehouses', async (req, res) => {
   try {
-    const wh = await prisma.warehouse.create({ data: req.body });
+    const { name, code, location, branchId, managerUserId, teamEmployeeIds = [] } = req.body || {};
+    if (
+      typeof name !== 'string' || !name.trim()
+      || typeof code !== 'string' || !code.trim()
+      || (location !== undefined && location !== null && typeof location !== 'string')
+      || (branchId !== undefined && branchId !== null && typeof branchId !== 'string')
+      || (managerUserId !== undefined && managerUserId !== null && typeof managerUserId !== 'string')
+      || !Array.isArray(teamEmployeeIds)
+      || !teamEmployeeIds.every((id: unknown) => typeof id === 'string' && id.length > 0)
+      || new Set(teamEmployeeIds).size !== teamEmployeeIds.length
+    ) {
+      return res.status(400).json({ error: 'بيانات المستودع أو فريق العمل غير صالحة' });
+    }
+    const employeeIds = teamEmployeeIds as string[];
+    const managerId = typeof managerUserId === 'string' && managerUserId.trim() ? managerUserId : null;
+    const normalizedBranchId = typeof branchId === 'string' && branchId.trim() ? branchId : null;
+    if (managerId && await prisma.user.count({ where: { id: managerId, active: true } }) !== 1) {
+      return res.status(400).json({ error: 'حساب مدير المستودع غير موجود أو غير نشط' });
+    }
+    if (employeeIds.length && await prisma.employee.count({ where: { id: { in: employeeIds } } }) !== employeeIds.length) {
+      return res.status(400).json({ error: 'أحد الموظفين المحددين غير موجود' });
+    }
+    if (normalizedBranchId && await prisma.branch.count({ where: { id: normalizedBranchId, active: true } }) !== 1) {
+      return res.status(400).json({ error: 'الفرع المحدد غير موجود أو غير نشط' });
+    }
+    const wh = await prisma.warehouse.create({
+      data: {
+        name: name.trim(),
+        code: code.trim(),
+        location: typeof location === 'string' && location.trim() ? location.trim() : null,
+        branchId: normalizedBranchId,
+        managerUserId: managerId,
+        teamMembers: { create: employeeIds.map((employeeId) => ({ employeeId })) },
+      },
+    });
     res.status(201).json(wh);
+  } catch (err: any) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.patch('/warehouses/:id/staff', async (req, res) => {
+  const { managerUserId, teamEmployeeIds } = req.body || {};
+  if (
+    (managerUserId !== null && typeof managerUserId !== 'string')
+    || !Array.isArray(teamEmployeeIds)
+    || !teamEmployeeIds.every((id: unknown) => typeof id === 'string' && id.length > 0)
+    || new Set(teamEmployeeIds).size !== teamEmployeeIds.length
+  ) {
+    return res.status(400).json({ error: 'بيانات مدير المستودع أو فريق العمل غير صالحة' });
+  }
+  const managerId = typeof managerUserId === 'string' && managerUserId.trim() ? managerUserId : null;
+  try {
+    if (managerId && await prisma.user.count({ where: { id: managerId, active: true } }) !== 1) {
+      const currentManager = await prisma.warehouse.findUnique({
+        where: { id: req.params.id },
+        select: { managerUserId: true },
+      });
+      if (currentManager?.managerUserId !== managerId) {
+        return res.status(400).json({ error: 'حساب مدير المستودع غير موجود أو غير نشط' });
+      }
+    }
+    if (teamEmployeeIds.length && await prisma.employee.count({ where: { id: { in: teamEmployeeIds } } }) !== teamEmployeeIds.length) {
+      return res.status(400).json({ error: 'أحد الموظفين المحددين غير موجود' });
+    }
+    const warehouse = await prisma.$transaction(async (transaction) => {
+      const current = await transaction.warehouse.findUnique({ where: { id: req.params.id }, select: { id: true } });
+      if (!current) return null;
+      await transaction.warehouse.update({ where: { id: current.id }, data: { managerUserId: managerId } });
+      await transaction.warehouseEmployee.deleteMany({ where: { warehouseId: current.id } });
+      if (teamEmployeeIds.length) {
+        await transaction.warehouseEmployee.createMany({
+          data: teamEmployeeIds.map((employeeId: string) => ({ warehouseId: current.id, employeeId })),
+        });
+      }
+      return transaction.warehouse.findUnique({
+        where: { id: current.id },
+        include: {
+          manager: { select: { id: true, username: true, fullName: true, active: true, role: { select: { nameAr: true } } } },
+          teamMembers: { include: { employee: { select: { id: true, code: true, name: true, department: true, active: true } } } },
+        },
+      });
+    });
+    if (!warehouse) return res.status(404).json({ error: 'المستودع غير موجود' });
+    res.json(warehouse);
   } catch (err: any) {
     res.status(400).json({ error: err.message });
   }
@@ -752,22 +944,30 @@ router.post('/employees', async (req: AuthenticatedRequest, res) => {
     }
     const count = await prisma.employee.count();
     const code = req.body.code || `EMP-${String(count + 101)}`;
-    const employee = await prisma.employee.create({
-      data: {
-        code,
-        name: name.trim(),
-        phone: phone.trim(),
-        email: typeof email === 'string' && email.trim() ? email.trim() : null,
-        nationalId: typeof nationalId === 'string' && nationalId.trim() ? nationalId.trim() : null,
-        jobId,
-        department: typeof department === 'string' && department.trim() ? department.trim() : 'الورشة',
-        hireDate: hireDate ? new Date(hireDate) : new Date(),
-        salary: Number(salary),
-        commissionRate: Number(commissionRate || 0),
-        branchId: typeof branchId === 'string' && branchId ? branchId : null,
-        active: active ?? true,
-      },
-      include: { job: true, branch: true },
+    const employee = await prisma.$transaction(async (transaction) => {
+      const created = await transaction.employee.create({
+        data: {
+          code,
+          name: name.trim(),
+          phone: phone.trim(),
+          email: typeof email === 'string' && email.trim() ? email.trim() : null,
+          nationalId: typeof nationalId === 'string' && nationalId.trim() ? nationalId.trim() : null,
+          jobId,
+          department: typeof department === 'string' && department.trim() ? department.trim() : 'الورشة',
+          hireDate: hireDate ? new Date(hireDate) : new Date(),
+          salary: Number(salary),
+          commissionRate: Number(commissionRate || 0),
+          branchId: typeof branchId === 'string' && branchId ? branchId : null,
+          active: active ?? true,
+        },
+      });
+      if (typeof branchId === 'string' && branchId) {
+        await transaction.branchEmployee.create({ data: { branchId, employeeId: created.id } });
+      }
+      return transaction.employee.findUniqueOrThrow({
+        where: { id: created.id },
+        include: { job: true, branch: true },
+      });
     });
     await logAudit({ userId: req.user?.id, action: 'CREATE', entity: 'Employee', entityId: employee.id, details: `إضافة الموظف ${employee.name}`, ipAddress: req.ip });
     res.status(201).json(employee);
@@ -821,6 +1021,13 @@ router.patch('/employees/:id', async (req: AuthenticatedRequest, res) => {
         data,
         include: { job: true, branch: true },
       });
+      if (typeof body.branchId === 'string' && body.branchId) {
+        await transaction.branchEmployee.upsert({
+          where: { branchId_employeeId: { branchId: body.branchId, employeeId: updated.id } },
+          create: { branchId: body.branchId, employeeId: updated.id },
+          update: {},
+        });
+      }
       if (body.active === false) {
         await transaction.user.updateMany({ where: { employeeId: updated.id }, data: { active: false } });
       }

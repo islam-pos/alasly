@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { 
   Settings, Building, ShieldCheck, History, 
   Save, Plus, MapPin, Phone, Mail, CheckCircle2, Printer,
-  Users, Key, FileText, Search, MessageCircle, Database, Download, RotateCcw
+  Users, Key, FileText, Search, MessageCircle, Database, Download, RotateCcw, Warehouse
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -57,6 +57,8 @@ export const SettingsScreen: React.FC = () => {
   // Data states
   const [company, setCompany] = useState<any>({});
   const [branches, setBranches] = useState<any[]>([]);
+  const [warehouses, setWarehouses] = useState<any[]>([]);
+  const [locationStaff, setLocationStaff] = useState<{ users: any[]; employees: any[] }>({ users: [], employees: [] });
   const [roles, setRoles] = useState<any[]>([]);
   const [permissions, setPermissions] = useState<any[]>([]);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
@@ -91,6 +93,16 @@ export const SettingsScreen: React.FC = () => {
     address: '',
     city: 'القاهرة'
   });
+  const [isWarehouseModalOpen, setIsWarehouseModalOpen] = useState(false);
+  const [warehouseForm, setWarehouseForm] = useState({ name: '', code: '', location: '', branchId: '' });
+  const [staffModal, setStaffModal] = useState<{
+    type: 'branch' | 'warehouse';
+    id: string;
+    name: string;
+    managerUserId: string;
+    teamEmployeeIds: string[];
+  } | null>(null);
+  const [savingLocationStaff, setSavingLocationStaff] = useState(false);
 
   const [auditFilterAction, setAuditFilterAction] = useState('');
 
@@ -128,9 +140,11 @@ export const SettingsScreen: React.FC = () => {
     try {
       setLoading(true);
       const empty = { data: {} as any };
-      const [compRes, brRes, rRes, permRes, logRes] = await Promise.all([
+      const [compRes, brRes, whRes, staffRes, rRes, permRes, logRes] = await Promise.all([
         canManageSettings ? api.master.getCompany() : Promise.resolve(empty),
         canManageSettings ? api.master.getBranches() : Promise.resolve({ data: [] }),
+        canManageSettings ? api.master.getWarehouses() : Promise.resolve({ data: [] }),
+        canManageSettings ? api.master.getLocationStaff() : Promise.resolve({ data: { users: [], employees: [] } }),
         canManageSettings ? api.master.getRoles() : Promise.resolve({ data: [] }),
         canManageSettings ? api.settings.getPermissions() : Promise.resolve({ data: [] }),
         canViewAuditLogs ? api.settings.getAuditLogs({ action: auditFilterAction }) : Promise.resolve({ data: [] })
@@ -142,6 +156,8 @@ export const SettingsScreen: React.FC = () => {
         localStorage.setItem('alasly-print-company', JSON.stringify(compRes.data));
       }
       setBranches(brRes.data);
+      setWarehouses(whRes.data);
+      setLocationStaff(staffRes.data);
       setRoles(rRes.data);
       setPermissions(permRes.data);
       setAuditLogs(logRes.data);
@@ -361,6 +377,56 @@ export const SettingsScreen: React.FC = () => {
     }
   };
 
+  const handleCreateWarehouse = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await api.master.createWarehouse({
+        ...warehouseForm,
+        branchId: warehouseForm.branchId || null,
+      });
+      showToast('تمت إضافة المستودع بنجاح', 'success');
+      setIsWarehouseModalOpen(false);
+      setWarehouseForm({ name: '', code: '', location: '', branchId: '' });
+      loadData();
+    } catch (err: any) {
+      showToast(err.response?.data?.error || 'فشل إضافة المستودع', 'error');
+    }
+  };
+
+  const openLocationStaff = (type: 'branch' | 'warehouse', location: any) => {
+    setStaffModal({
+      type,
+      id: location.id,
+      name: location.name,
+      managerUserId: location.managerUserId || '',
+      teamEmployeeIds: (location.teamMembers || []).map((assignment: any) => assignment.employeeId || assignment.employee?.id),
+    });
+  };
+
+  const handleSaveLocationStaff = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!staffModal) return;
+    try {
+      setSavingLocationStaff(true);
+      const data = {
+        managerUserId: staffModal.managerUserId || null,
+        teamEmployeeIds: staffModal.teamEmployeeIds,
+      };
+      if (staffModal.type === 'branch') {
+        await api.master.updateBranchStaff(staffModal.id, data);
+      } else {
+        await api.master.updateWarehouseStaff(staffModal.id, data);
+      }
+      showToast('تم حفظ المدير وفريق العمل', 'success');
+      setStaffModal(null);
+      await loadData();
+    } catch (err: any) {
+      showToast(err.response?.data?.error || 'فشل حفظ فريق العمل', 'error');
+    } finally {
+      setSavingLocationStaff(false);
+    }
+  };
+
   const handleResetUserPassword = async (e: React.FormEvent, userId: string) => {
     e.preventDefault();
     const password = userPasswords[userId] || '';
@@ -473,13 +539,22 @@ export const SettingsScreen: React.FC = () => {
           </p>
         </div>
         {activeTab === 'branches' && canManageSettings && (
-          <button
-            onClick={() => setIsBranchModalOpen(true)}
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-bold text-sm shadow-md transition"
-          >
-            <Plus className="w-4 h-4" />
-            إضافة فرع جديد
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => setIsBranchModalOpen(true)}
+              className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-bold text-sm shadow-md transition"
+            >
+              <Plus className="w-4 h-4" />
+              إضافة فرع
+            </button>
+            <button
+              onClick={() => setIsWarehouseModalOpen(true)}
+              className="flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white px-4 py-2.5 rounded-xl font-bold text-sm shadow-md transition"
+            >
+              <Warehouse className="w-4 h-4" />
+              إضافة مستودع
+            </button>
+          </div>
         )}
         {activeTab === 'users' && user?.role === 'admin' && (
           <button
@@ -841,9 +916,11 @@ export const SettingsScreen: React.FC = () => {
 
       {/* Tab 2: Branches */}
       {activeTab === 'branches' && canManageSettings && (
-        <div className="bg-white rounded-b-2xl border border-slate-200 border-t-0 p-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {branches.map(b => (
+        <div className="bg-white rounded-b-2xl border border-slate-200 border-t-0 p-6 space-y-8">
+          <section className="space-y-4">
+            <h2 className="font-black text-slate-900">الفروع</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {branches.map((b) => (
               <div key={b.id} className="p-5 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-3">
                 <div className="flex justify-between items-start">
                   <div>
@@ -856,8 +933,9 @@ export const SettingsScreen: React.FC = () => {
                 </div>
 
                 <div className="text-xs text-slate-600 space-y-1">
-                  <div>المدينة والعنوان: <span className="font-semibold text-slate-800">{b.city} - {b.address}</span></div>
+                  <div>المدينة والعنوان: <span className="font-semibold text-slate-800">{[b.city, b.address].filter(Boolean).join(' - ') || '-'}</span></div>
                   <div>الهاتف: <span className="font-semibold text-slate-800">{b.phone || '-'}</span></div>
+                  <div>المدير: <span className="font-semibold text-slate-800">{b.manager?.fullName || 'غير محدد'}</span></div>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 pt-2 border-t text-center text-xs">
@@ -871,12 +949,58 @@ export const SettingsScreen: React.FC = () => {
                   </div>
                   <div className="bg-white p-2 rounded-lg border">
                     <span className="text-slate-400 block text-[10px]">الموظفين</span>
-                    <span className="font-bold text-slate-800">{b._count?.employees || 0}</span>
+                    <span className="font-bold text-slate-800">{b.teamMembers?.length || 0}</span>
                   </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => openLocationStaff('branch', b)}
+                  className="w-full rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-bold text-blue-700 hover:bg-blue-100"
+                >
+                  إدارة المدير وفريق العمل
+                </button>
               </div>
             ))}
-          </div>
+            </div>
+          </section>
+
+          <section className="space-y-4 border-t pt-6">
+            <h2 className="font-black text-slate-900">المستودعات والمخازن</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {warehouses.map((warehouse) => (
+                <div key={warehouse.id} className="p-5 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="font-bold text-lg text-slate-900">{warehouse.name}</h3>
+                      <p className="text-xs text-slate-500 font-mono mt-0.5">كود المستودع: {warehouse.code}</p>
+                    </div>
+                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
+                      {warehouse.active ? 'نشط' : 'غير نشط'}
+                    </span>
+                  </div>
+                  <div className="space-y-1 text-xs text-slate-600">
+                    <div>الفرع: <span className="font-semibold text-slate-800">{warehouse.branch?.name || 'غير مرتبط بفرع'}</span></div>
+                    <div>الموقع: <span className="font-semibold text-slate-800">{warehouse.location || '-'}</span></div>
+                    <div>المدير: <span className="font-semibold text-slate-800">{warehouse.manager?.fullName || 'غير محدد'}</span></div>
+                  </div>
+                  <div className="flex items-center justify-between border-t pt-3 text-xs">
+                    <span className="text-slate-500">أعضاء فريق المستودع</span>
+                    <span className="font-bold text-slate-800">{warehouse.teamMembers?.length || 0}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openLocationStaff('warehouse', warehouse)}
+                    className="w-full rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-bold text-blue-700 hover:bg-blue-100"
+                  >
+                    إدارة المدير وفريق العمل
+                  </button>
+                </div>
+              ))}
+              {warehouses.length === 0 && (
+                <p className="text-sm text-slate-500">لا توجد مستودعات بعد. أضف مستودعًا للبدء.</p>
+              )}
+            </div>
+          </section>
         </div>
       )}
 
@@ -1402,6 +1526,140 @@ export const SettingsScreen: React.FC = () => {
                   className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold shadow-md"
                 >
                   حفظ الفرع
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {isWarehouseModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+            <h3 className="mb-4 flex items-center gap-2 text-lg font-bold text-slate-900">
+              <Warehouse className="h-5 w-5 text-blue-600" />
+              إضافة مستودع جديد
+            </h3>
+            <form onSubmit={handleCreateWarehouse} className="space-y-4">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">اسم المستودع</label>
+                <input
+                  type="text"
+                  required
+                  value={warehouseForm.name}
+                  onChange={(event) => setWarehouseForm({ ...warehouseForm, name: event.target.value })}
+                  className="w-full rounded-xl border px-3 py-2 text-sm"
+                  placeholder="مثال: مستودع قطع الغيار"
+                />
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-600">كود المستودع</label>
+                  <input
+                    type="text"
+                    required
+                    value={warehouseForm.code}
+                    onChange={(event) => setWarehouseForm({ ...warehouseForm, code: event.target.value })}
+                    className="w-full rounded-xl border px-3 py-2 text-sm font-mono"
+                    placeholder="WH-02"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-600">الفرع (اختياري)</label>
+                  <select
+                    value={warehouseForm.branchId}
+                    onChange={(event) => setWarehouseForm({ ...warehouseForm, branchId: event.target.value })}
+                    className="w-full rounded-xl border px-3 py-2 text-sm"
+                  >
+                    <option value="">غير مرتبط بفرع</option>
+                    {branches.filter((branch) => branch.active).map((branch) => (
+                      <option key={branch.id} value={branch.id}>{branch.name}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">الموقع أو الوصف</label>
+                <input
+                  type="text"
+                  value={warehouseForm.location}
+                  onChange={(event) => setWarehouseForm({ ...warehouseForm, location: event.target.value })}
+                  className="w-full rounded-xl border px-3 py-2 text-sm"
+                  placeholder="مثال: الدور الأرضي"
+                />
+              </div>
+              <p className="rounded-lg bg-blue-50 p-3 text-xs leading-5 text-blue-800">
+                يمكن تعيين مدير المستودع وفريقه بعد إنشاء المستودع. تعيين المدير لا يغيّر صلاحيات حسابه.
+              </p>
+              <div className="flex justify-end gap-2 border-t pt-4">
+                <button type="button" onClick={() => setIsWarehouseModalOpen(false)} className="rounded-xl border px-4 py-2 text-sm font-semibold">إلغاء</button>
+                <button type="submit" className="rounded-xl bg-blue-600 px-5 py-2 text-sm font-bold text-white">حفظ المستودع</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {staffModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+            <h3 className="mb-1 flex items-center gap-2 text-lg font-bold text-slate-900">
+              <Users className="h-5 w-5 text-blue-600" />
+              فريق {staffModal.type === 'branch' ? 'الفرع' : 'المستودع'}: {staffModal.name}
+            </h3>
+            <p className="mb-5 text-xs text-slate-500">يمكن تعيين الموظف في أكثر من فرع أو مستودع. لا تتغير صلاحيات حساب مدير الموقع تلقائيًا.</p>
+            <form onSubmit={handleSaveLocationStaff} className="space-y-5">
+              <div>
+                <label className="mb-1 block text-sm font-bold text-slate-700">مدير الموقع (حساب مستخدم)</label>
+                <select
+                  value={staffModal.managerUserId}
+                  onChange={(event) => setStaffModal({ ...staffModal, managerUserId: event.target.value })}
+                  className="w-full rounded-xl border px-3 py-2 text-sm"
+                >
+                  <option value="">بدون مدير معيّن</option>
+                  {locationStaff.users.map((account) => (
+                    <option key={account.id} value={account.id} disabled={!account.active}>
+                      {account.fullName} — {account.role?.nameAr || account.username}{account.active ? '' : ' (غير نشط)'}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <div className="mb-2 flex items-center justify-between">
+                  <label className="text-sm font-bold text-slate-700">أعضاء فريق العمل</label>
+                  <span className="text-xs text-slate-500">{staffModal.teamEmployeeIds.length} موظف</span>
+                </div>
+                <div className="max-h-72 space-y-1 overflow-y-auto rounded-xl border p-2">
+                  {locationStaff.employees.map((employee) => {
+                    const checked = staffModal.teamEmployeeIds.includes(employee.id);
+                    return (
+                      <label key={employee.id} className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${employee.active ? 'hover:bg-slate-50' : 'bg-slate-50 text-slate-400'}`}>
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          disabled={!employee.active && !checked}
+                          onChange={(event) => {
+                            const teamEmployeeIds = event.target.checked
+                              ? [...staffModal.teamEmployeeIds, employee.id]
+                              : staffModal.teamEmployeeIds.filter((id) => id !== employee.id);
+                            setStaffModal({ ...staffModal, teamEmployeeIds });
+                          }}
+                          className="h-4 w-4 accent-blue-600"
+                        />
+                        <span className="flex-1">{employee.name}</span>
+                        <span className="text-xs text-slate-400">{employee.department} · {employee.code}</span>
+                      </label>
+                    );
+                  })}
+                  {locationStaff.employees.length === 0 && (
+                    <p className="p-3 text-center text-sm text-slate-500">لا يوجد موظفون مسجلون بعد.</p>
+                  )}
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 border-t pt-4">
+                <button type="button" onClick={() => setStaffModal(null)} className="rounded-xl border px-4 py-2 text-sm font-semibold">إلغاء</button>
+                <button type="submit" disabled={savingLocationStaff} className="rounded-xl bg-blue-600 px-5 py-2 text-sm font-bold text-white disabled:opacity-50">
+                  {savingLocationStaff ? 'جارٍ الحفظ...' : 'حفظ المدير والفريق'}
                 </button>
               </div>
             </form>

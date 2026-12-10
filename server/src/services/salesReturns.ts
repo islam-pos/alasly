@@ -1,5 +1,6 @@
 type OriginalInvoiceLine = {
   itemId: string | null;
+  warehouseId?: string | null;
   itemType: string;
   quantity: number;
   unitPrice: number;
@@ -51,6 +52,7 @@ export const buildSalesReturnSnapshot = (input: {
     unitPrice: number;
     total: number;
     costPrice: number;
+    warehouseId?: string | null;
   }> = [];
 
   for (const [itemId, requestedQuantity] of requestedByItem) {
@@ -70,6 +72,7 @@ export const buildSalesReturnSnapshot = (input: {
         unitPrice: roundMoney(source.unitPrice),
         total,
         costPrice: source.costPrice,
+        ...(source.warehouseId ? { warehouseId: source.warehouseId } : {}),
       });
       remainingToAllocate -= quantity;
       if (remainingToAllocate === 0) break;

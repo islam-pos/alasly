@@ -1285,6 +1285,75 @@ const migrations = [
             });
         },
     },
+    {
+        id: '0034-sales-return-source-warehouse',
+        apply: async () => {
+            await ensureColumn('SalesInvoiceItem', 'warehouseId', 'TEXT REFERENCES "Warehouse"("id") ON DELETE SET NULL ON UPDATE CASCADE');
+            await prisma_1.prisma.$executeRaw `CREATE INDEX IF NOT EXISTS "SalesInvoiceItem_warehouseId_idx" ON "SalesInvoiceItem"("warehouseId")`;
+            await prisma_1.prisma.$executeRaw `
+        UPDATE "SalesInvoiceItem"
+        SET "warehouseId" = (
+          SELECT MIN("RepairPart"."warehouseId")
+          FROM "RepairPart"
+          INNER JOIN "SalesInvoice" ON "SalesInvoice"."repairOrderId" = "RepairPart"."repairOrderId"
+          WHERE "SalesInvoice"."id" = "SalesInvoiceItem"."invoiceId"
+            AND "RepairPart"."itemId" = "SalesInvoiceItem"."itemId"
+            AND "RepairPart"."usedQty" = "SalesInvoiceItem"."quantity"
+            AND "RepairPart"."unitPrice" = "SalesInvoiceItem"."unitPrice"
+            AND "RepairPart"."costPrice" = "SalesInvoiceItem"."costPrice"
+            AND "RepairPart"."warehouseId" IS NOT NULL
+          GROUP BY "RepairPart"."repairOrderId"
+          HAVING COUNT(DISTINCT "RepairPart"."warehouseId") = 1
+        )
+        WHERE "SalesInvoiceItem"."warehouseId" IS NULL
+          AND "SalesInvoiceItem"."itemType" = 'PART'
+          AND "SalesInvoiceItem"."itemId" IS NOT NULL
+      `;
+        },
+    },
+    {
+        id: '0035-branch-warehouse-staff',
+        apply: async () => {
+            await ensureColumn('Branch', 'city', 'TEXT');
+            await ensureColumn('Branch', 'managerUserId', 'TEXT REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE');
+            await ensureColumn('Warehouse', 'managerUserId', 'TEXT REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE');
+            await prisma_1.prisma.$executeRaw `CREATE INDEX IF NOT EXISTS "Branch_managerUserId_idx" ON "Branch"("managerUserId")`;
+            await prisma_1.prisma.$executeRaw `CREATE INDEX IF NOT EXISTS "Warehouse_managerUserId_idx" ON "Warehouse"("managerUserId")`;
+            await prisma_1.prisma.$executeRaw `
+        CREATE TABLE IF NOT EXISTS "BranchEmployee" (
+          "branchId" TEXT NOT NULL,
+          "employeeId" TEXT NOT NULL,
+          "assignedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          PRIMARY KEY ("branchId", "employeeId"),
+          CONSTRAINT "BranchEmployee_branchId_fkey"
+            FOREIGN KEY ("branchId") REFERENCES "Branch"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+          CONSTRAINT "BranchEmployee_employeeId_fkey"
+            FOREIGN KEY ("employeeId") REFERENCES "Employee"("id") ON DELETE CASCADE ON UPDATE CASCADE
+        )
+      `;
+            await prisma_1.prisma.$executeRaw `
+        CREATE TABLE IF NOT EXISTS "WarehouseEmployee" (
+          "warehouseId" TEXT NOT NULL,
+          "employeeId" TEXT NOT NULL,
+          "assignedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          PRIMARY KEY ("warehouseId", "employeeId"),
+          CONSTRAINT "WarehouseEmployee_warehouseId_fkey"
+            FOREIGN KEY ("warehouseId") REFERENCES "Warehouse"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+          CONSTRAINT "WarehouseEmployee_employeeId_fkey"
+            FOREIGN KEY ("employeeId") REFERENCES "Employee"("id") ON DELETE CASCADE ON UPDATE CASCADE
+        )
+      `;
+            await prisma_1.prisma.$executeRaw `CREATE INDEX IF NOT EXISTS "BranchEmployee_employeeId_idx" ON "BranchEmployee"("employeeId")`;
+            await prisma_1.prisma.$executeRaw `CREATE INDEX IF NOT EXISTS "WarehouseEmployee_employeeId_idx" ON "WarehouseEmployee"("employeeId")`;
+            await prisma_1.prisma.$executeRaw `
+        INSERT OR IGNORE INTO "BranchEmployee" ("branchId", "employeeId")
+        SELECT "Employee"."branchId", "Employee"."id"
+        FROM "Employee"
+        INNER JOIN "Branch" ON "Branch"."id" = "Employee"."branchId"
+        WHERE "Employee"."branchId" IS NOT NULL
+      `;
+        },
+    },
 ];
 const runMigrations = async () => {
     await prisma_1.prisma.$executeRaw `

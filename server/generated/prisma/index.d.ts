@@ -224,6 +224,16 @@ export type Unit = $Result.DefaultSelection<Prisma.$UnitPayload>
  */
 export type Warehouse = $Result.DefaultSelection<Prisma.$WarehousePayload>
 /**
+ * Model BranchEmployee
+ * 
+ */
+export type BranchEmployee = $Result.DefaultSelection<Prisma.$BranchEmployeePayload>
+/**
+ * Model WarehouseEmployee
+ * 
+ */
+export type WarehouseEmployee = $Result.DefaultSelection<Prisma.$WarehouseEmployeePayload>
+/**
  * Model WarehouseLocation
  * 
  */
@@ -1081,6 +1091,26 @@ export class PrismaClient<
     * ```
     */
   get warehouse(): Prisma.WarehouseDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.branchEmployee`: Exposes CRUD operations for the **BranchEmployee** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more BranchEmployees
+    * const branchEmployees = await prisma.branchEmployee.findMany()
+    * ```
+    */
+  get branchEmployee(): Prisma.BranchEmployeeDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.warehouseEmployee`: Exposes CRUD operations for the **WarehouseEmployee** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more WarehouseEmployees
+    * const warehouseEmployees = await prisma.warehouseEmployee.findMany()
+    * ```
+    */
+  get warehouseEmployee(): Prisma.WarehouseEmployeeDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.warehouseLocation`: Exposes CRUD operations for the **WarehouseLocation** model.
@@ -2204,6 +2234,8 @@ export namespace Prisma {
     ItemCategory: 'ItemCategory',
     Unit: 'Unit',
     Warehouse: 'Warehouse',
+    BranchEmployee: 'BranchEmployee',
+    WarehouseEmployee: 'WarehouseEmployee',
     WarehouseLocation: 'WarehouseLocation',
     Item: 'Item',
     ExchangeRate: 'ExchangeRate',
@@ -2286,7 +2318,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "offlineMutationReceipt" | "companySetting" | "numberSequence" | "account" | "accountingJournal" | "journalEntry" | "journalEntryLine" | "notificationIntegration" | "whatsappAuthData" | "telegramAuthSession" | "notificationDelivery" | "branch" | "role" | "user" | "passwordResetRequest" | "auditLog" | "jobTitle" | "employee" | "hrSetting" | "attendance" | "commission" | "payroll" | "employeeAdvance" | "employeeAdvanceRepayment" | "salaryAdjustment" | "employeeCustody" | "employeeCustodyMovement" | "supplier" | "customer" | "customerSupplierClearing" | "vehicle" | "maintenanceReminder" | "appointment" | "lead" | "campaign" | "fixedAsset" | "taxSetting" | "etaDocument" | "customerPortalLink" | "itemCategory" | "unit" | "warehouse" | "warehouseLocation" | "item" | "exchangeRate" | "partKit" | "partKitComponent" | "itemAlternative" | "stockBalance" | "stockTransaction" | "inventoryLot" | "inventoryLotAllocation" | "dismantling" | "dismantlingItem" | "purchaseRequest" | "purchaseRequestItem" | "purchaseInvoice" | "purchaseInvoiceItem" | "purchaseReturn" | "purchaseReturnItem" | "salesInvoice" | "invoicePayment" | "salesInvoiceItem" | "posHeldInvoice" | "trialIssue" | "trialIssueItem" | "supplierPriceComparison" | "customerShortageRequest" | "salesReturn" | "salesReturnItem" | "repairOrder" | "repairAttachment" | "repairInspection" | "repairEstimate" | "repairEstimateItem" | "repairPart" | "repairOrderTechnician" | "repairLabor" | "workshopServicePackage" | "workshopServiceBay" | "repairTask" | "repairSublet" | "repairWarrantyClaim" | "repairFeedback" | "warehouseTransfer" | "warehouseTransferItem" | "inventoryCount" | "inventoryCountItem" | "inventoryAdjustment" | "cashbox" | "cashTransaction" | "cashShift" | "bank" | "bankTransaction" | "cheque" | "zakatSnapshot" | "partner" | "partnerMovement" | "partnerProfitDistribution" | "partnerProfitDistributionLine" | "bankReconciliation" | "bankStatementLine" | "expenseCategory" | "expense" | "revenueCategory" | "revenue"
+      modelProps: "offlineMutationReceipt" | "companySetting" | "numberSequence" | "account" | "accountingJournal" | "journalEntry" | "journalEntryLine" | "notificationIntegration" | "whatsappAuthData" | "telegramAuthSession" | "notificationDelivery" | "branch" | "role" | "user" | "passwordResetRequest" | "auditLog" | "jobTitle" | "employee" | "hrSetting" | "attendance" | "commission" | "payroll" | "employeeAdvance" | "employeeAdvanceRepayment" | "salaryAdjustment" | "employeeCustody" | "employeeCustodyMovement" | "supplier" | "customer" | "customerSupplierClearing" | "vehicle" | "maintenanceReminder" | "appointment" | "lead" | "campaign" | "fixedAsset" | "taxSetting" | "etaDocument" | "customerPortalLink" | "itemCategory" | "unit" | "warehouse" | "branchEmployee" | "warehouseEmployee" | "warehouseLocation" | "item" | "exchangeRate" | "partKit" | "partKitComponent" | "itemAlternative" | "stockBalance" | "stockTransaction" | "inventoryLot" | "inventoryLotAllocation" | "dismantling" | "dismantlingItem" | "purchaseRequest" | "purchaseRequestItem" | "purchaseInvoice" | "purchaseInvoiceItem" | "purchaseReturn" | "purchaseReturnItem" | "salesInvoice" | "invoicePayment" | "salesInvoiceItem" | "posHeldInvoice" | "trialIssue" | "trialIssueItem" | "supplierPriceComparison" | "customerShortageRequest" | "salesReturn" | "salesReturnItem" | "repairOrder" | "repairAttachment" | "repairInspection" | "repairEstimate" | "repairEstimateItem" | "repairPart" | "repairOrderTechnician" | "repairLabor" | "workshopServicePackage" | "workshopServiceBay" | "repairTask" | "repairSublet" | "repairWarrantyClaim" | "repairFeedback" | "warehouseTransfer" | "warehouseTransferItem" | "inventoryCount" | "inventoryCountItem" | "inventoryAdjustment" | "cashbox" | "cashTransaction" | "cashShift" | "bank" | "bankTransaction" | "cheque" | "zakatSnapshot" | "partner" | "partnerMovement" | "partnerProfitDistribution" | "partnerProfitDistributionLine" | "bankReconciliation" | "bankStatementLine" | "expenseCategory" | "expense" | "revenueCategory" | "revenue"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -5395,6 +5427,154 @@ export namespace Prisma {
           count: {
             args: Prisma.WarehouseCountArgs<ExtArgs>
             result: $Utils.Optional<WarehouseCountAggregateOutputType> | number
+          }
+        }
+      }
+      BranchEmployee: {
+        payload: Prisma.$BranchEmployeePayload<ExtArgs>
+        fields: Prisma.BranchEmployeeFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.BranchEmployeeFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BranchEmployeePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.BranchEmployeeFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BranchEmployeePayload>
+          }
+          findFirst: {
+            args: Prisma.BranchEmployeeFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BranchEmployeePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.BranchEmployeeFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BranchEmployeePayload>
+          }
+          findMany: {
+            args: Prisma.BranchEmployeeFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BranchEmployeePayload>[]
+          }
+          create: {
+            args: Prisma.BranchEmployeeCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BranchEmployeePayload>
+          }
+          createMany: {
+            args: Prisma.BranchEmployeeCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.BranchEmployeeCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BranchEmployeePayload>[]
+          }
+          delete: {
+            args: Prisma.BranchEmployeeDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BranchEmployeePayload>
+          }
+          update: {
+            args: Prisma.BranchEmployeeUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BranchEmployeePayload>
+          }
+          deleteMany: {
+            args: Prisma.BranchEmployeeDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.BranchEmployeeUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.BranchEmployeeUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BranchEmployeePayload>[]
+          }
+          upsert: {
+            args: Prisma.BranchEmployeeUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BranchEmployeePayload>
+          }
+          aggregate: {
+            args: Prisma.BranchEmployeeAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateBranchEmployee>
+          }
+          groupBy: {
+            args: Prisma.BranchEmployeeGroupByArgs<ExtArgs>
+            result: $Utils.Optional<BranchEmployeeGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.BranchEmployeeCountArgs<ExtArgs>
+            result: $Utils.Optional<BranchEmployeeCountAggregateOutputType> | number
+          }
+        }
+      }
+      WarehouseEmployee: {
+        payload: Prisma.$WarehouseEmployeePayload<ExtArgs>
+        fields: Prisma.WarehouseEmployeeFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.WarehouseEmployeeFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseEmployeePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.WarehouseEmployeeFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseEmployeePayload>
+          }
+          findFirst: {
+            args: Prisma.WarehouseEmployeeFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseEmployeePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.WarehouseEmployeeFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseEmployeePayload>
+          }
+          findMany: {
+            args: Prisma.WarehouseEmployeeFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseEmployeePayload>[]
+          }
+          create: {
+            args: Prisma.WarehouseEmployeeCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseEmployeePayload>
+          }
+          createMany: {
+            args: Prisma.WarehouseEmployeeCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.WarehouseEmployeeCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseEmployeePayload>[]
+          }
+          delete: {
+            args: Prisma.WarehouseEmployeeDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseEmployeePayload>
+          }
+          update: {
+            args: Prisma.WarehouseEmployeeUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseEmployeePayload>
+          }
+          deleteMany: {
+            args: Prisma.WarehouseEmployeeDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.WarehouseEmployeeUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.WarehouseEmployeeUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseEmployeePayload>[]
+          }
+          upsert: {
+            args: Prisma.WarehouseEmployeeUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseEmployeePayload>
+          }
+          aggregate: {
+            args: Prisma.WarehouseEmployeeAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateWarehouseEmployee>
+          }
+          groupBy: {
+            args: Prisma.WarehouseEmployeeGroupByArgs<ExtArgs>
+            result: $Utils.Optional<WarehouseEmployeeGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.WarehouseEmployeeCountArgs<ExtArgs>
+            result: $Utils.Optional<WarehouseEmployeeCountAggregateOutputType> | number
           }
         }
       }
@@ -10272,6 +10452,8 @@ export namespace Prisma {
     itemCategory?: ItemCategoryOmit
     unit?: UnitOmit
     warehouse?: WarehouseOmit
+    branchEmployee?: BranchEmployeeOmit
+    warehouseEmployee?: WarehouseEmployeeOmit
     warehouseLocation?: WarehouseLocationOmit
     item?: ItemOmit
     exchangeRate?: ExchangeRateOmit
@@ -10512,6 +10694,7 @@ export namespace Prisma {
     warehouses: number
     cashboxes: number
     employees: number
+    teamMembers: number
     users: number
     repairOrders: number
     salesInvoices: number
@@ -10524,6 +10707,7 @@ export namespace Prisma {
     warehouses?: boolean | BranchCountOutputTypeCountWarehousesArgs
     cashboxes?: boolean | BranchCountOutputTypeCountCashboxesArgs
     employees?: boolean | BranchCountOutputTypeCountEmployeesArgs
+    teamMembers?: boolean | BranchCountOutputTypeCountTeamMembersArgs
     users?: boolean | BranchCountOutputTypeCountUsersArgs
     repairOrders?: boolean | BranchCountOutputTypeCountRepairOrdersArgs
     salesInvoices?: boolean | BranchCountOutputTypeCountSalesInvoicesArgs
@@ -10562,6 +10746,13 @@ export namespace Prisma {
    */
   export type BranchCountOutputTypeCountEmployeesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: EmployeeWhereInput
+  }
+
+  /**
+   * BranchCountOutputType without action
+   */
+  export type BranchCountOutputTypeCountTeamMembersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BranchEmployeeWhereInput
   }
 
   /**
@@ -10645,11 +10836,15 @@ export namespace Prisma {
   export type UserCountOutputType = {
     auditLogs: number
     passwordResetRequests: number
+    managedBranches: number
+    managedWarehouses: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
     passwordResetRequests?: boolean | UserCountOutputTypeCountPasswordResetRequestsArgs
+    managedBranches?: boolean | UserCountOutputTypeCountManagedBranchesArgs
+    managedWarehouses?: boolean | UserCountOutputTypeCountManagedWarehousesArgs
   }
 
   // Custom InputTypes
@@ -10675,6 +10870,20 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountPasswordResetRequestsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: PasswordResetRequestWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountManagedBranchesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BranchWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountManagedWarehousesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WarehouseWhereInput
   }
 
 
@@ -10726,6 +10935,8 @@ export namespace Prisma {
     performedLabor: number
     assignedRepairTasks: number
     subletWorks: number
+    branchAssignments: number
+    warehouseAssignments: number
   }
 
   export type EmployeeCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -10741,6 +10952,8 @@ export namespace Prisma {
     performedLabor?: boolean | EmployeeCountOutputTypeCountPerformedLaborArgs
     assignedRepairTasks?: boolean | EmployeeCountOutputTypeCountAssignedRepairTasksArgs
     subletWorks?: boolean | EmployeeCountOutputTypeCountSubletWorksArgs
+    branchAssignments?: boolean | EmployeeCountOutputTypeCountBranchAssignmentsArgs
+    warehouseAssignments?: boolean | EmployeeCountOutputTypeCountWarehouseAssignmentsArgs
   }
 
   // Custom InputTypes
@@ -10836,6 +11049,20 @@ export namespace Prisma {
    */
   export type EmployeeCountOutputTypeCountSubletWorksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: RepairSubletWhereInput
+  }
+
+  /**
+   * EmployeeCountOutputType without action
+   */
+  export type EmployeeCountOutputTypeCountBranchAssignmentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BranchEmployeeWhereInput
+  }
+
+  /**
+   * EmployeeCountOutputType without action
+   */
+  export type EmployeeCountOutputTypeCountWarehouseAssignmentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WarehouseEmployeeWhereInput
   }
 
 
@@ -11263,6 +11490,7 @@ export namespace Prisma {
    */
 
   export type WarehouseCountOutputType = {
+    teamMembers: number
     locations: number
     stockBalances: number
     stockTransactions: number
@@ -11271,6 +11499,7 @@ export namespace Prisma {
     purchaseInvoices: number
     purchaseReturns: number
     salesInvoices: number
+    salesInvoiceItems: number
     repairParts: number
     transfersFrom: number
     transfersTo: number
@@ -11282,6 +11511,7 @@ export namespace Prisma {
   }
 
   export type WarehouseCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    teamMembers?: boolean | WarehouseCountOutputTypeCountTeamMembersArgs
     locations?: boolean | WarehouseCountOutputTypeCountLocationsArgs
     stockBalances?: boolean | WarehouseCountOutputTypeCountStockBalancesArgs
     stockTransactions?: boolean | WarehouseCountOutputTypeCountStockTransactionsArgs
@@ -11290,6 +11520,7 @@ export namespace Prisma {
     purchaseInvoices?: boolean | WarehouseCountOutputTypeCountPurchaseInvoicesArgs
     purchaseReturns?: boolean | WarehouseCountOutputTypeCountPurchaseReturnsArgs
     salesInvoices?: boolean | WarehouseCountOutputTypeCountSalesInvoicesArgs
+    salesInvoiceItems?: boolean | WarehouseCountOutputTypeCountSalesInvoiceItemsArgs
     repairParts?: boolean | WarehouseCountOutputTypeCountRepairPartsArgs
     transfersFrom?: boolean | WarehouseCountOutputTypeCountTransfersFromArgs
     transfersTo?: boolean | WarehouseCountOutputTypeCountTransfersToArgs
@@ -11309,6 +11540,13 @@ export namespace Prisma {
      * Select specific fields to fetch from the WarehouseCountOutputType
      */
     select?: WarehouseCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * WarehouseCountOutputType without action
+   */
+  export type WarehouseCountOutputTypeCountTeamMembersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WarehouseEmployeeWhereInput
   }
 
   /**
@@ -11365,6 +11603,13 @@ export namespace Prisma {
    */
   export type WarehouseCountOutputTypeCountSalesInvoicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: SalesInvoiceWhereInput
+  }
+
+  /**
+   * WarehouseCountOutputType without action
+   */
+  export type WarehouseCountOutputTypeCountSalesInvoiceItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SalesInvoiceItemWhereInput
   }
 
   /**
@@ -24702,10 +24947,12 @@ export namespace Prisma {
     id: string | null
     code: string | null
     name: string | null
+    city: string | null
     address: string | null
     phone: string | null
     isMain: boolean | null
     active: boolean | null
+    managerUserId: string | null
     createdAt: Date | null
   }
 
@@ -24713,10 +24960,12 @@ export namespace Prisma {
     id: string | null
     code: string | null
     name: string | null
+    city: string | null
     address: string | null
     phone: string | null
     isMain: boolean | null
     active: boolean | null
+    managerUserId: string | null
     createdAt: Date | null
   }
 
@@ -24724,10 +24973,12 @@ export namespace Prisma {
     id: number
     code: number
     name: number
+    city: number
     address: number
     phone: number
     isMain: number
     active: number
+    managerUserId: number
     createdAt: number
     _all: number
   }
@@ -24737,10 +24988,12 @@ export namespace Prisma {
     id?: true
     code?: true
     name?: true
+    city?: true
     address?: true
     phone?: true
     isMain?: true
     active?: true
+    managerUserId?: true
     createdAt?: true
   }
 
@@ -24748,10 +25001,12 @@ export namespace Prisma {
     id?: true
     code?: true
     name?: true
+    city?: true
     address?: true
     phone?: true
     isMain?: true
     active?: true
+    managerUserId?: true
     createdAt?: true
   }
 
@@ -24759,10 +25014,12 @@ export namespace Prisma {
     id?: true
     code?: true
     name?: true
+    city?: true
     address?: true
     phone?: true
     isMain?: true
     active?: true
+    managerUserId?: true
     createdAt?: true
     _all?: true
   }
@@ -24843,10 +25100,12 @@ export namespace Prisma {
     id: string
     code: string
     name: string
+    city: string | null
     address: string | null
     phone: string | null
     isMain: boolean
     active: boolean
+    managerUserId: string | null
     createdAt: Date
     _count: BranchCountAggregateOutputType | null
     _min: BranchMinAggregateOutputType | null
@@ -24871,14 +25130,18 @@ export namespace Prisma {
     id?: boolean
     code?: boolean
     name?: boolean
+    city?: boolean
     address?: boolean
     phone?: boolean
     isMain?: boolean
     active?: boolean
+    managerUserId?: boolean
     createdAt?: boolean
+    manager?: boolean | Branch$managerArgs<ExtArgs>
     warehouses?: boolean | Branch$warehousesArgs<ExtArgs>
     cashboxes?: boolean | Branch$cashboxesArgs<ExtArgs>
     employees?: boolean | Branch$employeesArgs<ExtArgs>
+    teamMembers?: boolean | Branch$teamMembersArgs<ExtArgs>
     users?: boolean | Branch$usersArgs<ExtArgs>
     repairOrders?: boolean | Branch$repairOrdersArgs<ExtArgs>
     salesInvoices?: boolean | Branch$salesInvoicesArgs<ExtArgs>
@@ -24892,40 +25155,50 @@ export namespace Prisma {
     id?: boolean
     code?: boolean
     name?: boolean
+    city?: boolean
     address?: boolean
     phone?: boolean
     isMain?: boolean
     active?: boolean
+    managerUserId?: boolean
     createdAt?: boolean
+    manager?: boolean | Branch$managerArgs<ExtArgs>
   }, ExtArgs["result"]["branch"]>
 
   export type BranchSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     code?: boolean
     name?: boolean
+    city?: boolean
     address?: boolean
     phone?: boolean
     isMain?: boolean
     active?: boolean
+    managerUserId?: boolean
     createdAt?: boolean
+    manager?: boolean | Branch$managerArgs<ExtArgs>
   }, ExtArgs["result"]["branch"]>
 
   export type BranchSelectScalar = {
     id?: boolean
     code?: boolean
     name?: boolean
+    city?: boolean
     address?: boolean
     phone?: boolean
     isMain?: boolean
     active?: boolean
+    managerUserId?: boolean
     createdAt?: boolean
   }
 
-  export type BranchOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "code" | "name" | "address" | "phone" | "isMain" | "active" | "createdAt", ExtArgs["result"]["branch"]>
+  export type BranchOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "code" | "name" | "city" | "address" | "phone" | "isMain" | "active" | "managerUserId" | "createdAt", ExtArgs["result"]["branch"]>
   export type BranchInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    manager?: boolean | Branch$managerArgs<ExtArgs>
     warehouses?: boolean | Branch$warehousesArgs<ExtArgs>
     cashboxes?: boolean | Branch$cashboxesArgs<ExtArgs>
     employees?: boolean | Branch$employeesArgs<ExtArgs>
+    teamMembers?: boolean | Branch$teamMembersArgs<ExtArgs>
     users?: boolean | Branch$usersArgs<ExtArgs>
     repairOrders?: boolean | Branch$repairOrdersArgs<ExtArgs>
     salesInvoices?: boolean | Branch$salesInvoicesArgs<ExtArgs>
@@ -24934,15 +25207,21 @@ export namespace Prisma {
     serviceBays?: boolean | Branch$serviceBaysArgs<ExtArgs>
     _count?: boolean | BranchCountOutputTypeDefaultArgs<ExtArgs>
   }
-  export type BranchIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
-  export type BranchIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type BranchIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    manager?: boolean | Branch$managerArgs<ExtArgs>
+  }
+  export type BranchIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    manager?: boolean | Branch$managerArgs<ExtArgs>
+  }
 
   export type $BranchPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Branch"
     objects: {
+      manager: Prisma.$UserPayload<ExtArgs> | null
       warehouses: Prisma.$WarehousePayload<ExtArgs>[]
       cashboxes: Prisma.$CashboxPayload<ExtArgs>[]
       employees: Prisma.$EmployeePayload<ExtArgs>[]
+      teamMembers: Prisma.$BranchEmployeePayload<ExtArgs>[]
       users: Prisma.$UserPayload<ExtArgs>[]
       repairOrders: Prisma.$RepairOrderPayload<ExtArgs>[]
       salesInvoices: Prisma.$SalesInvoicePayload<ExtArgs>[]
@@ -24954,10 +25233,12 @@ export namespace Prisma {
       id: string
       code: string
       name: string
+      city: string | null
       address: string | null
       phone: string | null
       isMain: boolean
       active: boolean
+      managerUserId: string | null
       createdAt: Date
     }, ExtArgs["result"]["branch"]>
     composites: {}
@@ -25353,9 +25634,11 @@ export namespace Prisma {
    */
   export interface Prisma__BranchClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    manager<T extends Branch$managerArgs<ExtArgs> = {}>(args?: Subset<T, Branch$managerArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     warehouses<T extends Branch$warehousesArgs<ExtArgs> = {}>(args?: Subset<T, Branch$warehousesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WarehousePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     cashboxes<T extends Branch$cashboxesArgs<ExtArgs> = {}>(args?: Subset<T, Branch$cashboxesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CashboxPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     employees<T extends Branch$employeesArgs<ExtArgs> = {}>(args?: Subset<T, Branch$employeesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    teamMembers<T extends Branch$teamMembersArgs<ExtArgs> = {}>(args?: Subset<T, Branch$teamMembersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BranchEmployeePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     users<T extends Branch$usersArgs<ExtArgs> = {}>(args?: Subset<T, Branch$usersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     repairOrders<T extends Branch$repairOrdersArgs<ExtArgs> = {}>(args?: Subset<T, Branch$repairOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RepairOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     salesInvoices<T extends Branch$salesInvoicesArgs<ExtArgs> = {}>(args?: Subset<T, Branch$salesInvoicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SalesInvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -25394,10 +25677,12 @@ export namespace Prisma {
     readonly id: FieldRef<"Branch", 'String'>
     readonly code: FieldRef<"Branch", 'String'>
     readonly name: FieldRef<"Branch", 'String'>
+    readonly city: FieldRef<"Branch", 'String'>
     readonly address: FieldRef<"Branch", 'String'>
     readonly phone: FieldRef<"Branch", 'String'>
     readonly isMain: FieldRef<"Branch", 'Boolean'>
     readonly active: FieldRef<"Branch", 'Boolean'>
+    readonly managerUserId: FieldRef<"Branch", 'String'>
     readonly createdAt: FieldRef<"Branch", 'DateTime'>
   }
     
@@ -25646,6 +25931,10 @@ export namespace Prisma {
      * The data used to create many Branches.
      */
     data: BranchCreateManyInput | BranchCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BranchIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -25716,6 +26005,10 @@ export namespace Prisma {
      * Limit how many Branches to update.
      */
     limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BranchIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -25782,6 +26075,25 @@ export namespace Prisma {
      * Limit how many Branches to delete.
      */
     limit?: number
+  }
+
+  /**
+   * Branch.manager
+   */
+  export type Branch$managerArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
   }
 
   /**
@@ -25854,6 +26166,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: EmployeeScalarFieldEnum | EmployeeScalarFieldEnum[]
+  }
+
+  /**
+   * Branch.teamMembers
+   */
+  export type Branch$teamMembersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BranchEmployee
+     */
+    select?: BranchEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BranchEmployee
+     */
+    omit?: BranchEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BranchEmployeeInclude<ExtArgs> | null
+    where?: BranchEmployeeWhereInput
+    orderBy?: BranchEmployeeOrderByWithRelationInput | BranchEmployeeOrderByWithRelationInput[]
+    cursor?: BranchEmployeeWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: BranchEmployeeScalarFieldEnum | BranchEmployeeScalarFieldEnum[]
   }
 
   /**
@@ -27423,6 +27759,8 @@ export namespace Prisma {
     employee?: boolean | User$employeeArgs<ExtArgs>
     auditLogs?: boolean | User$auditLogsArgs<ExtArgs>
     passwordResetRequests?: boolean | User$passwordResetRequestsArgs<ExtArgs>
+    managedBranches?: boolean | User$managedBranchesArgs<ExtArgs>
+    managedWarehouses?: boolean | User$managedWarehousesArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -27508,6 +27846,8 @@ export namespace Prisma {
     employee?: boolean | User$employeeArgs<ExtArgs>
     auditLogs?: boolean | User$auditLogsArgs<ExtArgs>
     passwordResetRequests?: boolean | User$passwordResetRequestsArgs<ExtArgs>
+    managedBranches?: boolean | User$managedBranchesArgs<ExtArgs>
+    managedWarehouses?: boolean | User$managedWarehousesArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -27529,6 +27869,8 @@ export namespace Prisma {
       employee: Prisma.$EmployeePayload<ExtArgs> | null
       auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
       passwordResetRequests: Prisma.$PasswordResetRequestPayload<ExtArgs>[]
+      managedBranches: Prisma.$BranchPayload<ExtArgs>[]
+      managedWarehouses: Prisma.$WarehousePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -27950,6 +28292,8 @@ export namespace Prisma {
     employee<T extends User$employeeArgs<ExtArgs> = {}>(args?: Subset<T, User$employeeArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     auditLogs<T extends User$auditLogsArgs<ExtArgs> = {}>(args?: Subset<T, User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     passwordResetRequests<T extends User$passwordResetRequestsArgs<ExtArgs> = {}>(args?: Subset<T, User$passwordResetRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PasswordResetRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    managedBranches<T extends User$managedBranchesArgs<ExtArgs> = {}>(args?: Subset<T, User$managedBranchesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    managedWarehouses<T extends User$managedWarehousesArgs<ExtArgs> = {}>(args?: Subset<T, User$managedWarehousesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WarehousePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -28476,6 +28820,54 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: PasswordResetRequestScalarFieldEnum | PasswordResetRequestScalarFieldEnum[]
+  }
+
+  /**
+   * User.managedBranches
+   */
+  export type User$managedBranchesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Branch
+     */
+    select?: BranchSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Branch
+     */
+    omit?: BranchOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BranchInclude<ExtArgs> | null
+    where?: BranchWhereInput
+    orderBy?: BranchOrderByWithRelationInput | BranchOrderByWithRelationInput[]
+    cursor?: BranchWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: BranchScalarFieldEnum | BranchScalarFieldEnum[]
+  }
+
+  /**
+   * User.managedWarehouses
+   */
+  export type User$managedWarehousesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Warehouse
+     */
+    select?: WarehouseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Warehouse
+     */
+    omit?: WarehouseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseInclude<ExtArgs> | null
+    where?: WarehouseWhereInput
+    orderBy?: WarehouseOrderByWithRelationInput | WarehouseOrderByWithRelationInput[]
+    cursor?: WarehouseWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: WarehouseScalarFieldEnum | WarehouseScalarFieldEnum[]
   }
 
   /**
@@ -32084,6 +32476,8 @@ export namespace Prisma {
     performedLabor?: boolean | Employee$performedLaborArgs<ExtArgs>
     assignedRepairTasks?: boolean | Employee$assignedRepairTasksArgs<ExtArgs>
     subletWorks?: boolean | Employee$subletWorksArgs<ExtArgs>
+    branchAssignments?: boolean | Employee$branchAssignmentsArgs<ExtArgs>
+    warehouseAssignments?: boolean | Employee$warehouseAssignmentsArgs<ExtArgs>
     _count?: boolean | EmployeeCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["employee"]>
 
@@ -32162,6 +32556,8 @@ export namespace Prisma {
     performedLabor?: boolean | Employee$performedLaborArgs<ExtArgs>
     assignedRepairTasks?: boolean | Employee$assignedRepairTasksArgs<ExtArgs>
     subletWorks?: boolean | Employee$subletWorksArgs<ExtArgs>
+    branchAssignments?: boolean | Employee$branchAssignmentsArgs<ExtArgs>
+    warehouseAssignments?: boolean | Employee$warehouseAssignmentsArgs<ExtArgs>
     _count?: boolean | EmployeeCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type EmployeeIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -32191,6 +32587,8 @@ export namespace Prisma {
       performedLabor: Prisma.$RepairLaborPayload<ExtArgs>[]
       assignedRepairTasks: Prisma.$RepairTaskPayload<ExtArgs>[]
       subletWorks: Prisma.$RepairSubletPayload<ExtArgs>[]
+      branchAssignments: Prisma.$BranchEmployeePayload<ExtArgs>[]
+      warehouseAssignments: Prisma.$WarehouseEmployeePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -32617,6 +33015,8 @@ export namespace Prisma {
     performedLabor<T extends Employee$performedLaborArgs<ExtArgs> = {}>(args?: Subset<T, Employee$performedLaborArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RepairLaborPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     assignedRepairTasks<T extends Employee$assignedRepairTasksArgs<ExtArgs> = {}>(args?: Subset<T, Employee$assignedRepairTasksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RepairTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     subletWorks<T extends Employee$subletWorksArgs<ExtArgs> = {}>(args?: Subset<T, Employee$subletWorksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RepairSubletPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    branchAssignments<T extends Employee$branchAssignmentsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$branchAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BranchEmployeePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    warehouseAssignments<T extends Employee$warehouseAssignmentsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$warehouseAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WarehouseEmployeePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -33378,6 +33778,54 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: RepairSubletScalarFieldEnum | RepairSubletScalarFieldEnum[]
+  }
+
+  /**
+   * Employee.branchAssignments
+   */
+  export type Employee$branchAssignmentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BranchEmployee
+     */
+    select?: BranchEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BranchEmployee
+     */
+    omit?: BranchEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BranchEmployeeInclude<ExtArgs> | null
+    where?: BranchEmployeeWhereInput
+    orderBy?: BranchEmployeeOrderByWithRelationInput | BranchEmployeeOrderByWithRelationInput[]
+    cursor?: BranchEmployeeWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: BranchEmployeeScalarFieldEnum | BranchEmployeeScalarFieldEnum[]
+  }
+
+  /**
+   * Employee.warehouseAssignments
+   */
+  export type Employee$warehouseAssignmentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseEmployee
+     */
+    select?: WarehouseEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WarehouseEmployee
+     */
+    omit?: WarehouseEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseEmployeeInclude<ExtArgs> | null
+    where?: WarehouseEmployeeWhereInput
+    orderBy?: WarehouseEmployeeOrderByWithRelationInput | WarehouseEmployeeOrderByWithRelationInput[]
+    cursor?: WarehouseEmployeeWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: WarehouseEmployeeScalarFieldEnum | WarehouseEmployeeScalarFieldEnum[]
   }
 
   /**
@@ -60929,6 +61377,7 @@ export namespace Prisma {
     name: string | null
     location: string | null
     branchId: string | null
+    managerUserId: string | null
     active: boolean | null
     createdAt: Date | null
   }
@@ -60939,6 +61388,7 @@ export namespace Prisma {
     name: string | null
     location: string | null
     branchId: string | null
+    managerUserId: string | null
     active: boolean | null
     createdAt: Date | null
   }
@@ -60949,6 +61399,7 @@ export namespace Prisma {
     name: number
     location: number
     branchId: number
+    managerUserId: number
     active: number
     createdAt: number
     _all: number
@@ -60961,6 +61412,7 @@ export namespace Prisma {
     name?: true
     location?: true
     branchId?: true
+    managerUserId?: true
     active?: true
     createdAt?: true
   }
@@ -60971,6 +61423,7 @@ export namespace Prisma {
     name?: true
     location?: true
     branchId?: true
+    managerUserId?: true
     active?: true
     createdAt?: true
   }
@@ -60981,6 +61434,7 @@ export namespace Prisma {
     name?: true
     location?: true
     branchId?: true
+    managerUserId?: true
     active?: true
     createdAt?: true
     _all?: true
@@ -61064,6 +61518,7 @@ export namespace Prisma {
     name: string
     location: string | null
     branchId: string | null
+    managerUserId: string | null
     active: boolean
     createdAt: Date
     _count: WarehouseCountAggregateOutputType | null
@@ -61091,9 +61546,12 @@ export namespace Prisma {
     name?: boolean
     location?: boolean
     branchId?: boolean
+    managerUserId?: boolean
     active?: boolean
     createdAt?: boolean
     branch?: boolean | Warehouse$branchArgs<ExtArgs>
+    manager?: boolean | Warehouse$managerArgs<ExtArgs>
+    teamMembers?: boolean | Warehouse$teamMembersArgs<ExtArgs>
     locations?: boolean | Warehouse$locationsArgs<ExtArgs>
     stockBalances?: boolean | Warehouse$stockBalancesArgs<ExtArgs>
     stockTransactions?: boolean | Warehouse$stockTransactionsArgs<ExtArgs>
@@ -61102,6 +61560,7 @@ export namespace Prisma {
     purchaseInvoices?: boolean | Warehouse$purchaseInvoicesArgs<ExtArgs>
     purchaseReturns?: boolean | Warehouse$purchaseReturnsArgs<ExtArgs>
     salesInvoices?: boolean | Warehouse$salesInvoicesArgs<ExtArgs>
+    salesInvoiceItems?: boolean | Warehouse$salesInvoiceItemsArgs<ExtArgs>
     repairParts?: boolean | Warehouse$repairPartsArgs<ExtArgs>
     transfersFrom?: boolean | Warehouse$transfersFromArgs<ExtArgs>
     transfersTo?: boolean | Warehouse$transfersToArgs<ExtArgs>
@@ -61119,9 +61578,11 @@ export namespace Prisma {
     name?: boolean
     location?: boolean
     branchId?: boolean
+    managerUserId?: boolean
     active?: boolean
     createdAt?: boolean
     branch?: boolean | Warehouse$branchArgs<ExtArgs>
+    manager?: boolean | Warehouse$managerArgs<ExtArgs>
   }, ExtArgs["result"]["warehouse"]>
 
   export type WarehouseSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -61130,9 +61591,11 @@ export namespace Prisma {
     name?: boolean
     location?: boolean
     branchId?: boolean
+    managerUserId?: boolean
     active?: boolean
     createdAt?: boolean
     branch?: boolean | Warehouse$branchArgs<ExtArgs>
+    manager?: boolean | Warehouse$managerArgs<ExtArgs>
   }, ExtArgs["result"]["warehouse"]>
 
   export type WarehouseSelectScalar = {
@@ -61141,13 +61604,16 @@ export namespace Prisma {
     name?: boolean
     location?: boolean
     branchId?: boolean
+    managerUserId?: boolean
     active?: boolean
     createdAt?: boolean
   }
 
-  export type WarehouseOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "code" | "name" | "location" | "branchId" | "active" | "createdAt", ExtArgs["result"]["warehouse"]>
+  export type WarehouseOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "code" | "name" | "location" | "branchId" | "managerUserId" | "active" | "createdAt", ExtArgs["result"]["warehouse"]>
   export type WarehouseInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     branch?: boolean | Warehouse$branchArgs<ExtArgs>
+    manager?: boolean | Warehouse$managerArgs<ExtArgs>
+    teamMembers?: boolean | Warehouse$teamMembersArgs<ExtArgs>
     locations?: boolean | Warehouse$locationsArgs<ExtArgs>
     stockBalances?: boolean | Warehouse$stockBalancesArgs<ExtArgs>
     stockTransactions?: boolean | Warehouse$stockTransactionsArgs<ExtArgs>
@@ -61156,6 +61622,7 @@ export namespace Prisma {
     purchaseInvoices?: boolean | Warehouse$purchaseInvoicesArgs<ExtArgs>
     purchaseReturns?: boolean | Warehouse$purchaseReturnsArgs<ExtArgs>
     salesInvoices?: boolean | Warehouse$salesInvoicesArgs<ExtArgs>
+    salesInvoiceItems?: boolean | Warehouse$salesInvoiceItemsArgs<ExtArgs>
     repairParts?: boolean | Warehouse$repairPartsArgs<ExtArgs>
     transfersFrom?: boolean | Warehouse$transfersFromArgs<ExtArgs>
     transfersTo?: boolean | Warehouse$transfersToArgs<ExtArgs>
@@ -61168,15 +61635,19 @@ export namespace Prisma {
   }
   export type WarehouseIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     branch?: boolean | Warehouse$branchArgs<ExtArgs>
+    manager?: boolean | Warehouse$managerArgs<ExtArgs>
   }
   export type WarehouseIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     branch?: boolean | Warehouse$branchArgs<ExtArgs>
+    manager?: boolean | Warehouse$managerArgs<ExtArgs>
   }
 
   export type $WarehousePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Warehouse"
     objects: {
       branch: Prisma.$BranchPayload<ExtArgs> | null
+      manager: Prisma.$UserPayload<ExtArgs> | null
+      teamMembers: Prisma.$WarehouseEmployeePayload<ExtArgs>[]
       locations: Prisma.$WarehouseLocationPayload<ExtArgs>[]
       stockBalances: Prisma.$StockBalancePayload<ExtArgs>[]
       stockTransactions: Prisma.$StockTransactionPayload<ExtArgs>[]
@@ -61185,6 +61656,7 @@ export namespace Prisma {
       purchaseInvoices: Prisma.$PurchaseInvoicePayload<ExtArgs>[]
       purchaseReturns: Prisma.$PurchaseReturnPayload<ExtArgs>[]
       salesInvoices: Prisma.$SalesInvoicePayload<ExtArgs>[]
+      salesInvoiceItems: Prisma.$SalesInvoiceItemPayload<ExtArgs>[]
       repairParts: Prisma.$RepairPartPayload<ExtArgs>[]
       transfersFrom: Prisma.$WarehouseTransferPayload<ExtArgs>[]
       transfersTo: Prisma.$WarehouseTransferPayload<ExtArgs>[]
@@ -61200,6 +61672,7 @@ export namespace Prisma {
       name: string
       location: string | null
       branchId: string | null
+      managerUserId: string | null
       active: boolean
       createdAt: Date
     }, ExtArgs["result"]["warehouse"]>
@@ -61597,6 +62070,8 @@ export namespace Prisma {
   export interface Prisma__WarehouseClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     branch<T extends Warehouse$branchArgs<ExtArgs> = {}>(args?: Subset<T, Warehouse$branchArgs<ExtArgs>>): Prisma__BranchClient<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    manager<T extends Warehouse$managerArgs<ExtArgs> = {}>(args?: Subset<T, Warehouse$managerArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    teamMembers<T extends Warehouse$teamMembersArgs<ExtArgs> = {}>(args?: Subset<T, Warehouse$teamMembersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WarehouseEmployeePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     locations<T extends Warehouse$locationsArgs<ExtArgs> = {}>(args?: Subset<T, Warehouse$locationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WarehouseLocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     stockBalances<T extends Warehouse$stockBalancesArgs<ExtArgs> = {}>(args?: Subset<T, Warehouse$stockBalancesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StockBalancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     stockTransactions<T extends Warehouse$stockTransactionsArgs<ExtArgs> = {}>(args?: Subset<T, Warehouse$stockTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StockTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -61605,6 +62080,7 @@ export namespace Prisma {
     purchaseInvoices<T extends Warehouse$purchaseInvoicesArgs<ExtArgs> = {}>(args?: Subset<T, Warehouse$purchaseInvoicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PurchaseInvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     purchaseReturns<T extends Warehouse$purchaseReturnsArgs<ExtArgs> = {}>(args?: Subset<T, Warehouse$purchaseReturnsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PurchaseReturnPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     salesInvoices<T extends Warehouse$salesInvoicesArgs<ExtArgs> = {}>(args?: Subset<T, Warehouse$salesInvoicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SalesInvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    salesInvoiceItems<T extends Warehouse$salesInvoiceItemsArgs<ExtArgs> = {}>(args?: Subset<T, Warehouse$salesInvoiceItemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SalesInvoiceItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     repairParts<T extends Warehouse$repairPartsArgs<ExtArgs> = {}>(args?: Subset<T, Warehouse$repairPartsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RepairPartPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     transfersFrom<T extends Warehouse$transfersFromArgs<ExtArgs> = {}>(args?: Subset<T, Warehouse$transfersFromArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WarehouseTransferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     transfersTo<T extends Warehouse$transfersToArgs<ExtArgs> = {}>(args?: Subset<T, Warehouse$transfersToArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WarehouseTransferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -61647,6 +62123,7 @@ export namespace Prisma {
     readonly name: FieldRef<"Warehouse", 'String'>
     readonly location: FieldRef<"Warehouse", 'String'>
     readonly branchId: FieldRef<"Warehouse", 'String'>
+    readonly managerUserId: FieldRef<"Warehouse", 'String'>
     readonly active: FieldRef<"Warehouse", 'Boolean'>
     readonly createdAt: FieldRef<"Warehouse", 'DateTime'>
   }
@@ -62062,6 +62539,49 @@ export namespace Prisma {
   }
 
   /**
+   * Warehouse.manager
+   */
+  export type Warehouse$managerArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+  /**
+   * Warehouse.teamMembers
+   */
+  export type Warehouse$teamMembersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseEmployee
+     */
+    select?: WarehouseEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WarehouseEmployee
+     */
+    omit?: WarehouseEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseEmployeeInclude<ExtArgs> | null
+    where?: WarehouseEmployeeWhereInput
+    orderBy?: WarehouseEmployeeOrderByWithRelationInput | WarehouseEmployeeOrderByWithRelationInput[]
+    cursor?: WarehouseEmployeeWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: WarehouseEmployeeScalarFieldEnum | WarehouseEmployeeScalarFieldEnum[]
+  }
+
+  /**
    * Warehouse.locations
    */
   export type Warehouse$locationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -62251,6 +62771,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: SalesInvoiceScalarFieldEnum | SalesInvoiceScalarFieldEnum[]
+  }
+
+  /**
+   * Warehouse.salesInvoiceItems
+   */
+  export type Warehouse$salesInvoiceItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalesInvoiceItem
+     */
+    select?: SalesInvoiceItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SalesInvoiceItem
+     */
+    omit?: SalesInvoiceItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalesInvoiceItemInclude<ExtArgs> | null
+    where?: SalesInvoiceItemWhereInput
+    orderBy?: SalesInvoiceItemOrderByWithRelationInput | SalesInvoiceItemOrderByWithRelationInput[]
+    cursor?: SalesInvoiceItemWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SalesInvoiceItemScalarFieldEnum | SalesInvoiceItemScalarFieldEnum[]
   }
 
   /**
@@ -62461,6 +63005,2082 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: WarehouseInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model BranchEmployee
+   */
+
+  export type AggregateBranchEmployee = {
+    _count: BranchEmployeeCountAggregateOutputType | null
+    _min: BranchEmployeeMinAggregateOutputType | null
+    _max: BranchEmployeeMaxAggregateOutputType | null
+  }
+
+  export type BranchEmployeeMinAggregateOutputType = {
+    branchId: string | null
+    employeeId: string | null
+    assignedAt: Date | null
+  }
+
+  export type BranchEmployeeMaxAggregateOutputType = {
+    branchId: string | null
+    employeeId: string | null
+    assignedAt: Date | null
+  }
+
+  export type BranchEmployeeCountAggregateOutputType = {
+    branchId: number
+    employeeId: number
+    assignedAt: number
+    _all: number
+  }
+
+
+  export type BranchEmployeeMinAggregateInputType = {
+    branchId?: true
+    employeeId?: true
+    assignedAt?: true
+  }
+
+  export type BranchEmployeeMaxAggregateInputType = {
+    branchId?: true
+    employeeId?: true
+    assignedAt?: true
+  }
+
+  export type BranchEmployeeCountAggregateInputType = {
+    branchId?: true
+    employeeId?: true
+    assignedAt?: true
+    _all?: true
+  }
+
+  export type BranchEmployeeAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which BranchEmployee to aggregate.
+     */
+    where?: BranchEmployeeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BranchEmployees to fetch.
+     */
+    orderBy?: BranchEmployeeOrderByWithRelationInput | BranchEmployeeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: BranchEmployeeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BranchEmployees from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BranchEmployees.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned BranchEmployees
+    **/
+    _count?: true | BranchEmployeeCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: BranchEmployeeMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: BranchEmployeeMaxAggregateInputType
+  }
+
+  export type GetBranchEmployeeAggregateType<T extends BranchEmployeeAggregateArgs> = {
+        [P in keyof T & keyof AggregateBranchEmployee]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateBranchEmployee[P]>
+      : GetScalarType<T[P], AggregateBranchEmployee[P]>
+  }
+
+
+
+
+  export type BranchEmployeeGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BranchEmployeeWhereInput
+    orderBy?: BranchEmployeeOrderByWithAggregationInput | BranchEmployeeOrderByWithAggregationInput[]
+    by: BranchEmployeeScalarFieldEnum[] | BranchEmployeeScalarFieldEnum
+    having?: BranchEmployeeScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: BranchEmployeeCountAggregateInputType | true
+    _min?: BranchEmployeeMinAggregateInputType
+    _max?: BranchEmployeeMaxAggregateInputType
+  }
+
+  export type BranchEmployeeGroupByOutputType = {
+    branchId: string
+    employeeId: string
+    assignedAt: Date
+    _count: BranchEmployeeCountAggregateOutputType | null
+    _min: BranchEmployeeMinAggregateOutputType | null
+    _max: BranchEmployeeMaxAggregateOutputType | null
+  }
+
+  type GetBranchEmployeeGroupByPayload<T extends BranchEmployeeGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<BranchEmployeeGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof BranchEmployeeGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], BranchEmployeeGroupByOutputType[P]>
+            : GetScalarType<T[P], BranchEmployeeGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type BranchEmployeeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    branchId?: boolean
+    employeeId?: boolean
+    assignedAt?: boolean
+    branch?: boolean | BranchDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["branchEmployee"]>
+
+  export type BranchEmployeeSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    branchId?: boolean
+    employeeId?: boolean
+    assignedAt?: boolean
+    branch?: boolean | BranchDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["branchEmployee"]>
+
+  export type BranchEmployeeSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    branchId?: boolean
+    employeeId?: boolean
+    assignedAt?: boolean
+    branch?: boolean | BranchDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["branchEmployee"]>
+
+  export type BranchEmployeeSelectScalar = {
+    branchId?: boolean
+    employeeId?: boolean
+    assignedAt?: boolean
+  }
+
+  export type BranchEmployeeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"branchId" | "employeeId" | "assignedAt", ExtArgs["result"]["branchEmployee"]>
+  export type BranchEmployeeInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    branch?: boolean | BranchDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }
+  export type BranchEmployeeIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    branch?: boolean | BranchDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }
+  export type BranchEmployeeIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    branch?: boolean | BranchDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }
+
+  export type $BranchEmployeePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "BranchEmployee"
+    objects: {
+      branch: Prisma.$BranchPayload<ExtArgs>
+      employee: Prisma.$EmployeePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      branchId: string
+      employeeId: string
+      assignedAt: Date
+    }, ExtArgs["result"]["branchEmployee"]>
+    composites: {}
+  }
+
+  type BranchEmployeeGetPayload<S extends boolean | null | undefined | BranchEmployeeDefaultArgs> = $Result.GetResult<Prisma.$BranchEmployeePayload, S>
+
+  type BranchEmployeeCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<BranchEmployeeFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: BranchEmployeeCountAggregateInputType | true
+    }
+
+  export interface BranchEmployeeDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['BranchEmployee'], meta: { name: 'BranchEmployee' } }
+    /**
+     * Find zero or one BranchEmployee that matches the filter.
+     * @param {BranchEmployeeFindUniqueArgs} args - Arguments to find a BranchEmployee
+     * @example
+     * // Get one BranchEmployee
+     * const branchEmployee = await prisma.branchEmployee.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends BranchEmployeeFindUniqueArgs>(args: SelectSubset<T, BranchEmployeeFindUniqueArgs<ExtArgs>>): Prisma__BranchEmployeeClient<$Result.GetResult<Prisma.$BranchEmployeePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one BranchEmployee that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {BranchEmployeeFindUniqueOrThrowArgs} args - Arguments to find a BranchEmployee
+     * @example
+     * // Get one BranchEmployee
+     * const branchEmployee = await prisma.branchEmployee.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends BranchEmployeeFindUniqueOrThrowArgs>(args: SelectSubset<T, BranchEmployeeFindUniqueOrThrowArgs<ExtArgs>>): Prisma__BranchEmployeeClient<$Result.GetResult<Prisma.$BranchEmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first BranchEmployee that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BranchEmployeeFindFirstArgs} args - Arguments to find a BranchEmployee
+     * @example
+     * // Get one BranchEmployee
+     * const branchEmployee = await prisma.branchEmployee.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends BranchEmployeeFindFirstArgs>(args?: SelectSubset<T, BranchEmployeeFindFirstArgs<ExtArgs>>): Prisma__BranchEmployeeClient<$Result.GetResult<Prisma.$BranchEmployeePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first BranchEmployee that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BranchEmployeeFindFirstOrThrowArgs} args - Arguments to find a BranchEmployee
+     * @example
+     * // Get one BranchEmployee
+     * const branchEmployee = await prisma.branchEmployee.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends BranchEmployeeFindFirstOrThrowArgs>(args?: SelectSubset<T, BranchEmployeeFindFirstOrThrowArgs<ExtArgs>>): Prisma__BranchEmployeeClient<$Result.GetResult<Prisma.$BranchEmployeePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more BranchEmployees that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BranchEmployeeFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all BranchEmployees
+     * const branchEmployees = await prisma.branchEmployee.findMany()
+     * 
+     * // Get first 10 BranchEmployees
+     * const branchEmployees = await prisma.branchEmployee.findMany({ take: 10 })
+     * 
+     * // Only select the `branchId`
+     * const branchEmployeeWithBranchIdOnly = await prisma.branchEmployee.findMany({ select: { branchId: true } })
+     * 
+     */
+    findMany<T extends BranchEmployeeFindManyArgs>(args?: SelectSubset<T, BranchEmployeeFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BranchEmployeePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a BranchEmployee.
+     * @param {BranchEmployeeCreateArgs} args - Arguments to create a BranchEmployee.
+     * @example
+     * // Create one BranchEmployee
+     * const BranchEmployee = await prisma.branchEmployee.create({
+     *   data: {
+     *     // ... data to create a BranchEmployee
+     *   }
+     * })
+     * 
+     */
+    create<T extends BranchEmployeeCreateArgs>(args: SelectSubset<T, BranchEmployeeCreateArgs<ExtArgs>>): Prisma__BranchEmployeeClient<$Result.GetResult<Prisma.$BranchEmployeePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many BranchEmployees.
+     * @param {BranchEmployeeCreateManyArgs} args - Arguments to create many BranchEmployees.
+     * @example
+     * // Create many BranchEmployees
+     * const branchEmployee = await prisma.branchEmployee.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends BranchEmployeeCreateManyArgs>(args?: SelectSubset<T, BranchEmployeeCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many BranchEmployees and returns the data saved in the database.
+     * @param {BranchEmployeeCreateManyAndReturnArgs} args - Arguments to create many BranchEmployees.
+     * @example
+     * // Create many BranchEmployees
+     * const branchEmployee = await prisma.branchEmployee.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many BranchEmployees and only return the `branchId`
+     * const branchEmployeeWithBranchIdOnly = await prisma.branchEmployee.createManyAndReturn({
+     *   select: { branchId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends BranchEmployeeCreateManyAndReturnArgs>(args?: SelectSubset<T, BranchEmployeeCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BranchEmployeePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a BranchEmployee.
+     * @param {BranchEmployeeDeleteArgs} args - Arguments to delete one BranchEmployee.
+     * @example
+     * // Delete one BranchEmployee
+     * const BranchEmployee = await prisma.branchEmployee.delete({
+     *   where: {
+     *     // ... filter to delete one BranchEmployee
+     *   }
+     * })
+     * 
+     */
+    delete<T extends BranchEmployeeDeleteArgs>(args: SelectSubset<T, BranchEmployeeDeleteArgs<ExtArgs>>): Prisma__BranchEmployeeClient<$Result.GetResult<Prisma.$BranchEmployeePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one BranchEmployee.
+     * @param {BranchEmployeeUpdateArgs} args - Arguments to update one BranchEmployee.
+     * @example
+     * // Update one BranchEmployee
+     * const branchEmployee = await prisma.branchEmployee.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends BranchEmployeeUpdateArgs>(args: SelectSubset<T, BranchEmployeeUpdateArgs<ExtArgs>>): Prisma__BranchEmployeeClient<$Result.GetResult<Prisma.$BranchEmployeePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more BranchEmployees.
+     * @param {BranchEmployeeDeleteManyArgs} args - Arguments to filter BranchEmployees to delete.
+     * @example
+     * // Delete a few BranchEmployees
+     * const { count } = await prisma.branchEmployee.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends BranchEmployeeDeleteManyArgs>(args?: SelectSubset<T, BranchEmployeeDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more BranchEmployees.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BranchEmployeeUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many BranchEmployees
+     * const branchEmployee = await prisma.branchEmployee.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends BranchEmployeeUpdateManyArgs>(args: SelectSubset<T, BranchEmployeeUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more BranchEmployees and returns the data updated in the database.
+     * @param {BranchEmployeeUpdateManyAndReturnArgs} args - Arguments to update many BranchEmployees.
+     * @example
+     * // Update many BranchEmployees
+     * const branchEmployee = await prisma.branchEmployee.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more BranchEmployees and only return the `branchId`
+     * const branchEmployeeWithBranchIdOnly = await prisma.branchEmployee.updateManyAndReturn({
+     *   select: { branchId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends BranchEmployeeUpdateManyAndReturnArgs>(args: SelectSubset<T, BranchEmployeeUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BranchEmployeePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one BranchEmployee.
+     * @param {BranchEmployeeUpsertArgs} args - Arguments to update or create a BranchEmployee.
+     * @example
+     * // Update or create a BranchEmployee
+     * const branchEmployee = await prisma.branchEmployee.upsert({
+     *   create: {
+     *     // ... data to create a BranchEmployee
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the BranchEmployee we want to update
+     *   }
+     * })
+     */
+    upsert<T extends BranchEmployeeUpsertArgs>(args: SelectSubset<T, BranchEmployeeUpsertArgs<ExtArgs>>): Prisma__BranchEmployeeClient<$Result.GetResult<Prisma.$BranchEmployeePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of BranchEmployees.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BranchEmployeeCountArgs} args - Arguments to filter BranchEmployees to count.
+     * @example
+     * // Count the number of BranchEmployees
+     * const count = await prisma.branchEmployee.count({
+     *   where: {
+     *     // ... the filter for the BranchEmployees we want to count
+     *   }
+     * })
+    **/
+    count<T extends BranchEmployeeCountArgs>(
+      args?: Subset<T, BranchEmployeeCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], BranchEmployeeCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a BranchEmployee.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BranchEmployeeAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends BranchEmployeeAggregateArgs>(args: Subset<T, BranchEmployeeAggregateArgs>): Prisma.PrismaPromise<GetBranchEmployeeAggregateType<T>>
+
+    /**
+     * Group by BranchEmployee.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BranchEmployeeGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends BranchEmployeeGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: BranchEmployeeGroupByArgs['orderBy'] }
+        : { orderBy?: BranchEmployeeGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, BranchEmployeeGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetBranchEmployeeGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the BranchEmployee model
+   */
+  readonly fields: BranchEmployeeFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for BranchEmployee.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__BranchEmployeeClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    branch<T extends BranchDefaultArgs<ExtArgs> = {}>(args?: Subset<T, BranchDefaultArgs<ExtArgs>>): Prisma__BranchClient<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    employee<T extends EmployeeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EmployeeDefaultArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the BranchEmployee model
+   */
+  interface BranchEmployeeFieldRefs {
+    readonly branchId: FieldRef<"BranchEmployee", 'String'>
+    readonly employeeId: FieldRef<"BranchEmployee", 'String'>
+    readonly assignedAt: FieldRef<"BranchEmployee", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * BranchEmployee findUnique
+   */
+  export type BranchEmployeeFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BranchEmployee
+     */
+    select?: BranchEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BranchEmployee
+     */
+    omit?: BranchEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BranchEmployeeInclude<ExtArgs> | null
+    /**
+     * Filter, which BranchEmployee to fetch.
+     */
+    where: BranchEmployeeWhereUniqueInput
+  }
+
+  /**
+   * BranchEmployee findUniqueOrThrow
+   */
+  export type BranchEmployeeFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BranchEmployee
+     */
+    select?: BranchEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BranchEmployee
+     */
+    omit?: BranchEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BranchEmployeeInclude<ExtArgs> | null
+    /**
+     * Filter, which BranchEmployee to fetch.
+     */
+    where: BranchEmployeeWhereUniqueInput
+  }
+
+  /**
+   * BranchEmployee findFirst
+   */
+  export type BranchEmployeeFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BranchEmployee
+     */
+    select?: BranchEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BranchEmployee
+     */
+    omit?: BranchEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BranchEmployeeInclude<ExtArgs> | null
+    /**
+     * Filter, which BranchEmployee to fetch.
+     */
+    where?: BranchEmployeeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BranchEmployees to fetch.
+     */
+    orderBy?: BranchEmployeeOrderByWithRelationInput | BranchEmployeeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for BranchEmployees.
+     */
+    cursor?: BranchEmployeeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BranchEmployees from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BranchEmployees.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BranchEmployees.
+     */
+    distinct?: BranchEmployeeScalarFieldEnum | BranchEmployeeScalarFieldEnum[]
+  }
+
+  /**
+   * BranchEmployee findFirstOrThrow
+   */
+  export type BranchEmployeeFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BranchEmployee
+     */
+    select?: BranchEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BranchEmployee
+     */
+    omit?: BranchEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BranchEmployeeInclude<ExtArgs> | null
+    /**
+     * Filter, which BranchEmployee to fetch.
+     */
+    where?: BranchEmployeeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BranchEmployees to fetch.
+     */
+    orderBy?: BranchEmployeeOrderByWithRelationInput | BranchEmployeeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for BranchEmployees.
+     */
+    cursor?: BranchEmployeeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BranchEmployees from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BranchEmployees.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BranchEmployees.
+     */
+    distinct?: BranchEmployeeScalarFieldEnum | BranchEmployeeScalarFieldEnum[]
+  }
+
+  /**
+   * BranchEmployee findMany
+   */
+  export type BranchEmployeeFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BranchEmployee
+     */
+    select?: BranchEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BranchEmployee
+     */
+    omit?: BranchEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BranchEmployeeInclude<ExtArgs> | null
+    /**
+     * Filter, which BranchEmployees to fetch.
+     */
+    where?: BranchEmployeeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BranchEmployees to fetch.
+     */
+    orderBy?: BranchEmployeeOrderByWithRelationInput | BranchEmployeeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing BranchEmployees.
+     */
+    cursor?: BranchEmployeeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BranchEmployees from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BranchEmployees.
+     */
+    skip?: number
+    distinct?: BranchEmployeeScalarFieldEnum | BranchEmployeeScalarFieldEnum[]
+  }
+
+  /**
+   * BranchEmployee create
+   */
+  export type BranchEmployeeCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BranchEmployee
+     */
+    select?: BranchEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BranchEmployee
+     */
+    omit?: BranchEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BranchEmployeeInclude<ExtArgs> | null
+    /**
+     * The data needed to create a BranchEmployee.
+     */
+    data: XOR<BranchEmployeeCreateInput, BranchEmployeeUncheckedCreateInput>
+  }
+
+  /**
+   * BranchEmployee createMany
+   */
+  export type BranchEmployeeCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many BranchEmployees.
+     */
+    data: BranchEmployeeCreateManyInput | BranchEmployeeCreateManyInput[]
+  }
+
+  /**
+   * BranchEmployee createManyAndReturn
+   */
+  export type BranchEmployeeCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BranchEmployee
+     */
+    select?: BranchEmployeeSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the BranchEmployee
+     */
+    omit?: BranchEmployeeOmit<ExtArgs> | null
+    /**
+     * The data used to create many BranchEmployees.
+     */
+    data: BranchEmployeeCreateManyInput | BranchEmployeeCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BranchEmployeeIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * BranchEmployee update
+   */
+  export type BranchEmployeeUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BranchEmployee
+     */
+    select?: BranchEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BranchEmployee
+     */
+    omit?: BranchEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BranchEmployeeInclude<ExtArgs> | null
+    /**
+     * The data needed to update a BranchEmployee.
+     */
+    data: XOR<BranchEmployeeUpdateInput, BranchEmployeeUncheckedUpdateInput>
+    /**
+     * Choose, which BranchEmployee to update.
+     */
+    where: BranchEmployeeWhereUniqueInput
+  }
+
+  /**
+   * BranchEmployee updateMany
+   */
+  export type BranchEmployeeUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update BranchEmployees.
+     */
+    data: XOR<BranchEmployeeUpdateManyMutationInput, BranchEmployeeUncheckedUpdateManyInput>
+    /**
+     * Filter which BranchEmployees to update
+     */
+    where?: BranchEmployeeWhereInput
+    /**
+     * Limit how many BranchEmployees to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * BranchEmployee updateManyAndReturn
+   */
+  export type BranchEmployeeUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BranchEmployee
+     */
+    select?: BranchEmployeeSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the BranchEmployee
+     */
+    omit?: BranchEmployeeOmit<ExtArgs> | null
+    /**
+     * The data used to update BranchEmployees.
+     */
+    data: XOR<BranchEmployeeUpdateManyMutationInput, BranchEmployeeUncheckedUpdateManyInput>
+    /**
+     * Filter which BranchEmployees to update
+     */
+    where?: BranchEmployeeWhereInput
+    /**
+     * Limit how many BranchEmployees to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BranchEmployeeIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * BranchEmployee upsert
+   */
+  export type BranchEmployeeUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BranchEmployee
+     */
+    select?: BranchEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BranchEmployee
+     */
+    omit?: BranchEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BranchEmployeeInclude<ExtArgs> | null
+    /**
+     * The filter to search for the BranchEmployee to update in case it exists.
+     */
+    where: BranchEmployeeWhereUniqueInput
+    /**
+     * In case the BranchEmployee found by the `where` argument doesn't exist, create a new BranchEmployee with this data.
+     */
+    create: XOR<BranchEmployeeCreateInput, BranchEmployeeUncheckedCreateInput>
+    /**
+     * In case the BranchEmployee was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<BranchEmployeeUpdateInput, BranchEmployeeUncheckedUpdateInput>
+  }
+
+  /**
+   * BranchEmployee delete
+   */
+  export type BranchEmployeeDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BranchEmployee
+     */
+    select?: BranchEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BranchEmployee
+     */
+    omit?: BranchEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BranchEmployeeInclude<ExtArgs> | null
+    /**
+     * Filter which BranchEmployee to delete.
+     */
+    where: BranchEmployeeWhereUniqueInput
+  }
+
+  /**
+   * BranchEmployee deleteMany
+   */
+  export type BranchEmployeeDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which BranchEmployees to delete
+     */
+    where?: BranchEmployeeWhereInput
+    /**
+     * Limit how many BranchEmployees to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * BranchEmployee without action
+   */
+  export type BranchEmployeeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BranchEmployee
+     */
+    select?: BranchEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BranchEmployee
+     */
+    omit?: BranchEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BranchEmployeeInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model WarehouseEmployee
+   */
+
+  export type AggregateWarehouseEmployee = {
+    _count: WarehouseEmployeeCountAggregateOutputType | null
+    _min: WarehouseEmployeeMinAggregateOutputType | null
+    _max: WarehouseEmployeeMaxAggregateOutputType | null
+  }
+
+  export type WarehouseEmployeeMinAggregateOutputType = {
+    warehouseId: string | null
+    employeeId: string | null
+    assignedAt: Date | null
+  }
+
+  export type WarehouseEmployeeMaxAggregateOutputType = {
+    warehouseId: string | null
+    employeeId: string | null
+    assignedAt: Date | null
+  }
+
+  export type WarehouseEmployeeCountAggregateOutputType = {
+    warehouseId: number
+    employeeId: number
+    assignedAt: number
+    _all: number
+  }
+
+
+  export type WarehouseEmployeeMinAggregateInputType = {
+    warehouseId?: true
+    employeeId?: true
+    assignedAt?: true
+  }
+
+  export type WarehouseEmployeeMaxAggregateInputType = {
+    warehouseId?: true
+    employeeId?: true
+    assignedAt?: true
+  }
+
+  export type WarehouseEmployeeCountAggregateInputType = {
+    warehouseId?: true
+    employeeId?: true
+    assignedAt?: true
+    _all?: true
+  }
+
+  export type WarehouseEmployeeAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WarehouseEmployee to aggregate.
+     */
+    where?: WarehouseEmployeeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WarehouseEmployees to fetch.
+     */
+    orderBy?: WarehouseEmployeeOrderByWithRelationInput | WarehouseEmployeeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: WarehouseEmployeeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WarehouseEmployees from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WarehouseEmployees.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned WarehouseEmployees
+    **/
+    _count?: true | WarehouseEmployeeCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: WarehouseEmployeeMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: WarehouseEmployeeMaxAggregateInputType
+  }
+
+  export type GetWarehouseEmployeeAggregateType<T extends WarehouseEmployeeAggregateArgs> = {
+        [P in keyof T & keyof AggregateWarehouseEmployee]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateWarehouseEmployee[P]>
+      : GetScalarType<T[P], AggregateWarehouseEmployee[P]>
+  }
+
+
+
+
+  export type WarehouseEmployeeGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WarehouseEmployeeWhereInput
+    orderBy?: WarehouseEmployeeOrderByWithAggregationInput | WarehouseEmployeeOrderByWithAggregationInput[]
+    by: WarehouseEmployeeScalarFieldEnum[] | WarehouseEmployeeScalarFieldEnum
+    having?: WarehouseEmployeeScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: WarehouseEmployeeCountAggregateInputType | true
+    _min?: WarehouseEmployeeMinAggregateInputType
+    _max?: WarehouseEmployeeMaxAggregateInputType
+  }
+
+  export type WarehouseEmployeeGroupByOutputType = {
+    warehouseId: string
+    employeeId: string
+    assignedAt: Date
+    _count: WarehouseEmployeeCountAggregateOutputType | null
+    _min: WarehouseEmployeeMinAggregateOutputType | null
+    _max: WarehouseEmployeeMaxAggregateOutputType | null
+  }
+
+  type GetWarehouseEmployeeGroupByPayload<T extends WarehouseEmployeeGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<WarehouseEmployeeGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof WarehouseEmployeeGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], WarehouseEmployeeGroupByOutputType[P]>
+            : GetScalarType<T[P], WarehouseEmployeeGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type WarehouseEmployeeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    warehouseId?: boolean
+    employeeId?: boolean
+    assignedAt?: boolean
+    warehouse?: boolean | WarehouseDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["warehouseEmployee"]>
+
+  export type WarehouseEmployeeSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    warehouseId?: boolean
+    employeeId?: boolean
+    assignedAt?: boolean
+    warehouse?: boolean | WarehouseDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["warehouseEmployee"]>
+
+  export type WarehouseEmployeeSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    warehouseId?: boolean
+    employeeId?: boolean
+    assignedAt?: boolean
+    warehouse?: boolean | WarehouseDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["warehouseEmployee"]>
+
+  export type WarehouseEmployeeSelectScalar = {
+    warehouseId?: boolean
+    employeeId?: boolean
+    assignedAt?: boolean
+  }
+
+  export type WarehouseEmployeeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"warehouseId" | "employeeId" | "assignedAt", ExtArgs["result"]["warehouseEmployee"]>
+  export type WarehouseEmployeeInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    warehouse?: boolean | WarehouseDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }
+  export type WarehouseEmployeeIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    warehouse?: boolean | WarehouseDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }
+  export type WarehouseEmployeeIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    warehouse?: boolean | WarehouseDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }
+
+  export type $WarehouseEmployeePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "WarehouseEmployee"
+    objects: {
+      warehouse: Prisma.$WarehousePayload<ExtArgs>
+      employee: Prisma.$EmployeePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      warehouseId: string
+      employeeId: string
+      assignedAt: Date
+    }, ExtArgs["result"]["warehouseEmployee"]>
+    composites: {}
+  }
+
+  type WarehouseEmployeeGetPayload<S extends boolean | null | undefined | WarehouseEmployeeDefaultArgs> = $Result.GetResult<Prisma.$WarehouseEmployeePayload, S>
+
+  type WarehouseEmployeeCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<WarehouseEmployeeFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: WarehouseEmployeeCountAggregateInputType | true
+    }
+
+  export interface WarehouseEmployeeDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['WarehouseEmployee'], meta: { name: 'WarehouseEmployee' } }
+    /**
+     * Find zero or one WarehouseEmployee that matches the filter.
+     * @param {WarehouseEmployeeFindUniqueArgs} args - Arguments to find a WarehouseEmployee
+     * @example
+     * // Get one WarehouseEmployee
+     * const warehouseEmployee = await prisma.warehouseEmployee.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends WarehouseEmployeeFindUniqueArgs>(args: SelectSubset<T, WarehouseEmployeeFindUniqueArgs<ExtArgs>>): Prisma__WarehouseEmployeeClient<$Result.GetResult<Prisma.$WarehouseEmployeePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one WarehouseEmployee that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {WarehouseEmployeeFindUniqueOrThrowArgs} args - Arguments to find a WarehouseEmployee
+     * @example
+     * // Get one WarehouseEmployee
+     * const warehouseEmployee = await prisma.warehouseEmployee.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends WarehouseEmployeeFindUniqueOrThrowArgs>(args: SelectSubset<T, WarehouseEmployeeFindUniqueOrThrowArgs<ExtArgs>>): Prisma__WarehouseEmployeeClient<$Result.GetResult<Prisma.$WarehouseEmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WarehouseEmployee that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WarehouseEmployeeFindFirstArgs} args - Arguments to find a WarehouseEmployee
+     * @example
+     * // Get one WarehouseEmployee
+     * const warehouseEmployee = await prisma.warehouseEmployee.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends WarehouseEmployeeFindFirstArgs>(args?: SelectSubset<T, WarehouseEmployeeFindFirstArgs<ExtArgs>>): Prisma__WarehouseEmployeeClient<$Result.GetResult<Prisma.$WarehouseEmployeePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WarehouseEmployee that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WarehouseEmployeeFindFirstOrThrowArgs} args - Arguments to find a WarehouseEmployee
+     * @example
+     * // Get one WarehouseEmployee
+     * const warehouseEmployee = await prisma.warehouseEmployee.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends WarehouseEmployeeFindFirstOrThrowArgs>(args?: SelectSubset<T, WarehouseEmployeeFindFirstOrThrowArgs<ExtArgs>>): Prisma__WarehouseEmployeeClient<$Result.GetResult<Prisma.$WarehouseEmployeePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more WarehouseEmployees that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WarehouseEmployeeFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all WarehouseEmployees
+     * const warehouseEmployees = await prisma.warehouseEmployee.findMany()
+     * 
+     * // Get first 10 WarehouseEmployees
+     * const warehouseEmployees = await prisma.warehouseEmployee.findMany({ take: 10 })
+     * 
+     * // Only select the `warehouseId`
+     * const warehouseEmployeeWithWarehouseIdOnly = await prisma.warehouseEmployee.findMany({ select: { warehouseId: true } })
+     * 
+     */
+    findMany<T extends WarehouseEmployeeFindManyArgs>(args?: SelectSubset<T, WarehouseEmployeeFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WarehouseEmployeePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a WarehouseEmployee.
+     * @param {WarehouseEmployeeCreateArgs} args - Arguments to create a WarehouseEmployee.
+     * @example
+     * // Create one WarehouseEmployee
+     * const WarehouseEmployee = await prisma.warehouseEmployee.create({
+     *   data: {
+     *     // ... data to create a WarehouseEmployee
+     *   }
+     * })
+     * 
+     */
+    create<T extends WarehouseEmployeeCreateArgs>(args: SelectSubset<T, WarehouseEmployeeCreateArgs<ExtArgs>>): Prisma__WarehouseEmployeeClient<$Result.GetResult<Prisma.$WarehouseEmployeePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many WarehouseEmployees.
+     * @param {WarehouseEmployeeCreateManyArgs} args - Arguments to create many WarehouseEmployees.
+     * @example
+     * // Create many WarehouseEmployees
+     * const warehouseEmployee = await prisma.warehouseEmployee.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends WarehouseEmployeeCreateManyArgs>(args?: SelectSubset<T, WarehouseEmployeeCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many WarehouseEmployees and returns the data saved in the database.
+     * @param {WarehouseEmployeeCreateManyAndReturnArgs} args - Arguments to create many WarehouseEmployees.
+     * @example
+     * // Create many WarehouseEmployees
+     * const warehouseEmployee = await prisma.warehouseEmployee.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many WarehouseEmployees and only return the `warehouseId`
+     * const warehouseEmployeeWithWarehouseIdOnly = await prisma.warehouseEmployee.createManyAndReturn({
+     *   select: { warehouseId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends WarehouseEmployeeCreateManyAndReturnArgs>(args?: SelectSubset<T, WarehouseEmployeeCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WarehouseEmployeePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a WarehouseEmployee.
+     * @param {WarehouseEmployeeDeleteArgs} args - Arguments to delete one WarehouseEmployee.
+     * @example
+     * // Delete one WarehouseEmployee
+     * const WarehouseEmployee = await prisma.warehouseEmployee.delete({
+     *   where: {
+     *     // ... filter to delete one WarehouseEmployee
+     *   }
+     * })
+     * 
+     */
+    delete<T extends WarehouseEmployeeDeleteArgs>(args: SelectSubset<T, WarehouseEmployeeDeleteArgs<ExtArgs>>): Prisma__WarehouseEmployeeClient<$Result.GetResult<Prisma.$WarehouseEmployeePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one WarehouseEmployee.
+     * @param {WarehouseEmployeeUpdateArgs} args - Arguments to update one WarehouseEmployee.
+     * @example
+     * // Update one WarehouseEmployee
+     * const warehouseEmployee = await prisma.warehouseEmployee.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends WarehouseEmployeeUpdateArgs>(args: SelectSubset<T, WarehouseEmployeeUpdateArgs<ExtArgs>>): Prisma__WarehouseEmployeeClient<$Result.GetResult<Prisma.$WarehouseEmployeePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more WarehouseEmployees.
+     * @param {WarehouseEmployeeDeleteManyArgs} args - Arguments to filter WarehouseEmployees to delete.
+     * @example
+     * // Delete a few WarehouseEmployees
+     * const { count } = await prisma.warehouseEmployee.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends WarehouseEmployeeDeleteManyArgs>(args?: SelectSubset<T, WarehouseEmployeeDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WarehouseEmployees.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WarehouseEmployeeUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many WarehouseEmployees
+     * const warehouseEmployee = await prisma.warehouseEmployee.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends WarehouseEmployeeUpdateManyArgs>(args: SelectSubset<T, WarehouseEmployeeUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WarehouseEmployees and returns the data updated in the database.
+     * @param {WarehouseEmployeeUpdateManyAndReturnArgs} args - Arguments to update many WarehouseEmployees.
+     * @example
+     * // Update many WarehouseEmployees
+     * const warehouseEmployee = await prisma.warehouseEmployee.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more WarehouseEmployees and only return the `warehouseId`
+     * const warehouseEmployeeWithWarehouseIdOnly = await prisma.warehouseEmployee.updateManyAndReturn({
+     *   select: { warehouseId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends WarehouseEmployeeUpdateManyAndReturnArgs>(args: SelectSubset<T, WarehouseEmployeeUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WarehouseEmployeePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one WarehouseEmployee.
+     * @param {WarehouseEmployeeUpsertArgs} args - Arguments to update or create a WarehouseEmployee.
+     * @example
+     * // Update or create a WarehouseEmployee
+     * const warehouseEmployee = await prisma.warehouseEmployee.upsert({
+     *   create: {
+     *     // ... data to create a WarehouseEmployee
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the WarehouseEmployee we want to update
+     *   }
+     * })
+     */
+    upsert<T extends WarehouseEmployeeUpsertArgs>(args: SelectSubset<T, WarehouseEmployeeUpsertArgs<ExtArgs>>): Prisma__WarehouseEmployeeClient<$Result.GetResult<Prisma.$WarehouseEmployeePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of WarehouseEmployees.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WarehouseEmployeeCountArgs} args - Arguments to filter WarehouseEmployees to count.
+     * @example
+     * // Count the number of WarehouseEmployees
+     * const count = await prisma.warehouseEmployee.count({
+     *   where: {
+     *     // ... the filter for the WarehouseEmployees we want to count
+     *   }
+     * })
+    **/
+    count<T extends WarehouseEmployeeCountArgs>(
+      args?: Subset<T, WarehouseEmployeeCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], WarehouseEmployeeCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a WarehouseEmployee.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WarehouseEmployeeAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends WarehouseEmployeeAggregateArgs>(args: Subset<T, WarehouseEmployeeAggregateArgs>): Prisma.PrismaPromise<GetWarehouseEmployeeAggregateType<T>>
+
+    /**
+     * Group by WarehouseEmployee.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WarehouseEmployeeGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends WarehouseEmployeeGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: WarehouseEmployeeGroupByArgs['orderBy'] }
+        : { orderBy?: WarehouseEmployeeGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, WarehouseEmployeeGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetWarehouseEmployeeGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the WarehouseEmployee model
+   */
+  readonly fields: WarehouseEmployeeFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for WarehouseEmployee.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__WarehouseEmployeeClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    warehouse<T extends WarehouseDefaultArgs<ExtArgs> = {}>(args?: Subset<T, WarehouseDefaultArgs<ExtArgs>>): Prisma__WarehouseClient<$Result.GetResult<Prisma.$WarehousePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    employee<T extends EmployeeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EmployeeDefaultArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the WarehouseEmployee model
+   */
+  interface WarehouseEmployeeFieldRefs {
+    readonly warehouseId: FieldRef<"WarehouseEmployee", 'String'>
+    readonly employeeId: FieldRef<"WarehouseEmployee", 'String'>
+    readonly assignedAt: FieldRef<"WarehouseEmployee", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * WarehouseEmployee findUnique
+   */
+  export type WarehouseEmployeeFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseEmployee
+     */
+    select?: WarehouseEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WarehouseEmployee
+     */
+    omit?: WarehouseEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseEmployeeInclude<ExtArgs> | null
+    /**
+     * Filter, which WarehouseEmployee to fetch.
+     */
+    where: WarehouseEmployeeWhereUniqueInput
+  }
+
+  /**
+   * WarehouseEmployee findUniqueOrThrow
+   */
+  export type WarehouseEmployeeFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseEmployee
+     */
+    select?: WarehouseEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WarehouseEmployee
+     */
+    omit?: WarehouseEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseEmployeeInclude<ExtArgs> | null
+    /**
+     * Filter, which WarehouseEmployee to fetch.
+     */
+    where: WarehouseEmployeeWhereUniqueInput
+  }
+
+  /**
+   * WarehouseEmployee findFirst
+   */
+  export type WarehouseEmployeeFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseEmployee
+     */
+    select?: WarehouseEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WarehouseEmployee
+     */
+    omit?: WarehouseEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseEmployeeInclude<ExtArgs> | null
+    /**
+     * Filter, which WarehouseEmployee to fetch.
+     */
+    where?: WarehouseEmployeeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WarehouseEmployees to fetch.
+     */
+    orderBy?: WarehouseEmployeeOrderByWithRelationInput | WarehouseEmployeeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WarehouseEmployees.
+     */
+    cursor?: WarehouseEmployeeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WarehouseEmployees from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WarehouseEmployees.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WarehouseEmployees.
+     */
+    distinct?: WarehouseEmployeeScalarFieldEnum | WarehouseEmployeeScalarFieldEnum[]
+  }
+
+  /**
+   * WarehouseEmployee findFirstOrThrow
+   */
+  export type WarehouseEmployeeFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseEmployee
+     */
+    select?: WarehouseEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WarehouseEmployee
+     */
+    omit?: WarehouseEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseEmployeeInclude<ExtArgs> | null
+    /**
+     * Filter, which WarehouseEmployee to fetch.
+     */
+    where?: WarehouseEmployeeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WarehouseEmployees to fetch.
+     */
+    orderBy?: WarehouseEmployeeOrderByWithRelationInput | WarehouseEmployeeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WarehouseEmployees.
+     */
+    cursor?: WarehouseEmployeeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WarehouseEmployees from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WarehouseEmployees.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WarehouseEmployees.
+     */
+    distinct?: WarehouseEmployeeScalarFieldEnum | WarehouseEmployeeScalarFieldEnum[]
+  }
+
+  /**
+   * WarehouseEmployee findMany
+   */
+  export type WarehouseEmployeeFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseEmployee
+     */
+    select?: WarehouseEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WarehouseEmployee
+     */
+    omit?: WarehouseEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseEmployeeInclude<ExtArgs> | null
+    /**
+     * Filter, which WarehouseEmployees to fetch.
+     */
+    where?: WarehouseEmployeeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WarehouseEmployees to fetch.
+     */
+    orderBy?: WarehouseEmployeeOrderByWithRelationInput | WarehouseEmployeeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing WarehouseEmployees.
+     */
+    cursor?: WarehouseEmployeeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WarehouseEmployees from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WarehouseEmployees.
+     */
+    skip?: number
+    distinct?: WarehouseEmployeeScalarFieldEnum | WarehouseEmployeeScalarFieldEnum[]
+  }
+
+  /**
+   * WarehouseEmployee create
+   */
+  export type WarehouseEmployeeCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseEmployee
+     */
+    select?: WarehouseEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WarehouseEmployee
+     */
+    omit?: WarehouseEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseEmployeeInclude<ExtArgs> | null
+    /**
+     * The data needed to create a WarehouseEmployee.
+     */
+    data: XOR<WarehouseEmployeeCreateInput, WarehouseEmployeeUncheckedCreateInput>
+  }
+
+  /**
+   * WarehouseEmployee createMany
+   */
+  export type WarehouseEmployeeCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many WarehouseEmployees.
+     */
+    data: WarehouseEmployeeCreateManyInput | WarehouseEmployeeCreateManyInput[]
+  }
+
+  /**
+   * WarehouseEmployee createManyAndReturn
+   */
+  export type WarehouseEmployeeCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseEmployee
+     */
+    select?: WarehouseEmployeeSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WarehouseEmployee
+     */
+    omit?: WarehouseEmployeeOmit<ExtArgs> | null
+    /**
+     * The data used to create many WarehouseEmployees.
+     */
+    data: WarehouseEmployeeCreateManyInput | WarehouseEmployeeCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseEmployeeIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * WarehouseEmployee update
+   */
+  export type WarehouseEmployeeUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseEmployee
+     */
+    select?: WarehouseEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WarehouseEmployee
+     */
+    omit?: WarehouseEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseEmployeeInclude<ExtArgs> | null
+    /**
+     * The data needed to update a WarehouseEmployee.
+     */
+    data: XOR<WarehouseEmployeeUpdateInput, WarehouseEmployeeUncheckedUpdateInput>
+    /**
+     * Choose, which WarehouseEmployee to update.
+     */
+    where: WarehouseEmployeeWhereUniqueInput
+  }
+
+  /**
+   * WarehouseEmployee updateMany
+   */
+  export type WarehouseEmployeeUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update WarehouseEmployees.
+     */
+    data: XOR<WarehouseEmployeeUpdateManyMutationInput, WarehouseEmployeeUncheckedUpdateManyInput>
+    /**
+     * Filter which WarehouseEmployees to update
+     */
+    where?: WarehouseEmployeeWhereInput
+    /**
+     * Limit how many WarehouseEmployees to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * WarehouseEmployee updateManyAndReturn
+   */
+  export type WarehouseEmployeeUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseEmployee
+     */
+    select?: WarehouseEmployeeSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WarehouseEmployee
+     */
+    omit?: WarehouseEmployeeOmit<ExtArgs> | null
+    /**
+     * The data used to update WarehouseEmployees.
+     */
+    data: XOR<WarehouseEmployeeUpdateManyMutationInput, WarehouseEmployeeUncheckedUpdateManyInput>
+    /**
+     * Filter which WarehouseEmployees to update
+     */
+    where?: WarehouseEmployeeWhereInput
+    /**
+     * Limit how many WarehouseEmployees to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseEmployeeIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * WarehouseEmployee upsert
+   */
+  export type WarehouseEmployeeUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseEmployee
+     */
+    select?: WarehouseEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WarehouseEmployee
+     */
+    omit?: WarehouseEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseEmployeeInclude<ExtArgs> | null
+    /**
+     * The filter to search for the WarehouseEmployee to update in case it exists.
+     */
+    where: WarehouseEmployeeWhereUniqueInput
+    /**
+     * In case the WarehouseEmployee found by the `where` argument doesn't exist, create a new WarehouseEmployee with this data.
+     */
+    create: XOR<WarehouseEmployeeCreateInput, WarehouseEmployeeUncheckedCreateInput>
+    /**
+     * In case the WarehouseEmployee was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<WarehouseEmployeeUpdateInput, WarehouseEmployeeUncheckedUpdateInput>
+  }
+
+  /**
+   * WarehouseEmployee delete
+   */
+  export type WarehouseEmployeeDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseEmployee
+     */
+    select?: WarehouseEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WarehouseEmployee
+     */
+    omit?: WarehouseEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseEmployeeInclude<ExtArgs> | null
+    /**
+     * Filter which WarehouseEmployee to delete.
+     */
+    where: WarehouseEmployeeWhereUniqueInput
+  }
+
+  /**
+   * WarehouseEmployee deleteMany
+   */
+  export type WarehouseEmployeeDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WarehouseEmployees to delete
+     */
+    where?: WarehouseEmployeeWhereInput
+    /**
+     * Limit how many WarehouseEmployees to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * WarehouseEmployee without action
+   */
+  export type WarehouseEmployeeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseEmployee
+     */
+    select?: WarehouseEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WarehouseEmployee
+     */
+    omit?: WarehouseEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseEmployeeInclude<ExtArgs> | null
   }
 
 
@@ -87368,6 +89988,7 @@ export namespace Prisma {
     id: string | null
     invoiceId: string | null
     itemId: string | null
+    warehouseId: string | null
     description: string | null
     quantity: number | null
     unitPrice: number | null
@@ -87386,6 +90007,7 @@ export namespace Prisma {
     id: string | null
     invoiceId: string | null
     itemId: string | null
+    warehouseId: string | null
     description: string | null
     quantity: number | null
     unitPrice: number | null
@@ -87404,6 +90026,7 @@ export namespace Prisma {
     id: number
     invoiceId: number
     itemId: number
+    warehouseId: number
     description: number
     quantity: number
     unitPrice: number
@@ -87444,6 +90067,7 @@ export namespace Prisma {
     id?: true
     invoiceId?: true
     itemId?: true
+    warehouseId?: true
     description?: true
     quantity?: true
     unitPrice?: true
@@ -87462,6 +90086,7 @@ export namespace Prisma {
     id?: true
     invoiceId?: true
     itemId?: true
+    warehouseId?: true
     description?: true
     quantity?: true
     unitPrice?: true
@@ -87480,6 +90105,7 @@ export namespace Prisma {
     id?: true
     invoiceId?: true
     itemId?: true
+    warehouseId?: true
     description?: true
     quantity?: true
     unitPrice?: true
@@ -87585,6 +90211,7 @@ export namespace Prisma {
     id: string
     invoiceId: string
     itemId: string | null
+    warehouseId: string | null
     description: string | null
     quantity: number
     unitPrice: number
@@ -87622,6 +90249,7 @@ export namespace Prisma {
     id?: boolean
     invoiceId?: boolean
     itemId?: boolean
+    warehouseId?: boolean
     description?: boolean
     quantity?: boolean
     unitPrice?: boolean
@@ -87636,6 +90264,7 @@ export namespace Prisma {
     createdAt?: boolean
     invoice?: boolean | SalesInvoiceDefaultArgs<ExtArgs>
     item?: boolean | SalesInvoiceItem$itemArgs<ExtArgs>
+    warehouse?: boolean | SalesInvoiceItem$warehouseArgs<ExtArgs>
     kit?: boolean | SalesInvoiceItem$kitArgs<ExtArgs>
   }, ExtArgs["result"]["salesInvoiceItem"]>
 
@@ -87643,6 +90272,7 @@ export namespace Prisma {
     id?: boolean
     invoiceId?: boolean
     itemId?: boolean
+    warehouseId?: boolean
     description?: boolean
     quantity?: boolean
     unitPrice?: boolean
@@ -87657,6 +90287,7 @@ export namespace Prisma {
     createdAt?: boolean
     invoice?: boolean | SalesInvoiceDefaultArgs<ExtArgs>
     item?: boolean | SalesInvoiceItem$itemArgs<ExtArgs>
+    warehouse?: boolean | SalesInvoiceItem$warehouseArgs<ExtArgs>
     kit?: boolean | SalesInvoiceItem$kitArgs<ExtArgs>
   }, ExtArgs["result"]["salesInvoiceItem"]>
 
@@ -87664,6 +90295,7 @@ export namespace Prisma {
     id?: boolean
     invoiceId?: boolean
     itemId?: boolean
+    warehouseId?: boolean
     description?: boolean
     quantity?: boolean
     unitPrice?: boolean
@@ -87678,6 +90310,7 @@ export namespace Prisma {
     createdAt?: boolean
     invoice?: boolean | SalesInvoiceDefaultArgs<ExtArgs>
     item?: boolean | SalesInvoiceItem$itemArgs<ExtArgs>
+    warehouse?: boolean | SalesInvoiceItem$warehouseArgs<ExtArgs>
     kit?: boolean | SalesInvoiceItem$kitArgs<ExtArgs>
   }, ExtArgs["result"]["salesInvoiceItem"]>
 
@@ -87685,6 +90318,7 @@ export namespace Prisma {
     id?: boolean
     invoiceId?: boolean
     itemId?: boolean
+    warehouseId?: boolean
     description?: boolean
     quantity?: boolean
     unitPrice?: boolean
@@ -87699,20 +90333,23 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
-  export type SalesInvoiceItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "invoiceId" | "itemId" | "description" | "quantity" | "unitPrice" | "costPrice" | "discount" | "taxRate" | "taxAmount" | "total" | "itemType" | "kitId" | "technicianId" | "createdAt", ExtArgs["result"]["salesInvoiceItem"]>
+  export type SalesInvoiceItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "invoiceId" | "itemId" | "warehouseId" | "description" | "quantity" | "unitPrice" | "costPrice" | "discount" | "taxRate" | "taxAmount" | "total" | "itemType" | "kitId" | "technicianId" | "createdAt", ExtArgs["result"]["salesInvoiceItem"]>
   export type SalesInvoiceItemInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     invoice?: boolean | SalesInvoiceDefaultArgs<ExtArgs>
     item?: boolean | SalesInvoiceItem$itemArgs<ExtArgs>
+    warehouse?: boolean | SalesInvoiceItem$warehouseArgs<ExtArgs>
     kit?: boolean | SalesInvoiceItem$kitArgs<ExtArgs>
   }
   export type SalesInvoiceItemIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     invoice?: boolean | SalesInvoiceDefaultArgs<ExtArgs>
     item?: boolean | SalesInvoiceItem$itemArgs<ExtArgs>
+    warehouse?: boolean | SalesInvoiceItem$warehouseArgs<ExtArgs>
     kit?: boolean | SalesInvoiceItem$kitArgs<ExtArgs>
   }
   export type SalesInvoiceItemIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     invoice?: boolean | SalesInvoiceDefaultArgs<ExtArgs>
     item?: boolean | SalesInvoiceItem$itemArgs<ExtArgs>
+    warehouse?: boolean | SalesInvoiceItem$warehouseArgs<ExtArgs>
     kit?: boolean | SalesInvoiceItem$kitArgs<ExtArgs>
   }
 
@@ -87721,12 +90358,14 @@ export namespace Prisma {
     objects: {
       invoice: Prisma.$SalesInvoicePayload<ExtArgs>
       item: Prisma.$ItemPayload<ExtArgs> | null
+      warehouse: Prisma.$WarehousePayload<ExtArgs> | null
       kit: Prisma.$PartKitPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       invoiceId: string
       itemId: string | null
+      warehouseId: string | null
       description: string | null
       quantity: number
       unitPrice: number
@@ -88135,6 +90774,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     invoice<T extends SalesInvoiceDefaultArgs<ExtArgs> = {}>(args?: Subset<T, SalesInvoiceDefaultArgs<ExtArgs>>): Prisma__SalesInvoiceClient<$Result.GetResult<Prisma.$SalesInvoicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     item<T extends SalesInvoiceItem$itemArgs<ExtArgs> = {}>(args?: Subset<T, SalesInvoiceItem$itemArgs<ExtArgs>>): Prisma__ItemClient<$Result.GetResult<Prisma.$ItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    warehouse<T extends SalesInvoiceItem$warehouseArgs<ExtArgs> = {}>(args?: Subset<T, SalesInvoiceItem$warehouseArgs<ExtArgs>>): Prisma__WarehouseClient<$Result.GetResult<Prisma.$WarehousePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     kit<T extends SalesInvoiceItem$kitArgs<ExtArgs> = {}>(args?: Subset<T, SalesInvoiceItem$kitArgs<ExtArgs>>): Prisma__PartKitClient<$Result.GetResult<Prisma.$PartKitPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -88168,6 +90808,7 @@ export namespace Prisma {
     readonly id: FieldRef<"SalesInvoiceItem", 'String'>
     readonly invoiceId: FieldRef<"SalesInvoiceItem", 'String'>
     readonly itemId: FieldRef<"SalesInvoiceItem", 'String'>
+    readonly warehouseId: FieldRef<"SalesInvoiceItem", 'String'>
     readonly description: FieldRef<"SalesInvoiceItem", 'String'>
     readonly quantity: FieldRef<"SalesInvoiceItem", 'Int'>
     readonly unitPrice: FieldRef<"SalesInvoiceItem", 'Float'>
@@ -88590,6 +91231,25 @@ export namespace Prisma {
      */
     include?: ItemInclude<ExtArgs> | null
     where?: ItemWhereInput
+  }
+
+  /**
+   * SalesInvoiceItem.warehouse
+   */
+  export type SalesInvoiceItem$warehouseArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Warehouse
+     */
+    select?: WarehouseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Warehouse
+     */
+    omit?: WarehouseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseInclude<ExtArgs> | null
+    where?: WarehouseWhereInput
   }
 
   /**
@@ -141028,10 +143688,12 @@ export namespace Prisma {
     id: 'id',
     code: 'code',
     name: 'name',
+    city: 'city',
     address: 'address',
     phone: 'phone',
     isMain: 'isMain',
     active: 'active',
+    managerUserId: 'managerUserId',
     createdAt: 'createdAt'
   };
 
@@ -141541,11 +144203,30 @@ export namespace Prisma {
     name: 'name',
     location: 'location',
     branchId: 'branchId',
+    managerUserId: 'managerUserId',
     active: 'active',
     createdAt: 'createdAt'
   };
 
   export type WarehouseScalarFieldEnum = (typeof WarehouseScalarFieldEnum)[keyof typeof WarehouseScalarFieldEnum]
+
+
+  export const BranchEmployeeScalarFieldEnum: {
+    branchId: 'branchId',
+    employeeId: 'employeeId',
+    assignedAt: 'assignedAt'
+  };
+
+  export type BranchEmployeeScalarFieldEnum = (typeof BranchEmployeeScalarFieldEnum)[keyof typeof BranchEmployeeScalarFieldEnum]
+
+
+  export const WarehouseEmployeeScalarFieldEnum: {
+    warehouseId: 'warehouseId',
+    employeeId: 'employeeId',
+    assignedAt: 'assignedAt'
+  };
+
+  export type WarehouseEmployeeScalarFieldEnum = (typeof WarehouseEmployeeScalarFieldEnum)[keyof typeof WarehouseEmployeeScalarFieldEnum]
 
 
   export const WarehouseLocationScalarFieldEnum: {
@@ -141891,6 +144572,7 @@ export namespace Prisma {
     id: 'id',
     invoiceId: 'invoiceId',
     itemId: 'itemId',
+    warehouseId: 'warehouseId',
     description: 'description',
     quantity: 'quantity',
     unitPrice: 'unitPrice',
@@ -143521,14 +146203,18 @@ export namespace Prisma {
     id?: StringFilter<"Branch"> | string
     code?: StringFilter<"Branch"> | string
     name?: StringFilter<"Branch"> | string
+    city?: StringNullableFilter<"Branch"> | string | null
     address?: StringNullableFilter<"Branch"> | string | null
     phone?: StringNullableFilter<"Branch"> | string | null
     isMain?: BoolFilter<"Branch"> | boolean
     active?: BoolFilter<"Branch"> | boolean
+    managerUserId?: StringNullableFilter<"Branch"> | string | null
     createdAt?: DateTimeFilter<"Branch"> | Date | string
+    manager?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
     warehouses?: WarehouseListRelationFilter
     cashboxes?: CashboxListRelationFilter
     employees?: EmployeeListRelationFilter
+    teamMembers?: BranchEmployeeListRelationFilter
     users?: UserListRelationFilter
     repairOrders?: RepairOrderListRelationFilter
     salesInvoices?: SalesInvoiceListRelationFilter
@@ -143541,14 +146227,18 @@ export namespace Prisma {
     id?: SortOrder
     code?: SortOrder
     name?: SortOrder
+    city?: SortOrderInput | SortOrder
     address?: SortOrderInput | SortOrder
     phone?: SortOrderInput | SortOrder
     isMain?: SortOrder
     active?: SortOrder
+    managerUserId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
+    manager?: UserOrderByWithRelationInput
     warehouses?: WarehouseOrderByRelationAggregateInput
     cashboxes?: CashboxOrderByRelationAggregateInput
     employees?: EmployeeOrderByRelationAggregateInput
+    teamMembers?: BranchEmployeeOrderByRelationAggregateInput
     users?: UserOrderByRelationAggregateInput
     repairOrders?: RepairOrderOrderByRelationAggregateInput
     salesInvoices?: SalesInvoiceOrderByRelationAggregateInput
@@ -143564,14 +146254,18 @@ export namespace Prisma {
     OR?: BranchWhereInput[]
     NOT?: BranchWhereInput | BranchWhereInput[]
     name?: StringFilter<"Branch"> | string
+    city?: StringNullableFilter<"Branch"> | string | null
     address?: StringNullableFilter<"Branch"> | string | null
     phone?: StringNullableFilter<"Branch"> | string | null
     isMain?: BoolFilter<"Branch"> | boolean
     active?: BoolFilter<"Branch"> | boolean
+    managerUserId?: StringNullableFilter<"Branch"> | string | null
     createdAt?: DateTimeFilter<"Branch"> | Date | string
+    manager?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
     warehouses?: WarehouseListRelationFilter
     cashboxes?: CashboxListRelationFilter
     employees?: EmployeeListRelationFilter
+    teamMembers?: BranchEmployeeListRelationFilter
     users?: UserListRelationFilter
     repairOrders?: RepairOrderListRelationFilter
     salesInvoices?: SalesInvoiceListRelationFilter
@@ -143584,10 +146278,12 @@ export namespace Prisma {
     id?: SortOrder
     code?: SortOrder
     name?: SortOrder
+    city?: SortOrderInput | SortOrder
     address?: SortOrderInput | SortOrder
     phone?: SortOrderInput | SortOrder
     isMain?: SortOrder
     active?: SortOrder
+    managerUserId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: BranchCountOrderByAggregateInput
     _max?: BranchMaxOrderByAggregateInput
@@ -143601,10 +146297,12 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"Branch"> | string
     code?: StringWithAggregatesFilter<"Branch"> | string
     name?: StringWithAggregatesFilter<"Branch"> | string
+    city?: StringNullableWithAggregatesFilter<"Branch"> | string | null
     address?: StringNullableWithAggregatesFilter<"Branch"> | string | null
     phone?: StringNullableWithAggregatesFilter<"Branch"> | string | null
     isMain?: BoolWithAggregatesFilter<"Branch"> | boolean
     active?: BoolWithAggregatesFilter<"Branch"> | boolean
+    managerUserId?: StringNullableWithAggregatesFilter<"Branch"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Branch"> | Date | string
   }
 
@@ -143697,6 +146395,8 @@ export namespace Prisma {
     employee?: XOR<EmployeeNullableScalarRelationFilter, EmployeeWhereInput> | null
     auditLogs?: AuditLogListRelationFilter
     passwordResetRequests?: PasswordResetRequestListRelationFilter
+    managedBranches?: BranchListRelationFilter
+    managedWarehouses?: WarehouseListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -143725,6 +146425,8 @@ export namespace Prisma {
     employee?: EmployeeOrderByWithRelationInput
     auditLogs?: AuditLogOrderByRelationAggregateInput
     passwordResetRequests?: PasswordResetRequestOrderByRelationAggregateInput
+    managedBranches?: BranchOrderByRelationAggregateInput
+    managedWarehouses?: WarehouseOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -143756,6 +146458,8 @@ export namespace Prisma {
     employee?: XOR<EmployeeNullableScalarRelationFilter, EmployeeWhereInput> | null
     auditLogs?: AuditLogListRelationFilter
     passwordResetRequests?: PasswordResetRequestListRelationFilter
+    managedBranches?: BranchListRelationFilter
+    managedWarehouses?: WarehouseListRelationFilter
   }, "id" | "username" | "employeeId">
 
   export type UserOrderByWithAggregationInput = {
@@ -144046,6 +146750,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborListRelationFilter
     assignedRepairTasks?: RepairTaskListRelationFilter
     subletWorks?: RepairSubletListRelationFilter
+    branchAssignments?: BranchEmployeeListRelationFilter
+    warehouseAssignments?: WarehouseEmployeeListRelationFilter
   }
 
   export type EmployeeOrderByWithRelationInput = {
@@ -144079,6 +146785,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborOrderByRelationAggregateInput
     assignedRepairTasks?: RepairTaskOrderByRelationAggregateInput
     subletWorks?: RepairSubletOrderByRelationAggregateInput
+    branchAssignments?: BranchEmployeeOrderByRelationAggregateInput
+    warehouseAssignments?: WarehouseEmployeeOrderByRelationAggregateInput
   }
 
   export type EmployeeWhereUniqueInput = Prisma.AtLeast<{
@@ -144115,6 +146823,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborListRelationFilter
     assignedRepairTasks?: RepairTaskListRelationFilter
     subletWorks?: RepairSubletListRelationFilter
+    branchAssignments?: BranchEmployeeListRelationFilter
+    warehouseAssignments?: WarehouseEmployeeListRelationFilter
   }, "id" | "code" | "nationalId">
 
   export type EmployeeOrderByWithAggregationInput = {
@@ -146283,9 +148993,12 @@ export namespace Prisma {
     name?: StringFilter<"Warehouse"> | string
     location?: StringNullableFilter<"Warehouse"> | string | null
     branchId?: StringNullableFilter<"Warehouse"> | string | null
+    managerUserId?: StringNullableFilter<"Warehouse"> | string | null
     active?: BoolFilter<"Warehouse"> | boolean
     createdAt?: DateTimeFilter<"Warehouse"> | Date | string
     branch?: XOR<BranchNullableScalarRelationFilter, BranchWhereInput> | null
+    manager?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    teamMembers?: WarehouseEmployeeListRelationFilter
     locations?: WarehouseLocationListRelationFilter
     stockBalances?: StockBalanceListRelationFilter
     stockTransactions?: StockTransactionListRelationFilter
@@ -146294,6 +149007,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceListRelationFilter
     purchaseReturns?: PurchaseReturnListRelationFilter
     salesInvoices?: SalesInvoiceListRelationFilter
+    salesInvoiceItems?: SalesInvoiceItemListRelationFilter
     repairParts?: RepairPartListRelationFilter
     transfersFrom?: WarehouseTransferListRelationFilter
     transfersTo?: WarehouseTransferListRelationFilter
@@ -146310,9 +149024,12 @@ export namespace Prisma {
     name?: SortOrder
     location?: SortOrderInput | SortOrder
     branchId?: SortOrderInput | SortOrder
+    managerUserId?: SortOrderInput | SortOrder
     active?: SortOrder
     createdAt?: SortOrder
     branch?: BranchOrderByWithRelationInput
+    manager?: UserOrderByWithRelationInput
+    teamMembers?: WarehouseEmployeeOrderByRelationAggregateInput
     locations?: WarehouseLocationOrderByRelationAggregateInput
     stockBalances?: StockBalanceOrderByRelationAggregateInput
     stockTransactions?: StockTransactionOrderByRelationAggregateInput
@@ -146321,6 +149038,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceOrderByRelationAggregateInput
     purchaseReturns?: PurchaseReturnOrderByRelationAggregateInput
     salesInvoices?: SalesInvoiceOrderByRelationAggregateInput
+    salesInvoiceItems?: SalesInvoiceItemOrderByRelationAggregateInput
     repairParts?: RepairPartOrderByRelationAggregateInput
     transfersFrom?: WarehouseTransferOrderByRelationAggregateInput
     transfersTo?: WarehouseTransferOrderByRelationAggregateInput
@@ -146340,9 +149058,12 @@ export namespace Prisma {
     name?: StringFilter<"Warehouse"> | string
     location?: StringNullableFilter<"Warehouse"> | string | null
     branchId?: StringNullableFilter<"Warehouse"> | string | null
+    managerUserId?: StringNullableFilter<"Warehouse"> | string | null
     active?: BoolFilter<"Warehouse"> | boolean
     createdAt?: DateTimeFilter<"Warehouse"> | Date | string
     branch?: XOR<BranchNullableScalarRelationFilter, BranchWhereInput> | null
+    manager?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    teamMembers?: WarehouseEmployeeListRelationFilter
     locations?: WarehouseLocationListRelationFilter
     stockBalances?: StockBalanceListRelationFilter
     stockTransactions?: StockTransactionListRelationFilter
@@ -146351,6 +149072,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceListRelationFilter
     purchaseReturns?: PurchaseReturnListRelationFilter
     salesInvoices?: SalesInvoiceListRelationFilter
+    salesInvoiceItems?: SalesInvoiceItemListRelationFilter
     repairParts?: RepairPartListRelationFilter
     transfersFrom?: WarehouseTransferListRelationFilter
     transfersTo?: WarehouseTransferListRelationFilter
@@ -146367,6 +149089,7 @@ export namespace Prisma {
     name?: SortOrder
     location?: SortOrderInput | SortOrder
     branchId?: SortOrderInput | SortOrder
+    managerUserId?: SortOrderInput | SortOrder
     active?: SortOrder
     createdAt?: SortOrder
     _count?: WarehouseCountOrderByAggregateInput
@@ -146383,8 +149106,107 @@ export namespace Prisma {
     name?: StringWithAggregatesFilter<"Warehouse"> | string
     location?: StringNullableWithAggregatesFilter<"Warehouse"> | string | null
     branchId?: StringNullableWithAggregatesFilter<"Warehouse"> | string | null
+    managerUserId?: StringNullableWithAggregatesFilter<"Warehouse"> | string | null
     active?: BoolWithAggregatesFilter<"Warehouse"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"Warehouse"> | Date | string
+  }
+
+  export type BranchEmployeeWhereInput = {
+    AND?: BranchEmployeeWhereInput | BranchEmployeeWhereInput[]
+    OR?: BranchEmployeeWhereInput[]
+    NOT?: BranchEmployeeWhereInput | BranchEmployeeWhereInput[]
+    branchId?: StringFilter<"BranchEmployee"> | string
+    employeeId?: StringFilter<"BranchEmployee"> | string
+    assignedAt?: DateTimeFilter<"BranchEmployee"> | Date | string
+    branch?: XOR<BranchScalarRelationFilter, BranchWhereInput>
+    employee?: XOR<EmployeeScalarRelationFilter, EmployeeWhereInput>
+  }
+
+  export type BranchEmployeeOrderByWithRelationInput = {
+    branchId?: SortOrder
+    employeeId?: SortOrder
+    assignedAt?: SortOrder
+    branch?: BranchOrderByWithRelationInput
+    employee?: EmployeeOrderByWithRelationInput
+  }
+
+  export type BranchEmployeeWhereUniqueInput = Prisma.AtLeast<{
+    branchId_employeeId?: BranchEmployeeBranchIdEmployeeIdCompoundUniqueInput
+    AND?: BranchEmployeeWhereInput | BranchEmployeeWhereInput[]
+    OR?: BranchEmployeeWhereInput[]
+    NOT?: BranchEmployeeWhereInput | BranchEmployeeWhereInput[]
+    branchId?: StringFilter<"BranchEmployee"> | string
+    employeeId?: StringFilter<"BranchEmployee"> | string
+    assignedAt?: DateTimeFilter<"BranchEmployee"> | Date | string
+    branch?: XOR<BranchScalarRelationFilter, BranchWhereInput>
+    employee?: XOR<EmployeeScalarRelationFilter, EmployeeWhereInput>
+  }, "branchId_employeeId">
+
+  export type BranchEmployeeOrderByWithAggregationInput = {
+    branchId?: SortOrder
+    employeeId?: SortOrder
+    assignedAt?: SortOrder
+    _count?: BranchEmployeeCountOrderByAggregateInput
+    _max?: BranchEmployeeMaxOrderByAggregateInput
+    _min?: BranchEmployeeMinOrderByAggregateInput
+  }
+
+  export type BranchEmployeeScalarWhereWithAggregatesInput = {
+    AND?: BranchEmployeeScalarWhereWithAggregatesInput | BranchEmployeeScalarWhereWithAggregatesInput[]
+    OR?: BranchEmployeeScalarWhereWithAggregatesInput[]
+    NOT?: BranchEmployeeScalarWhereWithAggregatesInput | BranchEmployeeScalarWhereWithAggregatesInput[]
+    branchId?: StringWithAggregatesFilter<"BranchEmployee"> | string
+    employeeId?: StringWithAggregatesFilter<"BranchEmployee"> | string
+    assignedAt?: DateTimeWithAggregatesFilter<"BranchEmployee"> | Date | string
+  }
+
+  export type WarehouseEmployeeWhereInput = {
+    AND?: WarehouseEmployeeWhereInput | WarehouseEmployeeWhereInput[]
+    OR?: WarehouseEmployeeWhereInput[]
+    NOT?: WarehouseEmployeeWhereInput | WarehouseEmployeeWhereInput[]
+    warehouseId?: StringFilter<"WarehouseEmployee"> | string
+    employeeId?: StringFilter<"WarehouseEmployee"> | string
+    assignedAt?: DateTimeFilter<"WarehouseEmployee"> | Date | string
+    warehouse?: XOR<WarehouseScalarRelationFilter, WarehouseWhereInput>
+    employee?: XOR<EmployeeScalarRelationFilter, EmployeeWhereInput>
+  }
+
+  export type WarehouseEmployeeOrderByWithRelationInput = {
+    warehouseId?: SortOrder
+    employeeId?: SortOrder
+    assignedAt?: SortOrder
+    warehouse?: WarehouseOrderByWithRelationInput
+    employee?: EmployeeOrderByWithRelationInput
+  }
+
+  export type WarehouseEmployeeWhereUniqueInput = Prisma.AtLeast<{
+    warehouseId_employeeId?: WarehouseEmployeeWarehouseIdEmployeeIdCompoundUniqueInput
+    AND?: WarehouseEmployeeWhereInput | WarehouseEmployeeWhereInput[]
+    OR?: WarehouseEmployeeWhereInput[]
+    NOT?: WarehouseEmployeeWhereInput | WarehouseEmployeeWhereInput[]
+    warehouseId?: StringFilter<"WarehouseEmployee"> | string
+    employeeId?: StringFilter<"WarehouseEmployee"> | string
+    assignedAt?: DateTimeFilter<"WarehouseEmployee"> | Date | string
+    warehouse?: XOR<WarehouseScalarRelationFilter, WarehouseWhereInput>
+    employee?: XOR<EmployeeScalarRelationFilter, EmployeeWhereInput>
+  }, "warehouseId_employeeId">
+
+  export type WarehouseEmployeeOrderByWithAggregationInput = {
+    warehouseId?: SortOrder
+    employeeId?: SortOrder
+    assignedAt?: SortOrder
+    _count?: WarehouseEmployeeCountOrderByAggregateInput
+    _max?: WarehouseEmployeeMaxOrderByAggregateInput
+    _min?: WarehouseEmployeeMinOrderByAggregateInput
+  }
+
+  export type WarehouseEmployeeScalarWhereWithAggregatesInput = {
+    AND?: WarehouseEmployeeScalarWhereWithAggregatesInput | WarehouseEmployeeScalarWhereWithAggregatesInput[]
+    OR?: WarehouseEmployeeScalarWhereWithAggregatesInput[]
+    NOT?: WarehouseEmployeeScalarWhereWithAggregatesInput | WarehouseEmployeeScalarWhereWithAggregatesInput[]
+    warehouseId?: StringWithAggregatesFilter<"WarehouseEmployee"> | string
+    employeeId?: StringWithAggregatesFilter<"WarehouseEmployee"> | string
+    assignedAt?: DateTimeWithAggregatesFilter<"WarehouseEmployee"> | Date | string
   }
 
   export type WarehouseLocationWhereInput = {
@@ -148313,6 +151135,7 @@ export namespace Prisma {
     id?: StringFilter<"SalesInvoiceItem"> | string
     invoiceId?: StringFilter<"SalesInvoiceItem"> | string
     itemId?: StringNullableFilter<"SalesInvoiceItem"> | string | null
+    warehouseId?: StringNullableFilter<"SalesInvoiceItem"> | string | null
     description?: StringNullableFilter<"SalesInvoiceItem"> | string | null
     quantity?: IntFilter<"SalesInvoiceItem"> | number
     unitPrice?: FloatFilter<"SalesInvoiceItem"> | number
@@ -148327,6 +151150,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"SalesInvoiceItem"> | Date | string
     invoice?: XOR<SalesInvoiceScalarRelationFilter, SalesInvoiceWhereInput>
     item?: XOR<ItemNullableScalarRelationFilter, ItemWhereInput> | null
+    warehouse?: XOR<WarehouseNullableScalarRelationFilter, WarehouseWhereInput> | null
     kit?: XOR<PartKitNullableScalarRelationFilter, PartKitWhereInput> | null
   }
 
@@ -148334,6 +151158,7 @@ export namespace Prisma {
     id?: SortOrder
     invoiceId?: SortOrder
     itemId?: SortOrderInput | SortOrder
+    warehouseId?: SortOrderInput | SortOrder
     description?: SortOrderInput | SortOrder
     quantity?: SortOrder
     unitPrice?: SortOrder
@@ -148348,6 +151173,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     invoice?: SalesInvoiceOrderByWithRelationInput
     item?: ItemOrderByWithRelationInput
+    warehouse?: WarehouseOrderByWithRelationInput
     kit?: PartKitOrderByWithRelationInput
   }
 
@@ -148358,6 +151184,7 @@ export namespace Prisma {
     NOT?: SalesInvoiceItemWhereInput | SalesInvoiceItemWhereInput[]
     invoiceId?: StringFilter<"SalesInvoiceItem"> | string
     itemId?: StringNullableFilter<"SalesInvoiceItem"> | string | null
+    warehouseId?: StringNullableFilter<"SalesInvoiceItem"> | string | null
     description?: StringNullableFilter<"SalesInvoiceItem"> | string | null
     quantity?: IntFilter<"SalesInvoiceItem"> | number
     unitPrice?: FloatFilter<"SalesInvoiceItem"> | number
@@ -148372,6 +151199,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"SalesInvoiceItem"> | Date | string
     invoice?: XOR<SalesInvoiceScalarRelationFilter, SalesInvoiceWhereInput>
     item?: XOR<ItemNullableScalarRelationFilter, ItemWhereInput> | null
+    warehouse?: XOR<WarehouseNullableScalarRelationFilter, WarehouseWhereInput> | null
     kit?: XOR<PartKitNullableScalarRelationFilter, PartKitWhereInput> | null
   }, "id">
 
@@ -148379,6 +151207,7 @@ export namespace Prisma {
     id?: SortOrder
     invoiceId?: SortOrder
     itemId?: SortOrderInput | SortOrder
+    warehouseId?: SortOrderInput | SortOrder
     description?: SortOrderInput | SortOrder
     quantity?: SortOrder
     unitPrice?: SortOrder
@@ -148405,6 +151234,7 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"SalesInvoiceItem"> | string
     invoiceId?: StringWithAggregatesFilter<"SalesInvoiceItem"> | string
     itemId?: StringNullableWithAggregatesFilter<"SalesInvoiceItem"> | string | null
+    warehouseId?: StringNullableWithAggregatesFilter<"SalesInvoiceItem"> | string | null
     description?: StringNullableWithAggregatesFilter<"SalesInvoiceItem"> | string | null
     quantity?: IntWithAggregatesFilter<"SalesInvoiceItem"> | number
     unitPrice?: FloatWithAggregatesFilter<"SalesInvoiceItem"> | number
@@ -153337,14 +156167,17 @@ export namespace Prisma {
     id?: string
     code: string
     name: string
+    city?: string | null
     address?: string | null
     phone?: string | null
     isMain?: boolean
     active?: boolean
     createdAt?: Date | string
+    manager?: UserCreateNestedOneWithoutManagedBranchesInput
     warehouses?: WarehouseCreateNestedManyWithoutBranchInput
     cashboxes?: CashboxCreateNestedManyWithoutBranchInput
     employees?: EmployeeCreateNestedManyWithoutBranchInput
+    teamMembers?: BranchEmployeeCreateNestedManyWithoutBranchInput
     users?: UserCreateNestedManyWithoutBranchInput
     repairOrders?: RepairOrderCreateNestedManyWithoutBranchInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutBranchInput
@@ -153357,14 +156190,17 @@ export namespace Prisma {
     id?: string
     code: string
     name: string
+    city?: string | null
     address?: string | null
     phone?: string | null
     isMain?: boolean
     active?: boolean
+    managerUserId?: string | null
     createdAt?: Date | string
     warehouses?: WarehouseUncheckedCreateNestedManyWithoutBranchInput
     cashboxes?: CashboxUncheckedCreateNestedManyWithoutBranchInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutBranchInput
+    teamMembers?: BranchEmployeeUncheckedCreateNestedManyWithoutBranchInput
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
     repairOrders?: RepairOrderUncheckedCreateNestedManyWithoutBranchInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutBranchInput
@@ -153377,14 +156213,17 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isMain?: BoolFieldUpdateOperationsInput | boolean
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    manager?: UserUpdateOneWithoutManagedBranchesNestedInput
     warehouses?: WarehouseUpdateManyWithoutBranchNestedInput
     cashboxes?: CashboxUpdateManyWithoutBranchNestedInput
     employees?: EmployeeUpdateManyWithoutBranchNestedInput
+    teamMembers?: BranchEmployeeUpdateManyWithoutBranchNestedInput
     users?: UserUpdateManyWithoutBranchNestedInput
     repairOrders?: RepairOrderUpdateManyWithoutBranchNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutBranchNestedInput
@@ -153397,14 +156236,17 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isMain?: BoolFieldUpdateOperationsInput | boolean
     active?: BoolFieldUpdateOperationsInput | boolean
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     warehouses?: WarehouseUncheckedUpdateManyWithoutBranchNestedInput
     cashboxes?: CashboxUncheckedUpdateManyWithoutBranchNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutBranchNestedInput
+    teamMembers?: BranchEmployeeUncheckedUpdateManyWithoutBranchNestedInput
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
     repairOrders?: RepairOrderUncheckedUpdateManyWithoutBranchNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutBranchNestedInput
@@ -153417,10 +156259,12 @@ export namespace Prisma {
     id?: string
     code: string
     name: string
+    city?: string | null
     address?: string | null
     phone?: string | null
     isMain?: boolean
     active?: boolean
+    managerUserId?: string | null
     createdAt?: Date | string
   }
 
@@ -153428,6 +156272,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isMain?: BoolFieldUpdateOperationsInput | boolean
@@ -153439,10 +156284,12 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isMain?: BoolFieldUpdateOperationsInput | boolean
     active?: BoolFieldUpdateOperationsInput | boolean
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -153536,6 +156383,8 @@ export namespace Prisma {
     employee?: EmployeeCreateNestedOneWithoutUserInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
     passwordResetRequests?: PasswordResetRequestCreateNestedManyWithoutUserInput
+    managedBranches?: BranchCreateNestedManyWithoutManagerInput
+    managedWarehouses?: WarehouseCreateNestedManyWithoutManagerInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -153561,6 +156410,8 @@ export namespace Prisma {
     updatedAt?: Date | string
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
     passwordResetRequests?: PasswordResetRequestUncheckedCreateNestedManyWithoutUserInput
+    managedBranches?: BranchUncheckedCreateNestedManyWithoutManagerInput
+    managedWarehouses?: WarehouseUncheckedCreateNestedManyWithoutManagerInput
   }
 
   export type UserUpdateInput = {
@@ -153586,6 +156437,8 @@ export namespace Prisma {
     employee?: EmployeeUpdateOneWithoutUserNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
     passwordResetRequests?: PasswordResetRequestUpdateManyWithoutUserNestedInput
+    managedBranches?: BranchUpdateManyWithoutManagerNestedInput
+    managedWarehouses?: WarehouseUpdateManyWithoutManagerNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -153611,6 +156464,8 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
     passwordResetRequests?: PasswordResetRequestUncheckedUpdateManyWithoutUserNestedInput
+    managedBranches?: BranchUncheckedUpdateManyWithoutManagerNestedInput
+    managedWarehouses?: WarehouseUncheckedUpdateManyWithoutManagerNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -153927,6 +156782,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateInput = {
@@ -153958,6 +156815,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUpdateInput = {
@@ -153989,6 +156848,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateInput = {
@@ -154020,6 +156881,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUncheckedUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeCreateManyInput = {
@@ -156473,6 +159336,8 @@ export namespace Prisma {
     active?: boolean
     createdAt?: Date | string
     branch?: BranchCreateNestedOneWithoutWarehousesInput
+    manager?: UserCreateNestedOneWithoutManagedWarehousesInput
+    teamMembers?: WarehouseEmployeeCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionCreateNestedManyWithoutWarehouseInput
@@ -156481,6 +159346,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferCreateNestedManyWithoutToWarehouseInput
@@ -156497,8 +159363,10 @@ export namespace Prisma {
     name: string
     location?: string | null
     branchId?: string | null
+    managerUserId?: string | null
     active?: boolean
     createdAt?: Date | string
+    teamMembers?: WarehouseEmployeeUncheckedCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionUncheckedCreateNestedManyWithoutWarehouseInput
@@ -156507,6 +159375,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartUncheckedCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput
@@ -156525,6 +159394,8 @@ export namespace Prisma {
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneWithoutWarehousesNestedInput
+    manager?: UserUpdateOneWithoutManagedWarehousesNestedInput
+    teamMembers?: WarehouseEmployeeUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUpdateManyWithoutWarehouseNestedInput
@@ -156533,6 +159404,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUpdateManyWithoutToWarehouseNestedInput
@@ -156549,8 +159421,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    teamMembers?: WarehouseEmployeeUncheckedUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -156559,6 +159433,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUncheckedUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
@@ -156575,6 +159450,7 @@ export namespace Prisma {
     name: string
     location?: string | null
     branchId?: string | null
+    managerUserId?: string | null
     active?: boolean
     createdAt?: Date | string
   }
@@ -156594,8 +159470,89 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BranchEmployeeCreateInput = {
+    assignedAt?: Date | string
+    branch: BranchCreateNestedOneWithoutTeamMembersInput
+    employee: EmployeeCreateNestedOneWithoutBranchAssignmentsInput
+  }
+
+  export type BranchEmployeeUncheckedCreateInput = {
+    branchId: string
+    employeeId: string
+    assignedAt?: Date | string
+  }
+
+  export type BranchEmployeeUpdateInput = {
+    assignedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branch?: BranchUpdateOneRequiredWithoutTeamMembersNestedInput
+    employee?: EmployeeUpdateOneRequiredWithoutBranchAssignmentsNestedInput
+  }
+
+  export type BranchEmployeeUncheckedUpdateInput = {
+    branchId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    assignedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BranchEmployeeCreateManyInput = {
+    branchId: string
+    employeeId: string
+    assignedAt?: Date | string
+  }
+
+  export type BranchEmployeeUpdateManyMutationInput = {
+    assignedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BranchEmployeeUncheckedUpdateManyInput = {
+    branchId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    assignedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WarehouseEmployeeCreateInput = {
+    assignedAt?: Date | string
+    warehouse: WarehouseCreateNestedOneWithoutTeamMembersInput
+    employee: EmployeeCreateNestedOneWithoutWarehouseAssignmentsInput
+  }
+
+  export type WarehouseEmployeeUncheckedCreateInput = {
+    warehouseId: string
+    employeeId: string
+    assignedAt?: Date | string
+  }
+
+  export type WarehouseEmployeeUpdateInput = {
+    assignedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    warehouse?: WarehouseUpdateOneRequiredWithoutTeamMembersNestedInput
+    employee?: EmployeeUpdateOneRequiredWithoutWarehouseAssignmentsNestedInput
+  }
+
+  export type WarehouseEmployeeUncheckedUpdateInput = {
+    warehouseId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    assignedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WarehouseEmployeeCreateManyInput = {
+    warehouseId: string
+    employeeId: string
+    assignedAt?: Date | string
+  }
+
+  export type WarehouseEmployeeUpdateManyMutationInput = {
+    assignedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WarehouseEmployeeUncheckedUpdateManyInput = {
+    warehouseId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    assignedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type WarehouseLocationCreateInput = {
@@ -158659,6 +161616,7 @@ export namespace Prisma {
     createdAt?: Date | string
     invoice: SalesInvoiceCreateNestedOneWithoutItemsInput
     item?: ItemCreateNestedOneWithoutSalesInvoiceItemsInput
+    warehouse?: WarehouseCreateNestedOneWithoutSalesInvoiceItemsInput
     kit?: PartKitCreateNestedOneWithoutSalesItemsInput
   }
 
@@ -158666,6 +161624,7 @@ export namespace Prisma {
     id?: string
     invoiceId: string
     itemId?: string | null
+    warehouseId?: string | null
     description?: string | null
     quantity: number
     unitPrice: number
@@ -158695,6 +161654,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     invoice?: SalesInvoiceUpdateOneRequiredWithoutItemsNestedInput
     item?: ItemUpdateOneWithoutSalesInvoiceItemsNestedInput
+    warehouse?: WarehouseUpdateOneWithoutSalesInvoiceItemsNestedInput
     kit?: PartKitUpdateOneWithoutSalesItemsNestedInput
   }
 
@@ -158702,6 +161662,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     invoiceId?: StringFieldUpdateOperationsInput | string
     itemId?: NullableStringFieldUpdateOperationsInput | string | null
+    warehouseId?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: IntFieldUpdateOperationsInput | number
     unitPrice?: FloatFieldUpdateOperationsInput | number
@@ -158720,6 +161681,7 @@ export namespace Prisma {
     id?: string
     invoiceId: string
     itemId?: string | null
+    warehouseId?: string | null
     description?: string | null
     quantity: number
     unitPrice: number
@@ -158753,6 +161715,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     invoiceId?: StringFieldUpdateOperationsInput | string
     itemId?: NullableStringFieldUpdateOperationsInput | string | null
+    warehouseId?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: IntFieldUpdateOperationsInput | number
     unitPrice?: FloatFieldUpdateOperationsInput | number
@@ -163858,6 +166821,11 @@ export namespace Prisma {
     attemptCount?: SortOrder
   }
 
+  export type UserNullableScalarRelationFilter = {
+    is?: UserWhereInput | null
+    isNot?: UserWhereInput | null
+  }
+
   export type WarehouseListRelationFilter = {
     every?: WarehouseWhereInput
     some?: WarehouseWhereInput
@@ -163874,6 +166842,12 @@ export namespace Prisma {
     every?: EmployeeWhereInput
     some?: EmployeeWhereInput
     none?: EmployeeWhereInput
+  }
+
+  export type BranchEmployeeListRelationFilter = {
+    every?: BranchEmployeeWhereInput
+    some?: BranchEmployeeWhereInput
+    none?: BranchEmployeeWhereInput
   }
 
   export type UserListRelationFilter = {
@@ -163924,6 +166898,10 @@ export namespace Prisma {
     _count?: SortOrder
   }
 
+  export type BranchEmployeeOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type UserOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -163952,10 +166930,12 @@ export namespace Prisma {
     id?: SortOrder
     code?: SortOrder
     name?: SortOrder
+    city?: SortOrder
     address?: SortOrder
     phone?: SortOrder
     isMain?: SortOrder
     active?: SortOrder
+    managerUserId?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -163963,10 +166943,12 @@ export namespace Prisma {
     id?: SortOrder
     code?: SortOrder
     name?: SortOrder
+    city?: SortOrder
     address?: SortOrder
     phone?: SortOrder
     isMain?: SortOrder
     active?: SortOrder
+    managerUserId?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -163974,10 +166956,12 @@ export namespace Prisma {
     id?: SortOrder
     code?: SortOrder
     name?: SortOrder
+    city?: SortOrder
     address?: SortOrder
     phone?: SortOrder
     isMain?: SortOrder
     active?: SortOrder
+    managerUserId?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -164046,11 +167030,21 @@ export namespace Prisma {
     none?: PasswordResetRequestWhereInput
   }
 
+  export type BranchListRelationFilter = {
+    every?: BranchWhereInput
+    some?: BranchWhereInput
+    none?: BranchWhereInput
+  }
+
   export type AuditLogOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
   export type PasswordResetRequestOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type BranchOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -164189,11 +167183,6 @@ export namespace Prisma {
     createdAt?: SortOrder
   }
 
-  export type UserNullableScalarRelationFilter = {
-    is?: UserWhereInput | null
-    isNot?: UserWhereInput | null
-  }
-
   export type AuditLogCountOrderByAggregateInput = {
     id?: SortOrder
     userId?: SortOrder
@@ -164313,6 +167302,12 @@ export namespace Prisma {
     none?: RepairSubletWhereInput
   }
 
+  export type WarehouseEmployeeListRelationFilter = {
+    every?: WarehouseEmployeeWhereInput
+    some?: WarehouseEmployeeWhereInput
+    none?: WarehouseEmployeeWhereInput
+  }
+
   export type AttendanceOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -164350,6 +167345,10 @@ export namespace Prisma {
   }
 
   export type RepairSubletOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type WarehouseEmployeeOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -165867,6 +168866,12 @@ export namespace Prisma {
     none?: InventoryLotWhereInput
   }
 
+  export type SalesInvoiceItemListRelationFilter = {
+    every?: SalesInvoiceItemWhereInput
+    some?: SalesInvoiceItemWhereInput
+    none?: SalesInvoiceItemWhereInput
+  }
+
   export type RepairPartListRelationFilter = {
     every?: RepairPartWhereInput
     some?: RepairPartWhereInput
@@ -165913,6 +168918,10 @@ export namespace Prisma {
     _count?: SortOrder
   }
 
+  export type SalesInvoiceItemOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type RepairPartOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -165939,6 +168948,7 @@ export namespace Prisma {
     name?: SortOrder
     location?: SortOrder
     branchId?: SortOrder
+    managerUserId?: SortOrder
     active?: SortOrder
     createdAt?: SortOrder
   }
@@ -165949,6 +168959,7 @@ export namespace Prisma {
     name?: SortOrder
     location?: SortOrder
     branchId?: SortOrder
+    managerUserId?: SortOrder
     active?: SortOrder
     createdAt?: SortOrder
   }
@@ -165959,13 +168970,65 @@ export namespace Prisma {
     name?: SortOrder
     location?: SortOrder
     branchId?: SortOrder
+    managerUserId?: SortOrder
     active?: SortOrder
     createdAt?: SortOrder
+  }
+
+  export type BranchScalarRelationFilter = {
+    is?: BranchWhereInput
+    isNot?: BranchWhereInput
+  }
+
+  export type BranchEmployeeBranchIdEmployeeIdCompoundUniqueInput = {
+    branchId: string
+    employeeId: string
+  }
+
+  export type BranchEmployeeCountOrderByAggregateInput = {
+    branchId?: SortOrder
+    employeeId?: SortOrder
+    assignedAt?: SortOrder
+  }
+
+  export type BranchEmployeeMaxOrderByAggregateInput = {
+    branchId?: SortOrder
+    employeeId?: SortOrder
+    assignedAt?: SortOrder
+  }
+
+  export type BranchEmployeeMinOrderByAggregateInput = {
+    branchId?: SortOrder
+    employeeId?: SortOrder
+    assignedAt?: SortOrder
   }
 
   export type WarehouseScalarRelationFilter = {
     is?: WarehouseWhereInput
     isNot?: WarehouseWhereInput
+  }
+
+  export type WarehouseEmployeeWarehouseIdEmployeeIdCompoundUniqueInput = {
+    warehouseId: string
+    employeeId: string
+  }
+
+  export type WarehouseEmployeeCountOrderByAggregateInput = {
+    warehouseId?: SortOrder
+    employeeId?: SortOrder
+    assignedAt?: SortOrder
+  }
+
+  export type WarehouseEmployeeMaxOrderByAggregateInput = {
+    warehouseId?: SortOrder
+    employeeId?: SortOrder
+    assignedAt?: SortOrder
+  }
+
+  export type WarehouseEmployeeMinOrderByAggregateInput = {
+    warehouseId?: SortOrder
+    employeeId?: SortOrder
+    assignedAt?: SortOrder
   }
 
   export type WarehouseLocationCountOrderByAggregateInput = {
@@ -166029,12 +169092,6 @@ export namespace Prisma {
     none?: DismantlingItemWhereInput
   }
 
-  export type SalesInvoiceItemListRelationFilter = {
-    every?: SalesInvoiceItemWhereInput
-    some?: SalesInvoiceItemWhereInput
-    none?: SalesInvoiceItemWhereInput
-  }
-
   export type SalesReturnItemListRelationFilter = {
     every?: SalesReturnItemWhereInput
     some?: SalesReturnItemWhereInput
@@ -166090,10 +169147,6 @@ export namespace Prisma {
   }
 
   export type DismantlingItemOrderByRelationAggregateInput = {
-    _count?: SortOrder
-  }
-
-  export type SalesInvoiceItemOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -167300,6 +170353,7 @@ export namespace Prisma {
     id?: SortOrder
     invoiceId?: SortOrder
     itemId?: SortOrder
+    warehouseId?: SortOrder
     description?: SortOrder
     quantity?: SortOrder
     unitPrice?: SortOrder
@@ -167328,6 +170382,7 @@ export namespace Prisma {
     id?: SortOrder
     invoiceId?: SortOrder
     itemId?: SortOrder
+    warehouseId?: SortOrder
     description?: SortOrder
     quantity?: SortOrder
     unitPrice?: SortOrder
@@ -167346,6 +170401,7 @@ export namespace Prisma {
     id?: SortOrder
     invoiceId?: SortOrder
     itemId?: SortOrder
+    warehouseId?: SortOrder
     description?: SortOrder
     quantity?: SortOrder
     unitPrice?: SortOrder
@@ -170113,6 +173169,12 @@ export namespace Prisma {
     update?: XOR<XOR<AccountUpdateToOneWithWhereWithoutJournalLinesInput, AccountUpdateWithoutJournalLinesInput>, AccountUncheckedUpdateWithoutJournalLinesInput>
   }
 
+  export type UserCreateNestedOneWithoutManagedBranchesInput = {
+    create?: XOR<UserCreateWithoutManagedBranchesInput, UserUncheckedCreateWithoutManagedBranchesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutManagedBranchesInput
+    connect?: UserWhereUniqueInput
+  }
+
   export type WarehouseCreateNestedManyWithoutBranchInput = {
     create?: XOR<WarehouseCreateWithoutBranchInput, WarehouseUncheckedCreateWithoutBranchInput> | WarehouseCreateWithoutBranchInput[] | WarehouseUncheckedCreateWithoutBranchInput[]
     connectOrCreate?: WarehouseCreateOrConnectWithoutBranchInput | WarehouseCreateOrConnectWithoutBranchInput[]
@@ -170132,6 +173194,13 @@ export namespace Prisma {
     connectOrCreate?: EmployeeCreateOrConnectWithoutBranchInput | EmployeeCreateOrConnectWithoutBranchInput[]
     createMany?: EmployeeCreateManyBranchInputEnvelope
     connect?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+  }
+
+  export type BranchEmployeeCreateNestedManyWithoutBranchInput = {
+    create?: XOR<BranchEmployeeCreateWithoutBranchInput, BranchEmployeeUncheckedCreateWithoutBranchInput> | BranchEmployeeCreateWithoutBranchInput[] | BranchEmployeeUncheckedCreateWithoutBranchInput[]
+    connectOrCreate?: BranchEmployeeCreateOrConnectWithoutBranchInput | BranchEmployeeCreateOrConnectWithoutBranchInput[]
+    createMany?: BranchEmployeeCreateManyBranchInputEnvelope
+    connect?: BranchEmployeeWhereUniqueInput | BranchEmployeeWhereUniqueInput[]
   }
 
   export type UserCreateNestedManyWithoutBranchInput = {
@@ -170197,6 +173266,13 @@ export namespace Prisma {
     connect?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
   }
 
+  export type BranchEmployeeUncheckedCreateNestedManyWithoutBranchInput = {
+    create?: XOR<BranchEmployeeCreateWithoutBranchInput, BranchEmployeeUncheckedCreateWithoutBranchInput> | BranchEmployeeCreateWithoutBranchInput[] | BranchEmployeeUncheckedCreateWithoutBranchInput[]
+    connectOrCreate?: BranchEmployeeCreateOrConnectWithoutBranchInput | BranchEmployeeCreateOrConnectWithoutBranchInput[]
+    createMany?: BranchEmployeeCreateManyBranchInputEnvelope
+    connect?: BranchEmployeeWhereUniqueInput | BranchEmployeeWhereUniqueInput[]
+  }
+
   export type UserUncheckedCreateNestedManyWithoutBranchInput = {
     create?: XOR<UserCreateWithoutBranchInput, UserUncheckedCreateWithoutBranchInput> | UserCreateWithoutBranchInput[] | UserUncheckedCreateWithoutBranchInput[]
     connectOrCreate?: UserCreateOrConnectWithoutBranchInput | UserCreateOrConnectWithoutBranchInput[]
@@ -170239,6 +173315,16 @@ export namespace Prisma {
     connect?: WorkshopServiceBayWhereUniqueInput | WorkshopServiceBayWhereUniqueInput[]
   }
 
+  export type UserUpdateOneWithoutManagedBranchesNestedInput = {
+    create?: XOR<UserCreateWithoutManagedBranchesInput, UserUncheckedCreateWithoutManagedBranchesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutManagedBranchesInput
+    upsert?: UserUpsertWithoutManagedBranchesInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutManagedBranchesInput, UserUpdateWithoutManagedBranchesInput>, UserUncheckedUpdateWithoutManagedBranchesInput>
+  }
+
   export type WarehouseUpdateManyWithoutBranchNestedInput = {
     create?: XOR<WarehouseCreateWithoutBranchInput, WarehouseUncheckedCreateWithoutBranchInput> | WarehouseCreateWithoutBranchInput[] | WarehouseUncheckedCreateWithoutBranchInput[]
     connectOrCreate?: WarehouseCreateOrConnectWithoutBranchInput | WarehouseCreateOrConnectWithoutBranchInput[]
@@ -170279,6 +173365,20 @@ export namespace Prisma {
     update?: EmployeeUpdateWithWhereUniqueWithoutBranchInput | EmployeeUpdateWithWhereUniqueWithoutBranchInput[]
     updateMany?: EmployeeUpdateManyWithWhereWithoutBranchInput | EmployeeUpdateManyWithWhereWithoutBranchInput[]
     deleteMany?: EmployeeScalarWhereInput | EmployeeScalarWhereInput[]
+  }
+
+  export type BranchEmployeeUpdateManyWithoutBranchNestedInput = {
+    create?: XOR<BranchEmployeeCreateWithoutBranchInput, BranchEmployeeUncheckedCreateWithoutBranchInput> | BranchEmployeeCreateWithoutBranchInput[] | BranchEmployeeUncheckedCreateWithoutBranchInput[]
+    connectOrCreate?: BranchEmployeeCreateOrConnectWithoutBranchInput | BranchEmployeeCreateOrConnectWithoutBranchInput[]
+    upsert?: BranchEmployeeUpsertWithWhereUniqueWithoutBranchInput | BranchEmployeeUpsertWithWhereUniqueWithoutBranchInput[]
+    createMany?: BranchEmployeeCreateManyBranchInputEnvelope
+    set?: BranchEmployeeWhereUniqueInput | BranchEmployeeWhereUniqueInput[]
+    disconnect?: BranchEmployeeWhereUniqueInput | BranchEmployeeWhereUniqueInput[]
+    delete?: BranchEmployeeWhereUniqueInput | BranchEmployeeWhereUniqueInput[]
+    connect?: BranchEmployeeWhereUniqueInput | BranchEmployeeWhereUniqueInput[]
+    update?: BranchEmployeeUpdateWithWhereUniqueWithoutBranchInput | BranchEmployeeUpdateWithWhereUniqueWithoutBranchInput[]
+    updateMany?: BranchEmployeeUpdateManyWithWhereWithoutBranchInput | BranchEmployeeUpdateManyWithWhereWithoutBranchInput[]
+    deleteMany?: BranchEmployeeScalarWhereInput | BranchEmployeeScalarWhereInput[]
   }
 
   export type UserUpdateManyWithoutBranchNestedInput = {
@@ -170405,6 +173505,20 @@ export namespace Prisma {
     update?: EmployeeUpdateWithWhereUniqueWithoutBranchInput | EmployeeUpdateWithWhereUniqueWithoutBranchInput[]
     updateMany?: EmployeeUpdateManyWithWhereWithoutBranchInput | EmployeeUpdateManyWithWhereWithoutBranchInput[]
     deleteMany?: EmployeeScalarWhereInput | EmployeeScalarWhereInput[]
+  }
+
+  export type BranchEmployeeUncheckedUpdateManyWithoutBranchNestedInput = {
+    create?: XOR<BranchEmployeeCreateWithoutBranchInput, BranchEmployeeUncheckedCreateWithoutBranchInput> | BranchEmployeeCreateWithoutBranchInput[] | BranchEmployeeUncheckedCreateWithoutBranchInput[]
+    connectOrCreate?: BranchEmployeeCreateOrConnectWithoutBranchInput | BranchEmployeeCreateOrConnectWithoutBranchInput[]
+    upsert?: BranchEmployeeUpsertWithWhereUniqueWithoutBranchInput | BranchEmployeeUpsertWithWhereUniqueWithoutBranchInput[]
+    createMany?: BranchEmployeeCreateManyBranchInputEnvelope
+    set?: BranchEmployeeWhereUniqueInput | BranchEmployeeWhereUniqueInput[]
+    disconnect?: BranchEmployeeWhereUniqueInput | BranchEmployeeWhereUniqueInput[]
+    delete?: BranchEmployeeWhereUniqueInput | BranchEmployeeWhereUniqueInput[]
+    connect?: BranchEmployeeWhereUniqueInput | BranchEmployeeWhereUniqueInput[]
+    update?: BranchEmployeeUpdateWithWhereUniqueWithoutBranchInput | BranchEmployeeUpdateWithWhereUniqueWithoutBranchInput[]
+    updateMany?: BranchEmployeeUpdateManyWithWhereWithoutBranchInput | BranchEmployeeUpdateManyWithWhereWithoutBranchInput[]
+    deleteMany?: BranchEmployeeScalarWhereInput | BranchEmployeeScalarWhereInput[]
   }
 
   export type UserUncheckedUpdateManyWithoutBranchNestedInput = {
@@ -170565,6 +173679,20 @@ export namespace Prisma {
     connect?: PasswordResetRequestWhereUniqueInput | PasswordResetRequestWhereUniqueInput[]
   }
 
+  export type BranchCreateNestedManyWithoutManagerInput = {
+    create?: XOR<BranchCreateWithoutManagerInput, BranchUncheckedCreateWithoutManagerInput> | BranchCreateWithoutManagerInput[] | BranchUncheckedCreateWithoutManagerInput[]
+    connectOrCreate?: BranchCreateOrConnectWithoutManagerInput | BranchCreateOrConnectWithoutManagerInput[]
+    createMany?: BranchCreateManyManagerInputEnvelope
+    connect?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+  }
+
+  export type WarehouseCreateNestedManyWithoutManagerInput = {
+    create?: XOR<WarehouseCreateWithoutManagerInput, WarehouseUncheckedCreateWithoutManagerInput> | WarehouseCreateWithoutManagerInput[] | WarehouseUncheckedCreateWithoutManagerInput[]
+    connectOrCreate?: WarehouseCreateOrConnectWithoutManagerInput | WarehouseCreateOrConnectWithoutManagerInput[]
+    createMany?: WarehouseCreateManyManagerInputEnvelope
+    connect?: WarehouseWhereUniqueInput | WarehouseWhereUniqueInput[]
+  }
+
   export type AuditLogUncheckedCreateNestedManyWithoutUserInput = {
     create?: XOR<AuditLogCreateWithoutUserInput, AuditLogUncheckedCreateWithoutUserInput> | AuditLogCreateWithoutUserInput[] | AuditLogUncheckedCreateWithoutUserInput[]
     connectOrCreate?: AuditLogCreateOrConnectWithoutUserInput | AuditLogCreateOrConnectWithoutUserInput[]
@@ -170577,6 +173705,20 @@ export namespace Prisma {
     connectOrCreate?: PasswordResetRequestCreateOrConnectWithoutUserInput | PasswordResetRequestCreateOrConnectWithoutUserInput[]
     createMany?: PasswordResetRequestCreateManyUserInputEnvelope
     connect?: PasswordResetRequestWhereUniqueInput | PasswordResetRequestWhereUniqueInput[]
+  }
+
+  export type BranchUncheckedCreateNestedManyWithoutManagerInput = {
+    create?: XOR<BranchCreateWithoutManagerInput, BranchUncheckedCreateWithoutManagerInput> | BranchCreateWithoutManagerInput[] | BranchUncheckedCreateWithoutManagerInput[]
+    connectOrCreate?: BranchCreateOrConnectWithoutManagerInput | BranchCreateOrConnectWithoutManagerInput[]
+    createMany?: BranchCreateManyManagerInputEnvelope
+    connect?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+  }
+
+  export type WarehouseUncheckedCreateNestedManyWithoutManagerInput = {
+    create?: XOR<WarehouseCreateWithoutManagerInput, WarehouseUncheckedCreateWithoutManagerInput> | WarehouseCreateWithoutManagerInput[] | WarehouseUncheckedCreateWithoutManagerInput[]
+    connectOrCreate?: WarehouseCreateOrConnectWithoutManagerInput | WarehouseCreateOrConnectWithoutManagerInput[]
+    createMany?: WarehouseCreateManyManagerInputEnvelope
+    connect?: WarehouseWhereUniqueInput | WarehouseWhereUniqueInput[]
   }
 
   export type NullableDateTimeFieldUpdateOperationsInput = {
@@ -170639,6 +173781,34 @@ export namespace Prisma {
     deleteMany?: PasswordResetRequestScalarWhereInput | PasswordResetRequestScalarWhereInput[]
   }
 
+  export type BranchUpdateManyWithoutManagerNestedInput = {
+    create?: XOR<BranchCreateWithoutManagerInput, BranchUncheckedCreateWithoutManagerInput> | BranchCreateWithoutManagerInput[] | BranchUncheckedCreateWithoutManagerInput[]
+    connectOrCreate?: BranchCreateOrConnectWithoutManagerInput | BranchCreateOrConnectWithoutManagerInput[]
+    upsert?: BranchUpsertWithWhereUniqueWithoutManagerInput | BranchUpsertWithWhereUniqueWithoutManagerInput[]
+    createMany?: BranchCreateManyManagerInputEnvelope
+    set?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+    disconnect?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+    delete?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+    connect?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+    update?: BranchUpdateWithWhereUniqueWithoutManagerInput | BranchUpdateWithWhereUniqueWithoutManagerInput[]
+    updateMany?: BranchUpdateManyWithWhereWithoutManagerInput | BranchUpdateManyWithWhereWithoutManagerInput[]
+    deleteMany?: BranchScalarWhereInput | BranchScalarWhereInput[]
+  }
+
+  export type WarehouseUpdateManyWithoutManagerNestedInput = {
+    create?: XOR<WarehouseCreateWithoutManagerInput, WarehouseUncheckedCreateWithoutManagerInput> | WarehouseCreateWithoutManagerInput[] | WarehouseUncheckedCreateWithoutManagerInput[]
+    connectOrCreate?: WarehouseCreateOrConnectWithoutManagerInput | WarehouseCreateOrConnectWithoutManagerInput[]
+    upsert?: WarehouseUpsertWithWhereUniqueWithoutManagerInput | WarehouseUpsertWithWhereUniqueWithoutManagerInput[]
+    createMany?: WarehouseCreateManyManagerInputEnvelope
+    set?: WarehouseWhereUniqueInput | WarehouseWhereUniqueInput[]
+    disconnect?: WarehouseWhereUniqueInput | WarehouseWhereUniqueInput[]
+    delete?: WarehouseWhereUniqueInput | WarehouseWhereUniqueInput[]
+    connect?: WarehouseWhereUniqueInput | WarehouseWhereUniqueInput[]
+    update?: WarehouseUpdateWithWhereUniqueWithoutManagerInput | WarehouseUpdateWithWhereUniqueWithoutManagerInput[]
+    updateMany?: WarehouseUpdateManyWithWhereWithoutManagerInput | WarehouseUpdateManyWithWhereWithoutManagerInput[]
+    deleteMany?: WarehouseScalarWhereInput | WarehouseScalarWhereInput[]
+  }
+
   export type AuditLogUncheckedUpdateManyWithoutUserNestedInput = {
     create?: XOR<AuditLogCreateWithoutUserInput, AuditLogUncheckedCreateWithoutUserInput> | AuditLogCreateWithoutUserInput[] | AuditLogUncheckedCreateWithoutUserInput[]
     connectOrCreate?: AuditLogCreateOrConnectWithoutUserInput | AuditLogCreateOrConnectWithoutUserInput[]
@@ -170665,6 +173835,34 @@ export namespace Prisma {
     update?: PasswordResetRequestUpdateWithWhereUniqueWithoutUserInput | PasswordResetRequestUpdateWithWhereUniqueWithoutUserInput[]
     updateMany?: PasswordResetRequestUpdateManyWithWhereWithoutUserInput | PasswordResetRequestUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: PasswordResetRequestScalarWhereInput | PasswordResetRequestScalarWhereInput[]
+  }
+
+  export type BranchUncheckedUpdateManyWithoutManagerNestedInput = {
+    create?: XOR<BranchCreateWithoutManagerInput, BranchUncheckedCreateWithoutManagerInput> | BranchCreateWithoutManagerInput[] | BranchUncheckedCreateWithoutManagerInput[]
+    connectOrCreate?: BranchCreateOrConnectWithoutManagerInput | BranchCreateOrConnectWithoutManagerInput[]
+    upsert?: BranchUpsertWithWhereUniqueWithoutManagerInput | BranchUpsertWithWhereUniqueWithoutManagerInput[]
+    createMany?: BranchCreateManyManagerInputEnvelope
+    set?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+    disconnect?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+    delete?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+    connect?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+    update?: BranchUpdateWithWhereUniqueWithoutManagerInput | BranchUpdateWithWhereUniqueWithoutManagerInput[]
+    updateMany?: BranchUpdateManyWithWhereWithoutManagerInput | BranchUpdateManyWithWhereWithoutManagerInput[]
+    deleteMany?: BranchScalarWhereInput | BranchScalarWhereInput[]
+  }
+
+  export type WarehouseUncheckedUpdateManyWithoutManagerNestedInput = {
+    create?: XOR<WarehouseCreateWithoutManagerInput, WarehouseUncheckedCreateWithoutManagerInput> | WarehouseCreateWithoutManagerInput[] | WarehouseUncheckedCreateWithoutManagerInput[]
+    connectOrCreate?: WarehouseCreateOrConnectWithoutManagerInput | WarehouseCreateOrConnectWithoutManagerInput[]
+    upsert?: WarehouseUpsertWithWhereUniqueWithoutManagerInput | WarehouseUpsertWithWhereUniqueWithoutManagerInput[]
+    createMany?: WarehouseCreateManyManagerInputEnvelope
+    set?: WarehouseWhereUniqueInput | WarehouseWhereUniqueInput[]
+    disconnect?: WarehouseWhereUniqueInput | WarehouseWhereUniqueInput[]
+    delete?: WarehouseWhereUniqueInput | WarehouseWhereUniqueInput[]
+    connect?: WarehouseWhereUniqueInput | WarehouseWhereUniqueInput[]
+    update?: WarehouseUpdateWithWhereUniqueWithoutManagerInput | WarehouseUpdateWithWhereUniqueWithoutManagerInput[]
+    updateMany?: WarehouseUpdateManyWithWhereWithoutManagerInput | WarehouseUpdateManyWithWhereWithoutManagerInput[]
+    deleteMany?: WarehouseScalarWhereInput | WarehouseScalarWhereInput[]
   }
 
   export type UserCreateNestedOneWithoutPasswordResetRequestsInput = {
@@ -170841,6 +174039,20 @@ export namespace Prisma {
     connect?: RepairSubletWhereUniqueInput | RepairSubletWhereUniqueInput[]
   }
 
+  export type BranchEmployeeCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<BranchEmployeeCreateWithoutEmployeeInput, BranchEmployeeUncheckedCreateWithoutEmployeeInput> | BranchEmployeeCreateWithoutEmployeeInput[] | BranchEmployeeUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: BranchEmployeeCreateOrConnectWithoutEmployeeInput | BranchEmployeeCreateOrConnectWithoutEmployeeInput[]
+    createMany?: BranchEmployeeCreateManyEmployeeInputEnvelope
+    connect?: BranchEmployeeWhereUniqueInput | BranchEmployeeWhereUniqueInput[]
+  }
+
+  export type WarehouseEmployeeCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<WarehouseEmployeeCreateWithoutEmployeeInput, WarehouseEmployeeUncheckedCreateWithoutEmployeeInput> | WarehouseEmployeeCreateWithoutEmployeeInput[] | WarehouseEmployeeUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: WarehouseEmployeeCreateOrConnectWithoutEmployeeInput | WarehouseEmployeeCreateOrConnectWithoutEmployeeInput[]
+    createMany?: WarehouseEmployeeCreateManyEmployeeInputEnvelope
+    connect?: WarehouseEmployeeWhereUniqueInput | WarehouseEmployeeWhereUniqueInput[]
+  }
+
   export type UserUncheckedCreateNestedOneWithoutEmployeeInput = {
     create?: XOR<UserCreateWithoutEmployeeInput, UserUncheckedCreateWithoutEmployeeInput>
     connectOrCreate?: UserCreateOrConnectWithoutEmployeeInput
@@ -170929,6 +174141,20 @@ export namespace Prisma {
     connectOrCreate?: RepairSubletCreateOrConnectWithoutTechnicianInput | RepairSubletCreateOrConnectWithoutTechnicianInput[]
     createMany?: RepairSubletCreateManyTechnicianInputEnvelope
     connect?: RepairSubletWhereUniqueInput | RepairSubletWhereUniqueInput[]
+  }
+
+  export type BranchEmployeeUncheckedCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<BranchEmployeeCreateWithoutEmployeeInput, BranchEmployeeUncheckedCreateWithoutEmployeeInput> | BranchEmployeeCreateWithoutEmployeeInput[] | BranchEmployeeUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: BranchEmployeeCreateOrConnectWithoutEmployeeInput | BranchEmployeeCreateOrConnectWithoutEmployeeInput[]
+    createMany?: BranchEmployeeCreateManyEmployeeInputEnvelope
+    connect?: BranchEmployeeWhereUniqueInput | BranchEmployeeWhereUniqueInput[]
+  }
+
+  export type WarehouseEmployeeUncheckedCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<WarehouseEmployeeCreateWithoutEmployeeInput, WarehouseEmployeeUncheckedCreateWithoutEmployeeInput> | WarehouseEmployeeCreateWithoutEmployeeInput[] | WarehouseEmployeeUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: WarehouseEmployeeCreateOrConnectWithoutEmployeeInput | WarehouseEmployeeCreateOrConnectWithoutEmployeeInput[]
+    createMany?: WarehouseEmployeeCreateManyEmployeeInputEnvelope
+    connect?: WarehouseEmployeeWhereUniqueInput | WarehouseEmployeeWhereUniqueInput[]
   }
 
   export type JobTitleUpdateOneRequiredWithoutEmployeesNestedInput = {
@@ -171127,6 +174353,34 @@ export namespace Prisma {
     deleteMany?: RepairSubletScalarWhereInput | RepairSubletScalarWhereInput[]
   }
 
+  export type BranchEmployeeUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<BranchEmployeeCreateWithoutEmployeeInput, BranchEmployeeUncheckedCreateWithoutEmployeeInput> | BranchEmployeeCreateWithoutEmployeeInput[] | BranchEmployeeUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: BranchEmployeeCreateOrConnectWithoutEmployeeInput | BranchEmployeeCreateOrConnectWithoutEmployeeInput[]
+    upsert?: BranchEmployeeUpsertWithWhereUniqueWithoutEmployeeInput | BranchEmployeeUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: BranchEmployeeCreateManyEmployeeInputEnvelope
+    set?: BranchEmployeeWhereUniqueInput | BranchEmployeeWhereUniqueInput[]
+    disconnect?: BranchEmployeeWhereUniqueInput | BranchEmployeeWhereUniqueInput[]
+    delete?: BranchEmployeeWhereUniqueInput | BranchEmployeeWhereUniqueInput[]
+    connect?: BranchEmployeeWhereUniqueInput | BranchEmployeeWhereUniqueInput[]
+    update?: BranchEmployeeUpdateWithWhereUniqueWithoutEmployeeInput | BranchEmployeeUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: BranchEmployeeUpdateManyWithWhereWithoutEmployeeInput | BranchEmployeeUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: BranchEmployeeScalarWhereInput | BranchEmployeeScalarWhereInput[]
+  }
+
+  export type WarehouseEmployeeUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<WarehouseEmployeeCreateWithoutEmployeeInput, WarehouseEmployeeUncheckedCreateWithoutEmployeeInput> | WarehouseEmployeeCreateWithoutEmployeeInput[] | WarehouseEmployeeUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: WarehouseEmployeeCreateOrConnectWithoutEmployeeInput | WarehouseEmployeeCreateOrConnectWithoutEmployeeInput[]
+    upsert?: WarehouseEmployeeUpsertWithWhereUniqueWithoutEmployeeInput | WarehouseEmployeeUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: WarehouseEmployeeCreateManyEmployeeInputEnvelope
+    set?: WarehouseEmployeeWhereUniqueInput | WarehouseEmployeeWhereUniqueInput[]
+    disconnect?: WarehouseEmployeeWhereUniqueInput | WarehouseEmployeeWhereUniqueInput[]
+    delete?: WarehouseEmployeeWhereUniqueInput | WarehouseEmployeeWhereUniqueInput[]
+    connect?: WarehouseEmployeeWhereUniqueInput | WarehouseEmployeeWhereUniqueInput[]
+    update?: WarehouseEmployeeUpdateWithWhereUniqueWithoutEmployeeInput | WarehouseEmployeeUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: WarehouseEmployeeUpdateManyWithWhereWithoutEmployeeInput | WarehouseEmployeeUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: WarehouseEmployeeScalarWhereInput | WarehouseEmployeeScalarWhereInput[]
+  }
+
   export type UserUncheckedUpdateOneWithoutEmployeeNestedInput = {
     create?: XOR<UserCreateWithoutEmployeeInput, UserUncheckedCreateWithoutEmployeeInput>
     connectOrCreate?: UserCreateOrConnectWithoutEmployeeInput
@@ -171303,6 +174557,34 @@ export namespace Prisma {
     update?: RepairSubletUpdateWithWhereUniqueWithoutTechnicianInput | RepairSubletUpdateWithWhereUniqueWithoutTechnicianInput[]
     updateMany?: RepairSubletUpdateManyWithWhereWithoutTechnicianInput | RepairSubletUpdateManyWithWhereWithoutTechnicianInput[]
     deleteMany?: RepairSubletScalarWhereInput | RepairSubletScalarWhereInput[]
+  }
+
+  export type BranchEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<BranchEmployeeCreateWithoutEmployeeInput, BranchEmployeeUncheckedCreateWithoutEmployeeInput> | BranchEmployeeCreateWithoutEmployeeInput[] | BranchEmployeeUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: BranchEmployeeCreateOrConnectWithoutEmployeeInput | BranchEmployeeCreateOrConnectWithoutEmployeeInput[]
+    upsert?: BranchEmployeeUpsertWithWhereUniqueWithoutEmployeeInput | BranchEmployeeUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: BranchEmployeeCreateManyEmployeeInputEnvelope
+    set?: BranchEmployeeWhereUniqueInput | BranchEmployeeWhereUniqueInput[]
+    disconnect?: BranchEmployeeWhereUniqueInput | BranchEmployeeWhereUniqueInput[]
+    delete?: BranchEmployeeWhereUniqueInput | BranchEmployeeWhereUniqueInput[]
+    connect?: BranchEmployeeWhereUniqueInput | BranchEmployeeWhereUniqueInput[]
+    update?: BranchEmployeeUpdateWithWhereUniqueWithoutEmployeeInput | BranchEmployeeUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: BranchEmployeeUpdateManyWithWhereWithoutEmployeeInput | BranchEmployeeUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: BranchEmployeeScalarWhereInput | BranchEmployeeScalarWhereInput[]
+  }
+
+  export type WarehouseEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<WarehouseEmployeeCreateWithoutEmployeeInput, WarehouseEmployeeUncheckedCreateWithoutEmployeeInput> | WarehouseEmployeeCreateWithoutEmployeeInput[] | WarehouseEmployeeUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: WarehouseEmployeeCreateOrConnectWithoutEmployeeInput | WarehouseEmployeeCreateOrConnectWithoutEmployeeInput[]
+    upsert?: WarehouseEmployeeUpsertWithWhereUniqueWithoutEmployeeInput | WarehouseEmployeeUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: WarehouseEmployeeCreateManyEmployeeInputEnvelope
+    set?: WarehouseEmployeeWhereUniqueInput | WarehouseEmployeeWhereUniqueInput[]
+    disconnect?: WarehouseEmployeeWhereUniqueInput | WarehouseEmployeeWhereUniqueInput[]
+    delete?: WarehouseEmployeeWhereUniqueInput | WarehouseEmployeeWhereUniqueInput[]
+    connect?: WarehouseEmployeeWhereUniqueInput | WarehouseEmployeeWhereUniqueInput[]
+    update?: WarehouseEmployeeUpdateWithWhereUniqueWithoutEmployeeInput | WarehouseEmployeeUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: WarehouseEmployeeUpdateManyWithWhereWithoutEmployeeInput | WarehouseEmployeeUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: WarehouseEmployeeScalarWhereInput | WarehouseEmployeeScalarWhereInput[]
   }
 
   export type EmployeeCreateNestedOneWithoutAttendancesInput = {
@@ -172841,6 +176123,19 @@ export namespace Prisma {
     connect?: BranchWhereUniqueInput
   }
 
+  export type UserCreateNestedOneWithoutManagedWarehousesInput = {
+    create?: XOR<UserCreateWithoutManagedWarehousesInput, UserUncheckedCreateWithoutManagedWarehousesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutManagedWarehousesInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type WarehouseEmployeeCreateNestedManyWithoutWarehouseInput = {
+    create?: XOR<WarehouseEmployeeCreateWithoutWarehouseInput, WarehouseEmployeeUncheckedCreateWithoutWarehouseInput> | WarehouseEmployeeCreateWithoutWarehouseInput[] | WarehouseEmployeeUncheckedCreateWithoutWarehouseInput[]
+    connectOrCreate?: WarehouseEmployeeCreateOrConnectWithoutWarehouseInput | WarehouseEmployeeCreateOrConnectWithoutWarehouseInput[]
+    createMany?: WarehouseEmployeeCreateManyWarehouseInputEnvelope
+    connect?: WarehouseEmployeeWhereUniqueInput | WarehouseEmployeeWhereUniqueInput[]
+  }
+
   export type WarehouseLocationCreateNestedManyWithoutWarehouseInput = {
     create?: XOR<WarehouseLocationCreateWithoutWarehouseInput, WarehouseLocationUncheckedCreateWithoutWarehouseInput> | WarehouseLocationCreateWithoutWarehouseInput[] | WarehouseLocationUncheckedCreateWithoutWarehouseInput[]
     connectOrCreate?: WarehouseLocationCreateOrConnectWithoutWarehouseInput | WarehouseLocationCreateOrConnectWithoutWarehouseInput[]
@@ -172895,6 +176190,13 @@ export namespace Prisma {
     connectOrCreate?: SalesInvoiceCreateOrConnectWithoutWarehouseInput | SalesInvoiceCreateOrConnectWithoutWarehouseInput[]
     createMany?: SalesInvoiceCreateManyWarehouseInputEnvelope
     connect?: SalesInvoiceWhereUniqueInput | SalesInvoiceWhereUniqueInput[]
+  }
+
+  export type SalesInvoiceItemCreateNestedManyWithoutWarehouseInput = {
+    create?: XOR<SalesInvoiceItemCreateWithoutWarehouseInput, SalesInvoiceItemUncheckedCreateWithoutWarehouseInput> | SalesInvoiceItemCreateWithoutWarehouseInput[] | SalesInvoiceItemUncheckedCreateWithoutWarehouseInput[]
+    connectOrCreate?: SalesInvoiceItemCreateOrConnectWithoutWarehouseInput | SalesInvoiceItemCreateOrConnectWithoutWarehouseInput[]
+    createMany?: SalesInvoiceItemCreateManyWarehouseInputEnvelope
+    connect?: SalesInvoiceItemWhereUniqueInput | SalesInvoiceItemWhereUniqueInput[]
   }
 
   export type RepairPartCreateNestedManyWithoutWarehouseInput = {
@@ -172953,6 +176255,13 @@ export namespace Prisma {
     connect?: CustomerShortageRequestWhereUniqueInput | CustomerShortageRequestWhereUniqueInput[]
   }
 
+  export type WarehouseEmployeeUncheckedCreateNestedManyWithoutWarehouseInput = {
+    create?: XOR<WarehouseEmployeeCreateWithoutWarehouseInput, WarehouseEmployeeUncheckedCreateWithoutWarehouseInput> | WarehouseEmployeeCreateWithoutWarehouseInput[] | WarehouseEmployeeUncheckedCreateWithoutWarehouseInput[]
+    connectOrCreate?: WarehouseEmployeeCreateOrConnectWithoutWarehouseInput | WarehouseEmployeeCreateOrConnectWithoutWarehouseInput[]
+    createMany?: WarehouseEmployeeCreateManyWarehouseInputEnvelope
+    connect?: WarehouseEmployeeWhereUniqueInput | WarehouseEmployeeWhereUniqueInput[]
+  }
+
   export type WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput = {
     create?: XOR<WarehouseLocationCreateWithoutWarehouseInput, WarehouseLocationUncheckedCreateWithoutWarehouseInput> | WarehouseLocationCreateWithoutWarehouseInput[] | WarehouseLocationUncheckedCreateWithoutWarehouseInput[]
     connectOrCreate?: WarehouseLocationCreateOrConnectWithoutWarehouseInput | WarehouseLocationCreateOrConnectWithoutWarehouseInput[]
@@ -173007,6 +176316,13 @@ export namespace Prisma {
     connectOrCreate?: SalesInvoiceCreateOrConnectWithoutWarehouseInput | SalesInvoiceCreateOrConnectWithoutWarehouseInput[]
     createMany?: SalesInvoiceCreateManyWarehouseInputEnvelope
     connect?: SalesInvoiceWhereUniqueInput | SalesInvoiceWhereUniqueInput[]
+  }
+
+  export type SalesInvoiceItemUncheckedCreateNestedManyWithoutWarehouseInput = {
+    create?: XOR<SalesInvoiceItemCreateWithoutWarehouseInput, SalesInvoiceItemUncheckedCreateWithoutWarehouseInput> | SalesInvoiceItemCreateWithoutWarehouseInput[] | SalesInvoiceItemUncheckedCreateWithoutWarehouseInput[]
+    connectOrCreate?: SalesInvoiceItemCreateOrConnectWithoutWarehouseInput | SalesInvoiceItemCreateOrConnectWithoutWarehouseInput[]
+    createMany?: SalesInvoiceItemCreateManyWarehouseInputEnvelope
+    connect?: SalesInvoiceItemWhereUniqueInput | SalesInvoiceItemWhereUniqueInput[]
   }
 
   export type RepairPartUncheckedCreateNestedManyWithoutWarehouseInput = {
@@ -173073,6 +176389,30 @@ export namespace Prisma {
     delete?: BranchWhereInput | boolean
     connect?: BranchWhereUniqueInput
     update?: XOR<XOR<BranchUpdateToOneWithWhereWithoutWarehousesInput, BranchUpdateWithoutWarehousesInput>, BranchUncheckedUpdateWithoutWarehousesInput>
+  }
+
+  export type UserUpdateOneWithoutManagedWarehousesNestedInput = {
+    create?: XOR<UserCreateWithoutManagedWarehousesInput, UserUncheckedCreateWithoutManagedWarehousesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutManagedWarehousesInput
+    upsert?: UserUpsertWithoutManagedWarehousesInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutManagedWarehousesInput, UserUpdateWithoutManagedWarehousesInput>, UserUncheckedUpdateWithoutManagedWarehousesInput>
+  }
+
+  export type WarehouseEmployeeUpdateManyWithoutWarehouseNestedInput = {
+    create?: XOR<WarehouseEmployeeCreateWithoutWarehouseInput, WarehouseEmployeeUncheckedCreateWithoutWarehouseInput> | WarehouseEmployeeCreateWithoutWarehouseInput[] | WarehouseEmployeeUncheckedCreateWithoutWarehouseInput[]
+    connectOrCreate?: WarehouseEmployeeCreateOrConnectWithoutWarehouseInput | WarehouseEmployeeCreateOrConnectWithoutWarehouseInput[]
+    upsert?: WarehouseEmployeeUpsertWithWhereUniqueWithoutWarehouseInput | WarehouseEmployeeUpsertWithWhereUniqueWithoutWarehouseInput[]
+    createMany?: WarehouseEmployeeCreateManyWarehouseInputEnvelope
+    set?: WarehouseEmployeeWhereUniqueInput | WarehouseEmployeeWhereUniqueInput[]
+    disconnect?: WarehouseEmployeeWhereUniqueInput | WarehouseEmployeeWhereUniqueInput[]
+    delete?: WarehouseEmployeeWhereUniqueInput | WarehouseEmployeeWhereUniqueInput[]
+    connect?: WarehouseEmployeeWhereUniqueInput | WarehouseEmployeeWhereUniqueInput[]
+    update?: WarehouseEmployeeUpdateWithWhereUniqueWithoutWarehouseInput | WarehouseEmployeeUpdateWithWhereUniqueWithoutWarehouseInput[]
+    updateMany?: WarehouseEmployeeUpdateManyWithWhereWithoutWarehouseInput | WarehouseEmployeeUpdateManyWithWhereWithoutWarehouseInput[]
+    deleteMany?: WarehouseEmployeeScalarWhereInput | WarehouseEmployeeScalarWhereInput[]
   }
 
   export type WarehouseLocationUpdateManyWithoutWarehouseNestedInput = {
@@ -173187,6 +176527,20 @@ export namespace Prisma {
     deleteMany?: SalesInvoiceScalarWhereInput | SalesInvoiceScalarWhereInput[]
   }
 
+  export type SalesInvoiceItemUpdateManyWithoutWarehouseNestedInput = {
+    create?: XOR<SalesInvoiceItemCreateWithoutWarehouseInput, SalesInvoiceItemUncheckedCreateWithoutWarehouseInput> | SalesInvoiceItemCreateWithoutWarehouseInput[] | SalesInvoiceItemUncheckedCreateWithoutWarehouseInput[]
+    connectOrCreate?: SalesInvoiceItemCreateOrConnectWithoutWarehouseInput | SalesInvoiceItemCreateOrConnectWithoutWarehouseInput[]
+    upsert?: SalesInvoiceItemUpsertWithWhereUniqueWithoutWarehouseInput | SalesInvoiceItemUpsertWithWhereUniqueWithoutWarehouseInput[]
+    createMany?: SalesInvoiceItemCreateManyWarehouseInputEnvelope
+    set?: SalesInvoiceItemWhereUniqueInput | SalesInvoiceItemWhereUniqueInput[]
+    disconnect?: SalesInvoiceItemWhereUniqueInput | SalesInvoiceItemWhereUniqueInput[]
+    delete?: SalesInvoiceItemWhereUniqueInput | SalesInvoiceItemWhereUniqueInput[]
+    connect?: SalesInvoiceItemWhereUniqueInput | SalesInvoiceItemWhereUniqueInput[]
+    update?: SalesInvoiceItemUpdateWithWhereUniqueWithoutWarehouseInput | SalesInvoiceItemUpdateWithWhereUniqueWithoutWarehouseInput[]
+    updateMany?: SalesInvoiceItemUpdateManyWithWhereWithoutWarehouseInput | SalesInvoiceItemUpdateManyWithWhereWithoutWarehouseInput[]
+    deleteMany?: SalesInvoiceItemScalarWhereInput | SalesInvoiceItemScalarWhereInput[]
+  }
+
   export type RepairPartUpdateManyWithoutWarehouseNestedInput = {
     create?: XOR<RepairPartCreateWithoutWarehouseInput, RepairPartUncheckedCreateWithoutWarehouseInput> | RepairPartCreateWithoutWarehouseInput[] | RepairPartUncheckedCreateWithoutWarehouseInput[]
     connectOrCreate?: RepairPartCreateOrConnectWithoutWarehouseInput | RepairPartCreateOrConnectWithoutWarehouseInput[]
@@ -173297,6 +176651,20 @@ export namespace Prisma {
     update?: CustomerShortageRequestUpdateWithWhereUniqueWithoutWarehouseInput | CustomerShortageRequestUpdateWithWhereUniqueWithoutWarehouseInput[]
     updateMany?: CustomerShortageRequestUpdateManyWithWhereWithoutWarehouseInput | CustomerShortageRequestUpdateManyWithWhereWithoutWarehouseInput[]
     deleteMany?: CustomerShortageRequestScalarWhereInput | CustomerShortageRequestScalarWhereInput[]
+  }
+
+  export type WarehouseEmployeeUncheckedUpdateManyWithoutWarehouseNestedInput = {
+    create?: XOR<WarehouseEmployeeCreateWithoutWarehouseInput, WarehouseEmployeeUncheckedCreateWithoutWarehouseInput> | WarehouseEmployeeCreateWithoutWarehouseInput[] | WarehouseEmployeeUncheckedCreateWithoutWarehouseInput[]
+    connectOrCreate?: WarehouseEmployeeCreateOrConnectWithoutWarehouseInput | WarehouseEmployeeCreateOrConnectWithoutWarehouseInput[]
+    upsert?: WarehouseEmployeeUpsertWithWhereUniqueWithoutWarehouseInput | WarehouseEmployeeUpsertWithWhereUniqueWithoutWarehouseInput[]
+    createMany?: WarehouseEmployeeCreateManyWarehouseInputEnvelope
+    set?: WarehouseEmployeeWhereUniqueInput | WarehouseEmployeeWhereUniqueInput[]
+    disconnect?: WarehouseEmployeeWhereUniqueInput | WarehouseEmployeeWhereUniqueInput[]
+    delete?: WarehouseEmployeeWhereUniqueInput | WarehouseEmployeeWhereUniqueInput[]
+    connect?: WarehouseEmployeeWhereUniqueInput | WarehouseEmployeeWhereUniqueInput[]
+    update?: WarehouseEmployeeUpdateWithWhereUniqueWithoutWarehouseInput | WarehouseEmployeeUpdateWithWhereUniqueWithoutWarehouseInput[]
+    updateMany?: WarehouseEmployeeUpdateManyWithWhereWithoutWarehouseInput | WarehouseEmployeeUpdateManyWithWhereWithoutWarehouseInput[]
+    deleteMany?: WarehouseEmployeeScalarWhereInput | WarehouseEmployeeScalarWhereInput[]
   }
 
   export type WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput = {
@@ -173411,6 +176779,20 @@ export namespace Prisma {
     deleteMany?: SalesInvoiceScalarWhereInput | SalesInvoiceScalarWhereInput[]
   }
 
+  export type SalesInvoiceItemUncheckedUpdateManyWithoutWarehouseNestedInput = {
+    create?: XOR<SalesInvoiceItemCreateWithoutWarehouseInput, SalesInvoiceItemUncheckedCreateWithoutWarehouseInput> | SalesInvoiceItemCreateWithoutWarehouseInput[] | SalesInvoiceItemUncheckedCreateWithoutWarehouseInput[]
+    connectOrCreate?: SalesInvoiceItemCreateOrConnectWithoutWarehouseInput | SalesInvoiceItemCreateOrConnectWithoutWarehouseInput[]
+    upsert?: SalesInvoiceItemUpsertWithWhereUniqueWithoutWarehouseInput | SalesInvoiceItemUpsertWithWhereUniqueWithoutWarehouseInput[]
+    createMany?: SalesInvoiceItemCreateManyWarehouseInputEnvelope
+    set?: SalesInvoiceItemWhereUniqueInput | SalesInvoiceItemWhereUniqueInput[]
+    disconnect?: SalesInvoiceItemWhereUniqueInput | SalesInvoiceItemWhereUniqueInput[]
+    delete?: SalesInvoiceItemWhereUniqueInput | SalesInvoiceItemWhereUniqueInput[]
+    connect?: SalesInvoiceItemWhereUniqueInput | SalesInvoiceItemWhereUniqueInput[]
+    update?: SalesInvoiceItemUpdateWithWhereUniqueWithoutWarehouseInput | SalesInvoiceItemUpdateWithWhereUniqueWithoutWarehouseInput[]
+    updateMany?: SalesInvoiceItemUpdateManyWithWhereWithoutWarehouseInput | SalesInvoiceItemUpdateManyWithWhereWithoutWarehouseInput[]
+    deleteMany?: SalesInvoiceItemScalarWhereInput | SalesInvoiceItemScalarWhereInput[]
+  }
+
   export type RepairPartUncheckedUpdateManyWithoutWarehouseNestedInput = {
     create?: XOR<RepairPartCreateWithoutWarehouseInput, RepairPartUncheckedCreateWithoutWarehouseInput> | RepairPartCreateWithoutWarehouseInput[] | RepairPartUncheckedCreateWithoutWarehouseInput[]
     connectOrCreate?: RepairPartCreateOrConnectWithoutWarehouseInput | RepairPartCreateOrConnectWithoutWarehouseInput[]
@@ -173521,6 +176903,62 @@ export namespace Prisma {
     update?: CustomerShortageRequestUpdateWithWhereUniqueWithoutWarehouseInput | CustomerShortageRequestUpdateWithWhereUniqueWithoutWarehouseInput[]
     updateMany?: CustomerShortageRequestUpdateManyWithWhereWithoutWarehouseInput | CustomerShortageRequestUpdateManyWithWhereWithoutWarehouseInput[]
     deleteMany?: CustomerShortageRequestScalarWhereInput | CustomerShortageRequestScalarWhereInput[]
+  }
+
+  export type BranchCreateNestedOneWithoutTeamMembersInput = {
+    create?: XOR<BranchCreateWithoutTeamMembersInput, BranchUncheckedCreateWithoutTeamMembersInput>
+    connectOrCreate?: BranchCreateOrConnectWithoutTeamMembersInput
+    connect?: BranchWhereUniqueInput
+  }
+
+  export type EmployeeCreateNestedOneWithoutBranchAssignmentsInput = {
+    create?: XOR<EmployeeCreateWithoutBranchAssignmentsInput, EmployeeUncheckedCreateWithoutBranchAssignmentsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutBranchAssignmentsInput
+    connect?: EmployeeWhereUniqueInput
+  }
+
+  export type BranchUpdateOneRequiredWithoutTeamMembersNestedInput = {
+    create?: XOR<BranchCreateWithoutTeamMembersInput, BranchUncheckedCreateWithoutTeamMembersInput>
+    connectOrCreate?: BranchCreateOrConnectWithoutTeamMembersInput
+    upsert?: BranchUpsertWithoutTeamMembersInput
+    connect?: BranchWhereUniqueInput
+    update?: XOR<XOR<BranchUpdateToOneWithWhereWithoutTeamMembersInput, BranchUpdateWithoutTeamMembersInput>, BranchUncheckedUpdateWithoutTeamMembersInput>
+  }
+
+  export type EmployeeUpdateOneRequiredWithoutBranchAssignmentsNestedInput = {
+    create?: XOR<EmployeeCreateWithoutBranchAssignmentsInput, EmployeeUncheckedCreateWithoutBranchAssignmentsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutBranchAssignmentsInput
+    upsert?: EmployeeUpsertWithoutBranchAssignmentsInput
+    connect?: EmployeeWhereUniqueInput
+    update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutBranchAssignmentsInput, EmployeeUpdateWithoutBranchAssignmentsInput>, EmployeeUncheckedUpdateWithoutBranchAssignmentsInput>
+  }
+
+  export type WarehouseCreateNestedOneWithoutTeamMembersInput = {
+    create?: XOR<WarehouseCreateWithoutTeamMembersInput, WarehouseUncheckedCreateWithoutTeamMembersInput>
+    connectOrCreate?: WarehouseCreateOrConnectWithoutTeamMembersInput
+    connect?: WarehouseWhereUniqueInput
+  }
+
+  export type EmployeeCreateNestedOneWithoutWarehouseAssignmentsInput = {
+    create?: XOR<EmployeeCreateWithoutWarehouseAssignmentsInput, EmployeeUncheckedCreateWithoutWarehouseAssignmentsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutWarehouseAssignmentsInput
+    connect?: EmployeeWhereUniqueInput
+  }
+
+  export type WarehouseUpdateOneRequiredWithoutTeamMembersNestedInput = {
+    create?: XOR<WarehouseCreateWithoutTeamMembersInput, WarehouseUncheckedCreateWithoutTeamMembersInput>
+    connectOrCreate?: WarehouseCreateOrConnectWithoutTeamMembersInput
+    upsert?: WarehouseUpsertWithoutTeamMembersInput
+    connect?: WarehouseWhereUniqueInput
+    update?: XOR<XOR<WarehouseUpdateToOneWithWhereWithoutTeamMembersInput, WarehouseUpdateWithoutTeamMembersInput>, WarehouseUncheckedUpdateWithoutTeamMembersInput>
+  }
+
+  export type EmployeeUpdateOneRequiredWithoutWarehouseAssignmentsNestedInput = {
+    create?: XOR<EmployeeCreateWithoutWarehouseAssignmentsInput, EmployeeUncheckedCreateWithoutWarehouseAssignmentsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutWarehouseAssignmentsInput
+    upsert?: EmployeeUpsertWithoutWarehouseAssignmentsInput
+    connect?: EmployeeWhereUniqueInput
+    update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutWarehouseAssignmentsInput, EmployeeUpdateWithoutWarehouseAssignmentsInput>, EmployeeUncheckedUpdateWithoutWarehouseAssignmentsInput>
   }
 
   export type WarehouseCreateNestedOneWithoutLocationsInput = {
@@ -175675,6 +179113,12 @@ export namespace Prisma {
     connect?: ItemWhereUniqueInput
   }
 
+  export type WarehouseCreateNestedOneWithoutSalesInvoiceItemsInput = {
+    create?: XOR<WarehouseCreateWithoutSalesInvoiceItemsInput, WarehouseUncheckedCreateWithoutSalesInvoiceItemsInput>
+    connectOrCreate?: WarehouseCreateOrConnectWithoutSalesInvoiceItemsInput
+    connect?: WarehouseWhereUniqueInput
+  }
+
   export type PartKitCreateNestedOneWithoutSalesItemsInput = {
     create?: XOR<PartKitCreateWithoutSalesItemsInput, PartKitUncheckedCreateWithoutSalesItemsInput>
     connectOrCreate?: PartKitCreateOrConnectWithoutSalesItemsInput
@@ -175697,6 +179141,16 @@ export namespace Prisma {
     delete?: ItemWhereInput | boolean
     connect?: ItemWhereUniqueInput
     update?: XOR<XOR<ItemUpdateToOneWithWhereWithoutSalesInvoiceItemsInput, ItemUpdateWithoutSalesInvoiceItemsInput>, ItemUncheckedUpdateWithoutSalesInvoiceItemsInput>
+  }
+
+  export type WarehouseUpdateOneWithoutSalesInvoiceItemsNestedInput = {
+    create?: XOR<WarehouseCreateWithoutSalesInvoiceItemsInput, WarehouseUncheckedCreateWithoutSalesInvoiceItemsInput>
+    connectOrCreate?: WarehouseCreateOrConnectWithoutSalesInvoiceItemsInput
+    upsert?: WarehouseUpsertWithoutSalesInvoiceItemsInput
+    disconnect?: WarehouseWhereInput | boolean
+    delete?: WarehouseWhereInput | boolean
+    connect?: WarehouseWhereUniqueInput
+    update?: XOR<XOR<WarehouseUpdateToOneWithWhereWithoutSalesInvoiceItemsInput, WarehouseUpdateWithoutSalesInvoiceItemsInput>, WarehouseUncheckedUpdateWithoutSalesInvoiceItemsInput>
   }
 
   export type PartKitUpdateOneWithoutSalesItemsNestedInput = {
@@ -179389,6 +182843,63 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type UserCreateWithoutManagedBranchesInput = {
+    id?: string
+    username: string
+    passwordHash: string
+    fullName: string
+    email?: string | null
+    phone?: string | null
+    allowedWarehouseId?: string | null
+    allowedCashboxId?: string | null
+    permissionOverrides?: string | null
+    active?: boolean
+    mustChangePassword?: boolean
+    failedLoginAttempts?: number
+    loginLockedUntil?: Date | string | null
+    mfaSecret?: string | null
+    mfaEnabled?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    role: RoleCreateNestedOneWithoutUsersInput
+    branch?: BranchCreateNestedOneWithoutUsersInput
+    employee?: EmployeeCreateNestedOneWithoutUserInput
+    auditLogs?: AuditLogCreateNestedManyWithoutUserInput
+    passwordResetRequests?: PasswordResetRequestCreateNestedManyWithoutUserInput
+    managedWarehouses?: WarehouseCreateNestedManyWithoutManagerInput
+  }
+
+  export type UserUncheckedCreateWithoutManagedBranchesInput = {
+    id?: string
+    username: string
+    passwordHash: string
+    fullName: string
+    email?: string | null
+    phone?: string | null
+    roleId: string
+    branchId?: string | null
+    employeeId?: string | null
+    allowedWarehouseId?: string | null
+    allowedCashboxId?: string | null
+    permissionOverrides?: string | null
+    active?: boolean
+    mustChangePassword?: boolean
+    failedLoginAttempts?: number
+    loginLockedUntil?: Date | string | null
+    mfaSecret?: string | null
+    mfaEnabled?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
+    passwordResetRequests?: PasswordResetRequestUncheckedCreateNestedManyWithoutUserInput
+    managedWarehouses?: WarehouseUncheckedCreateNestedManyWithoutManagerInput
+  }
+
+  export type UserCreateOrConnectWithoutManagedBranchesInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutManagedBranchesInput, UserUncheckedCreateWithoutManagedBranchesInput>
+  }
+
   export type WarehouseCreateWithoutBranchInput = {
     id?: string
     code: string
@@ -179396,6 +182907,8 @@ export namespace Prisma {
     location?: string | null
     active?: boolean
     createdAt?: Date | string
+    manager?: UserCreateNestedOneWithoutManagedWarehousesInput
+    teamMembers?: WarehouseEmployeeCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionCreateNestedManyWithoutWarehouseInput
@@ -179404,6 +182917,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferCreateNestedManyWithoutToWarehouseInput
@@ -179419,8 +182933,10 @@ export namespace Prisma {
     code: string
     name: string
     location?: string | null
+    managerUserId?: string | null
     active?: boolean
     createdAt?: Date | string
+    teamMembers?: WarehouseEmployeeUncheckedCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionUncheckedCreateNestedManyWithoutWarehouseInput
@@ -179429,6 +182945,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartUncheckedCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput
@@ -179513,6 +183030,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutBranchInput = {
@@ -179543,6 +183062,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutBranchInput = {
@@ -179552,6 +183073,25 @@ export namespace Prisma {
 
   export type EmployeeCreateManyBranchInputEnvelope = {
     data: EmployeeCreateManyBranchInput | EmployeeCreateManyBranchInput[]
+  }
+
+  export type BranchEmployeeCreateWithoutBranchInput = {
+    assignedAt?: Date | string
+    employee: EmployeeCreateNestedOneWithoutBranchAssignmentsInput
+  }
+
+  export type BranchEmployeeUncheckedCreateWithoutBranchInput = {
+    employeeId: string
+    assignedAt?: Date | string
+  }
+
+  export type BranchEmployeeCreateOrConnectWithoutBranchInput = {
+    where: BranchEmployeeWhereUniqueInput
+    create: XOR<BranchEmployeeCreateWithoutBranchInput, BranchEmployeeUncheckedCreateWithoutBranchInput>
+  }
+
+  export type BranchEmployeeCreateManyBranchInputEnvelope = {
+    data: BranchEmployeeCreateManyBranchInput | BranchEmployeeCreateManyBranchInput[]
   }
 
   export type UserCreateWithoutBranchInput = {
@@ -179576,6 +183116,8 @@ export namespace Prisma {
     employee?: EmployeeCreateNestedOneWithoutUserInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
     passwordResetRequests?: PasswordResetRequestCreateNestedManyWithoutUserInput
+    managedBranches?: BranchCreateNestedManyWithoutManagerInput
+    managedWarehouses?: WarehouseCreateNestedManyWithoutManagerInput
   }
 
   export type UserUncheckedCreateWithoutBranchInput = {
@@ -179600,6 +183142,8 @@ export namespace Prisma {
     updatedAt?: Date | string
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
     passwordResetRequests?: PasswordResetRequestUncheckedCreateNestedManyWithoutUserInput
+    managedBranches?: BranchUncheckedCreateNestedManyWithoutManagerInput
+    managedWarehouses?: WarehouseUncheckedCreateNestedManyWithoutManagerInput
   }
 
   export type UserCreateOrConnectWithoutBranchInput = {
@@ -179920,6 +183464,69 @@ export namespace Prisma {
     data: WorkshopServiceBayCreateManyBranchInput | WorkshopServiceBayCreateManyBranchInput[]
   }
 
+  export type UserUpsertWithoutManagedBranchesInput = {
+    update: XOR<UserUpdateWithoutManagedBranchesInput, UserUncheckedUpdateWithoutManagedBranchesInput>
+    create: XOR<UserCreateWithoutManagedBranchesInput, UserUncheckedCreateWithoutManagedBranchesInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutManagedBranchesInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutManagedBranchesInput, UserUncheckedUpdateWithoutManagedBranchesInput>
+  }
+
+  export type UserUpdateWithoutManagedBranchesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    username?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    allowedWarehouseId?: NullableStringFieldUpdateOperationsInput | string | null
+    allowedCashboxId?: NullableStringFieldUpdateOperationsInput | string | null
+    permissionOverrides?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    mustChangePassword?: BoolFieldUpdateOperationsInput | boolean
+    failedLoginAttempts?: IntFieldUpdateOperationsInput | number
+    loginLockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mfaSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    mfaEnabled?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    role?: RoleUpdateOneRequiredWithoutUsersNestedInput
+    branch?: BranchUpdateOneWithoutUsersNestedInput
+    employee?: EmployeeUpdateOneWithoutUserNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
+    passwordResetRequests?: PasswordResetRequestUpdateManyWithoutUserNestedInput
+    managedWarehouses?: WarehouseUpdateManyWithoutManagerNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutManagedBranchesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    username?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    roleId?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeId?: NullableStringFieldUpdateOperationsInput | string | null
+    allowedWarehouseId?: NullableStringFieldUpdateOperationsInput | string | null
+    allowedCashboxId?: NullableStringFieldUpdateOperationsInput | string | null
+    permissionOverrides?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    mustChangePassword?: BoolFieldUpdateOperationsInput | boolean
+    failedLoginAttempts?: IntFieldUpdateOperationsInput | number
+    loginLockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mfaSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    mfaEnabled?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
+    passwordResetRequests?: PasswordResetRequestUncheckedUpdateManyWithoutUserNestedInput
+    managedWarehouses?: WarehouseUncheckedUpdateManyWithoutManagerNestedInput
+  }
+
   export type WarehouseUpsertWithWhereUniqueWithoutBranchInput = {
     where: WarehouseWhereUniqueInput
     update: XOR<WarehouseUpdateWithoutBranchInput, WarehouseUncheckedUpdateWithoutBranchInput>
@@ -179945,6 +183552,7 @@ export namespace Prisma {
     name?: StringFilter<"Warehouse"> | string
     location?: StringNullableFilter<"Warehouse"> | string | null
     branchId?: StringNullableFilter<"Warehouse"> | string | null
+    managerUserId?: StringNullableFilter<"Warehouse"> | string | null
     active?: BoolFilter<"Warehouse"> | boolean
     createdAt?: DateTimeFilter<"Warehouse"> | Date | string
   }
@@ -180012,6 +183620,31 @@ export namespace Prisma {
     active?: BoolFilter<"Employee"> | boolean
     branchId?: StringNullableFilter<"Employee"> | string | null
     createdAt?: DateTimeFilter<"Employee"> | Date | string
+  }
+
+  export type BranchEmployeeUpsertWithWhereUniqueWithoutBranchInput = {
+    where: BranchEmployeeWhereUniqueInput
+    update: XOR<BranchEmployeeUpdateWithoutBranchInput, BranchEmployeeUncheckedUpdateWithoutBranchInput>
+    create: XOR<BranchEmployeeCreateWithoutBranchInput, BranchEmployeeUncheckedCreateWithoutBranchInput>
+  }
+
+  export type BranchEmployeeUpdateWithWhereUniqueWithoutBranchInput = {
+    where: BranchEmployeeWhereUniqueInput
+    data: XOR<BranchEmployeeUpdateWithoutBranchInput, BranchEmployeeUncheckedUpdateWithoutBranchInput>
+  }
+
+  export type BranchEmployeeUpdateManyWithWhereWithoutBranchInput = {
+    where: BranchEmployeeScalarWhereInput
+    data: XOR<BranchEmployeeUpdateManyMutationInput, BranchEmployeeUncheckedUpdateManyWithoutBranchInput>
+  }
+
+  export type BranchEmployeeScalarWhereInput = {
+    AND?: BranchEmployeeScalarWhereInput | BranchEmployeeScalarWhereInput[]
+    OR?: BranchEmployeeScalarWhereInput[]
+    NOT?: BranchEmployeeScalarWhereInput | BranchEmployeeScalarWhereInput[]
+    branchId?: StringFilter<"BranchEmployee"> | string
+    employeeId?: StringFilter<"BranchEmployee"> | string
+    assignedAt?: DateTimeFilter<"BranchEmployee"> | Date | string
   }
 
   export type UserUpsertWithWhereUniqueWithoutBranchInput = {
@@ -180290,6 +183923,8 @@ export namespace Prisma {
     employee?: EmployeeCreateNestedOneWithoutUserInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
     passwordResetRequests?: PasswordResetRequestCreateNestedManyWithoutUserInput
+    managedBranches?: BranchCreateNestedManyWithoutManagerInput
+    managedWarehouses?: WarehouseCreateNestedManyWithoutManagerInput
   }
 
   export type UserUncheckedCreateWithoutRoleInput = {
@@ -180314,6 +183949,8 @@ export namespace Prisma {
     updatedAt?: Date | string
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
     passwordResetRequests?: PasswordResetRequestUncheckedCreateNestedManyWithoutUserInput
+    managedBranches?: BranchUncheckedCreateNestedManyWithoutManagerInput
+    managedWarehouses?: WarehouseUncheckedCreateNestedManyWithoutManagerInput
   }
 
   export type UserCreateOrConnectWithoutRoleInput = {
@@ -180368,14 +184005,17 @@ export namespace Prisma {
     id?: string
     code: string
     name: string
+    city?: string | null
     address?: string | null
     phone?: string | null
     isMain?: boolean
     active?: boolean
     createdAt?: Date | string
+    manager?: UserCreateNestedOneWithoutManagedBranchesInput
     warehouses?: WarehouseCreateNestedManyWithoutBranchInput
     cashboxes?: CashboxCreateNestedManyWithoutBranchInput
     employees?: EmployeeCreateNestedManyWithoutBranchInput
+    teamMembers?: BranchEmployeeCreateNestedManyWithoutBranchInput
     repairOrders?: RepairOrderCreateNestedManyWithoutBranchInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutBranchInput
     purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutBranchInput
@@ -180387,14 +184027,17 @@ export namespace Prisma {
     id?: string
     code: string
     name: string
+    city?: string | null
     address?: string | null
     phone?: string | null
     isMain?: boolean
     active?: boolean
+    managerUserId?: string | null
     createdAt?: Date | string
     warehouses?: WarehouseUncheckedCreateNestedManyWithoutBranchInput
     cashboxes?: CashboxUncheckedCreateNestedManyWithoutBranchInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutBranchInput
+    teamMembers?: BranchEmployeeUncheckedCreateNestedManyWithoutBranchInput
     repairOrders?: RepairOrderUncheckedCreateNestedManyWithoutBranchInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutBranchInput
     purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutBranchInput
@@ -180435,6 +184078,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutUserInput = {
@@ -180465,6 +184110,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutUserInput = {
@@ -180534,6 +184181,124 @@ export namespace Prisma {
     data: PasswordResetRequestCreateManyUserInput | PasswordResetRequestCreateManyUserInput[]
   }
 
+  export type BranchCreateWithoutManagerInput = {
+    id?: string
+    code: string
+    name: string
+    city?: string | null
+    address?: string | null
+    phone?: string | null
+    isMain?: boolean
+    active?: boolean
+    createdAt?: Date | string
+    warehouses?: WarehouseCreateNestedManyWithoutBranchInput
+    cashboxes?: CashboxCreateNestedManyWithoutBranchInput
+    employees?: EmployeeCreateNestedManyWithoutBranchInput
+    teamMembers?: BranchEmployeeCreateNestedManyWithoutBranchInput
+    users?: UserCreateNestedManyWithoutBranchInput
+    repairOrders?: RepairOrderCreateNestedManyWithoutBranchInput
+    salesInvoices?: SalesInvoiceCreateNestedManyWithoutBranchInput
+    purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutBranchInput
+    appointments?: AppointmentCreateNestedManyWithoutBranchInput
+    serviceBays?: WorkshopServiceBayCreateNestedManyWithoutBranchInput
+  }
+
+  export type BranchUncheckedCreateWithoutManagerInput = {
+    id?: string
+    code: string
+    name: string
+    city?: string | null
+    address?: string | null
+    phone?: string | null
+    isMain?: boolean
+    active?: boolean
+    createdAt?: Date | string
+    warehouses?: WarehouseUncheckedCreateNestedManyWithoutBranchInput
+    cashboxes?: CashboxUncheckedCreateNestedManyWithoutBranchInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutBranchInput
+    teamMembers?: BranchEmployeeUncheckedCreateNestedManyWithoutBranchInput
+    users?: UserUncheckedCreateNestedManyWithoutBranchInput
+    repairOrders?: RepairOrderUncheckedCreateNestedManyWithoutBranchInput
+    salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutBranchInput
+    purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutBranchInput
+    appointments?: AppointmentUncheckedCreateNestedManyWithoutBranchInput
+    serviceBays?: WorkshopServiceBayUncheckedCreateNestedManyWithoutBranchInput
+  }
+
+  export type BranchCreateOrConnectWithoutManagerInput = {
+    where: BranchWhereUniqueInput
+    create: XOR<BranchCreateWithoutManagerInput, BranchUncheckedCreateWithoutManagerInput>
+  }
+
+  export type BranchCreateManyManagerInputEnvelope = {
+    data: BranchCreateManyManagerInput | BranchCreateManyManagerInput[]
+  }
+
+  export type WarehouseCreateWithoutManagerInput = {
+    id?: string
+    code: string
+    name: string
+    location?: string | null
+    active?: boolean
+    createdAt?: Date | string
+    branch?: BranchCreateNestedOneWithoutWarehousesInput
+    teamMembers?: WarehouseEmployeeCreateNestedManyWithoutWarehouseInput
+    locations?: WarehouseLocationCreateNestedManyWithoutWarehouseInput
+    stockBalances?: StockBalanceCreateNestedManyWithoutWarehouseInput
+    stockTransactions?: StockTransactionCreateNestedManyWithoutWarehouseInput
+    inventoryLots?: InventoryLotCreateNestedManyWithoutWarehouseInput
+    purchaseOrders?: PurchaseRequestCreateNestedManyWithoutWarehouseInput
+    purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutWarehouseInput
+    purchaseReturns?: PurchaseReturnCreateNestedManyWithoutWarehouseInput
+    salesInvoices?: SalesInvoiceCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemCreateNestedManyWithoutWarehouseInput
+    repairParts?: RepairPartCreateNestedManyWithoutWarehouseInput
+    transfersFrom?: WarehouseTransferCreateNestedManyWithoutFromWarehouseInput
+    transfersTo?: WarehouseTransferCreateNestedManyWithoutToWarehouseInput
+    inventoryCounts?: InventoryCountCreateNestedManyWithoutWarehouseInput
+    dismantlings?: DismantlingCreateNestedManyWithoutWarehouseInput
+    adjustments?: InventoryAdjustmentCreateNestedManyWithoutWarehouseInput
+    trialIssues?: TrialIssueCreateNestedManyWithoutWarehouseInput
+    customerShortageRequests?: CustomerShortageRequestCreateNestedManyWithoutWarehouseInput
+  }
+
+  export type WarehouseUncheckedCreateWithoutManagerInput = {
+    id?: string
+    code: string
+    name: string
+    location?: string | null
+    branchId?: string | null
+    active?: boolean
+    createdAt?: Date | string
+    teamMembers?: WarehouseEmployeeUncheckedCreateNestedManyWithoutWarehouseInput
+    locations?: WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
+    stockBalances?: StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
+    stockTransactions?: StockTransactionUncheckedCreateNestedManyWithoutWarehouseInput
+    inventoryLots?: InventoryLotUncheckedCreateNestedManyWithoutWarehouseInput
+    purchaseOrders?: PurchaseRequestUncheckedCreateNestedManyWithoutWarehouseInput
+    purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
+    purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutWarehouseInput
+    salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedCreateNestedManyWithoutWarehouseInput
+    repairParts?: RepairPartUncheckedCreateNestedManyWithoutWarehouseInput
+    transfersFrom?: WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
+    transfersTo?: WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput
+    inventoryCounts?: InventoryCountUncheckedCreateNestedManyWithoutWarehouseInput
+    dismantlings?: DismantlingUncheckedCreateNestedManyWithoutWarehouseInput
+    adjustments?: InventoryAdjustmentUncheckedCreateNestedManyWithoutWarehouseInput
+    trialIssues?: TrialIssueUncheckedCreateNestedManyWithoutWarehouseInput
+    customerShortageRequests?: CustomerShortageRequestUncheckedCreateNestedManyWithoutWarehouseInput
+  }
+
+  export type WarehouseCreateOrConnectWithoutManagerInput = {
+    where: WarehouseWhereUniqueInput
+    create: XOR<WarehouseCreateWithoutManagerInput, WarehouseUncheckedCreateWithoutManagerInput>
+  }
+
+  export type WarehouseCreateManyManagerInputEnvelope = {
+    data: WarehouseCreateManyManagerInput | WarehouseCreateManyManagerInput[]
+  }
+
   export type RoleUpsertWithoutUsersInput = {
     update: XOR<RoleUpdateWithoutUsersInput, RoleUncheckedUpdateWithoutUsersInput>
     create: XOR<RoleCreateWithoutUsersInput, RoleUncheckedCreateWithoutUsersInput>
@@ -180578,14 +184343,17 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isMain?: BoolFieldUpdateOperationsInput | boolean
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    manager?: UserUpdateOneWithoutManagedBranchesNestedInput
     warehouses?: WarehouseUpdateManyWithoutBranchNestedInput
     cashboxes?: CashboxUpdateManyWithoutBranchNestedInput
     employees?: EmployeeUpdateManyWithoutBranchNestedInput
+    teamMembers?: BranchEmployeeUpdateManyWithoutBranchNestedInput
     repairOrders?: RepairOrderUpdateManyWithoutBranchNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutBranchNestedInput
     purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutBranchNestedInput
@@ -180597,14 +184365,17 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isMain?: BoolFieldUpdateOperationsInput | boolean
     active?: BoolFieldUpdateOperationsInput | boolean
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     warehouses?: WarehouseUncheckedUpdateManyWithoutBranchNestedInput
     cashboxes?: CashboxUncheckedUpdateManyWithoutBranchNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutBranchNestedInput
+    teamMembers?: BranchEmployeeUncheckedUpdateManyWithoutBranchNestedInput
     repairOrders?: RepairOrderUncheckedUpdateManyWithoutBranchNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutBranchNestedInput
     purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutBranchNestedInput
@@ -180651,6 +184422,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutUserInput = {
@@ -180681,6 +184454,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUncheckedUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type AuditLogUpsertWithWhereUniqueWithoutUserInput = {
@@ -180745,6 +184520,54 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"PasswordResetRequest"> | Date | string
   }
 
+  export type BranchUpsertWithWhereUniqueWithoutManagerInput = {
+    where: BranchWhereUniqueInput
+    update: XOR<BranchUpdateWithoutManagerInput, BranchUncheckedUpdateWithoutManagerInput>
+    create: XOR<BranchCreateWithoutManagerInput, BranchUncheckedCreateWithoutManagerInput>
+  }
+
+  export type BranchUpdateWithWhereUniqueWithoutManagerInput = {
+    where: BranchWhereUniqueInput
+    data: XOR<BranchUpdateWithoutManagerInput, BranchUncheckedUpdateWithoutManagerInput>
+  }
+
+  export type BranchUpdateManyWithWhereWithoutManagerInput = {
+    where: BranchScalarWhereInput
+    data: XOR<BranchUpdateManyMutationInput, BranchUncheckedUpdateManyWithoutManagerInput>
+  }
+
+  export type BranchScalarWhereInput = {
+    AND?: BranchScalarWhereInput | BranchScalarWhereInput[]
+    OR?: BranchScalarWhereInput[]
+    NOT?: BranchScalarWhereInput | BranchScalarWhereInput[]
+    id?: StringFilter<"Branch"> | string
+    code?: StringFilter<"Branch"> | string
+    name?: StringFilter<"Branch"> | string
+    city?: StringNullableFilter<"Branch"> | string | null
+    address?: StringNullableFilter<"Branch"> | string | null
+    phone?: StringNullableFilter<"Branch"> | string | null
+    isMain?: BoolFilter<"Branch"> | boolean
+    active?: BoolFilter<"Branch"> | boolean
+    managerUserId?: StringNullableFilter<"Branch"> | string | null
+    createdAt?: DateTimeFilter<"Branch"> | Date | string
+  }
+
+  export type WarehouseUpsertWithWhereUniqueWithoutManagerInput = {
+    where: WarehouseWhereUniqueInput
+    update: XOR<WarehouseUpdateWithoutManagerInput, WarehouseUncheckedUpdateWithoutManagerInput>
+    create: XOR<WarehouseCreateWithoutManagerInput, WarehouseUncheckedCreateWithoutManagerInput>
+  }
+
+  export type WarehouseUpdateWithWhereUniqueWithoutManagerInput = {
+    where: WarehouseWhereUniqueInput
+    data: XOR<WarehouseUpdateWithoutManagerInput, WarehouseUncheckedUpdateWithoutManagerInput>
+  }
+
+  export type WarehouseUpdateManyWithWhereWithoutManagerInput = {
+    where: WarehouseScalarWhereInput
+    data: XOR<WarehouseUpdateManyMutationInput, WarehouseUncheckedUpdateManyWithoutManagerInput>
+  }
+
   export type UserCreateWithoutPasswordResetRequestsInput = {
     id?: string
     username: string
@@ -180767,6 +184590,8 @@ export namespace Prisma {
     branch?: BranchCreateNestedOneWithoutUsersInput
     employee?: EmployeeCreateNestedOneWithoutUserInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
+    managedBranches?: BranchCreateNestedManyWithoutManagerInput
+    managedWarehouses?: WarehouseCreateNestedManyWithoutManagerInput
   }
 
   export type UserUncheckedCreateWithoutPasswordResetRequestsInput = {
@@ -180791,6 +184616,8 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
+    managedBranches?: BranchUncheckedCreateNestedManyWithoutManagerInput
+    managedWarehouses?: WarehouseUncheckedCreateNestedManyWithoutManagerInput
   }
 
   export type UserCreateOrConnectWithoutPasswordResetRequestsInput = {
@@ -180831,6 +184658,8 @@ export namespace Prisma {
     branch?: BranchUpdateOneWithoutUsersNestedInput
     employee?: EmployeeUpdateOneWithoutUserNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
+    managedBranches?: BranchUpdateManyWithoutManagerNestedInput
+    managedWarehouses?: WarehouseUpdateManyWithoutManagerNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPasswordResetRequestsInput = {
@@ -180855,6 +184684,8 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
+    managedBranches?: BranchUncheckedUpdateManyWithoutManagerNestedInput
+    managedWarehouses?: WarehouseUncheckedUpdateManyWithoutManagerNestedInput
   }
 
   export type UserCreateWithoutAuditLogsInput = {
@@ -180879,6 +184710,8 @@ export namespace Prisma {
     branch?: BranchCreateNestedOneWithoutUsersInput
     employee?: EmployeeCreateNestedOneWithoutUserInput
     passwordResetRequests?: PasswordResetRequestCreateNestedManyWithoutUserInput
+    managedBranches?: BranchCreateNestedManyWithoutManagerInput
+    managedWarehouses?: WarehouseCreateNestedManyWithoutManagerInput
   }
 
   export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -180903,6 +184736,8 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     passwordResetRequests?: PasswordResetRequestUncheckedCreateNestedManyWithoutUserInput
+    managedBranches?: BranchUncheckedCreateNestedManyWithoutManagerInput
+    managedWarehouses?: WarehouseUncheckedCreateNestedManyWithoutManagerInput
   }
 
   export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -180943,6 +184778,8 @@ export namespace Prisma {
     branch?: BranchUpdateOneWithoutUsersNestedInput
     employee?: EmployeeUpdateOneWithoutUserNestedInput
     passwordResetRequests?: PasswordResetRequestUpdateManyWithoutUserNestedInput
+    managedBranches?: BranchUpdateManyWithoutManagerNestedInput
+    managedWarehouses?: WarehouseUpdateManyWithoutManagerNestedInput
   }
 
   export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -180967,6 +184804,8 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     passwordResetRequests?: PasswordResetRequestUncheckedUpdateManyWithoutUserNestedInput
+    managedBranches?: BranchUncheckedUpdateManyWithoutManagerNestedInput
+    managedWarehouses?: WarehouseUncheckedUpdateManyWithoutManagerNestedInput
   }
 
   export type EmployeeCreateWithoutJobInput = {
@@ -180997,6 +184836,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutJobInput = {
@@ -181027,6 +184868,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutJobInput = {
@@ -181077,13 +184920,16 @@ export namespace Prisma {
     id?: string
     code: string
     name: string
+    city?: string | null
     address?: string | null
     phone?: string | null
     isMain?: boolean
     active?: boolean
     createdAt?: Date | string
+    manager?: UserCreateNestedOneWithoutManagedBranchesInput
     warehouses?: WarehouseCreateNestedManyWithoutBranchInput
     cashboxes?: CashboxCreateNestedManyWithoutBranchInput
+    teamMembers?: BranchEmployeeCreateNestedManyWithoutBranchInput
     users?: UserCreateNestedManyWithoutBranchInput
     repairOrders?: RepairOrderCreateNestedManyWithoutBranchInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutBranchInput
@@ -181096,13 +184942,16 @@ export namespace Prisma {
     id?: string
     code: string
     name: string
+    city?: string | null
     address?: string | null
     phone?: string | null
     isMain?: boolean
     active?: boolean
+    managerUserId?: string | null
     createdAt?: Date | string
     warehouses?: WarehouseUncheckedCreateNestedManyWithoutBranchInput
     cashboxes?: CashboxUncheckedCreateNestedManyWithoutBranchInput
+    teamMembers?: BranchEmployeeUncheckedCreateNestedManyWithoutBranchInput
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
     repairOrders?: RepairOrderUncheckedCreateNestedManyWithoutBranchInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutBranchInput
@@ -181138,6 +184987,8 @@ export namespace Prisma {
     branch?: BranchCreateNestedOneWithoutUsersInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
     passwordResetRequests?: PasswordResetRequestCreateNestedManyWithoutUserInput
+    managedBranches?: BranchCreateNestedManyWithoutManagerInput
+    managedWarehouses?: WarehouseCreateNestedManyWithoutManagerInput
   }
 
   export type UserUncheckedCreateWithoutEmployeeInput = {
@@ -181162,6 +185013,8 @@ export namespace Prisma {
     updatedAt?: Date | string
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
     passwordResetRequests?: PasswordResetRequestUncheckedCreateNestedManyWithoutUserInput
+    managedBranches?: BranchUncheckedCreateNestedManyWithoutManagerInput
+    managedWarehouses?: WarehouseUncheckedCreateNestedManyWithoutManagerInput
   }
 
   export type UserCreateOrConnectWithoutEmployeeInput = {
@@ -181769,6 +185622,44 @@ export namespace Prisma {
     data: RepairSubletCreateManyTechnicianInput | RepairSubletCreateManyTechnicianInput[]
   }
 
+  export type BranchEmployeeCreateWithoutEmployeeInput = {
+    assignedAt?: Date | string
+    branch: BranchCreateNestedOneWithoutTeamMembersInput
+  }
+
+  export type BranchEmployeeUncheckedCreateWithoutEmployeeInput = {
+    branchId: string
+    assignedAt?: Date | string
+  }
+
+  export type BranchEmployeeCreateOrConnectWithoutEmployeeInput = {
+    where: BranchEmployeeWhereUniqueInput
+    create: XOR<BranchEmployeeCreateWithoutEmployeeInput, BranchEmployeeUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type BranchEmployeeCreateManyEmployeeInputEnvelope = {
+    data: BranchEmployeeCreateManyEmployeeInput | BranchEmployeeCreateManyEmployeeInput[]
+  }
+
+  export type WarehouseEmployeeCreateWithoutEmployeeInput = {
+    assignedAt?: Date | string
+    warehouse: WarehouseCreateNestedOneWithoutTeamMembersInput
+  }
+
+  export type WarehouseEmployeeUncheckedCreateWithoutEmployeeInput = {
+    warehouseId: string
+    assignedAt?: Date | string
+  }
+
+  export type WarehouseEmployeeCreateOrConnectWithoutEmployeeInput = {
+    where: WarehouseEmployeeWhereUniqueInput
+    create: XOR<WarehouseEmployeeCreateWithoutEmployeeInput, WarehouseEmployeeUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type WarehouseEmployeeCreateManyEmployeeInputEnvelope = {
+    data: WarehouseEmployeeCreateManyEmployeeInput | WarehouseEmployeeCreateManyEmployeeInput[]
+  }
+
   export type JobTitleUpsertWithoutEmployeesInput = {
     update: XOR<JobTitleUpdateWithoutEmployeesInput, JobTitleUncheckedUpdateWithoutEmployeesInput>
     create: XOR<JobTitleCreateWithoutEmployeesInput, JobTitleUncheckedCreateWithoutEmployeesInput>
@@ -181809,13 +185700,16 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isMain?: BoolFieldUpdateOperationsInput | boolean
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    manager?: UserUpdateOneWithoutManagedBranchesNestedInput
     warehouses?: WarehouseUpdateManyWithoutBranchNestedInput
     cashboxes?: CashboxUpdateManyWithoutBranchNestedInput
+    teamMembers?: BranchEmployeeUpdateManyWithoutBranchNestedInput
     users?: UserUpdateManyWithoutBranchNestedInput
     repairOrders?: RepairOrderUpdateManyWithoutBranchNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutBranchNestedInput
@@ -181828,13 +185722,16 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isMain?: BoolFieldUpdateOperationsInput | boolean
     active?: BoolFieldUpdateOperationsInput | boolean
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     warehouses?: WarehouseUncheckedUpdateManyWithoutBranchNestedInput
     cashboxes?: CashboxUncheckedUpdateManyWithoutBranchNestedInput
+    teamMembers?: BranchEmployeeUncheckedUpdateManyWithoutBranchNestedInput
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
     repairOrders?: RepairOrderUncheckedUpdateManyWithoutBranchNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutBranchNestedInput
@@ -181876,6 +185773,8 @@ export namespace Prisma {
     branch?: BranchUpdateOneWithoutUsersNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
     passwordResetRequests?: PasswordResetRequestUpdateManyWithoutUserNestedInput
+    managedBranches?: BranchUpdateManyWithoutManagerNestedInput
+    managedWarehouses?: WarehouseUpdateManyWithoutManagerNestedInput
   }
 
   export type UserUncheckedUpdateWithoutEmployeeInput = {
@@ -181900,6 +185799,8 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
     passwordResetRequests?: PasswordResetRequestUncheckedUpdateManyWithoutUserNestedInput
+    managedBranches?: BranchUncheckedUpdateManyWithoutManagerNestedInput
+    managedWarehouses?: WarehouseUncheckedUpdateManyWithoutManagerNestedInput
   }
 
   export type AttendanceUpsertWithWhereUniqueWithoutEmployeeInput = {
@@ -182276,6 +186177,47 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"RepairSublet"> | Date | string
   }
 
+  export type BranchEmployeeUpsertWithWhereUniqueWithoutEmployeeInput = {
+    where: BranchEmployeeWhereUniqueInput
+    update: XOR<BranchEmployeeUpdateWithoutEmployeeInput, BranchEmployeeUncheckedUpdateWithoutEmployeeInput>
+    create: XOR<BranchEmployeeCreateWithoutEmployeeInput, BranchEmployeeUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type BranchEmployeeUpdateWithWhereUniqueWithoutEmployeeInput = {
+    where: BranchEmployeeWhereUniqueInput
+    data: XOR<BranchEmployeeUpdateWithoutEmployeeInput, BranchEmployeeUncheckedUpdateWithoutEmployeeInput>
+  }
+
+  export type BranchEmployeeUpdateManyWithWhereWithoutEmployeeInput = {
+    where: BranchEmployeeScalarWhereInput
+    data: XOR<BranchEmployeeUpdateManyMutationInput, BranchEmployeeUncheckedUpdateManyWithoutEmployeeInput>
+  }
+
+  export type WarehouseEmployeeUpsertWithWhereUniqueWithoutEmployeeInput = {
+    where: WarehouseEmployeeWhereUniqueInput
+    update: XOR<WarehouseEmployeeUpdateWithoutEmployeeInput, WarehouseEmployeeUncheckedUpdateWithoutEmployeeInput>
+    create: XOR<WarehouseEmployeeCreateWithoutEmployeeInput, WarehouseEmployeeUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type WarehouseEmployeeUpdateWithWhereUniqueWithoutEmployeeInput = {
+    where: WarehouseEmployeeWhereUniqueInput
+    data: XOR<WarehouseEmployeeUpdateWithoutEmployeeInput, WarehouseEmployeeUncheckedUpdateWithoutEmployeeInput>
+  }
+
+  export type WarehouseEmployeeUpdateManyWithWhereWithoutEmployeeInput = {
+    where: WarehouseEmployeeScalarWhereInput
+    data: XOR<WarehouseEmployeeUpdateManyMutationInput, WarehouseEmployeeUncheckedUpdateManyWithoutEmployeeInput>
+  }
+
+  export type WarehouseEmployeeScalarWhereInput = {
+    AND?: WarehouseEmployeeScalarWhereInput | WarehouseEmployeeScalarWhereInput[]
+    OR?: WarehouseEmployeeScalarWhereInput[]
+    NOT?: WarehouseEmployeeScalarWhereInput | WarehouseEmployeeScalarWhereInput[]
+    warehouseId?: StringFilter<"WarehouseEmployee"> | string
+    employeeId?: StringFilter<"WarehouseEmployee"> | string
+    assignedAt?: DateTimeFilter<"WarehouseEmployee"> | Date | string
+  }
+
   export type EmployeeCreateWithoutAttendancesInput = {
     id?: string
     code: string
@@ -182304,6 +186246,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAttendancesInput = {
@@ -182334,6 +186278,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAttendancesInput = {
@@ -182380,6 +186326,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAttendancesInput = {
@@ -182410,6 +186358,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUncheckedUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeCreateWithoutCommissionsInput = {
@@ -182440,6 +186390,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutCommissionsInput = {
@@ -182470,6 +186422,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutCommissionsInput = {
@@ -182621,6 +186575,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutCommissionsInput = {
@@ -182651,6 +186607,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUncheckedUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type RepairOrderUpsertWithoutCommissionsInput = {
@@ -182792,6 +186750,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutPayrollsInput = {
@@ -182822,6 +186782,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutPayrollsInput = {
@@ -182932,6 +186894,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutPayrollsInput = {
@@ -182962,6 +186926,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUncheckedUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type SalaryAdjustmentUpsertWithWhereUniqueWithoutPayrollInput = {
@@ -183039,6 +187005,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAdvancesInput = {
@@ -183069,6 +187037,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAdvancesInput = {
@@ -183191,6 +187161,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAdvancesInput = {
@@ -183221,6 +187193,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUncheckedUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CashTransactionUpsertWithoutEmployeeAdvanceInput = {
@@ -183582,6 +187556,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutSalaryAdjustmentsInput = {
@@ -183612,6 +187588,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutSalaryAdjustmentsInput = {
@@ -183705,6 +187683,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutSalaryAdjustmentsInput = {
@@ -183735,6 +187715,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUncheckedUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type PayrollUpsertWithoutSalaryAdjustmentsInput = {
@@ -183818,6 +187800,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutCustodyItemsInput = {
@@ -183848,6 +187832,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutCustodyItemsInput = {
@@ -183923,6 +187909,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutCustodyItemsInput = {
@@ -183953,6 +187941,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUncheckedUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeCustodyMovementUpsertWithWhereUniqueWithoutCustodyInput = {
@@ -186553,14 +190543,17 @@ export namespace Prisma {
     id?: string
     code: string
     name: string
+    city?: string | null
     address?: string | null
     phone?: string | null
     isMain?: boolean
     active?: boolean
     createdAt?: Date | string
+    manager?: UserCreateNestedOneWithoutManagedBranchesInput
     warehouses?: WarehouseCreateNestedManyWithoutBranchInput
     cashboxes?: CashboxCreateNestedManyWithoutBranchInput
     employees?: EmployeeCreateNestedManyWithoutBranchInput
+    teamMembers?: BranchEmployeeCreateNestedManyWithoutBranchInput
     users?: UserCreateNestedManyWithoutBranchInput
     repairOrders?: RepairOrderCreateNestedManyWithoutBranchInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutBranchInput
@@ -186572,14 +190565,17 @@ export namespace Prisma {
     id?: string
     code: string
     name: string
+    city?: string | null
     address?: string | null
     phone?: string | null
     isMain?: boolean
     active?: boolean
+    managerUserId?: string | null
     createdAt?: Date | string
     warehouses?: WarehouseUncheckedCreateNestedManyWithoutBranchInput
     cashboxes?: CashboxUncheckedCreateNestedManyWithoutBranchInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutBranchInput
+    teamMembers?: BranchEmployeeUncheckedCreateNestedManyWithoutBranchInput
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
     repairOrders?: RepairOrderUncheckedCreateNestedManyWithoutBranchInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutBranchInput
@@ -186729,14 +190725,17 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isMain?: BoolFieldUpdateOperationsInput | boolean
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    manager?: UserUpdateOneWithoutManagedBranchesNestedInput
     warehouses?: WarehouseUpdateManyWithoutBranchNestedInput
     cashboxes?: CashboxUpdateManyWithoutBranchNestedInput
     employees?: EmployeeUpdateManyWithoutBranchNestedInput
+    teamMembers?: BranchEmployeeUpdateManyWithoutBranchNestedInput
     users?: UserUpdateManyWithoutBranchNestedInput
     repairOrders?: RepairOrderUpdateManyWithoutBranchNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutBranchNestedInput
@@ -186748,14 +190747,17 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isMain?: BoolFieldUpdateOperationsInput | boolean
     active?: BoolFieldUpdateOperationsInput | boolean
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     warehouses?: WarehouseUncheckedUpdateManyWithoutBranchNestedInput
     cashboxes?: CashboxUncheckedUpdateManyWithoutBranchNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutBranchNestedInput
+    teamMembers?: BranchEmployeeUncheckedUpdateManyWithoutBranchNestedInput
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
     repairOrders?: RepairOrderUncheckedUpdateManyWithoutBranchNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutBranchNestedInput
@@ -187323,13 +191325,16 @@ export namespace Prisma {
     id?: string
     code: string
     name: string
+    city?: string | null
     address?: string | null
     phone?: string | null
     isMain?: boolean
     active?: boolean
     createdAt?: Date | string
+    manager?: UserCreateNestedOneWithoutManagedBranchesInput
     cashboxes?: CashboxCreateNestedManyWithoutBranchInput
     employees?: EmployeeCreateNestedManyWithoutBranchInput
+    teamMembers?: BranchEmployeeCreateNestedManyWithoutBranchInput
     users?: UserCreateNestedManyWithoutBranchInput
     repairOrders?: RepairOrderCreateNestedManyWithoutBranchInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutBranchInput
@@ -187342,13 +191347,16 @@ export namespace Prisma {
     id?: string
     code: string
     name: string
+    city?: string | null
     address?: string | null
     phone?: string | null
     isMain?: boolean
     active?: boolean
+    managerUserId?: string | null
     createdAt?: Date | string
     cashboxes?: CashboxUncheckedCreateNestedManyWithoutBranchInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutBranchInput
+    teamMembers?: BranchEmployeeUncheckedCreateNestedManyWithoutBranchInput
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
     repairOrders?: RepairOrderUncheckedCreateNestedManyWithoutBranchInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutBranchInput
@@ -187360,6 +191368,82 @@ export namespace Prisma {
   export type BranchCreateOrConnectWithoutWarehousesInput = {
     where: BranchWhereUniqueInput
     create: XOR<BranchCreateWithoutWarehousesInput, BranchUncheckedCreateWithoutWarehousesInput>
+  }
+
+  export type UserCreateWithoutManagedWarehousesInput = {
+    id?: string
+    username: string
+    passwordHash: string
+    fullName: string
+    email?: string | null
+    phone?: string | null
+    allowedWarehouseId?: string | null
+    allowedCashboxId?: string | null
+    permissionOverrides?: string | null
+    active?: boolean
+    mustChangePassword?: boolean
+    failedLoginAttempts?: number
+    loginLockedUntil?: Date | string | null
+    mfaSecret?: string | null
+    mfaEnabled?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    role: RoleCreateNestedOneWithoutUsersInput
+    branch?: BranchCreateNestedOneWithoutUsersInput
+    employee?: EmployeeCreateNestedOneWithoutUserInput
+    auditLogs?: AuditLogCreateNestedManyWithoutUserInput
+    passwordResetRequests?: PasswordResetRequestCreateNestedManyWithoutUserInput
+    managedBranches?: BranchCreateNestedManyWithoutManagerInput
+  }
+
+  export type UserUncheckedCreateWithoutManagedWarehousesInput = {
+    id?: string
+    username: string
+    passwordHash: string
+    fullName: string
+    email?: string | null
+    phone?: string | null
+    roleId: string
+    branchId?: string | null
+    employeeId?: string | null
+    allowedWarehouseId?: string | null
+    allowedCashboxId?: string | null
+    permissionOverrides?: string | null
+    active?: boolean
+    mustChangePassword?: boolean
+    failedLoginAttempts?: number
+    loginLockedUntil?: Date | string | null
+    mfaSecret?: string | null
+    mfaEnabled?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
+    passwordResetRequests?: PasswordResetRequestUncheckedCreateNestedManyWithoutUserInput
+    managedBranches?: BranchUncheckedCreateNestedManyWithoutManagerInput
+  }
+
+  export type UserCreateOrConnectWithoutManagedWarehousesInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutManagedWarehousesInput, UserUncheckedCreateWithoutManagedWarehousesInput>
+  }
+
+  export type WarehouseEmployeeCreateWithoutWarehouseInput = {
+    assignedAt?: Date | string
+    employee: EmployeeCreateNestedOneWithoutWarehouseAssignmentsInput
+  }
+
+  export type WarehouseEmployeeUncheckedCreateWithoutWarehouseInput = {
+    employeeId: string
+    assignedAt?: Date | string
+  }
+
+  export type WarehouseEmployeeCreateOrConnectWithoutWarehouseInput = {
+    where: WarehouseEmployeeWhereUniqueInput
+    create: XOR<WarehouseEmployeeCreateWithoutWarehouseInput, WarehouseEmployeeUncheckedCreateWithoutWarehouseInput>
+  }
+
+  export type WarehouseEmployeeCreateManyWarehouseInputEnvelope = {
+    data: WarehouseEmployeeCreateManyWarehouseInput | WarehouseEmployeeCreateManyWarehouseInput[]
   }
 
   export type WarehouseLocationCreateWithoutWarehouseInput = {
@@ -187710,6 +191794,51 @@ export namespace Prisma {
     data: SalesInvoiceCreateManyWarehouseInput | SalesInvoiceCreateManyWarehouseInput[]
   }
 
+  export type SalesInvoiceItemCreateWithoutWarehouseInput = {
+    id?: string
+    description?: string | null
+    quantity: number
+    unitPrice: number
+    costPrice?: number
+    discount?: number
+    taxRate?: number
+    taxAmount?: number
+    total: number
+    itemType?: string
+    technicianId?: string | null
+    createdAt?: Date | string
+    invoice: SalesInvoiceCreateNestedOneWithoutItemsInput
+    item?: ItemCreateNestedOneWithoutSalesInvoiceItemsInput
+    kit?: PartKitCreateNestedOneWithoutSalesItemsInput
+  }
+
+  export type SalesInvoiceItemUncheckedCreateWithoutWarehouseInput = {
+    id?: string
+    invoiceId: string
+    itemId?: string | null
+    description?: string | null
+    quantity: number
+    unitPrice: number
+    costPrice?: number
+    discount?: number
+    taxRate?: number
+    taxAmount?: number
+    total: number
+    itemType?: string
+    kitId?: string | null
+    technicianId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type SalesInvoiceItemCreateOrConnectWithoutWarehouseInput = {
+    where: SalesInvoiceItemWhereUniqueInput
+    create: XOR<SalesInvoiceItemCreateWithoutWarehouseInput, SalesInvoiceItemUncheckedCreateWithoutWarehouseInput>
+  }
+
+  export type SalesInvoiceItemCreateManyWarehouseInputEnvelope = {
+    data: SalesInvoiceItemCreateManyWarehouseInput | SalesInvoiceItemCreateManyWarehouseInput[]
+  }
+
   export type RepairPartCreateWithoutWarehouseInput = {
     id?: string
     description?: string | null
@@ -188031,13 +192160,16 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isMain?: BoolFieldUpdateOperationsInput | boolean
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    manager?: UserUpdateOneWithoutManagedBranchesNestedInput
     cashboxes?: CashboxUpdateManyWithoutBranchNestedInput
     employees?: EmployeeUpdateManyWithoutBranchNestedInput
+    teamMembers?: BranchEmployeeUpdateManyWithoutBranchNestedInput
     users?: UserUpdateManyWithoutBranchNestedInput
     repairOrders?: RepairOrderUpdateManyWithoutBranchNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutBranchNestedInput
@@ -188050,19 +192182,101 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isMain?: BoolFieldUpdateOperationsInput | boolean
     active?: BoolFieldUpdateOperationsInput | boolean
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     cashboxes?: CashboxUncheckedUpdateManyWithoutBranchNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutBranchNestedInput
+    teamMembers?: BranchEmployeeUncheckedUpdateManyWithoutBranchNestedInput
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
     repairOrders?: RepairOrderUncheckedUpdateManyWithoutBranchNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutBranchNestedInput
     purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutBranchNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutBranchNestedInput
     serviceBays?: WorkshopServiceBayUncheckedUpdateManyWithoutBranchNestedInput
+  }
+
+  export type UserUpsertWithoutManagedWarehousesInput = {
+    update: XOR<UserUpdateWithoutManagedWarehousesInput, UserUncheckedUpdateWithoutManagedWarehousesInput>
+    create: XOR<UserCreateWithoutManagedWarehousesInput, UserUncheckedCreateWithoutManagedWarehousesInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutManagedWarehousesInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutManagedWarehousesInput, UserUncheckedUpdateWithoutManagedWarehousesInput>
+  }
+
+  export type UserUpdateWithoutManagedWarehousesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    username?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    allowedWarehouseId?: NullableStringFieldUpdateOperationsInput | string | null
+    allowedCashboxId?: NullableStringFieldUpdateOperationsInput | string | null
+    permissionOverrides?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    mustChangePassword?: BoolFieldUpdateOperationsInput | boolean
+    failedLoginAttempts?: IntFieldUpdateOperationsInput | number
+    loginLockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mfaSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    mfaEnabled?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    role?: RoleUpdateOneRequiredWithoutUsersNestedInput
+    branch?: BranchUpdateOneWithoutUsersNestedInput
+    employee?: EmployeeUpdateOneWithoutUserNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
+    passwordResetRequests?: PasswordResetRequestUpdateManyWithoutUserNestedInput
+    managedBranches?: BranchUpdateManyWithoutManagerNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutManagedWarehousesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    username?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    roleId?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeId?: NullableStringFieldUpdateOperationsInput | string | null
+    allowedWarehouseId?: NullableStringFieldUpdateOperationsInput | string | null
+    allowedCashboxId?: NullableStringFieldUpdateOperationsInput | string | null
+    permissionOverrides?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    mustChangePassword?: BoolFieldUpdateOperationsInput | boolean
+    failedLoginAttempts?: IntFieldUpdateOperationsInput | number
+    loginLockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mfaSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    mfaEnabled?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
+    passwordResetRequests?: PasswordResetRequestUncheckedUpdateManyWithoutUserNestedInput
+    managedBranches?: BranchUncheckedUpdateManyWithoutManagerNestedInput
+  }
+
+  export type WarehouseEmployeeUpsertWithWhereUniqueWithoutWarehouseInput = {
+    where: WarehouseEmployeeWhereUniqueInput
+    update: XOR<WarehouseEmployeeUpdateWithoutWarehouseInput, WarehouseEmployeeUncheckedUpdateWithoutWarehouseInput>
+    create: XOR<WarehouseEmployeeCreateWithoutWarehouseInput, WarehouseEmployeeUncheckedCreateWithoutWarehouseInput>
+  }
+
+  export type WarehouseEmployeeUpdateWithWhereUniqueWithoutWarehouseInput = {
+    where: WarehouseEmployeeWhereUniqueInput
+    data: XOR<WarehouseEmployeeUpdateWithoutWarehouseInput, WarehouseEmployeeUncheckedUpdateWithoutWarehouseInput>
+  }
+
+  export type WarehouseEmployeeUpdateManyWithWhereWithoutWarehouseInput = {
+    where: WarehouseEmployeeScalarWhereInput
+    data: XOR<WarehouseEmployeeUpdateManyMutationInput, WarehouseEmployeeUncheckedUpdateManyWithoutWarehouseInput>
   }
 
   export type WarehouseLocationUpsertWithWhereUniqueWithoutWarehouseInput = {
@@ -188249,6 +192463,44 @@ export namespace Prisma {
   export type SalesInvoiceUpdateManyWithWhereWithoutWarehouseInput = {
     where: SalesInvoiceScalarWhereInput
     data: XOR<SalesInvoiceUpdateManyMutationInput, SalesInvoiceUncheckedUpdateManyWithoutWarehouseInput>
+  }
+
+  export type SalesInvoiceItemUpsertWithWhereUniqueWithoutWarehouseInput = {
+    where: SalesInvoiceItemWhereUniqueInput
+    update: XOR<SalesInvoiceItemUpdateWithoutWarehouseInput, SalesInvoiceItemUncheckedUpdateWithoutWarehouseInput>
+    create: XOR<SalesInvoiceItemCreateWithoutWarehouseInput, SalesInvoiceItemUncheckedCreateWithoutWarehouseInput>
+  }
+
+  export type SalesInvoiceItemUpdateWithWhereUniqueWithoutWarehouseInput = {
+    where: SalesInvoiceItemWhereUniqueInput
+    data: XOR<SalesInvoiceItemUpdateWithoutWarehouseInput, SalesInvoiceItemUncheckedUpdateWithoutWarehouseInput>
+  }
+
+  export type SalesInvoiceItemUpdateManyWithWhereWithoutWarehouseInput = {
+    where: SalesInvoiceItemScalarWhereInput
+    data: XOR<SalesInvoiceItemUpdateManyMutationInput, SalesInvoiceItemUncheckedUpdateManyWithoutWarehouseInput>
+  }
+
+  export type SalesInvoiceItemScalarWhereInput = {
+    AND?: SalesInvoiceItemScalarWhereInput | SalesInvoiceItemScalarWhereInput[]
+    OR?: SalesInvoiceItemScalarWhereInput[]
+    NOT?: SalesInvoiceItemScalarWhereInput | SalesInvoiceItemScalarWhereInput[]
+    id?: StringFilter<"SalesInvoiceItem"> | string
+    invoiceId?: StringFilter<"SalesInvoiceItem"> | string
+    itemId?: StringNullableFilter<"SalesInvoiceItem"> | string | null
+    warehouseId?: StringNullableFilter<"SalesInvoiceItem"> | string | null
+    description?: StringNullableFilter<"SalesInvoiceItem"> | string | null
+    quantity?: IntFilter<"SalesInvoiceItem"> | number
+    unitPrice?: FloatFilter<"SalesInvoiceItem"> | number
+    costPrice?: FloatFilter<"SalesInvoiceItem"> | number
+    discount?: FloatFilter<"SalesInvoiceItem"> | number
+    taxRate?: FloatFilter<"SalesInvoiceItem"> | number
+    taxAmount?: FloatFilter<"SalesInvoiceItem"> | number
+    total?: FloatFilter<"SalesInvoiceItem"> | number
+    itemType?: StringFilter<"SalesInvoiceItem"> | string
+    kitId?: StringNullableFilter<"SalesInvoiceItem"> | string | null
+    technicianId?: StringNullableFilter<"SalesInvoiceItem"> | string | null
+    createdAt?: DateTimeFilter<"SalesInvoiceItem"> | Date | string
   }
 
   export type RepairPartUpsertWithWhereUniqueWithoutWarehouseInput = {
@@ -188468,6 +192720,526 @@ export namespace Prisma {
     data: XOR<CustomerShortageRequestUpdateManyMutationInput, CustomerShortageRequestUncheckedUpdateManyWithoutWarehouseInput>
   }
 
+  export type BranchCreateWithoutTeamMembersInput = {
+    id?: string
+    code: string
+    name: string
+    city?: string | null
+    address?: string | null
+    phone?: string | null
+    isMain?: boolean
+    active?: boolean
+    createdAt?: Date | string
+    manager?: UserCreateNestedOneWithoutManagedBranchesInput
+    warehouses?: WarehouseCreateNestedManyWithoutBranchInput
+    cashboxes?: CashboxCreateNestedManyWithoutBranchInput
+    employees?: EmployeeCreateNestedManyWithoutBranchInput
+    users?: UserCreateNestedManyWithoutBranchInput
+    repairOrders?: RepairOrderCreateNestedManyWithoutBranchInput
+    salesInvoices?: SalesInvoiceCreateNestedManyWithoutBranchInput
+    purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutBranchInput
+    appointments?: AppointmentCreateNestedManyWithoutBranchInput
+    serviceBays?: WorkshopServiceBayCreateNestedManyWithoutBranchInput
+  }
+
+  export type BranchUncheckedCreateWithoutTeamMembersInput = {
+    id?: string
+    code: string
+    name: string
+    city?: string | null
+    address?: string | null
+    phone?: string | null
+    isMain?: boolean
+    active?: boolean
+    managerUserId?: string | null
+    createdAt?: Date | string
+    warehouses?: WarehouseUncheckedCreateNestedManyWithoutBranchInput
+    cashboxes?: CashboxUncheckedCreateNestedManyWithoutBranchInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutBranchInput
+    users?: UserUncheckedCreateNestedManyWithoutBranchInput
+    repairOrders?: RepairOrderUncheckedCreateNestedManyWithoutBranchInput
+    salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutBranchInput
+    purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutBranchInput
+    appointments?: AppointmentUncheckedCreateNestedManyWithoutBranchInput
+    serviceBays?: WorkshopServiceBayUncheckedCreateNestedManyWithoutBranchInput
+  }
+
+  export type BranchCreateOrConnectWithoutTeamMembersInput = {
+    where: BranchWhereUniqueInput
+    create: XOR<BranchCreateWithoutTeamMembersInput, BranchUncheckedCreateWithoutTeamMembersInput>
+  }
+
+  export type EmployeeCreateWithoutBranchAssignmentsInput = {
+    id?: string
+    code: string
+    name: string
+    phone: string
+    email?: string | null
+    nationalId?: string | null
+    department?: string
+    hireDate?: Date | string
+    salary?: number
+    commissionType?: string
+    commissionRate?: number
+    active?: boolean
+    createdAt?: Date | string
+    job: JobTitleCreateNestedOneWithoutEmployeesInput
+    branch?: BranchCreateNestedOneWithoutEmployeesInput
+    user?: UserCreateNestedOneWithoutEmployeeInput
+    attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
+    commissions?: CommissionCreateNestedManyWithoutEmployeeInput
+    payrolls?: PayrollCreateNestedManyWithoutEmployeeInput
+    salaryAdjustments?: SalaryAdjustmentCreateNestedManyWithoutEmployeeInput
+    advances?: EmployeeAdvanceCreateNestedManyWithoutEmployeeInput
+    custodyItems?: EmployeeCustodyCreateNestedManyWithoutEmployeeInput
+    assignedRepairs?: RepairOrderCreateNestedManyWithoutTechnicianInput
+    assignedRepairTeams?: RepairOrderTechnicianCreateNestedManyWithoutEmployeeInput
+    advisedRepairs?: RepairOrderCreateNestedManyWithoutServiceAdvisorInput
+    performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
+    assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
+    subletWorks?: RepairSubletCreateNestedManyWithoutTechnicianInput
+    warehouseAssignments?: WarehouseEmployeeCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeUncheckedCreateWithoutBranchAssignmentsInput = {
+    id?: string
+    code: string
+    name: string
+    phone: string
+    email?: string | null
+    nationalId?: string | null
+    jobId: string
+    department?: string
+    hireDate?: Date | string
+    salary?: number
+    commissionType?: string
+    commissionRate?: number
+    active?: boolean
+    branchId?: string | null
+    createdAt?: Date | string
+    user?: UserUncheckedCreateNestedOneWithoutEmployeeInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
+    commissions?: CommissionUncheckedCreateNestedManyWithoutEmployeeInput
+    payrolls?: PayrollUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryAdjustments?: SalaryAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    advances?: EmployeeAdvanceUncheckedCreateNestedManyWithoutEmployeeInput
+    custodyItems?: EmployeeCustodyUncheckedCreateNestedManyWithoutEmployeeInput
+    assignedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutTechnicianInput
+    assignedRepairTeams?: RepairOrderTechnicianUncheckedCreateNestedManyWithoutEmployeeInput
+    advisedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutServiceAdvisorInput
+    performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
+    assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
+    subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutTechnicianInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeCreateOrConnectWithoutBranchAssignmentsInput = {
+    where: EmployeeWhereUniqueInput
+    create: XOR<EmployeeCreateWithoutBranchAssignmentsInput, EmployeeUncheckedCreateWithoutBranchAssignmentsInput>
+  }
+
+  export type BranchUpsertWithoutTeamMembersInput = {
+    update: XOR<BranchUpdateWithoutTeamMembersInput, BranchUncheckedUpdateWithoutTeamMembersInput>
+    create: XOR<BranchCreateWithoutTeamMembersInput, BranchUncheckedCreateWithoutTeamMembersInput>
+    where?: BranchWhereInput
+  }
+
+  export type BranchUpdateToOneWithWhereWithoutTeamMembersInput = {
+    where?: BranchWhereInput
+    data: XOR<BranchUpdateWithoutTeamMembersInput, BranchUncheckedUpdateWithoutTeamMembersInput>
+  }
+
+  export type BranchUpdateWithoutTeamMembersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    isMain?: BoolFieldUpdateOperationsInput | boolean
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    manager?: UserUpdateOneWithoutManagedBranchesNestedInput
+    warehouses?: WarehouseUpdateManyWithoutBranchNestedInput
+    cashboxes?: CashboxUpdateManyWithoutBranchNestedInput
+    employees?: EmployeeUpdateManyWithoutBranchNestedInput
+    users?: UserUpdateManyWithoutBranchNestedInput
+    repairOrders?: RepairOrderUpdateManyWithoutBranchNestedInput
+    salesInvoices?: SalesInvoiceUpdateManyWithoutBranchNestedInput
+    purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutBranchNestedInput
+    appointments?: AppointmentUpdateManyWithoutBranchNestedInput
+    serviceBays?: WorkshopServiceBayUpdateManyWithoutBranchNestedInput
+  }
+
+  export type BranchUncheckedUpdateWithoutTeamMembersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    isMain?: BoolFieldUpdateOperationsInput | boolean
+    active?: BoolFieldUpdateOperationsInput | boolean
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    warehouses?: WarehouseUncheckedUpdateManyWithoutBranchNestedInput
+    cashboxes?: CashboxUncheckedUpdateManyWithoutBranchNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutBranchNestedInput
+    users?: UserUncheckedUpdateManyWithoutBranchNestedInput
+    repairOrders?: RepairOrderUncheckedUpdateManyWithoutBranchNestedInput
+    salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutBranchNestedInput
+    purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutBranchNestedInput
+    appointments?: AppointmentUncheckedUpdateManyWithoutBranchNestedInput
+    serviceBays?: WorkshopServiceBayUncheckedUpdateManyWithoutBranchNestedInput
+  }
+
+  export type EmployeeUpsertWithoutBranchAssignmentsInput = {
+    update: XOR<EmployeeUpdateWithoutBranchAssignmentsInput, EmployeeUncheckedUpdateWithoutBranchAssignmentsInput>
+    create: XOR<EmployeeCreateWithoutBranchAssignmentsInput, EmployeeUncheckedCreateWithoutBranchAssignmentsInput>
+    where?: EmployeeWhereInput
+  }
+
+  export type EmployeeUpdateToOneWithWhereWithoutBranchAssignmentsInput = {
+    where?: EmployeeWhereInput
+    data: XOR<EmployeeUpdateWithoutBranchAssignmentsInput, EmployeeUncheckedUpdateWithoutBranchAssignmentsInput>
+  }
+
+  export type EmployeeUpdateWithoutBranchAssignmentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    nationalId?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: StringFieldUpdateOperationsInput | string
+    hireDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    salary?: FloatFieldUpdateOperationsInput | number
+    commissionType?: StringFieldUpdateOperationsInput | string
+    commissionRate?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    job?: JobTitleUpdateOneRequiredWithoutEmployeesNestedInput
+    branch?: BranchUpdateOneWithoutEmployeesNestedInput
+    user?: UserUpdateOneWithoutEmployeeNestedInput
+    attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
+    commissions?: CommissionUpdateManyWithoutEmployeeNestedInput
+    payrolls?: PayrollUpdateManyWithoutEmployeeNestedInput
+    salaryAdjustments?: SalaryAdjustmentUpdateManyWithoutEmployeeNestedInput
+    advances?: EmployeeAdvanceUpdateManyWithoutEmployeeNestedInput
+    custodyItems?: EmployeeCustodyUpdateManyWithoutEmployeeNestedInput
+    assignedRepairs?: RepairOrderUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTeams?: RepairOrderTechnicianUpdateManyWithoutEmployeeNestedInput
+    advisedRepairs?: RepairOrderUpdateManyWithoutServiceAdvisorNestedInput
+    performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
+    subletWorks?: RepairSubletUpdateManyWithoutTechnicianNestedInput
+    warehouseAssignments?: WarehouseEmployeeUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateWithoutBranchAssignmentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    nationalId?: NullableStringFieldUpdateOperationsInput | string | null
+    jobId?: StringFieldUpdateOperationsInput | string
+    department?: StringFieldUpdateOperationsInput | string
+    hireDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    salary?: FloatFieldUpdateOperationsInput | number
+    commissionType?: StringFieldUpdateOperationsInput | string
+    commissionRate?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUncheckedUpdateOneWithoutEmployeeNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    commissions?: CommissionUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrolls?: PayrollUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryAdjustments?: SalaryAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    advances?: EmployeeAdvanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    custodyItems?: EmployeeCustodyUncheckedUpdateManyWithoutEmployeeNestedInput
+    assignedRepairs?: RepairOrderUncheckedUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTeams?: RepairOrderTechnicianUncheckedUpdateManyWithoutEmployeeNestedInput
+    advisedRepairs?: RepairOrderUncheckedUpdateManyWithoutServiceAdvisorNestedInput
+    performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
+    subletWorks?: RepairSubletUncheckedUpdateManyWithoutTechnicianNestedInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type WarehouseCreateWithoutTeamMembersInput = {
+    id?: string
+    code: string
+    name: string
+    location?: string | null
+    active?: boolean
+    createdAt?: Date | string
+    branch?: BranchCreateNestedOneWithoutWarehousesInput
+    manager?: UserCreateNestedOneWithoutManagedWarehousesInput
+    locations?: WarehouseLocationCreateNestedManyWithoutWarehouseInput
+    stockBalances?: StockBalanceCreateNestedManyWithoutWarehouseInput
+    stockTransactions?: StockTransactionCreateNestedManyWithoutWarehouseInput
+    inventoryLots?: InventoryLotCreateNestedManyWithoutWarehouseInput
+    purchaseOrders?: PurchaseRequestCreateNestedManyWithoutWarehouseInput
+    purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutWarehouseInput
+    purchaseReturns?: PurchaseReturnCreateNestedManyWithoutWarehouseInput
+    salesInvoices?: SalesInvoiceCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemCreateNestedManyWithoutWarehouseInput
+    repairParts?: RepairPartCreateNestedManyWithoutWarehouseInput
+    transfersFrom?: WarehouseTransferCreateNestedManyWithoutFromWarehouseInput
+    transfersTo?: WarehouseTransferCreateNestedManyWithoutToWarehouseInput
+    inventoryCounts?: InventoryCountCreateNestedManyWithoutWarehouseInput
+    dismantlings?: DismantlingCreateNestedManyWithoutWarehouseInput
+    adjustments?: InventoryAdjustmentCreateNestedManyWithoutWarehouseInput
+    trialIssues?: TrialIssueCreateNestedManyWithoutWarehouseInput
+    customerShortageRequests?: CustomerShortageRequestCreateNestedManyWithoutWarehouseInput
+  }
+
+  export type WarehouseUncheckedCreateWithoutTeamMembersInput = {
+    id?: string
+    code: string
+    name: string
+    location?: string | null
+    branchId?: string | null
+    managerUserId?: string | null
+    active?: boolean
+    createdAt?: Date | string
+    locations?: WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
+    stockBalances?: StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
+    stockTransactions?: StockTransactionUncheckedCreateNestedManyWithoutWarehouseInput
+    inventoryLots?: InventoryLotUncheckedCreateNestedManyWithoutWarehouseInput
+    purchaseOrders?: PurchaseRequestUncheckedCreateNestedManyWithoutWarehouseInput
+    purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
+    purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutWarehouseInput
+    salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedCreateNestedManyWithoutWarehouseInput
+    repairParts?: RepairPartUncheckedCreateNestedManyWithoutWarehouseInput
+    transfersFrom?: WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
+    transfersTo?: WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput
+    inventoryCounts?: InventoryCountUncheckedCreateNestedManyWithoutWarehouseInput
+    dismantlings?: DismantlingUncheckedCreateNestedManyWithoutWarehouseInput
+    adjustments?: InventoryAdjustmentUncheckedCreateNestedManyWithoutWarehouseInput
+    trialIssues?: TrialIssueUncheckedCreateNestedManyWithoutWarehouseInput
+    customerShortageRequests?: CustomerShortageRequestUncheckedCreateNestedManyWithoutWarehouseInput
+  }
+
+  export type WarehouseCreateOrConnectWithoutTeamMembersInput = {
+    where: WarehouseWhereUniqueInput
+    create: XOR<WarehouseCreateWithoutTeamMembersInput, WarehouseUncheckedCreateWithoutTeamMembersInput>
+  }
+
+  export type EmployeeCreateWithoutWarehouseAssignmentsInput = {
+    id?: string
+    code: string
+    name: string
+    phone: string
+    email?: string | null
+    nationalId?: string | null
+    department?: string
+    hireDate?: Date | string
+    salary?: number
+    commissionType?: string
+    commissionRate?: number
+    active?: boolean
+    createdAt?: Date | string
+    job: JobTitleCreateNestedOneWithoutEmployeesInput
+    branch?: BranchCreateNestedOneWithoutEmployeesInput
+    user?: UserCreateNestedOneWithoutEmployeeInput
+    attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
+    commissions?: CommissionCreateNestedManyWithoutEmployeeInput
+    payrolls?: PayrollCreateNestedManyWithoutEmployeeInput
+    salaryAdjustments?: SalaryAdjustmentCreateNestedManyWithoutEmployeeInput
+    advances?: EmployeeAdvanceCreateNestedManyWithoutEmployeeInput
+    custodyItems?: EmployeeCustodyCreateNestedManyWithoutEmployeeInput
+    assignedRepairs?: RepairOrderCreateNestedManyWithoutTechnicianInput
+    assignedRepairTeams?: RepairOrderTechnicianCreateNestedManyWithoutEmployeeInput
+    advisedRepairs?: RepairOrderCreateNestedManyWithoutServiceAdvisorInput
+    performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
+    assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
+    subletWorks?: RepairSubletCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeUncheckedCreateWithoutWarehouseAssignmentsInput = {
+    id?: string
+    code: string
+    name: string
+    phone: string
+    email?: string | null
+    nationalId?: string | null
+    jobId: string
+    department?: string
+    hireDate?: Date | string
+    salary?: number
+    commissionType?: string
+    commissionRate?: number
+    active?: boolean
+    branchId?: string | null
+    createdAt?: Date | string
+    user?: UserUncheckedCreateNestedOneWithoutEmployeeInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
+    commissions?: CommissionUncheckedCreateNestedManyWithoutEmployeeInput
+    payrolls?: PayrollUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryAdjustments?: SalaryAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    advances?: EmployeeAdvanceUncheckedCreateNestedManyWithoutEmployeeInput
+    custodyItems?: EmployeeCustodyUncheckedCreateNestedManyWithoutEmployeeInput
+    assignedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutTechnicianInput
+    assignedRepairTeams?: RepairOrderTechnicianUncheckedCreateNestedManyWithoutEmployeeInput
+    advisedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutServiceAdvisorInput
+    performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
+    assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
+    subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeCreateOrConnectWithoutWarehouseAssignmentsInput = {
+    where: EmployeeWhereUniqueInput
+    create: XOR<EmployeeCreateWithoutWarehouseAssignmentsInput, EmployeeUncheckedCreateWithoutWarehouseAssignmentsInput>
+  }
+
+  export type WarehouseUpsertWithoutTeamMembersInput = {
+    update: XOR<WarehouseUpdateWithoutTeamMembersInput, WarehouseUncheckedUpdateWithoutTeamMembersInput>
+    create: XOR<WarehouseCreateWithoutTeamMembersInput, WarehouseUncheckedCreateWithoutTeamMembersInput>
+    where?: WarehouseWhereInput
+  }
+
+  export type WarehouseUpdateToOneWithWhereWithoutTeamMembersInput = {
+    where?: WarehouseWhereInput
+    data: XOR<WarehouseUpdateWithoutTeamMembersInput, WarehouseUncheckedUpdateWithoutTeamMembersInput>
+  }
+
+  export type WarehouseUpdateWithoutTeamMembersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branch?: BranchUpdateOneWithoutWarehousesNestedInput
+    manager?: UserUpdateOneWithoutManagedWarehousesNestedInput
+    locations?: WarehouseLocationUpdateManyWithoutWarehouseNestedInput
+    stockBalances?: StockBalanceUpdateManyWithoutWarehouseNestedInput
+    stockTransactions?: StockTransactionUpdateManyWithoutWarehouseNestedInput
+    inventoryLots?: InventoryLotUpdateManyWithoutWarehouseNestedInput
+    purchaseOrders?: PurchaseRequestUpdateManyWithoutWarehouseNestedInput
+    purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutWarehouseNestedInput
+    purchaseReturns?: PurchaseReturnUpdateManyWithoutWarehouseNestedInput
+    salesInvoices?: SalesInvoiceUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUpdateManyWithoutWarehouseNestedInput
+    repairParts?: RepairPartUpdateManyWithoutWarehouseNestedInput
+    transfersFrom?: WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput
+    transfersTo?: WarehouseTransferUpdateManyWithoutToWarehouseNestedInput
+    inventoryCounts?: InventoryCountUpdateManyWithoutWarehouseNestedInput
+    dismantlings?: DismantlingUpdateManyWithoutWarehouseNestedInput
+    adjustments?: InventoryAdjustmentUpdateManyWithoutWarehouseNestedInput
+    trialIssues?: TrialIssueUpdateManyWithoutWarehouseNestedInput
+    customerShortageRequests?: CustomerShortageRequestUpdateManyWithoutWarehouseNestedInput
+  }
+
+  export type WarehouseUncheckedUpdateWithoutTeamMembersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    locations?: WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
+    stockBalances?: StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
+    stockTransactions?: StockTransactionUncheckedUpdateManyWithoutWarehouseNestedInput
+    inventoryLots?: InventoryLotUncheckedUpdateManyWithoutWarehouseNestedInput
+    purchaseOrders?: PurchaseRequestUncheckedUpdateManyWithoutWarehouseNestedInput
+    purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
+    purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutWarehouseNestedInput
+    salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedUpdateManyWithoutWarehouseNestedInput
+    repairParts?: RepairPartUncheckedUpdateManyWithoutWarehouseNestedInput
+    transfersFrom?: WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
+    transfersTo?: WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
+    inventoryCounts?: InventoryCountUncheckedUpdateManyWithoutWarehouseNestedInput
+    dismantlings?: DismantlingUncheckedUpdateManyWithoutWarehouseNestedInput
+    adjustments?: InventoryAdjustmentUncheckedUpdateManyWithoutWarehouseNestedInput
+    trialIssues?: TrialIssueUncheckedUpdateManyWithoutWarehouseNestedInput
+    customerShortageRequests?: CustomerShortageRequestUncheckedUpdateManyWithoutWarehouseNestedInput
+  }
+
+  export type EmployeeUpsertWithoutWarehouseAssignmentsInput = {
+    update: XOR<EmployeeUpdateWithoutWarehouseAssignmentsInput, EmployeeUncheckedUpdateWithoutWarehouseAssignmentsInput>
+    create: XOR<EmployeeCreateWithoutWarehouseAssignmentsInput, EmployeeUncheckedCreateWithoutWarehouseAssignmentsInput>
+    where?: EmployeeWhereInput
+  }
+
+  export type EmployeeUpdateToOneWithWhereWithoutWarehouseAssignmentsInput = {
+    where?: EmployeeWhereInput
+    data: XOR<EmployeeUpdateWithoutWarehouseAssignmentsInput, EmployeeUncheckedUpdateWithoutWarehouseAssignmentsInput>
+  }
+
+  export type EmployeeUpdateWithoutWarehouseAssignmentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    nationalId?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: StringFieldUpdateOperationsInput | string
+    hireDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    salary?: FloatFieldUpdateOperationsInput | number
+    commissionType?: StringFieldUpdateOperationsInput | string
+    commissionRate?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    job?: JobTitleUpdateOneRequiredWithoutEmployeesNestedInput
+    branch?: BranchUpdateOneWithoutEmployeesNestedInput
+    user?: UserUpdateOneWithoutEmployeeNestedInput
+    attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
+    commissions?: CommissionUpdateManyWithoutEmployeeNestedInput
+    payrolls?: PayrollUpdateManyWithoutEmployeeNestedInput
+    salaryAdjustments?: SalaryAdjustmentUpdateManyWithoutEmployeeNestedInput
+    advances?: EmployeeAdvanceUpdateManyWithoutEmployeeNestedInput
+    custodyItems?: EmployeeCustodyUpdateManyWithoutEmployeeNestedInput
+    assignedRepairs?: RepairOrderUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTeams?: RepairOrderTechnicianUpdateManyWithoutEmployeeNestedInput
+    advisedRepairs?: RepairOrderUpdateManyWithoutServiceAdvisorNestedInput
+    performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
+    subletWorks?: RepairSubletUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateWithoutWarehouseAssignmentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    nationalId?: NullableStringFieldUpdateOperationsInput | string | null
+    jobId?: StringFieldUpdateOperationsInput | string
+    department?: StringFieldUpdateOperationsInput | string
+    hireDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    salary?: FloatFieldUpdateOperationsInput | number
+    commissionType?: StringFieldUpdateOperationsInput | string
+    commissionRate?: FloatFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUncheckedUpdateOneWithoutEmployeeNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    commissions?: CommissionUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrolls?: PayrollUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryAdjustments?: SalaryAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    advances?: EmployeeAdvanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    custodyItems?: EmployeeCustodyUncheckedUpdateManyWithoutEmployeeNestedInput
+    assignedRepairs?: RepairOrderUncheckedUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTeams?: RepairOrderTechnicianUncheckedUpdateManyWithoutEmployeeNestedInput
+    advisedRepairs?: RepairOrderUncheckedUpdateManyWithoutServiceAdvisorNestedInput
+    performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
+    assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
+    subletWorks?: RepairSubletUncheckedUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
   export type WarehouseCreateWithoutLocationsInput = {
     id?: string
     code: string
@@ -188476,6 +193248,8 @@ export namespace Prisma {
     active?: boolean
     createdAt?: Date | string
     branch?: BranchCreateNestedOneWithoutWarehousesInput
+    manager?: UserCreateNestedOneWithoutManagedWarehousesInput
+    teamMembers?: WarehouseEmployeeCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionCreateNestedManyWithoutWarehouseInput
     inventoryLots?: InventoryLotCreateNestedManyWithoutWarehouseInput
@@ -188483,6 +193257,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferCreateNestedManyWithoutToWarehouseInput
@@ -188499,8 +193274,10 @@ export namespace Prisma {
     name: string
     location?: string | null
     branchId?: string | null
+    managerUserId?: string | null
     active?: boolean
     createdAt?: Date | string
+    teamMembers?: WarehouseEmployeeUncheckedCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionUncheckedCreateNestedManyWithoutWarehouseInput
     inventoryLots?: InventoryLotUncheckedCreateNestedManyWithoutWarehouseInput
@@ -188508,6 +193285,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartUncheckedCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput
@@ -188542,6 +193320,8 @@ export namespace Prisma {
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneWithoutWarehousesNestedInput
+    manager?: UserUpdateOneWithoutManagedWarehousesNestedInput
+    teamMembers?: WarehouseEmployeeUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUpdateManyWithoutWarehouseNestedInput
     inventoryLots?: InventoryLotUpdateManyWithoutWarehouseNestedInput
@@ -188549,6 +193329,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUpdateManyWithoutToWarehouseNestedInput
@@ -188565,8 +193346,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    teamMembers?: WarehouseEmployeeUncheckedUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUncheckedUpdateManyWithoutWarehouseNestedInput
     inventoryLots?: InventoryLotUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -188574,6 +193357,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUncheckedUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
@@ -188855,12 +193639,14 @@ export namespace Prisma {
     technicianId?: string | null
     createdAt?: Date | string
     invoice: SalesInvoiceCreateNestedOneWithoutItemsInput
+    warehouse?: WarehouseCreateNestedOneWithoutSalesInvoiceItemsInput
     kit?: PartKitCreateNestedOneWithoutSalesItemsInput
   }
 
   export type SalesInvoiceItemUncheckedCreateWithoutItemInput = {
     id?: string
     invoiceId: string
+    warehouseId?: string | null
     description?: string | null
     quantity: number
     unitPrice: number
@@ -189411,27 +194197,6 @@ export namespace Prisma {
     data: XOR<SalesInvoiceItemUpdateManyMutationInput, SalesInvoiceItemUncheckedUpdateManyWithoutItemInput>
   }
 
-  export type SalesInvoiceItemScalarWhereInput = {
-    AND?: SalesInvoiceItemScalarWhereInput | SalesInvoiceItemScalarWhereInput[]
-    OR?: SalesInvoiceItemScalarWhereInput[]
-    NOT?: SalesInvoiceItemScalarWhereInput | SalesInvoiceItemScalarWhereInput[]
-    id?: StringFilter<"SalesInvoiceItem"> | string
-    invoiceId?: StringFilter<"SalesInvoiceItem"> | string
-    itemId?: StringNullableFilter<"SalesInvoiceItem"> | string | null
-    description?: StringNullableFilter<"SalesInvoiceItem"> | string | null
-    quantity?: IntFilter<"SalesInvoiceItem"> | number
-    unitPrice?: FloatFilter<"SalesInvoiceItem"> | number
-    costPrice?: FloatFilter<"SalesInvoiceItem"> | number
-    discount?: FloatFilter<"SalesInvoiceItem"> | number
-    taxRate?: FloatFilter<"SalesInvoiceItem"> | number
-    taxAmount?: FloatFilter<"SalesInvoiceItem"> | number
-    total?: FloatFilter<"SalesInvoiceItem"> | number
-    itemType?: StringFilter<"SalesInvoiceItem"> | string
-    kitId?: StringNullableFilter<"SalesInvoiceItem"> | string | null
-    technicianId?: StringNullableFilter<"SalesInvoiceItem"> | string | null
-    createdAt?: DateTimeFilter<"SalesInvoiceItem"> | Date | string
-  }
-
   export type SalesReturnItemUpsertWithWhereUniqueWithoutItemInput = {
     where: SalesReturnItemWhereUniqueInput
     update: XOR<SalesReturnItemUpdateWithoutItemInput, SalesReturnItemUncheckedUpdateWithoutItemInput>
@@ -189737,12 +194502,14 @@ export namespace Prisma {
     createdAt?: Date | string
     invoice: SalesInvoiceCreateNestedOneWithoutItemsInput
     item?: ItemCreateNestedOneWithoutSalesInvoiceItemsInput
+    warehouse?: WarehouseCreateNestedOneWithoutSalesInvoiceItemsInput
   }
 
   export type SalesInvoiceItemUncheckedCreateWithoutKitInput = {
     id?: string
     invoiceId: string
     itemId?: string | null
+    warehouseId?: string | null
     description?: string | null
     quantity: number
     unitPrice: number
@@ -190780,6 +195547,8 @@ export namespace Prisma {
     active?: boolean
     createdAt?: Date | string
     branch?: BranchCreateNestedOneWithoutWarehousesInput
+    manager?: UserCreateNestedOneWithoutManagedWarehousesInput
+    teamMembers?: WarehouseEmployeeCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionCreateNestedManyWithoutWarehouseInput
     inventoryLots?: InventoryLotCreateNestedManyWithoutWarehouseInput
@@ -190787,6 +195556,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferCreateNestedManyWithoutToWarehouseInput
@@ -190803,8 +195573,10 @@ export namespace Prisma {
     name: string
     location?: string | null
     branchId?: string | null
+    managerUserId?: string | null
     active?: boolean
     createdAt?: Date | string
+    teamMembers?: WarehouseEmployeeUncheckedCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionUncheckedCreateNestedManyWithoutWarehouseInput
     inventoryLots?: InventoryLotUncheckedCreateNestedManyWithoutWarehouseInput
@@ -190812,6 +195584,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartUncheckedCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput
@@ -190967,6 +195740,8 @@ export namespace Prisma {
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneWithoutWarehousesNestedInput
+    manager?: UserUpdateOneWithoutManagedWarehousesNestedInput
+    teamMembers?: WarehouseEmployeeUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUpdateManyWithoutWarehouseNestedInput
     inventoryLots?: InventoryLotUpdateManyWithoutWarehouseNestedInput
@@ -190974,6 +195749,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUpdateManyWithoutToWarehouseNestedInput
@@ -190990,8 +195766,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    teamMembers?: WarehouseEmployeeUncheckedUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUncheckedUpdateManyWithoutWarehouseNestedInput
     inventoryLots?: InventoryLotUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -190999,6 +195777,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUncheckedUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
@@ -191132,6 +195911,8 @@ export namespace Prisma {
     active?: boolean
     createdAt?: Date | string
     branch?: BranchCreateNestedOneWithoutWarehousesInput
+    manager?: UserCreateNestedOneWithoutManagedWarehousesInput
+    teamMembers?: WarehouseEmployeeCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceCreateNestedManyWithoutWarehouseInput
     inventoryLots?: InventoryLotCreateNestedManyWithoutWarehouseInput
@@ -191139,6 +195920,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferCreateNestedManyWithoutToWarehouseInput
@@ -191155,8 +195937,10 @@ export namespace Prisma {
     name: string
     location?: string | null
     branchId?: string | null
+    managerUserId?: string | null
     active?: boolean
     createdAt?: Date | string
+    teamMembers?: WarehouseEmployeeUncheckedCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
     inventoryLots?: InventoryLotUncheckedCreateNestedManyWithoutWarehouseInput
@@ -191164,6 +195948,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartUncheckedCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput
@@ -191379,6 +196164,8 @@ export namespace Prisma {
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneWithoutWarehousesNestedInput
+    manager?: UserUpdateOneWithoutManagedWarehousesNestedInput
+    teamMembers?: WarehouseEmployeeUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUpdateManyWithoutWarehouseNestedInput
     inventoryLots?: InventoryLotUpdateManyWithoutWarehouseNestedInput
@@ -191386,6 +196173,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUpdateManyWithoutToWarehouseNestedInput
@@ -191402,8 +196190,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    teamMembers?: WarehouseEmployeeUncheckedUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
     inventoryLots?: InventoryLotUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -191411,6 +196201,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUncheckedUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
@@ -191587,6 +196378,8 @@ export namespace Prisma {
     active?: boolean
     createdAt?: Date | string
     branch?: BranchCreateNestedOneWithoutWarehousesInput
+    manager?: UserCreateNestedOneWithoutManagedWarehousesInput
+    teamMembers?: WarehouseEmployeeCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionCreateNestedManyWithoutWarehouseInput
@@ -191594,6 +196387,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferCreateNestedManyWithoutToWarehouseInput
@@ -191610,8 +196404,10 @@ export namespace Prisma {
     name: string
     location?: string | null
     branchId?: string | null
+    managerUserId?: string | null
     active?: boolean
     createdAt?: Date | string
+    teamMembers?: WarehouseEmployeeUncheckedCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionUncheckedCreateNestedManyWithoutWarehouseInput
@@ -191619,6 +196415,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartUncheckedCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput
@@ -191904,6 +196701,8 @@ export namespace Prisma {
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneWithoutWarehousesNestedInput
+    manager?: UserUpdateOneWithoutManagedWarehousesNestedInput
+    teamMembers?: WarehouseEmployeeUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUpdateManyWithoutWarehouseNestedInput
@@ -191911,6 +196710,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUpdateManyWithoutToWarehouseNestedInput
@@ -191927,8 +196727,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    teamMembers?: WarehouseEmployeeUncheckedUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -191936,6 +196738,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUncheckedUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
@@ -192281,6 +197084,8 @@ export namespace Prisma {
     active?: boolean
     createdAt?: Date | string
     branch?: BranchCreateNestedOneWithoutWarehousesInput
+    manager?: UserCreateNestedOneWithoutManagedWarehousesInput
+    teamMembers?: WarehouseEmployeeCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionCreateNestedManyWithoutWarehouseInput
@@ -192289,6 +197094,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferCreateNestedManyWithoutToWarehouseInput
@@ -192304,8 +197110,10 @@ export namespace Prisma {
     name: string
     location?: string | null
     branchId?: string | null
+    managerUserId?: string | null
     active?: boolean
     createdAt?: Date | string
+    teamMembers?: WarehouseEmployeeUncheckedCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionUncheckedCreateNestedManyWithoutWarehouseInput
@@ -192314,6 +197122,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartUncheckedCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput
@@ -192439,6 +197248,8 @@ export namespace Prisma {
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneWithoutWarehousesNestedInput
+    manager?: UserUpdateOneWithoutManagedWarehousesNestedInput
+    teamMembers?: WarehouseEmployeeUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUpdateManyWithoutWarehouseNestedInput
@@ -192447,6 +197258,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUpdateManyWithoutToWarehouseNestedInput
@@ -192462,8 +197274,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    teamMembers?: WarehouseEmployeeUncheckedUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -192472,6 +197286,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUncheckedUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
@@ -192862,6 +197677,8 @@ export namespace Prisma {
     active?: boolean
     createdAt?: Date | string
     branch?: BranchCreateNestedOneWithoutWarehousesInput
+    manager?: UserCreateNestedOneWithoutManagedWarehousesInput
+    teamMembers?: WarehouseEmployeeCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionCreateNestedManyWithoutWarehouseInput
@@ -192869,6 +197686,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferCreateNestedManyWithoutToWarehouseInput
@@ -192885,8 +197703,10 @@ export namespace Prisma {
     name: string
     location?: string | null
     branchId?: string | null
+    managerUserId?: string | null
     active?: boolean
     createdAt?: Date | string
+    teamMembers?: WarehouseEmployeeUncheckedCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionUncheckedCreateNestedManyWithoutWarehouseInput
@@ -192894,6 +197714,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartUncheckedCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput
@@ -193020,6 +197841,8 @@ export namespace Prisma {
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneWithoutWarehousesNestedInput
+    manager?: UserUpdateOneWithoutManagedWarehousesNestedInput
+    teamMembers?: WarehouseEmployeeUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUpdateManyWithoutWarehouseNestedInput
@@ -193027,6 +197850,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUpdateManyWithoutToWarehouseNestedInput
@@ -193043,8 +197867,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    teamMembers?: WarehouseEmployeeUncheckedUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -193052,6 +197878,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUncheckedUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
@@ -193467,6 +198294,8 @@ export namespace Prisma {
     active?: boolean
     createdAt?: Date | string
     branch?: BranchCreateNestedOneWithoutWarehousesInput
+    manager?: UserCreateNestedOneWithoutManagedWarehousesInput
+    teamMembers?: WarehouseEmployeeCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionCreateNestedManyWithoutWarehouseInput
@@ -193474,6 +198303,7 @@ export namespace Prisma {
     purchaseOrders?: PurchaseRequestCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferCreateNestedManyWithoutToWarehouseInput
@@ -193490,8 +198320,10 @@ export namespace Prisma {
     name: string
     location?: string | null
     branchId?: string | null
+    managerUserId?: string | null
     active?: boolean
     createdAt?: Date | string
+    teamMembers?: WarehouseEmployeeUncheckedCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionUncheckedCreateNestedManyWithoutWarehouseInput
@@ -193499,6 +198331,7 @@ export namespace Prisma {
     purchaseOrders?: PurchaseRequestUncheckedCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartUncheckedCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput
@@ -193518,14 +198351,17 @@ export namespace Prisma {
     id?: string
     code: string
     name: string
+    city?: string | null
     address?: string | null
     phone?: string | null
     isMain?: boolean
     active?: boolean
     createdAt?: Date | string
+    manager?: UserCreateNestedOneWithoutManagedBranchesInput
     warehouses?: WarehouseCreateNestedManyWithoutBranchInput
     cashboxes?: CashboxCreateNestedManyWithoutBranchInput
     employees?: EmployeeCreateNestedManyWithoutBranchInput
+    teamMembers?: BranchEmployeeCreateNestedManyWithoutBranchInput
     users?: UserCreateNestedManyWithoutBranchInput
     repairOrders?: RepairOrderCreateNestedManyWithoutBranchInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutBranchInput
@@ -193537,14 +198373,17 @@ export namespace Prisma {
     id?: string
     code: string
     name: string
+    city?: string | null
     address?: string | null
     phone?: string | null
     isMain?: boolean
     active?: boolean
+    managerUserId?: string | null
     createdAt?: Date | string
     warehouses?: WarehouseUncheckedCreateNestedManyWithoutBranchInput
     cashboxes?: CashboxUncheckedCreateNestedManyWithoutBranchInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutBranchInput
+    teamMembers?: BranchEmployeeUncheckedCreateNestedManyWithoutBranchInput
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
     repairOrders?: RepairOrderUncheckedCreateNestedManyWithoutBranchInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutBranchInput
@@ -193727,6 +198566,8 @@ export namespace Prisma {
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneWithoutWarehousesNestedInput
+    manager?: UserUpdateOneWithoutManagedWarehousesNestedInput
+    teamMembers?: WarehouseEmployeeUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUpdateManyWithoutWarehouseNestedInput
@@ -193734,6 +198575,7 @@ export namespace Prisma {
     purchaseOrders?: PurchaseRequestUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUpdateManyWithoutToWarehouseNestedInput
@@ -193750,8 +198592,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    teamMembers?: WarehouseEmployeeUncheckedUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -193759,6 +198603,7 @@ export namespace Prisma {
     purchaseOrders?: PurchaseRequestUncheckedUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUncheckedUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
@@ -193784,14 +198629,17 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isMain?: BoolFieldUpdateOperationsInput | boolean
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    manager?: UserUpdateOneWithoutManagedBranchesNestedInput
     warehouses?: WarehouseUpdateManyWithoutBranchNestedInput
     cashboxes?: CashboxUpdateManyWithoutBranchNestedInput
     employees?: EmployeeUpdateManyWithoutBranchNestedInput
+    teamMembers?: BranchEmployeeUpdateManyWithoutBranchNestedInput
     users?: UserUpdateManyWithoutBranchNestedInput
     repairOrders?: RepairOrderUpdateManyWithoutBranchNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutBranchNestedInput
@@ -193803,14 +198651,17 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isMain?: BoolFieldUpdateOperationsInput | boolean
     active?: BoolFieldUpdateOperationsInput | boolean
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     warehouses?: WarehouseUncheckedUpdateManyWithoutBranchNestedInput
     cashboxes?: CashboxUncheckedUpdateManyWithoutBranchNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutBranchNestedInput
+    teamMembers?: BranchEmployeeUncheckedUpdateManyWithoutBranchNestedInput
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
     repairOrders?: RepairOrderUncheckedUpdateManyWithoutBranchNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutBranchNestedInput
@@ -194320,6 +199171,8 @@ export namespace Prisma {
     active?: boolean
     createdAt?: Date | string
     branch?: BranchCreateNestedOneWithoutWarehousesInput
+    manager?: UserCreateNestedOneWithoutManagedWarehousesInput
+    teamMembers?: WarehouseEmployeeCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionCreateNestedManyWithoutWarehouseInput
@@ -194327,6 +199180,7 @@ export namespace Prisma {
     purchaseOrders?: PurchaseRequestCreateNestedManyWithoutWarehouseInput
     purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferCreateNestedManyWithoutToWarehouseInput
@@ -194343,8 +199197,10 @@ export namespace Prisma {
     name: string
     location?: string | null
     branchId?: string | null
+    managerUserId?: string | null
     active?: boolean
     createdAt?: Date | string
+    teamMembers?: WarehouseEmployeeUncheckedCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionUncheckedCreateNestedManyWithoutWarehouseInput
@@ -194352,6 +199208,7 @@ export namespace Prisma {
     purchaseOrders?: PurchaseRequestUncheckedCreateNestedManyWithoutWarehouseInput
     purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartUncheckedCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput
@@ -194537,6 +199394,8 @@ export namespace Prisma {
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneWithoutWarehousesNestedInput
+    manager?: UserUpdateOneWithoutManagedWarehousesNestedInput
+    teamMembers?: WarehouseEmployeeUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUpdateManyWithoutWarehouseNestedInput
@@ -194544,6 +199403,7 @@ export namespace Prisma {
     purchaseOrders?: PurchaseRequestUpdateManyWithoutWarehouseNestedInput
     purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUpdateManyWithoutToWarehouseNestedInput
@@ -194560,8 +199420,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    teamMembers?: WarehouseEmployeeUncheckedUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -194569,6 +199431,7 @@ export namespace Prisma {
     purchaseOrders?: PurchaseRequestUncheckedUpdateManyWithoutWarehouseNestedInput
     purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUncheckedUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
@@ -195150,6 +200013,8 @@ export namespace Prisma {
     active?: boolean
     createdAt?: Date | string
     branch?: BranchCreateNestedOneWithoutWarehousesInput
+    manager?: UserCreateNestedOneWithoutManagedWarehousesInput
+    teamMembers?: WarehouseEmployeeCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionCreateNestedManyWithoutWarehouseInput
@@ -195157,6 +200022,7 @@ export namespace Prisma {
     purchaseOrders?: PurchaseRequestCreateNestedManyWithoutWarehouseInput
     purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferCreateNestedManyWithoutToWarehouseInput
@@ -195173,8 +200039,10 @@ export namespace Prisma {
     name: string
     location?: string | null
     branchId?: string | null
+    managerUserId?: string | null
     active?: boolean
     createdAt?: Date | string
+    teamMembers?: WarehouseEmployeeUncheckedCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionUncheckedCreateNestedManyWithoutWarehouseInput
@@ -195182,6 +200050,7 @@ export namespace Prisma {
     purchaseOrders?: PurchaseRequestUncheckedCreateNestedManyWithoutWarehouseInput
     purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartUncheckedCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput
@@ -195201,14 +200070,17 @@ export namespace Prisma {
     id?: string
     code: string
     name: string
+    city?: string | null
     address?: string | null
     phone?: string | null
     isMain?: boolean
     active?: boolean
     createdAt?: Date | string
+    manager?: UserCreateNestedOneWithoutManagedBranchesInput
     warehouses?: WarehouseCreateNestedManyWithoutBranchInput
     cashboxes?: CashboxCreateNestedManyWithoutBranchInput
     employees?: EmployeeCreateNestedManyWithoutBranchInput
+    teamMembers?: BranchEmployeeCreateNestedManyWithoutBranchInput
     users?: UserCreateNestedManyWithoutBranchInput
     repairOrders?: RepairOrderCreateNestedManyWithoutBranchInput
     purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutBranchInput
@@ -195220,14 +200092,17 @@ export namespace Prisma {
     id?: string
     code: string
     name: string
+    city?: string | null
     address?: string | null
     phone?: string | null
     isMain?: boolean
     active?: boolean
+    managerUserId?: string | null
     createdAt?: Date | string
     warehouses?: WarehouseUncheckedCreateNestedManyWithoutBranchInput
     cashboxes?: CashboxUncheckedCreateNestedManyWithoutBranchInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutBranchInput
+    teamMembers?: BranchEmployeeUncheckedCreateNestedManyWithoutBranchInput
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
     repairOrders?: RepairOrderUncheckedCreateNestedManyWithoutBranchInput
     purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutBranchInput
@@ -195388,12 +200263,14 @@ export namespace Prisma {
     technicianId?: string | null
     createdAt?: Date | string
     item?: ItemCreateNestedOneWithoutSalesInvoiceItemsInput
+    warehouse?: WarehouseCreateNestedOneWithoutSalesInvoiceItemsInput
     kit?: PartKitCreateNestedOneWithoutSalesItemsInput
   }
 
   export type SalesInvoiceItemUncheckedCreateWithoutInvoiceInput = {
     id?: string
     itemId?: string | null
+    warehouseId?: string | null
     description?: string | null
     quantity: number
     unitPrice: number
@@ -195784,6 +200661,8 @@ export namespace Prisma {
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneWithoutWarehousesNestedInput
+    manager?: UserUpdateOneWithoutManagedWarehousesNestedInput
+    teamMembers?: WarehouseEmployeeUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUpdateManyWithoutWarehouseNestedInput
@@ -195791,6 +200670,7 @@ export namespace Prisma {
     purchaseOrders?: PurchaseRequestUpdateManyWithoutWarehouseNestedInput
     purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUpdateManyWithoutToWarehouseNestedInput
@@ -195807,8 +200687,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    teamMembers?: WarehouseEmployeeUncheckedUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -195816,6 +200698,7 @@ export namespace Prisma {
     purchaseOrders?: PurchaseRequestUncheckedUpdateManyWithoutWarehouseNestedInput
     purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUncheckedUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
@@ -195841,14 +200724,17 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isMain?: BoolFieldUpdateOperationsInput | boolean
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    manager?: UserUpdateOneWithoutManagedBranchesNestedInput
     warehouses?: WarehouseUpdateManyWithoutBranchNestedInput
     cashboxes?: CashboxUpdateManyWithoutBranchNestedInput
     employees?: EmployeeUpdateManyWithoutBranchNestedInput
+    teamMembers?: BranchEmployeeUpdateManyWithoutBranchNestedInput
     users?: UserUpdateManyWithoutBranchNestedInput
     repairOrders?: RepairOrderUpdateManyWithoutBranchNestedInput
     purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutBranchNestedInput
@@ -195860,14 +200746,17 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isMain?: BoolFieldUpdateOperationsInput | boolean
     active?: BoolFieldUpdateOperationsInput | boolean
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     warehouses?: WarehouseUncheckedUpdateManyWithoutBranchNestedInput
     cashboxes?: CashboxUncheckedUpdateManyWithoutBranchNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutBranchNestedInput
+    teamMembers?: BranchEmployeeUncheckedUpdateManyWithoutBranchNestedInput
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
     repairOrders?: RepairOrderUncheckedUpdateManyWithoutBranchNestedInput
     purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutBranchNestedInput
@@ -196811,6 +201700,67 @@ export namespace Prisma {
     create: XOR<ItemCreateWithoutSalesInvoiceItemsInput, ItemUncheckedCreateWithoutSalesInvoiceItemsInput>
   }
 
+  export type WarehouseCreateWithoutSalesInvoiceItemsInput = {
+    id?: string
+    code: string
+    name: string
+    location?: string | null
+    active?: boolean
+    createdAt?: Date | string
+    branch?: BranchCreateNestedOneWithoutWarehousesInput
+    manager?: UserCreateNestedOneWithoutManagedWarehousesInput
+    teamMembers?: WarehouseEmployeeCreateNestedManyWithoutWarehouseInput
+    locations?: WarehouseLocationCreateNestedManyWithoutWarehouseInput
+    stockBalances?: StockBalanceCreateNestedManyWithoutWarehouseInput
+    stockTransactions?: StockTransactionCreateNestedManyWithoutWarehouseInput
+    inventoryLots?: InventoryLotCreateNestedManyWithoutWarehouseInput
+    purchaseOrders?: PurchaseRequestCreateNestedManyWithoutWarehouseInput
+    purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutWarehouseInput
+    purchaseReturns?: PurchaseReturnCreateNestedManyWithoutWarehouseInput
+    salesInvoices?: SalesInvoiceCreateNestedManyWithoutWarehouseInput
+    repairParts?: RepairPartCreateNestedManyWithoutWarehouseInput
+    transfersFrom?: WarehouseTransferCreateNestedManyWithoutFromWarehouseInput
+    transfersTo?: WarehouseTransferCreateNestedManyWithoutToWarehouseInput
+    inventoryCounts?: InventoryCountCreateNestedManyWithoutWarehouseInput
+    dismantlings?: DismantlingCreateNestedManyWithoutWarehouseInput
+    adjustments?: InventoryAdjustmentCreateNestedManyWithoutWarehouseInput
+    trialIssues?: TrialIssueCreateNestedManyWithoutWarehouseInput
+    customerShortageRequests?: CustomerShortageRequestCreateNestedManyWithoutWarehouseInput
+  }
+
+  export type WarehouseUncheckedCreateWithoutSalesInvoiceItemsInput = {
+    id?: string
+    code: string
+    name: string
+    location?: string | null
+    branchId?: string | null
+    managerUserId?: string | null
+    active?: boolean
+    createdAt?: Date | string
+    teamMembers?: WarehouseEmployeeUncheckedCreateNestedManyWithoutWarehouseInput
+    locations?: WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
+    stockBalances?: StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
+    stockTransactions?: StockTransactionUncheckedCreateNestedManyWithoutWarehouseInput
+    inventoryLots?: InventoryLotUncheckedCreateNestedManyWithoutWarehouseInput
+    purchaseOrders?: PurchaseRequestUncheckedCreateNestedManyWithoutWarehouseInput
+    purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
+    purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutWarehouseInput
+    salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
+    repairParts?: RepairPartUncheckedCreateNestedManyWithoutWarehouseInput
+    transfersFrom?: WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
+    transfersTo?: WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput
+    inventoryCounts?: InventoryCountUncheckedCreateNestedManyWithoutWarehouseInput
+    dismantlings?: DismantlingUncheckedCreateNestedManyWithoutWarehouseInput
+    adjustments?: InventoryAdjustmentUncheckedCreateNestedManyWithoutWarehouseInput
+    trialIssues?: TrialIssueUncheckedCreateNestedManyWithoutWarehouseInput
+    customerShortageRequests?: CustomerShortageRequestUncheckedCreateNestedManyWithoutWarehouseInput
+  }
+
+  export type WarehouseCreateOrConnectWithoutSalesInvoiceItemsInput = {
+    where: WarehouseWhereUniqueInput
+    create: XOR<WarehouseCreateWithoutSalesInvoiceItemsInput, WarehouseUncheckedCreateWithoutSalesInvoiceItemsInput>
+  }
+
   export type PartKitCreateWithoutSalesItemsInput = {
     id?: string
     code: string
@@ -197036,6 +201986,73 @@ export namespace Prisma {
     alternativeOf?: ItemAlternativeUncheckedUpdateManyWithoutAlternativeItemNestedInput
   }
 
+  export type WarehouseUpsertWithoutSalesInvoiceItemsInput = {
+    update: XOR<WarehouseUpdateWithoutSalesInvoiceItemsInput, WarehouseUncheckedUpdateWithoutSalesInvoiceItemsInput>
+    create: XOR<WarehouseCreateWithoutSalesInvoiceItemsInput, WarehouseUncheckedCreateWithoutSalesInvoiceItemsInput>
+    where?: WarehouseWhereInput
+  }
+
+  export type WarehouseUpdateToOneWithWhereWithoutSalesInvoiceItemsInput = {
+    where?: WarehouseWhereInput
+    data: XOR<WarehouseUpdateWithoutSalesInvoiceItemsInput, WarehouseUncheckedUpdateWithoutSalesInvoiceItemsInput>
+  }
+
+  export type WarehouseUpdateWithoutSalesInvoiceItemsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branch?: BranchUpdateOneWithoutWarehousesNestedInput
+    manager?: UserUpdateOneWithoutManagedWarehousesNestedInput
+    teamMembers?: WarehouseEmployeeUpdateManyWithoutWarehouseNestedInput
+    locations?: WarehouseLocationUpdateManyWithoutWarehouseNestedInput
+    stockBalances?: StockBalanceUpdateManyWithoutWarehouseNestedInput
+    stockTransactions?: StockTransactionUpdateManyWithoutWarehouseNestedInput
+    inventoryLots?: InventoryLotUpdateManyWithoutWarehouseNestedInput
+    purchaseOrders?: PurchaseRequestUpdateManyWithoutWarehouseNestedInput
+    purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutWarehouseNestedInput
+    purchaseReturns?: PurchaseReturnUpdateManyWithoutWarehouseNestedInput
+    salesInvoices?: SalesInvoiceUpdateManyWithoutWarehouseNestedInput
+    repairParts?: RepairPartUpdateManyWithoutWarehouseNestedInput
+    transfersFrom?: WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput
+    transfersTo?: WarehouseTransferUpdateManyWithoutToWarehouseNestedInput
+    inventoryCounts?: InventoryCountUpdateManyWithoutWarehouseNestedInput
+    dismantlings?: DismantlingUpdateManyWithoutWarehouseNestedInput
+    adjustments?: InventoryAdjustmentUpdateManyWithoutWarehouseNestedInput
+    trialIssues?: TrialIssueUpdateManyWithoutWarehouseNestedInput
+    customerShortageRequests?: CustomerShortageRequestUpdateManyWithoutWarehouseNestedInput
+  }
+
+  export type WarehouseUncheckedUpdateWithoutSalesInvoiceItemsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    teamMembers?: WarehouseEmployeeUncheckedUpdateManyWithoutWarehouseNestedInput
+    locations?: WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
+    stockBalances?: StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
+    stockTransactions?: StockTransactionUncheckedUpdateManyWithoutWarehouseNestedInput
+    inventoryLots?: InventoryLotUncheckedUpdateManyWithoutWarehouseNestedInput
+    purchaseOrders?: PurchaseRequestUncheckedUpdateManyWithoutWarehouseNestedInput
+    purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
+    purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutWarehouseNestedInput
+    salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
+    repairParts?: RepairPartUncheckedUpdateManyWithoutWarehouseNestedInput
+    transfersFrom?: WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
+    transfersTo?: WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
+    inventoryCounts?: InventoryCountUncheckedUpdateManyWithoutWarehouseNestedInput
+    dismantlings?: DismantlingUncheckedUpdateManyWithoutWarehouseNestedInput
+    adjustments?: InventoryAdjustmentUncheckedUpdateManyWithoutWarehouseNestedInput
+    trialIssues?: TrialIssueUncheckedUpdateManyWithoutWarehouseNestedInput
+    customerShortageRequests?: CustomerShortageRequestUncheckedUpdateManyWithoutWarehouseNestedInput
+  }
+
   export type PartKitUpsertWithoutSalesItemsInput = {
     update: XOR<PartKitUpdateWithoutSalesItemsInput, PartKitUncheckedUpdateWithoutSalesItemsInput>
     create: XOR<PartKitCreateWithoutSalesItemsInput, PartKitUncheckedCreateWithoutSalesItemsInput>
@@ -197081,6 +202098,8 @@ export namespace Prisma {
     active?: boolean
     createdAt?: Date | string
     branch?: BranchCreateNestedOneWithoutWarehousesInput
+    manager?: UserCreateNestedOneWithoutManagedWarehousesInput
+    teamMembers?: WarehouseEmployeeCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionCreateNestedManyWithoutWarehouseInput
@@ -197089,6 +202108,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferCreateNestedManyWithoutToWarehouseInput
@@ -197104,8 +202124,10 @@ export namespace Prisma {
     name: string
     location?: string | null
     branchId?: string | null
+    managerUserId?: string | null
     active?: boolean
     createdAt?: Date | string
+    teamMembers?: WarehouseEmployeeUncheckedCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionUncheckedCreateNestedManyWithoutWarehouseInput
@@ -197114,6 +202136,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartUncheckedCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput
@@ -197239,6 +202262,8 @@ export namespace Prisma {
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneWithoutWarehousesNestedInput
+    manager?: UserUpdateOneWithoutManagedWarehousesNestedInput
+    teamMembers?: WarehouseEmployeeUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUpdateManyWithoutWarehouseNestedInput
@@ -197247,6 +202272,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUpdateManyWithoutToWarehouseNestedInput
@@ -197262,8 +202288,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    teamMembers?: WarehouseEmployeeUncheckedUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -197272,6 +202300,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUncheckedUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
@@ -197872,6 +202901,8 @@ export namespace Prisma {
     active?: boolean
     createdAt?: Date | string
     branch?: BranchCreateNestedOneWithoutWarehousesInput
+    manager?: UserCreateNestedOneWithoutManagedWarehousesInput
+    teamMembers?: WarehouseEmployeeCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionCreateNestedManyWithoutWarehouseInput
@@ -197880,6 +202911,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferCreateNestedManyWithoutToWarehouseInput
@@ -197895,8 +202927,10 @@ export namespace Prisma {
     name: string
     location?: string | null
     branchId?: string | null
+    managerUserId?: string | null
     active?: boolean
     createdAt?: Date | string
+    teamMembers?: WarehouseEmployeeUncheckedCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionUncheckedCreateNestedManyWithoutWarehouseInput
@@ -197905,6 +202939,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartUncheckedCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput
@@ -198128,6 +203163,8 @@ export namespace Prisma {
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneWithoutWarehousesNestedInput
+    manager?: UserUpdateOneWithoutManagedWarehousesNestedInput
+    teamMembers?: WarehouseEmployeeUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUpdateManyWithoutWarehouseNestedInput
@@ -198136,6 +203173,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUpdateManyWithoutToWarehouseNestedInput
@@ -198151,8 +203189,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    teamMembers?: WarehouseEmployeeUncheckedUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -198161,6 +203201,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUncheckedUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
@@ -198945,6 +203986,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAssignedRepairsInput = {
@@ -198975,6 +204018,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAssignedRepairsInput = {
@@ -199010,6 +204055,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAdvisedRepairsInput = {
@@ -199040,6 +204087,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAdvisedRepairsInput = {
@@ -199074,14 +204123,17 @@ export namespace Prisma {
     id?: string
     code: string
     name: string
+    city?: string | null
     address?: string | null
     phone?: string | null
     isMain?: boolean
     active?: boolean
     createdAt?: Date | string
+    manager?: UserCreateNestedOneWithoutManagedBranchesInput
     warehouses?: WarehouseCreateNestedManyWithoutBranchInput
     cashboxes?: CashboxCreateNestedManyWithoutBranchInput
     employees?: EmployeeCreateNestedManyWithoutBranchInput
+    teamMembers?: BranchEmployeeCreateNestedManyWithoutBranchInput
     users?: UserCreateNestedManyWithoutBranchInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutBranchInput
     purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutBranchInput
@@ -199093,14 +204145,17 @@ export namespace Prisma {
     id?: string
     code: string
     name: string
+    city?: string | null
     address?: string | null
     phone?: string | null
     isMain?: boolean
     active?: boolean
+    managerUserId?: string | null
     createdAt?: Date | string
     warehouses?: WarehouseUncheckedCreateNestedManyWithoutBranchInput
     cashboxes?: CashboxUncheckedCreateNestedManyWithoutBranchInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutBranchInput
+    teamMembers?: BranchEmployeeUncheckedCreateNestedManyWithoutBranchInput
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutBranchInput
     purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutBranchInput
@@ -199744,6 +204799,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAssignedRepairsInput = {
@@ -199774,6 +204831,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUncheckedUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUpsertWithoutAdvisedRepairsInput = {
@@ -199815,6 +204874,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAdvisedRepairsInput = {
@@ -199845,6 +204906,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUncheckedUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type WorkshopServiceBayUpsertWithoutCurrentRepairOrderInput = {
@@ -199891,14 +204954,17 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isMain?: BoolFieldUpdateOperationsInput | boolean
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    manager?: UserUpdateOneWithoutManagedBranchesNestedInput
     warehouses?: WarehouseUpdateManyWithoutBranchNestedInput
     cashboxes?: CashboxUpdateManyWithoutBranchNestedInput
     employees?: EmployeeUpdateManyWithoutBranchNestedInput
+    teamMembers?: BranchEmployeeUpdateManyWithoutBranchNestedInput
     users?: UserUpdateManyWithoutBranchNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutBranchNestedInput
     purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutBranchNestedInput
@@ -199910,14 +204976,17 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isMain?: BoolFieldUpdateOperationsInput | boolean
     active?: BoolFieldUpdateOperationsInput | boolean
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     warehouses?: WarehouseUncheckedUpdateManyWithoutBranchNestedInput
     cashboxes?: CashboxUncheckedUpdateManyWithoutBranchNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutBranchNestedInput
+    teamMembers?: BranchEmployeeUncheckedUpdateManyWithoutBranchNestedInput
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutBranchNestedInput
     purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutBranchNestedInput
@@ -201520,6 +206589,8 @@ export namespace Prisma {
     active?: boolean
     createdAt?: Date | string
     branch?: BranchCreateNestedOneWithoutWarehousesInput
+    manager?: UserCreateNestedOneWithoutManagedWarehousesInput
+    teamMembers?: WarehouseEmployeeCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionCreateNestedManyWithoutWarehouseInput
@@ -201528,6 +206599,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferCreateNestedManyWithoutToWarehouseInput
     inventoryCounts?: InventoryCountCreateNestedManyWithoutWarehouseInput
@@ -201543,8 +206615,10 @@ export namespace Prisma {
     name: string
     location?: string | null
     branchId?: string | null
+    managerUserId?: string | null
     active?: boolean
     createdAt?: Date | string
+    teamMembers?: WarehouseEmployeeUncheckedCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionUncheckedCreateNestedManyWithoutWarehouseInput
@@ -201553,6 +206627,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput
     inventoryCounts?: InventoryCountUncheckedCreateNestedManyWithoutWarehouseInput
@@ -201818,6 +206893,8 @@ export namespace Prisma {
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneWithoutWarehousesNestedInput
+    manager?: UserUpdateOneWithoutManagedWarehousesNestedInput
+    teamMembers?: WarehouseEmployeeUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUpdateManyWithoutWarehouseNestedInput
@@ -201826,6 +206903,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUpdateManyWithoutToWarehouseNestedInput
     inventoryCounts?: InventoryCountUpdateManyWithoutWarehouseNestedInput
@@ -201841,8 +206919,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    teamMembers?: WarehouseEmployeeUncheckedUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -201851,6 +206931,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
     inventoryCounts?: InventoryCountUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -201993,6 +207074,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAssignedRepairTeamsInput = {
@@ -202023,6 +207106,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAssignedRepairTeamsInput = {
@@ -202180,6 +207265,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAssignedRepairTeamsInput = {
@@ -202210,6 +207297,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUncheckedUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type RepairOrderCreateWithoutLaborsInput = {
@@ -202372,6 +207461,8 @@ export namespace Prisma {
     advisedRepairs?: RepairOrderCreateNestedManyWithoutServiceAdvisorInput
     assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutPerformedLaborInput = {
@@ -202402,6 +207493,8 @@ export namespace Prisma {
     advisedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutServiceAdvisorInput
     assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutPerformedLaborInput = {
@@ -202592,6 +207685,8 @@ export namespace Prisma {
     advisedRepairs?: RepairOrderUpdateManyWithoutServiceAdvisorNestedInput
     assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutPerformedLaborInput = {
@@ -202622,6 +207717,8 @@ export namespace Prisma {
     advisedRepairs?: RepairOrderUncheckedUpdateManyWithoutServiceAdvisorNestedInput
     assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUncheckedUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type RepairLaborCreateWithoutServicePackageInput = {
@@ -202687,14 +207784,17 @@ export namespace Prisma {
     id?: string
     code: string
     name: string
+    city?: string | null
     address?: string | null
     phone?: string | null
     isMain?: boolean
     active?: boolean
     createdAt?: Date | string
+    manager?: UserCreateNestedOneWithoutManagedBranchesInput
     warehouses?: WarehouseCreateNestedManyWithoutBranchInput
     cashboxes?: CashboxCreateNestedManyWithoutBranchInput
     employees?: EmployeeCreateNestedManyWithoutBranchInput
+    teamMembers?: BranchEmployeeCreateNestedManyWithoutBranchInput
     users?: UserCreateNestedManyWithoutBranchInput
     repairOrders?: RepairOrderCreateNestedManyWithoutBranchInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutBranchInput
@@ -202706,14 +207806,17 @@ export namespace Prisma {
     id?: string
     code: string
     name: string
+    city?: string | null
     address?: string | null
     phone?: string | null
     isMain?: boolean
     active?: boolean
+    managerUserId?: string | null
     createdAt?: Date | string
     warehouses?: WarehouseUncheckedCreateNestedManyWithoutBranchInput
     cashboxes?: CashboxUncheckedCreateNestedManyWithoutBranchInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutBranchInput
+    teamMembers?: BranchEmployeeUncheckedCreateNestedManyWithoutBranchInput
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
     repairOrders?: RepairOrderUncheckedCreateNestedManyWithoutBranchInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutBranchInput
@@ -202846,14 +207949,17 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isMain?: BoolFieldUpdateOperationsInput | boolean
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    manager?: UserUpdateOneWithoutManagedBranchesNestedInput
     warehouses?: WarehouseUpdateManyWithoutBranchNestedInput
     cashboxes?: CashboxUpdateManyWithoutBranchNestedInput
     employees?: EmployeeUpdateManyWithoutBranchNestedInput
+    teamMembers?: BranchEmployeeUpdateManyWithoutBranchNestedInput
     users?: UserUpdateManyWithoutBranchNestedInput
     repairOrders?: RepairOrderUpdateManyWithoutBranchNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutBranchNestedInput
@@ -202865,14 +207971,17 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isMain?: BoolFieldUpdateOperationsInput | boolean
     active?: BoolFieldUpdateOperationsInput | boolean
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     warehouses?: WarehouseUncheckedUpdateManyWithoutBranchNestedInput
     cashboxes?: CashboxUncheckedUpdateManyWithoutBranchNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutBranchNestedInput
+    teamMembers?: BranchEmployeeUncheckedUpdateManyWithoutBranchNestedInput
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
     repairOrders?: RepairOrderUncheckedUpdateManyWithoutBranchNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutBranchNestedInput
@@ -203124,6 +208233,8 @@ export namespace Prisma {
     advisedRepairs?: RepairOrderCreateNestedManyWithoutServiceAdvisorInput
     performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAssignedRepairTasksInput = {
@@ -203154,6 +208265,8 @@ export namespace Prisma {
     advisedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutServiceAdvisorInput
     performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
     subletWorks?: RepairSubletUncheckedCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAssignedRepairTasksInput = {
@@ -203311,6 +208424,8 @@ export namespace Prisma {
     advisedRepairs?: RepairOrderUpdateManyWithoutServiceAdvisorNestedInput
     performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAssignedRepairTasksInput = {
@@ -203341,6 +208456,8 @@ export namespace Prisma {
     advisedRepairs?: RepairOrderUncheckedUpdateManyWithoutServiceAdvisorNestedInput
     performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUncheckedUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type RepairOrderCreateWithoutSubletWorksInput = {
@@ -203537,6 +208654,8 @@ export namespace Prisma {
     advisedRepairs?: RepairOrderCreateNestedManyWithoutServiceAdvisorInput
     performedLabor?: RepairLaborCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutSubletWorksInput = {
@@ -203567,6 +208686,8 @@ export namespace Prisma {
     advisedRepairs?: RepairOrderUncheckedCreateNestedManyWithoutServiceAdvisorInput
     performedLabor?: RepairLaborUncheckedCreateNestedManyWithoutTechnicianInput
     assignedRepairTasks?: RepairTaskUncheckedCreateNestedManyWithoutTechnicianInput
+    branchAssignments?: BranchEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutSubletWorksInput = {
@@ -203791,6 +208912,8 @@ export namespace Prisma {
     advisedRepairs?: RepairOrderUpdateManyWithoutServiceAdvisorNestedInput
     performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutSubletWorksInput = {
@@ -203821,6 +208944,8 @@ export namespace Prisma {
     advisedRepairs?: RepairOrderUncheckedUpdateManyWithoutServiceAdvisorNestedInput
     performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type RepairOrderCreateWithoutWarrantyClaimsInput = {
@@ -204263,6 +209388,8 @@ export namespace Prisma {
     active?: boolean
     createdAt?: Date | string
     branch?: BranchCreateNestedOneWithoutWarehousesInput
+    manager?: UserCreateNestedOneWithoutManagedWarehousesInput
+    teamMembers?: WarehouseEmployeeCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionCreateNestedManyWithoutWarehouseInput
@@ -204271,6 +209398,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartCreateNestedManyWithoutWarehouseInput
     transfersTo?: WarehouseTransferCreateNestedManyWithoutToWarehouseInput
     inventoryCounts?: InventoryCountCreateNestedManyWithoutWarehouseInput
@@ -204286,8 +209414,10 @@ export namespace Prisma {
     name: string
     location?: string | null
     branchId?: string | null
+    managerUserId?: string | null
     active?: boolean
     createdAt?: Date | string
+    teamMembers?: WarehouseEmployeeUncheckedCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionUncheckedCreateNestedManyWithoutWarehouseInput
@@ -204296,6 +209426,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartUncheckedCreateNestedManyWithoutWarehouseInput
     transfersTo?: WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput
     inventoryCounts?: InventoryCountUncheckedCreateNestedManyWithoutWarehouseInput
@@ -204318,6 +209449,8 @@ export namespace Prisma {
     active?: boolean
     createdAt?: Date | string
     branch?: BranchCreateNestedOneWithoutWarehousesInput
+    manager?: UserCreateNestedOneWithoutManagedWarehousesInput
+    teamMembers?: WarehouseEmployeeCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionCreateNestedManyWithoutWarehouseInput
@@ -204326,6 +209459,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferCreateNestedManyWithoutFromWarehouseInput
     inventoryCounts?: InventoryCountCreateNestedManyWithoutWarehouseInput
@@ -204341,8 +209475,10 @@ export namespace Prisma {
     name: string
     location?: string | null
     branchId?: string | null
+    managerUserId?: string | null
     active?: boolean
     createdAt?: Date | string
+    teamMembers?: WarehouseEmployeeUncheckedCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionUncheckedCreateNestedManyWithoutWarehouseInput
@@ -204351,6 +209487,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartUncheckedCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
     inventoryCounts?: InventoryCountUncheckedCreateNestedManyWithoutWarehouseInput
@@ -204405,6 +209542,8 @@ export namespace Prisma {
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneWithoutWarehousesNestedInput
+    manager?: UserUpdateOneWithoutManagedWarehousesNestedInput
+    teamMembers?: WarehouseEmployeeUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUpdateManyWithoutWarehouseNestedInput
@@ -204413,6 +209552,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUpdateManyWithoutWarehouseNestedInput
     transfersTo?: WarehouseTransferUpdateManyWithoutToWarehouseNestedInput
     inventoryCounts?: InventoryCountUpdateManyWithoutWarehouseNestedInput
@@ -204428,8 +209568,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    teamMembers?: WarehouseEmployeeUncheckedUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -204438,6 +209580,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUncheckedUpdateManyWithoutWarehouseNestedInput
     transfersTo?: WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
     inventoryCounts?: InventoryCountUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -204466,6 +209609,8 @@ export namespace Prisma {
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneWithoutWarehousesNestedInput
+    manager?: UserUpdateOneWithoutManagedWarehousesNestedInput
+    teamMembers?: WarehouseEmployeeUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUpdateManyWithoutWarehouseNestedInput
@@ -204474,6 +209619,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput
     inventoryCounts?: InventoryCountUpdateManyWithoutWarehouseNestedInput
@@ -204489,8 +209635,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    teamMembers?: WarehouseEmployeeUncheckedUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -204499,6 +209647,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUncheckedUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
     inventoryCounts?: InventoryCountUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -204832,6 +209981,8 @@ export namespace Prisma {
     active?: boolean
     createdAt?: Date | string
     branch?: BranchCreateNestedOneWithoutWarehousesInput
+    manager?: UserCreateNestedOneWithoutManagedWarehousesInput
+    teamMembers?: WarehouseEmployeeCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionCreateNestedManyWithoutWarehouseInput
@@ -204840,6 +209991,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferCreateNestedManyWithoutToWarehouseInput
@@ -204855,8 +210007,10 @@ export namespace Prisma {
     name: string
     location?: string | null
     branchId?: string | null
+    managerUserId?: string | null
     active?: boolean
     createdAt?: Date | string
+    teamMembers?: WarehouseEmployeeUncheckedCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionUncheckedCreateNestedManyWithoutWarehouseInput
@@ -204865,6 +210019,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartUncheckedCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput
@@ -204960,6 +210115,8 @@ export namespace Prisma {
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneWithoutWarehousesNestedInput
+    manager?: UserUpdateOneWithoutManagedWarehousesNestedInput
+    teamMembers?: WarehouseEmployeeUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUpdateManyWithoutWarehouseNestedInput
@@ -204968,6 +210125,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUpdateManyWithoutToWarehouseNestedInput
@@ -204983,8 +210141,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    teamMembers?: WarehouseEmployeeUncheckedUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -204993,6 +210153,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUncheckedUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
@@ -205354,6 +210515,8 @@ export namespace Prisma {
     active?: boolean
     createdAt?: Date | string
     branch?: BranchCreateNestedOneWithoutWarehousesInput
+    manager?: UserCreateNestedOneWithoutManagedWarehousesInput
+    teamMembers?: WarehouseEmployeeCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionCreateNestedManyWithoutWarehouseInput
@@ -205362,6 +210525,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferCreateNestedManyWithoutToWarehouseInput
@@ -205377,8 +210541,10 @@ export namespace Prisma {
     name: string
     location?: string | null
     branchId?: string | null
+    managerUserId?: string | null
     active?: boolean
     createdAt?: Date | string
+    teamMembers?: WarehouseEmployeeUncheckedCreateNestedManyWithoutWarehouseInput
     locations?: WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
     stockBalances?: StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
     stockTransactions?: StockTransactionUncheckedCreateNestedManyWithoutWarehouseInput
@@ -205387,6 +210553,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
     purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutWarehouseInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedCreateNestedManyWithoutWarehouseInput
     repairParts?: RepairPartUncheckedCreateNestedManyWithoutWarehouseInput
     transfersFrom?: WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
     transfersTo?: WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput
@@ -205455,6 +210622,8 @@ export namespace Prisma {
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneWithoutWarehousesNestedInput
+    manager?: UserUpdateOneWithoutManagedWarehousesNestedInput
+    teamMembers?: WarehouseEmployeeUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUpdateManyWithoutWarehouseNestedInput
@@ -205463,6 +210632,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUpdateManyWithoutToWarehouseNestedInput
@@ -205478,8 +210648,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    teamMembers?: WarehouseEmployeeUncheckedUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -205488,6 +210660,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUncheckedUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
@@ -205542,13 +210715,16 @@ export namespace Prisma {
     id?: string
     code: string
     name: string
+    city?: string | null
     address?: string | null
     phone?: string | null
     isMain?: boolean
     active?: boolean
     createdAt?: Date | string
+    manager?: UserCreateNestedOneWithoutManagedBranchesInput
     warehouses?: WarehouseCreateNestedManyWithoutBranchInput
     employees?: EmployeeCreateNestedManyWithoutBranchInput
+    teamMembers?: BranchEmployeeCreateNestedManyWithoutBranchInput
     users?: UserCreateNestedManyWithoutBranchInput
     repairOrders?: RepairOrderCreateNestedManyWithoutBranchInput
     salesInvoices?: SalesInvoiceCreateNestedManyWithoutBranchInput
@@ -205561,13 +210737,16 @@ export namespace Prisma {
     id?: string
     code: string
     name: string
+    city?: string | null
     address?: string | null
     phone?: string | null
     isMain?: boolean
     active?: boolean
+    managerUserId?: string | null
     createdAt?: Date | string
     warehouses?: WarehouseUncheckedCreateNestedManyWithoutBranchInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutBranchInput
+    teamMembers?: BranchEmployeeUncheckedCreateNestedManyWithoutBranchInput
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
     repairOrders?: RepairOrderUncheckedCreateNestedManyWithoutBranchInput
     salesInvoices?: SalesInvoiceUncheckedCreateNestedManyWithoutBranchInput
@@ -205852,13 +211031,16 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isMain?: BoolFieldUpdateOperationsInput | boolean
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    manager?: UserUpdateOneWithoutManagedBranchesNestedInput
     warehouses?: WarehouseUpdateManyWithoutBranchNestedInput
     employees?: EmployeeUpdateManyWithoutBranchNestedInput
+    teamMembers?: BranchEmployeeUpdateManyWithoutBranchNestedInput
     users?: UserUpdateManyWithoutBranchNestedInput
     repairOrders?: RepairOrderUpdateManyWithoutBranchNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutBranchNestedInput
@@ -205871,13 +211053,16 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isMain?: BoolFieldUpdateOperationsInput | boolean
     active?: BoolFieldUpdateOperationsInput | boolean
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     warehouses?: WarehouseUncheckedUpdateManyWithoutBranchNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutBranchNestedInput
+    teamMembers?: BranchEmployeeUncheckedUpdateManyWithoutBranchNestedInput
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
     repairOrders?: RepairOrderUncheckedUpdateManyWithoutBranchNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutBranchNestedInput
@@ -209485,6 +214670,7 @@ export namespace Prisma {
     code: string
     name: string
     location?: string | null
+    managerUserId?: string | null
     active?: boolean
     createdAt?: Date | string
   }
@@ -209512,6 +214698,11 @@ export namespace Prisma {
     commissionRate?: number
     active?: boolean
     createdAt?: Date | string
+  }
+
+  export type BranchEmployeeCreateManyBranchInput = {
+    employeeId: string
+    assignedAt?: Date | string
   }
 
   export type UserCreateManyBranchInput = {
@@ -209655,6 +214846,8 @@ export namespace Prisma {
     location?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    manager?: UserUpdateOneWithoutManagedWarehousesNestedInput
+    teamMembers?: WarehouseEmployeeUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUpdateManyWithoutWarehouseNestedInput
@@ -209663,6 +214856,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUpdateManyWithoutToWarehouseNestedInput
@@ -209678,8 +214872,10 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    teamMembers?: WarehouseEmployeeUncheckedUpdateManyWithoutWarehouseNestedInput
     locations?: WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
     stockBalances?: StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
     stockTransactions?: StockTransactionUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -209688,6 +214884,7 @@ export namespace Prisma {
     purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
     purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutWarehouseNestedInput
     salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedUpdateManyWithoutWarehouseNestedInput
     repairParts?: RepairPartUncheckedUpdateManyWithoutWarehouseNestedInput
     transfersFrom?: WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
     transfersTo?: WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
@@ -209703,6 +214900,7 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    managerUserId?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -209771,6 +214969,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutBranchInput = {
@@ -209801,6 +215001,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUncheckedUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutBranchInput = {
@@ -209818,6 +215020,21 @@ export namespace Prisma {
     commissionRate?: FloatFieldUpdateOperationsInput | number
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BranchEmployeeUpdateWithoutBranchInput = {
+    assignedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employee?: EmployeeUpdateOneRequiredWithoutBranchAssignmentsNestedInput
+  }
+
+  export type BranchEmployeeUncheckedUpdateWithoutBranchInput = {
+    employeeId?: StringFieldUpdateOperationsInput | string
+    assignedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BranchEmployeeUncheckedUpdateManyWithoutBranchInput = {
+    employeeId?: StringFieldUpdateOperationsInput | string
+    assignedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type UserUpdateWithoutBranchInput = {
@@ -209842,6 +215059,8 @@ export namespace Prisma {
     employee?: EmployeeUpdateOneWithoutUserNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
     passwordResetRequests?: PasswordResetRequestUpdateManyWithoutUserNestedInput
+    managedBranches?: BranchUpdateManyWithoutManagerNestedInput
+    managedWarehouses?: WarehouseUpdateManyWithoutManagerNestedInput
   }
 
   export type UserUncheckedUpdateWithoutBranchInput = {
@@ -209866,6 +215085,8 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
     passwordResetRequests?: PasswordResetRequestUncheckedUpdateManyWithoutUserNestedInput
+    managedBranches?: BranchUncheckedUpdateManyWithoutManagerNestedInput
+    managedWarehouses?: WarehouseUncheckedUpdateManyWithoutManagerNestedInput
   }
 
   export type UserUncheckedUpdateManyWithoutBranchInput = {
@@ -210310,6 +215531,8 @@ export namespace Prisma {
     employee?: EmployeeUpdateOneWithoutUserNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
     passwordResetRequests?: PasswordResetRequestUpdateManyWithoutUserNestedInput
+    managedBranches?: BranchUpdateManyWithoutManagerNestedInput
+    managedWarehouses?: WarehouseUpdateManyWithoutManagerNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRoleInput = {
@@ -210334,6 +215557,8 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
     passwordResetRequests?: PasswordResetRequestUncheckedUpdateManyWithoutUserNestedInput
+    managedBranches?: BranchUncheckedUpdateManyWithoutManagerNestedInput
+    managedWarehouses?: WarehouseUncheckedUpdateManyWithoutManagerNestedInput
   }
 
   export type UserUncheckedUpdateManyWithoutRoleInput = {
@@ -210377,6 +215602,28 @@ export namespace Prisma {
     resetExpiresAt?: Date | string | null
     approvedAt?: Date | string | null
     usedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type BranchCreateManyManagerInput = {
+    id?: string
+    code: string
+    name: string
+    city?: string | null
+    address?: string | null
+    phone?: string | null
+    isMain?: boolean
+    active?: boolean
+    createdAt?: Date | string
+  }
+
+  export type WarehouseCreateManyManagerInput = {
+    id?: string
+    code: string
+    name: string
+    location?: string | null
+    branchId?: string | null
+    active?: boolean
     createdAt?: Date | string
   }
 
@@ -210446,6 +215693,128 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type BranchUpdateWithoutManagerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    isMain?: BoolFieldUpdateOperationsInput | boolean
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    warehouses?: WarehouseUpdateManyWithoutBranchNestedInput
+    cashboxes?: CashboxUpdateManyWithoutBranchNestedInput
+    employees?: EmployeeUpdateManyWithoutBranchNestedInput
+    teamMembers?: BranchEmployeeUpdateManyWithoutBranchNestedInput
+    users?: UserUpdateManyWithoutBranchNestedInput
+    repairOrders?: RepairOrderUpdateManyWithoutBranchNestedInput
+    salesInvoices?: SalesInvoiceUpdateManyWithoutBranchNestedInput
+    purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutBranchNestedInput
+    appointments?: AppointmentUpdateManyWithoutBranchNestedInput
+    serviceBays?: WorkshopServiceBayUpdateManyWithoutBranchNestedInput
+  }
+
+  export type BranchUncheckedUpdateWithoutManagerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    isMain?: BoolFieldUpdateOperationsInput | boolean
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    warehouses?: WarehouseUncheckedUpdateManyWithoutBranchNestedInput
+    cashboxes?: CashboxUncheckedUpdateManyWithoutBranchNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutBranchNestedInput
+    teamMembers?: BranchEmployeeUncheckedUpdateManyWithoutBranchNestedInput
+    users?: UserUncheckedUpdateManyWithoutBranchNestedInput
+    repairOrders?: RepairOrderUncheckedUpdateManyWithoutBranchNestedInput
+    salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutBranchNestedInput
+    purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutBranchNestedInput
+    appointments?: AppointmentUncheckedUpdateManyWithoutBranchNestedInput
+    serviceBays?: WorkshopServiceBayUncheckedUpdateManyWithoutBranchNestedInput
+  }
+
+  export type BranchUncheckedUpdateManyWithoutManagerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    isMain?: BoolFieldUpdateOperationsInput | boolean
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WarehouseUpdateWithoutManagerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branch?: BranchUpdateOneWithoutWarehousesNestedInput
+    teamMembers?: WarehouseEmployeeUpdateManyWithoutWarehouseNestedInput
+    locations?: WarehouseLocationUpdateManyWithoutWarehouseNestedInput
+    stockBalances?: StockBalanceUpdateManyWithoutWarehouseNestedInput
+    stockTransactions?: StockTransactionUpdateManyWithoutWarehouseNestedInput
+    inventoryLots?: InventoryLotUpdateManyWithoutWarehouseNestedInput
+    purchaseOrders?: PurchaseRequestUpdateManyWithoutWarehouseNestedInput
+    purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutWarehouseNestedInput
+    purchaseReturns?: PurchaseReturnUpdateManyWithoutWarehouseNestedInput
+    salesInvoices?: SalesInvoiceUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUpdateManyWithoutWarehouseNestedInput
+    repairParts?: RepairPartUpdateManyWithoutWarehouseNestedInput
+    transfersFrom?: WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput
+    transfersTo?: WarehouseTransferUpdateManyWithoutToWarehouseNestedInput
+    inventoryCounts?: InventoryCountUpdateManyWithoutWarehouseNestedInput
+    dismantlings?: DismantlingUpdateManyWithoutWarehouseNestedInput
+    adjustments?: InventoryAdjustmentUpdateManyWithoutWarehouseNestedInput
+    trialIssues?: TrialIssueUpdateManyWithoutWarehouseNestedInput
+    customerShortageRequests?: CustomerShortageRequestUpdateManyWithoutWarehouseNestedInput
+  }
+
+  export type WarehouseUncheckedUpdateWithoutManagerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    teamMembers?: WarehouseEmployeeUncheckedUpdateManyWithoutWarehouseNestedInput
+    locations?: WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
+    stockBalances?: StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
+    stockTransactions?: StockTransactionUncheckedUpdateManyWithoutWarehouseNestedInput
+    inventoryLots?: InventoryLotUncheckedUpdateManyWithoutWarehouseNestedInput
+    purchaseOrders?: PurchaseRequestUncheckedUpdateManyWithoutWarehouseNestedInput
+    purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
+    purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutWarehouseNestedInput
+    salesInvoices?: SalesInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
+    salesInvoiceItems?: SalesInvoiceItemUncheckedUpdateManyWithoutWarehouseNestedInput
+    repairParts?: RepairPartUncheckedUpdateManyWithoutWarehouseNestedInput
+    transfersFrom?: WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
+    transfersTo?: WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
+    inventoryCounts?: InventoryCountUncheckedUpdateManyWithoutWarehouseNestedInput
+    dismantlings?: DismantlingUncheckedUpdateManyWithoutWarehouseNestedInput
+    adjustments?: InventoryAdjustmentUncheckedUpdateManyWithoutWarehouseNestedInput
+    trialIssues?: TrialIssueUncheckedUpdateManyWithoutWarehouseNestedInput
+    customerShortageRequests?: CustomerShortageRequestUncheckedUpdateManyWithoutWarehouseNestedInput
+  }
+
+  export type WarehouseUncheckedUpdateManyWithoutManagerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type EmployeeCreateManyJobInput = {
     id?: string
     code: string
@@ -210491,6 +215860,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutJobInput = {
@@ -210521,6 +215892,8 @@ export namespace Prisma {
     performedLabor?: RepairLaborUncheckedUpdateManyWithoutTechnicianNestedInput
     assignedRepairTasks?: RepairTaskUncheckedUpdateManyWithoutTechnicianNestedInput
     subletWorks?: RepairSubletUncheckedUpdateManyWithoutTechnicianNestedInput
+    branchAssignments?: BranchEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    warehouseAssignments?: WarehouseEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutJobInput = {
@@ -210754,6 +216127,16 @@ export namespace Prisma {
     notes?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type BranchEmployeeCreateManyEmployeeInput = {
+    branchId: string
+    assignedAt?: Date | string
+  }
+
+  export type WarehouseEmployeeCreateManyEmployeeInput = {
+    warehouseId: string
+    assignedAt?: Date | string
   }
 
   export type AttendanceUpdateWithoutEmployeeInput = {
@@ -211462,6 +216845,36 @@ export namespace Prisma {
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BranchEmployeeUpdateWithoutEmployeeInput = {
+    assignedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branch?: BranchUpdateOneRequiredWithoutTeamMembersNestedInput
+  }
+
+  export type BranchEmployeeUncheckedUpdateWithoutEmployeeInput = {
+    branchId?: StringFieldUpdateOperationsInput | string
+    assignedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BranchEmployeeUncheckedUpdateManyWithoutEmployeeInput = {
+    branchId?: StringFieldUpdateOperationsInput | string
+    assignedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WarehouseEmployeeUpdateWithoutEmployeeInput = {
+    assignedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    warehouse?: WarehouseUpdateOneRequiredWithoutTeamMembersNestedInput
+  }
+
+  export type WarehouseEmployeeUncheckedUpdateWithoutEmployeeInput = {
+    warehouseId?: StringFieldUpdateOperationsInput | string
+    assignedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WarehouseEmployeeUncheckedUpdateManyWithoutEmployeeInput = {
+    warehouseId?: StringFieldUpdateOperationsInput | string
+    assignedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type SalaryAdjustmentCreateManyPayrollInput = {
@@ -213668,6 +219081,11 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type WarehouseEmployeeCreateManyWarehouseInput = {
+    employeeId: string
+    assignedAt?: Date | string
+  }
+
   export type WarehouseLocationCreateManyWarehouseInput = {
     id?: string
     aisle?: string | null
@@ -213793,6 +219211,24 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type SalesInvoiceItemCreateManyWarehouseInput = {
+    id?: string
+    invoiceId: string
+    itemId?: string | null
+    description?: string | null
+    quantity: number
+    unitPrice: number
+    costPrice?: number
+    discount?: number
+    taxRate?: number
+    taxAmount?: number
+    total: number
+    itemType?: string
+    kitId?: string | null
+    technicianId?: string | null
+    createdAt?: Date | string
+  }
+
   export type RepairPartCreateManyWarehouseInput = {
     id?: string
     repairOrderId: string
@@ -213902,6 +219338,21 @@ export namespace Prisma {
     createdById?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type WarehouseEmployeeUpdateWithoutWarehouseInput = {
+    assignedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employee?: EmployeeUpdateOneRequiredWithoutWarehouseAssignmentsNestedInput
+  }
+
+  export type WarehouseEmployeeUncheckedUpdateWithoutWarehouseInput = {
+    employeeId?: StringFieldUpdateOperationsInput | string
+    assignedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WarehouseEmployeeUncheckedUpdateManyWithoutWarehouseInput = {
+    employeeId?: StringFieldUpdateOperationsInput | string
+    assignedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type WarehouseLocationUpdateWithoutWarehouseInput = {
@@ -214302,6 +219753,60 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SalesInvoiceItemUpdateWithoutWarehouseInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    unitPrice?: FloatFieldUpdateOperationsInput | number
+    costPrice?: FloatFieldUpdateOperationsInput | number
+    discount?: FloatFieldUpdateOperationsInput | number
+    taxRate?: FloatFieldUpdateOperationsInput | number
+    taxAmount?: FloatFieldUpdateOperationsInput | number
+    total?: FloatFieldUpdateOperationsInput | number
+    itemType?: StringFieldUpdateOperationsInput | string
+    technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    invoice?: SalesInvoiceUpdateOneRequiredWithoutItemsNestedInput
+    item?: ItemUpdateOneWithoutSalesInvoiceItemsNestedInput
+    kit?: PartKitUpdateOneWithoutSalesItemsNestedInput
+  }
+
+  export type SalesInvoiceItemUncheckedUpdateWithoutWarehouseInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    itemId?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    unitPrice?: FloatFieldUpdateOperationsInput | number
+    costPrice?: FloatFieldUpdateOperationsInput | number
+    discount?: FloatFieldUpdateOperationsInput | number
+    taxRate?: FloatFieldUpdateOperationsInput | number
+    taxAmount?: FloatFieldUpdateOperationsInput | number
+    total?: FloatFieldUpdateOperationsInput | number
+    itemType?: StringFieldUpdateOperationsInput | string
+    kitId?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SalesInvoiceItemUncheckedUpdateManyWithoutWarehouseInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    itemId?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    unitPrice?: FloatFieldUpdateOperationsInput | number
+    costPrice?: FloatFieldUpdateOperationsInput | number
+    discount?: FloatFieldUpdateOperationsInput | number
+    taxRate?: FloatFieldUpdateOperationsInput | number
+    taxAmount?: FloatFieldUpdateOperationsInput | number
+    total?: FloatFieldUpdateOperationsInput | number
+    itemType?: StringFieldUpdateOperationsInput | string
+    kitId?: NullableStringFieldUpdateOperationsInput | string | null
+    technicianId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -214724,6 +220229,7 @@ export namespace Prisma {
   export type SalesInvoiceItemCreateManyItemInput = {
     id?: string
     invoiceId: string
+    warehouseId?: string | null
     description?: string | null
     quantity: number
     unitPrice: number
@@ -215073,12 +220579,14 @@ export namespace Prisma {
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     invoice?: SalesInvoiceUpdateOneRequiredWithoutItemsNestedInput
+    warehouse?: WarehouseUpdateOneWithoutSalesInvoiceItemsNestedInput
     kit?: PartKitUpdateOneWithoutSalesItemsNestedInput
   }
 
   export type SalesInvoiceItemUncheckedUpdateWithoutItemInput = {
     id?: StringFieldUpdateOperationsInput | string
     invoiceId?: StringFieldUpdateOperationsInput | string
+    warehouseId?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: IntFieldUpdateOperationsInput | number
     unitPrice?: FloatFieldUpdateOperationsInput | number
@@ -215096,6 +220604,7 @@ export namespace Prisma {
   export type SalesInvoiceItemUncheckedUpdateManyWithoutItemInput = {
     id?: StringFieldUpdateOperationsInput | string
     invoiceId?: StringFieldUpdateOperationsInput | string
+    warehouseId?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: IntFieldUpdateOperationsInput | number
     unitPrice?: FloatFieldUpdateOperationsInput | number
@@ -215428,6 +220937,7 @@ export namespace Prisma {
     id?: string
     invoiceId: string
     itemId?: string | null
+    warehouseId?: string | null
     description?: string | null
     quantity: number
     unitPrice: number
@@ -215498,12 +221008,14 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     invoice?: SalesInvoiceUpdateOneRequiredWithoutItemsNestedInput
     item?: ItemUpdateOneWithoutSalesInvoiceItemsNestedInput
+    warehouse?: WarehouseUpdateOneWithoutSalesInvoiceItemsNestedInput
   }
 
   export type SalesInvoiceItemUncheckedUpdateWithoutKitInput = {
     id?: StringFieldUpdateOperationsInput | string
     invoiceId?: StringFieldUpdateOperationsInput | string
     itemId?: NullableStringFieldUpdateOperationsInput | string | null
+    warehouseId?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: IntFieldUpdateOperationsInput | number
     unitPrice?: FloatFieldUpdateOperationsInput | number
@@ -215521,6 +221033,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     invoiceId?: StringFieldUpdateOperationsInput | string
     itemId?: NullableStringFieldUpdateOperationsInput | string | null
+    warehouseId?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: IntFieldUpdateOperationsInput | number
     unitPrice?: FloatFieldUpdateOperationsInput | number
@@ -215923,6 +221436,7 @@ export namespace Prisma {
   export type SalesInvoiceItemCreateManyInvoiceInput = {
     id?: string
     itemId?: string | null
+    warehouseId?: string | null
     description?: string | null
     quantity: number
     unitPrice: number
@@ -215980,12 +221494,14 @@ export namespace Prisma {
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     item?: ItemUpdateOneWithoutSalesInvoiceItemsNestedInput
+    warehouse?: WarehouseUpdateOneWithoutSalesInvoiceItemsNestedInput
     kit?: PartKitUpdateOneWithoutSalesItemsNestedInput
   }
 
   export type SalesInvoiceItemUncheckedUpdateWithoutInvoiceInput = {
     id?: StringFieldUpdateOperationsInput | string
     itemId?: NullableStringFieldUpdateOperationsInput | string | null
+    warehouseId?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: IntFieldUpdateOperationsInput | number
     unitPrice?: FloatFieldUpdateOperationsInput | number
@@ -216003,6 +221519,7 @@ export namespace Prisma {
   export type SalesInvoiceItemUncheckedUpdateManyWithoutInvoiceInput = {
     id?: StringFieldUpdateOperationsInput | string
     itemId?: NullableStringFieldUpdateOperationsInput | string | null
+    warehouseId?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: IntFieldUpdateOperationsInput | number
     unitPrice?: FloatFieldUpdateOperationsInput | number

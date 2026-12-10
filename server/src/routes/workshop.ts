@@ -2031,7 +2031,7 @@ router.post('/job-cards/:id/invoice', async (req, res) => {
       include: {
         customer: true,
         vehicle: true,
-        parts: { include: { item: true } },
+        parts: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], include: { item: true } },
         labors: { include: { technician: true } },
         subletWorks: { where: { status: { not: 'CANCELLED' } }, include: { technician: true, supplier: true } },
       },
@@ -2044,6 +2044,15 @@ router.post('/job-cards/:id/invoice', async (req, res) => {
     }
 
     const partsTotal = jobCard.parts.reduce((sum, part) => sum + part.unitPrice * part.usedQty, 0);
+    const usedStockParts = jobCard.parts.filter((part) => part.itemId && part.usedQty > 0);
+    const usedWarehouseIds = new Set(
+      usedStockParts.map((part) => part.warehouseId).filter((warehouseId): warehouseId is string => Boolean(warehouseId)),
+    );
+    const invoiceWarehouseId = usedStockParts.length > 0
+      && usedStockParts.every((part) => part.warehouseId)
+      && usedWarehouseIds.size === 1
+      ? [...usedWarehouseIds][0]
+      : null;
     const subletLaborTotal = jobCard.subletWorks.reduce((sum, work) => sum + work.charge, 0);
     const laborTotal = jobCard.labors.reduce((sum, l) => sum + l.total, 0) + subletLaborTotal;
     const disc = req.body.discount === undefined ? jobCard.discount : Number(req.body.discount);
@@ -2096,6 +2105,7 @@ router.post('/job-cards/:id/invoice', async (req, res) => {
           customerId: jobCard.customerId,
           vehicleId: jobCard.vehicleId,
           repairOrderId: jobCard.id,
+          warehouseId: invoiceWarehouseId,
           branchId: jobCard.branchId,
           invoiceType: 'MAINTENANCE',
           subtotal,
@@ -2113,6 +2123,7 @@ router.post('/job-cards/:id/invoice', async (req, res) => {
             create: [
               ...jobCard.parts.filter((part) => part.usedQty > 0).map((p) => ({
                 itemId: p.itemId || null,
+                warehouseId: p.itemId ? p.warehouseId : null,
                 description: p.item?.nameAr || p.description || 'قطعة غيار',
                 quantity: p.usedQty,
                 unitPrice: p.unitPrice,

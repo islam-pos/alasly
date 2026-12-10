@@ -37,6 +37,7 @@ const buildSalesReturnSnapshot = (input) => {
                 unitPrice: roundMoney(source.unitPrice),
                 total,
                 costPrice: source.costPrice,
+                ...(source.warehouseId ? { warehouseId: source.warehouseId } : {}),
             });
             remainingToAllocate -= quantity;
             if (remainingToAllocate === 0)

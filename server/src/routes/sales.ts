@@ -9,6 +9,7 @@ import { nextInvoiceNumber, withInvoiceTransaction } from '../services/documentN
 import { postJournalEntry } from '../services/accounting';
 import { branchWhere, resolveBranchId } from '../services/branchScope';
 import { buildSalesReturnSnapshot } from '../services/salesReturns';
+import { allocateSalesReturnWarehouses } from '../services/salesReturnWarehouses';
 import { isValidPosLines, type PosLineInput } from '../services/posLineValidation';
 import {
   getTrialIssueInstalledItems,
@@ -1557,6 +1558,7 @@ router.post('/pos', async (req: AuthenticatedRequest, res) => {
                 const itemTotal = Number(it.unitPrice) * Number(it.quantity);
                 return {
                   itemId: it.itemId,
+                  warehouseId: defaultWarehouse,
                   kitId: it.kitId || null,
                   description: itemObj?.nameAr || null,
                   quantity: Number(it.quantity),
@@ -1935,6 +1937,7 @@ router.post('/invoices/:id/convert-quotation', async (req: AuthenticatedRequest,
           items: {
             create: quotation.items.map((line) => ({
               itemId: line.itemId,
+              warehouseId: line.itemId ? quotation.warehouseId : null,
               description: line.description,
               quantity: line.quantity,
               unitPrice: line.unitPrice,
@@ -2092,14 +2095,22 @@ router.post('/returns', async (req: AuthenticatedRequest, res) => {
       const originalInvoice = await tx.salesInvoice.findFirst({
         where: { id: salesInvoiceId, ...branchWhere(req) },
         include: {
-          items: true,
+          items: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
           returns: { where: { status: 'POSTED' }, include: { items: true } },
+          repairOrder: {
+            select: {
+              parts: {
+                select: { itemId: true, usedQty: true, warehouseId: true },
+                orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+              },
+            },
+          },
         },
       });
       if (!originalInvoice || originalInvoice.invoiceType === 'QUOTATION') {
         throw new Error('الفاتورة الأصلية غير موجودة أو غير قابلة للإرجاع');
       }
-      if (!originalInvoice.warehouseId) {
+      if (!originalInvoice.warehouseId && !originalInvoice.repairOrderId) {
         throw new Error('لا يوجد مخزن مرتبط بالفاتورة لإعادة القطع إليه');
       }
       const snapshot = buildSalesReturnSnapshot({
@@ -2109,6 +2120,12 @@ router.post('/returns', async (req: AuthenticatedRequest, res) => {
         items: originalInvoice.items,
         existingReturns: originalInvoice.returns.flatMap((salesReturn) => salesReturn.items),
         requestedItems,
+      });
+      const returnWarehouseItems = allocateSalesReturnWarehouses({
+        items: snapshot.items,
+        repairParts: originalInvoice.repairOrder?.parts || [],
+        existingReturns: originalInvoice.returns.flatMap((salesReturn) => salesReturn.items),
+        fallbackWarehouseId: originalInvoice.warehouseId,
       });
       const returnNumber = await nextInvoiceNumber(tx, 'RET');
 
@@ -2125,7 +2142,7 @@ router.post('/returns', async (req: AuthenticatedRequest, res) => {
           profitBasis: 'ORIGINAL_INVOICE',
           reason: reason || null,
           items: {
-            create: snapshot.items.map((item) => ({
+            create: returnWarehouseItems.map(({ warehouseId, ...item }) => ({
               ...item,
               costPriceIsEstimated: false,
             })),
@@ -2133,15 +2150,20 @@ router.post('/returns', async (req: AuthenticatedRequest, res) => {
         },
       });
 
-      for (const item of snapshot.items) {
-        await tx.stockBalance.update({
-          where: { itemId_warehouseId: { itemId: item.itemId, warehouseId: originalInvoice.warehouseId } },
-          data: { quantity: { increment: item.quantity } },
+      for (const item of returnWarehouseItems) {
+        await tx.stockBalance.upsert({
+          where: { itemId_warehouseId: { itemId: item.itemId, warehouseId: item.warehouseId } },
+          create: {
+            itemId: item.itemId,
+            warehouseId: item.warehouseId,
+            quantity: item.quantity,
+          },
+          update: { quantity: { increment: item.quantity } },
         });
         const returnTransaction = await tx.stockTransaction.create({
           data: {
             itemId: item.itemId,
-            warehouseId: originalInvoice.warehouseId,
+            warehouseId: item.warehouseId,
             type: 'SALE_RETURN',
             quantity: item.quantity,
             unitCost: item.costPrice,
@@ -2153,12 +2175,12 @@ router.post('/returns', async (req: AuthenticatedRequest, res) => {
         });
         await restoreInventoryLots(tx, {
           itemId: item.itemId,
-          warehouseId: originalInvoice.warehouseId,
+          warehouseId: item.warehouseId,
           stockTransactionId: returnTransaction.id,
           quantity: item.quantity,
-          sourceReferenceType: 'SalesInvoice',
-          sourceReferenceId: originalInvoice.id,
-          sourceTransactionType: 'SALE',
+          sourceReferenceType: originalInvoice.repairOrderId ? 'RepairOrder' : 'SalesInvoice',
+          sourceReferenceId: originalInvoice.repairOrderId || originalInvoice.id,
+          sourceTransactionType: originalInvoice.repairOrderId ? 'WORKSHOP_ISSUE' : 'SALE',
           returnTransactionType: 'SALE_RETURN',
           fallbackUnitCost: item.costPrice,
         });

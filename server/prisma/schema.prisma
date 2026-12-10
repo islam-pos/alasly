@@ -160,20 +160,26 @@ model Branch {
   id               String               @id @default(uuid())
   code             String               @unique
   name             String
+  city             String?
   address          String?
   phone            String?
   isMain           Boolean              @default(false)
   active           Boolean              @default(true)
+  managerUserId    String?
+  manager          User?                @relation("BranchManager", fields: [managerUserId], references: [id], onDelete: SetNull)
   createdAt        DateTime             @default(now())
   warehouses       Warehouse[]
   cashboxes        Cashbox[]
   employees        Employee[]
+  teamMembers      BranchEmployee[]
   users            User[]
   repairOrders     RepairOrder[]
   salesInvoices    SalesInvoice[]
   purchaseInvoices PurchaseInvoice[]
   appointments     Appointment[]
   serviceBays      WorkshopServiceBay[]
+
+  @@index([managerUserId])
 }
 
 model Role {
@@ -212,6 +218,8 @@ model User {
   updatedAt             DateTime               @updatedAt
   auditLogs             AuditLog[]
   passwordResetRequests PasswordResetRequest[]
+  managedBranches       Branch[]               @relation("BranchManager")
+  managedWarehouses     Warehouse[]            @relation("WarehouseManager")
 }
 
 model PasswordResetRequest {
@@ -282,6 +290,8 @@ model Employee {
   performedLabor      RepairLabor[]
   assignedRepairTasks RepairTask[]
   subletWorks        RepairSublet[]
+  branchAssignments   BranchEmployee[]
+  warehouseAssignments WarehouseEmployee[]
 }
 
 model HrSetting {
@@ -706,8 +716,11 @@ model Warehouse {
   location                 String?
   branchId                 String?
   branch                   Branch?                   @relation(fields: [branchId], references: [id])
+  managerUserId            String?
+  manager                  User?                     @relation("WarehouseManager", fields: [managerUserId], references: [id], onDelete: SetNull)
   active                   Boolean                   @default(true)
   createdAt                DateTime                  @default(now())
+  teamMembers              WarehouseEmployee[]
   locations                WarehouseLocation[]
   stockBalances            StockBalance[]
   stockTransactions        StockTransaction[]
@@ -716,6 +729,7 @@ model Warehouse {
   purchaseInvoices         PurchaseInvoice[]
   purchaseReturns          PurchaseReturn[]
   salesInvoices            SalesInvoice[]
+  salesInvoiceItems        SalesInvoiceItem[]
   repairParts              RepairPart[]
   transfersFrom            WarehouseTransfer[]       @relation("TransferFrom")
   transfersTo              WarehouseTransfer[]       @relation("TransferTo")
@@ -724,6 +738,30 @@ model Warehouse {
   adjustments              InventoryAdjustment[]
   trialIssues              TrialIssue[]
   customerShortageRequests CustomerShortageRequest[]
+
+  @@index([managerUserId])
+}
+
+model BranchEmployee {
+  branchId   String
+  employeeId String
+  branch     Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  assignedAt DateTime @default(now())
+
+  @@id([branchId, employeeId])
+  @@index([employeeId])
+}
+
+model WarehouseEmployee {
+  warehouseId String
+  employeeId  String
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  employee    Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  assignedAt  DateTime  @default(now())
+
+  @@id([warehouseId, employeeId])
+  @@index([employeeId])
 }
 
 model WarehouseLocation {
@@ -1115,6 +1153,8 @@ model SalesInvoiceItem {
   invoice      SalesInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
   itemId       String?
   item         Item?        @relation(fields: [itemId], references: [id])
+  warehouseId  String?
+  warehouse    Warehouse?   @relation(fields: [warehouseId], references: [id], onDelete: SetNull)
   description  String?
   quantity     Int
   unitPrice    Float
@@ -1128,6 +1168,8 @@ model SalesInvoiceItem {
   kit          PartKit?     @relation(fields: [kitId], references: [id], onDelete: SetNull)
   technicianId String?
   createdAt    DateTime     @default(now())
+
+  @@index([warehouseId])
 }
 
 model PosHeldInvoice {

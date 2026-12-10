@@ -9,6 +9,7 @@ const documentNumbers_1 = require("../services/documentNumbers");
 const accounting_1 = require("../services/accounting");
 const branchScope_1 = require("../services/branchScope");
 const salesReturns_1 = require("../services/salesReturns");
+const salesReturnWarehouses_1 = require("../services/salesReturnWarehouses");
 const posLineValidation_1 = require("../services/posLineValidation");
 const trialIssues_1 = require("../services/trialIssues");
 const posQuickPurchaseAccess_1 = require("../services/posQuickPurchaseAccess");
@@ -1495,6 +1496,7 @@ router.post('/pos', async (req, res) => {
                             const itemTotal = Number(it.unitPrice) * Number(it.quantity);
                             return {
                                 itemId: it.itemId,
+                                warehouseId: defaultWarehouse,
                                 kitId: it.kitId || null,
                                 description: itemObj?.nameAr || null,
                                 quantity: Number(it.quantity),
@@ -1851,6 +1853,7 @@ router.post('/invoices/:id/convert-quotation', async (req, res) => {
                     items: {
                         create: quotation.items.map((line) => ({
                             itemId: line.itemId,
+                            warehouseId: line.itemId ? quotation.warehouseId : null,
                             description: line.description,
                             quantity: line.quantity,
                             unitPrice: line.unitPrice,
@@ -2003,14 +2006,22 @@ router.post('/returns', async (req, res) => {
             const originalInvoice = await tx.salesInvoice.findFirst({
                 where: { id: salesInvoiceId, ...(0, branchScope_1.branchWhere)(req) },
                 include: {
-                    items: true,
+                    items: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
                     returns: { where: { status: 'POSTED' }, include: { items: true } },
+                    repairOrder: {
+                        select: {
+                            parts: {
+                                select: { itemId: true, usedQty: true, warehouseId: true },
+                                orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+                            },
+                        },
+                    },
                 },
             });
             if (!originalInvoice || originalInvoice.invoiceType === 'QUOTATION') {
                 throw new Error('الفاتورة الأصلية غير موجودة أو غير قابلة للإرجاع');
             }
-            if (!originalInvoice.warehouseId) {
+            if (!originalInvoice.warehouseId && !originalInvoice.repairOrderId) {
                 throw new Error('لا يوجد مخزن مرتبط بالفاتورة لإعادة القطع إليه');
             }
             const snapshot = (0, salesReturns_1.buildSalesReturnSnapshot)({
@@ -2020,6 +2031,12 @@ router.post('/returns', async (req, res) => {
                 items: originalInvoice.items,
                 existingReturns: originalInvoice.returns.flatMap((salesReturn) => salesReturn.items),
                 requestedItems,
+            });
+            const returnWarehouseItems = (0, salesReturnWarehouses_1.allocateSalesReturnWarehouses)({
+                items: snapshot.items,
+                repairParts: originalInvoice.repairOrder?.parts || [],
+                existingReturns: originalInvoice.returns.flatMap((salesReturn) => salesReturn.items),
+                fallbackWarehouseId: originalInvoice.warehouseId,
             });
             const returnNumber = await (0, documentNumbers_1.nextInvoiceNumber)(tx, 'RET');
             const ret = await tx.salesReturn.create({
@@ -2035,22 +2052,27 @@ router.post('/returns', async (req, res) => {
                     profitBasis: 'ORIGINAL_INVOICE',
                     reason: reason || null,
                     items: {
-                        create: snapshot.items.map((item) => ({
+                        create: returnWarehouseItems.map(({ warehouseId, ...item }) => ({
                             ...item,
                             costPriceIsEstimated: false,
                         })),
                     },
                 },
             });
-            for (const item of snapshot.items) {
-                await tx.stockBalance.update({
-                    where: { itemId_warehouseId: { itemId: item.itemId, warehouseId: originalInvoice.warehouseId } },
-                    data: { quantity: { increment: item.quantity } },
+            for (const item of returnWarehouseItems) {
+                await tx.stockBalance.upsert({
+                    where: { itemId_warehouseId: { itemId: item.itemId, warehouseId: item.warehouseId } },
+                    create: {
+                        itemId: item.itemId,
+                        warehouseId: item.warehouseId,
+                        quantity: item.quantity,
+                    },
+                    update: { quantity: { increment: item.quantity } },
                 });
                 const returnTransaction = await tx.stockTransaction.create({
                     data: {
                         itemId: item.itemId,
-                        warehouseId: originalInvoice.warehouseId,
+                        warehouseId: item.warehouseId,
                         type: 'SALE_RETURN',
                         quantity: item.quantity,
                         unitCost: item.costPrice,
@@ -2062,12 +2084,12 @@ router.post('/returns', async (req, res) => {
                 });
                 await (0, inventoryLots_1.restoreInventoryLots)(tx, {
                     itemId: item.itemId,
-                    warehouseId: originalInvoice.warehouseId,
+                    warehouseId: item.warehouseId,
                     stockTransactionId: returnTransaction.id,
                     quantity: item.quantity,
-                    sourceReferenceType: 'SalesInvoice',
-                    sourceReferenceId: originalInvoice.id,
-                    sourceTransactionType: 'SALE',
+                    sourceReferenceType: originalInvoice.repairOrderId ? 'RepairOrder' : 'SalesInvoice',
+                    sourceReferenceId: originalInvoice.repairOrderId || originalInvoice.id,
+                    sourceTransactionType: originalInvoice.repairOrderId ? 'WORKSHOP_ISSUE' : 'SALE',
                     returnTransactionType: 'SALE_RETURN',
                     fallbackUnitCost: item.costPrice,
                 });

@@ -45,6 +45,10 @@ const getRequiredPermissions = (path, method) => {
         return method === 'GET' ? null : ['manage_settings'];
     if (path.startsWith('/master/branches'))
         return method === 'GET' ? ['manage_settings', 'manage_employees'] : ['manage_settings'];
+    if (path.startsWith('/master/location-staff'))
+        return ['manage_settings'];
+    if (/^\/master\/warehouses\/[^/]+\/staff$/.test(path))
+        return ['manage_settings'];
     if (path.startsWith('/master/workshop-employees'))
         return ['manage_workshop'];
     if (path.startsWith('/master/categories') || path.startsWith('/master/units')) {
