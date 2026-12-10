@@ -7,6 +7,7 @@ import { AiAssistantWidget } from './AiAssistantWidget';
 vi.mock('../../services/api', () => ({
   api: {
     assistantChat: vi.fn(),
+    assistantConfirm: vi.fn(),
     assistantInventorySearch: vi.fn(),
     assistantSearchRepairCustomers: vi.fn(),
     assistantSearchRepairVehicles: vi.fn(),
@@ -23,6 +24,7 @@ describe('AiAssistantWidget', () => {
   beforeEach(() => {
     Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() });
     vi.mocked(api.assistantChat).mockReset();
+    vi.mocked(api.assistantConfirm).mockReset();
     vi.mocked(api.assistantInventorySearch).mockReset();
     vi.mocked(api.assistantSearchRepairCustomers).mockReset();
     vi.mocked(api.assistantSearchRepairVehicles).mockReset();
@@ -42,6 +44,7 @@ describe('AiAssistantWidget', () => {
       }],
     });
     vi.mocked(api.assistantChat).mockResolvedValue({ reply: 'افتح الورشة.', mode: 'local' });
+    vi.mocked(api.assistantConfirm).mockResolvedValue({ ok: true });
     vi.mocked(api.assistantSearchRepairCustomers).mockResolvedValue({
       customers: [{ id: 'customer-1', name: 'أحمد محمد', phone: '01000000000', mobile: null }],
     });
@@ -88,6 +91,7 @@ describe('AiAssistantWidget', () => {
       mode: 'ai',
       sources: [{ title: 'المصدر الرسمي', url: 'https://example.com/source' }],
     });
+
     render(<MemoryRouter><AiAssistantWidget /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'فتح مساعد Alasly' }));
     fireEvent.change(screen.getByRole('textbox', { name: 'اكتب سؤالك للمساعد' }), {
@@ -99,6 +103,40 @@ describe('AiAssistantWidget', () => {
     expect(source.getAttribute('href')).toBe('https://example.com/source');
     expect(source.getAttribute('target')).toBe('_blank');
     expect(source.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+
+  it('shows an editable confirmation card and confirms the proposed action', async () => {
+    vi.mocked(api.assistantChat).mockResolvedValue({
+      reply: 'أعددت تعديل المخزن.',
+      mode: 'ai',
+      actions: [{
+        id: 'action-1',
+        toolName: 'manage_inventory',
+        title: 'تعديل رصيد المخزن',
+        summary: 'خصم قطعتين',
+        data: { action: 'adjust', itemId: 'item-1', warehouseId: 'warehouse-1', quantity: 2, direction: 'deduct' },
+        requiresConfirmation: true,
+        idempotencyKey: 'idem-1',
+      }],
+    });
+    render(<MemoryRouter><AiAssistantWidget /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'فتح مساعد Alasly' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'اكتب سؤالك للمساعد' }), {
+      target: { value: 'اعمل إجراء مؤقت' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'إرسال السؤال' }));
+
+    const editBox = await screen.findByRole('textbox', { name: 'تعديل بيانات تعديل رصيد المخزن' });
+    fireEvent.change(editBox, {
+      target: { value: JSON.stringify({ action: 'adjust', itemId: 'item-1', warehouseId: 'warehouse-1', quantity: 3, direction: 'deduct' }) },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'تأكيد التنفيذ' }));
+
+    await waitFor(() => expect(api.assistantConfirm).toHaveBeenCalledWith(expect.objectContaining({
+      id: 'action-1',
+      data: expect.objectContaining({ quantity: 3 }),
+    })));
+    expect(await screen.findByText('تم تنفيذ العملية: تعديل رصيد المخزن')).toBeTruthy();
   });
 
   it('creates a repair order only after displaying a review and receiving confirmation', async () => {

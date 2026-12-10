@@ -3,7 +3,12 @@ import { prisma } from '../lib/prisma';
 import { loadUserPermissions, requirePermission } from '../middleware/auth';
 import type { AuthenticatedRequest } from '../middleware/auth';
 import { branchWhere } from '../services/branchScope';
-import { createAssistantReply, parseAssistantMessages } from '../services/assistant';
+import { parseAssistantMessages } from '../services/assistant';
+import {
+  createAssistantAgentReply,
+  executeConfirmedAssistantAction,
+  type AssistantAgentAction,
+} from '../services/assistantAgent';
 
 const router = Router();
 const RATE_WINDOW_MS = 60_000;
@@ -44,11 +49,39 @@ router.post('/chat', async (req: AuthenticatedRequest, res) => {
       return res.status(429).json({ error: 'تم تجاوز عدد الأسئلة المسموح به مؤقتًا. حاول بعد دقيقة.' });
     }
 
-    const result = await createAssistantReply(messages);
+    const result = await createAssistantAgentReply(messages, {
+      userId,
+      userRole: req.authenticatedRole || req.user?.role || 'staff',
+      permissions: req.rolePermissions || [],
+      branchId: req.user?.branchId,
+    });
     return res.json(result);
   } catch (error) {
     console.error('Assistant request failed:', error);
     return res.status(500).json({ error: 'تعذر إعداد إجابة المساعد.' });
+  }
+});
+
+router.post('/confirm', async (req: AuthenticatedRequest, res) => {
+  const userId = req.user?.id;
+  if (!userId) return res.status(401).json({ error: 'يرجى تسجيل الدخول لتأكيد العملية.' });
+  const action = req.body?.action as AssistantAgentAction | undefined;
+  if (!action || typeof action.toolName !== 'string' || typeof action.idempotencyKey !== 'string'
+    || !action.data || typeof action.data !== 'object') {
+    return res.status(400).json({ error: 'بيانات العملية المقترحة غير صالحة.' });
+  }
+
+  try {
+    const result = await executeConfirmedAssistantAction(action, {
+      userId,
+      userRole: req.authenticatedRole || req.user?.role || 'staff',
+      permissions: req.rolePermissions || [],
+      branchId: req.user?.branchId,
+    });
+    return res.json(result);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'تعذر تنفيذ العملية المؤكدة.';
+    return res.status(400).json({ error: message });
   }
 });
 

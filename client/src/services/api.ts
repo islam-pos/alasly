@@ -31,6 +31,19 @@ export type AssistantChatReply = {
   reply: string;
   mode: 'local' | 'ai';
   sources?: { title: string; url: string }[];
+  actions?: AssistantAgentAction[];
+  navigation?: { to: string; label: string };
+  print?: { target: string; id?: string };
+};
+
+export type AssistantAgentAction = {
+  id: string;
+  toolName: string;
+  title: string;
+  summary: string;
+  data: Record<string, unknown>;
+  requiresConfirmation: boolean;
+  idempotencyKey: string;
 };
 
 export type AssistantRepairCustomer = { id: string; name: string; phone: string; mobile: string | null };
@@ -940,6 +953,14 @@ const apiClient = {
       body: JSON.stringify({ messages }),
       cache: 'no-store',
     }).then((res) => handleResponse<AssistantChatReply & { data?: AssistantChatReply }>(res)),
+
+  assistantConfirm: (action: AssistantAgentAction) =>
+    globalThis.fetch(`${BASE_URL}/assistant/confirm`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ action }),
+      cache: 'no-store',
+    }).then((res) => handleResponse<{ ok: boolean; alreadyApplied?: boolean }>(res)),
 
   assistantInventorySearch: (query: string) =>
     globalThis.fetch(`${BASE_URL}/assistant/inventory-search`, {

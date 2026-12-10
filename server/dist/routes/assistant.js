@@ -5,6 +5,7 @@ const prisma_1 = require("../lib/prisma");
 const auth_1 = require("../middleware/auth");
 const branchScope_1 = require("../services/branchScope");
 const assistant_1 = require("../services/assistant");
+const assistantAgent_1 = require("../services/assistantAgent");
 const router = (0, express_1.Router)();
 const RATE_WINDOW_MS = 60_000;
 const RATE_LIMIT = 30;
@@ -42,12 +43,40 @@ router.post('/chat', async (req, res) => {
         if (!consumeRateLimit(userId)) {
             return res.status(429).json({ error: 'تم تجاوز عدد الأسئلة المسموح به مؤقتًا. حاول بعد دقيقة.' });
         }
-        const result = await (0, assistant_1.createAssistantReply)(messages);
+        const result = await (0, assistantAgent_1.createAssistantAgentReply)(messages, {
+            userId,
+            userRole: req.authenticatedRole || req.user?.role || 'staff',
+            permissions: req.rolePermissions || [],
+            branchId: req.user?.branchId,
+        });
         return res.json(result);
     }
     catch (error) {
         console.error('Assistant request failed:', error);
         return res.status(500).json({ error: 'تعذر إعداد إجابة المساعد.' });
+    }
+});
+router.post('/confirm', async (req, res) => {
+    const userId = req.user?.id;
+    if (!userId)
+        return res.status(401).json({ error: 'يرجى تسجيل الدخول لتأكيد العملية.' });
+    const action = req.body?.action;
+    if (!action || typeof action.toolName !== 'string' || typeof action.idempotencyKey !== 'string'
+        || !action.data || typeof action.data !== 'object') {
+        return res.status(400).json({ error: 'بيانات العملية المقترحة غير صالحة.' });
+    }
+    try {
+        const result = await (0, assistantAgent_1.executeConfirmedAssistantAction)(action, {
+            userId,
+            userRole: req.authenticatedRole || req.user?.role || 'staff',
+            permissions: req.rolePermissions || [],
+            branchId: req.user?.branchId,
+        });
+        return res.json(result);
+    }
+    catch (error) {
+        const message = error instanceof Error ? error.message : 'تعذر تنفيذ العملية المؤكدة.';
+        return res.status(400).json({ error: message });
     }
 });
 router.get('/repair-customers', auth_1.loadUserPermissions, (0, auth_1.requirePermission)('manage_workshop'), async (req, res) => {

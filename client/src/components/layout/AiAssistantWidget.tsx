@@ -1,9 +1,10 @@
 import React, { FormEvent, KeyboardEvent, useEffect, useRef, useState } from 'react';
-import { Bot, ChevronDown, Send, Sparkles, X } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Bot, ChevronDown, Mic, MicOff, Send, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../../services/api';
 import type {
   AssistantInventorySearchResponse,
+  AssistantAgentAction,
   AssistantRepairCustomer,
   AssistantRepairVehicle,
 } from '../../services/api';
@@ -16,7 +17,43 @@ type ChatMessage = {
   sources?: { title: string; url: string }[];
   localOnly?: boolean;
   link?: { to: string; label: string };
+  actions?: AssistantAgentAction[];
 };
+
+interface SpeechRecognitionResultLike {
+  isFinal: boolean;
+  0: { transcript: string };
+}
+
+interface SpeechRecognitionEventLike extends Event {
+  results: ArrayLike<SpeechRecognitionResultLike>;
+}
+
+interface SpeechRecognitionErrorEventLike extends Event {
+  error: string;
+}
+
+interface SpeechRecognitionInstance {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+interface SpeechRecognitionConstructor {
+  new (): SpeechRecognitionInstance;
+}
+
+declare global {
+  interface Window {
+    SpeechRecognition?: SpeechRecognitionConstructor;
+    webkitSpeechRecognition?: SpeechRecognitionConstructor;
+  }
+}
 
 type RepairOrderDraft = {
   customer: AssistantRepairCustomer | null;
@@ -50,6 +87,7 @@ const quickPrompts = [
 ];
 
 export const AiAssistantWidget: React.FC = () => {
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
@@ -68,7 +106,15 @@ export const AiAssistantWidget: React.FC = () => {
   const [repairSearchingVehicles, setRepairSearchingVehicles] = useState(false);
   const [repairSubmitting, setRepairSubmitting] = useState(false);
   const [repairFlowError, setRepairFlowError] = useState('');
+  const [listening, setListening] = useState(false);
+  const [voiceEnabled, setVoiceEnabled] = useState(false);
+  const [actionDrafts, setActionDrafts] = useState<Record<string, string>>({});
+  const [confirmingActionId, setConfirmingActionId] = useState<string | null>(null);
+  const [confirmationError, setConfirmationError] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
+  const sendMessageRef = useRef<(event?: FormEvent, contentOverride?: string) => Promise<void>>(async () => {});
+  const hasSpokenInitialRef = useRef(false);
 
   const formatInventoryResults = (result: AssistantInventorySearchResponse) => {
     if (result.items.length === 0) {
@@ -178,9 +224,9 @@ export const AiAssistantWidget: React.FC = () => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [messages, open, sending]);
 
-  const sendMessage = async (event?: FormEvent) => {
+  const sendMessage = async (event?: FormEvent, contentOverride?: string) => {
     event?.preventDefault();
-    const content = draft.trim();
+    const content = (contentOverride ?? draft).trim();
     if (!content || sending) return;
 
     const repairOrderAction = isRepairOrderCreationRequest(content);
@@ -228,10 +274,31 @@ export const AiAssistantWidget: React.FC = () => {
       );
       const result = response.data || response;
       setMode(result.mode === 'ai' ? 'ai' : 'local');
+      if (result.actions?.length) {
+        setActionDrafts((current) => {
+          const next = { ...current };
+          result.actions?.forEach((action) => {
+            next[action.id] = JSON.stringify(action.data, null, 2);
+          });
+          return next;
+        });
+      }
+      if (result.navigation) {
+        navigate(result.navigation.to);
+      }
+      if (result.print) {
+        if (result.print.target === 'invoice' && result.print.id) {
+          navigate(`/sales?invoiceId=${encodeURIComponent(result.print.id)}`);
+        } else if (result.print.target === 'repair_order' && result.print.id) {
+          navigate(`/workshop/job-cards/${encodeURIComponent(result.print.id)}`);
+        }
+        window.setTimeout(() => window.print(), 350);
+      }
       setMessages((current) => [...current, {
         role: 'assistant' as const,
         content: result.reply || 'لم أتمكن من إعداد إجابة الآن. حاول صياغة السؤال بطريقة أخرى.',
         ...(Array.isArray(result.sources) ? { sources: result.sources } : {}),
+        ...(Array.isArray(result.actions) ? { actions: result.actions } : {}),
       }].slice(-13));
     } catch (requestError: any) {
       setMessages((current) => [...current, {
@@ -240,6 +307,112 @@ export const AiAssistantWidget: React.FC = () => {
       }].slice(-13));
     } finally {
       setSending(false);
+    }
+  };
+
+  sendMessageRef.current = sendMessage;
+
+  useEffect(() => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return;
+    const recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = 'ar-EG';
+    recognition.onresult = (event) => {
+      let finalTranscript = '';
+      for (let index = 0; index < event.results.length; index += 1) {
+        const result = event.results[index];
+        if (result.isFinal) finalTranscript += result[0].transcript;
+      }
+      const transcript = finalTranscript.trim();
+      if (!transcript) return;
+      setDraft(transcript);
+      setVoiceEnabled(true);
+      void sendMessageRef.current(undefined, transcript);
+    };
+    recognition.onerror = (event) => {
+      setListening(false);
+      setConfirmationError(event.error === 'not-allowed'
+        ? 'يرجى السماح للموقع باستخدام الميكروفون.'
+        : 'تعذر التعرف على الصوت. حاول مرة أخرى.');
+    };
+    recognition.onend = () => setListening(false);
+    recognitionRef.current = recognition;
+    return () => {
+      recognition.stop();
+      recognitionRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!voiceEnabled) {
+      window.speechSynthesis?.cancel();
+      return;
+    }
+    const lastMessage = messages[messages.length - 1];
+    if (!lastMessage || lastMessage.role !== 'assistant') return;
+    if (!hasSpokenInitialRef.current) {
+      hasSpokenInitialRef.current = true;
+      return;
+    }
+    const cleanText = lastMessage.content
+      .replace(/[*_#>`]/g, '')
+      .replace(/\[(.*?)\]\((.*?)\)/g, '$1')
+      .trim();
+    if (!cleanText) return;
+    window.speechSynthesis?.cancel();
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    utterance.lang = 'ar-EG';
+    utterance.rate = 1;
+    window.speechSynthesis?.speak(utterance);
+  }, [messages, voiceEnabled]);
+
+  const toggleListening = () => {
+    if (!recognitionRef.current) {
+      setConfirmationError('التعرف الصوتي غير مدعوم في هذا المتصفح. استخدم Chrome أو Edge.');
+      return;
+    }
+    if (listening) {
+      recognitionRef.current.stop();
+      setListening(false);
+      return;
+    }
+    setConfirmationError('');
+    setVoiceEnabled(true);
+    setListening(true);
+    recognitionRef.current.start();
+  };
+
+  const toggleVoice = () => {
+    setVoiceEnabled((current) => {
+      if (current) window.speechSynthesis?.cancel();
+      return !current;
+    });
+  };
+
+  const confirmAction = async (action: AssistantAgentAction) => {
+    setConfirmationError('');
+    setConfirmingActionId(action.id);
+    try {
+      const editedData = JSON.parse(actionDrafts[action.id] || JSON.stringify(action.data));
+      if (!editedData || typeof editedData !== 'object' || Array.isArray(editedData)) {
+        throw new Error('بيانات العملية يجب أن تكون كائنًا JSON صالحًا.');
+      }
+      await api.assistantConfirm({ ...action, data: editedData });
+      setMessages((current) => current.map((message) => ({
+        ...message,
+        actions: message.actions?.filter((entry) => entry.id !== action.id),
+      })).slice(-13));
+      setMessages((current) => [...current, {
+        role: 'assistant' as const,
+        content: `تم تنفيذ العملية: ${action.title}`,
+        localOnly: true,
+      }].slice(-13));
+    } catch (error) {
+      setConfirmationError(error instanceof Error ? error.message : 'تعذر تنفيذ العملية المؤكدة.');
+    } finally {
+      setConfirmingActionId(null);
     }
   };
 
@@ -269,9 +442,19 @@ export const AiAssistantWidget: React.FC = () => {
                 </p>
               </div>
             </div>
-            <button type="button" onClick={() => setOpen(false)} className="rounded-lg p-2 text-blue-100 transition hover:bg-white/10 hover:text-white" aria-label="إغلاق المساعد">
-              <ChevronDown className="h-5 w-5" />
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={toggleVoice}
+                className="rounded-lg p-2 text-blue-100 transition hover:bg-white/10 hover:text-white"
+                aria-label={voiceEnabled ? 'إيقاف قراءة الردود' : 'تشغيل قراءة الردود'}
+              >
+                {voiceEnabled ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
+              </button>
+              <button type="button" onClick={() => setOpen(false)} className="rounded-lg p-2 text-blue-100 transition hover:bg-white/10 hover:text-white" aria-label="إغلاق المساعد">
+                <ChevronDown className="h-5 w-5" />
+              </button>
+            </div>
           </header>
 
           <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto bg-slate-50 px-3 py-4">
@@ -309,6 +492,39 @@ export const AiAssistantWidget: React.FC = () => {
                     {message.link.label}
                   </Link>
                 )}
+                {message.actions?.map((action) => (
+                  <section key={action.id} className="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-slate-900">
+                    <h3 className="text-xs font-black text-amber-950">{action.title}</h3>
+                    <p className="mt-1 text-[10px] leading-5 text-amber-900">{action.summary}</p>
+                    <label className="mt-2 block text-[10px] font-bold text-slate-700">
+                      عدّل القيم قبل التأكيد
+                      <textarea
+                        aria-label={`تعديل بيانات ${action.title}`}
+                        value={actionDrafts[action.id] ?? JSON.stringify(action.data, null, 2)}
+                        onChange={(event) => setActionDrafts((current) => ({
+                          ...current,
+                          [action.id]: event.target.value,
+                        }))}
+                        rows={5}
+                        dir="ltr"
+                        className="mt-1 w-full rounded-lg border border-amber-200 bg-white p-2 font-mono text-[10px] text-left"
+                      />
+                    </label>
+                    {confirmationError && (
+                      <p role="alert" className="mt-2 rounded-lg bg-rose-100 p-2 text-[10px] text-rose-700">
+                        {confirmationError}
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      disabled={confirmingActionId === action.id}
+                      onClick={() => void confirmAction(action)}
+                      className="mt-2 w-full rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
+                    >
+                      {confirmingActionId === action.id ? 'جارٍ التنفيذ…' : 'تأكيد التنفيذ'}
+                    </button>
+                  </section>
+                ))}
               </div>
             ))}
             {repairFlowOpen && (
@@ -543,6 +759,18 @@ export const AiAssistantWidget: React.FC = () => {
                 aria-label="اكتب سؤالك للمساعد"
                 className="max-h-24 min-h-9 flex-1 resize-y bg-transparent px-1 py-2 text-xs leading-5 text-slate-800 outline-none placeholder:text-slate-400"
               />
+              <button
+                type="button"
+                onClick={toggleListening}
+                aria-label={listening ? 'إيقاف الاستماع' : 'بدء الإدخال الصوتي'}
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
+                  listening
+                    ? 'animate-pulse bg-rose-600 text-white'
+                    : 'bg-slate-200 text-slate-700 hover:bg-slate-300'
+                }`}
+              >
+                {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+              </button>
               <button
                 type="submit"
                 disabled={!draft.trim() || sending}
