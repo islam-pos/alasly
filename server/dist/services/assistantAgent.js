@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.createAssistantAgentReply = exports.executeConfirmedAssistantAction = exports.executeAssistantFunction = exports.buildAssistantAgentTools = exports.createProposal = exports.validateAssistantAction = void 0;
+exports.createAssistantAgentReply = exports.executeConfirmedAssistantAction = exports.executeAssistantFunction = exports.buildAssistantAgentTools = exports.createProposal = exports.validateAssistantAction = exports.buildPricingIssueReport = void 0;
 const node_crypto_1 = require("node:crypto");
 const prisma_1 = require("../lib/prisma");
 const customerCreditLimit_1 = require("./customerCreditLimit");
@@ -9,6 +9,36 @@ const posPaymentAllocation_1 = require("./posPaymentAllocation");
 const documentNumbers_1 = require("./documentNumbers");
 const accounting_1 = require("./accounting");
 const assistant_1 = require("./assistant");
+const buildPricingIssueReport = (items) => {
+    const reportItems = items.map((item) => {
+        const reasons = [];
+        if (item.sellPrice <= 0)
+            reasons.push('سعر البيع صفر أو غير صالح');
+        if (item.purchasePrice > 0 && item.sellPrice > 0 && item.sellPrice < item.purchasePrice) {
+            reasons.push('سعر البيع أقل من سعر الشراء');
+        }
+        if (item.avgCost > 0 && item.sellPrice > 0 && item.sellPrice < item.avgCost) {
+            reasons.push('سعر البيع أقل من التكلفة المتوسطة');
+        }
+        if (item.specialSellPrice > 0 && item.sellPrice > 0 && item.specialSellPrice > item.sellPrice) {
+            reasons.push('سعر البيع الخاص أعلى من سعر البيع الأساسي');
+        }
+        if (item.wholesaleSellPrice > 0 && item.sellPrice > 0 && item.wholesaleSellPrice > item.sellPrice) {
+            reasons.push('سعر الجملة أعلى من سعر البيع الأساسي');
+        }
+        if (item.workshopSellPrice > 0 && item.sellPrice > 0 && item.workshopSellPrice > item.sellPrice) {
+            reasons.push('سعر الورشة أعلى من سعر البيع الأساسي');
+        }
+        return { ...item, reasons };
+    }).filter((item) => item.reasons.length > 0);
+    return {
+        count: reportItems.length,
+        zeroPriceCount: reportItems.filter((item) => item.sellPrice <= 0).length,
+        inconsistentCount: reportItems.filter((item) => item.sellPrice > 0).length,
+        items: reportItems,
+    };
+};
+exports.buildPricingIssueReport = buildPricingIssueReport;
 const mutatingTools = new Set([
     'create_or_update_repair_order',
     'manage_inventory',
@@ -30,8 +60,18 @@ const toolPermission = (toolName, action) => {
             ? ['manage_sales', 'manage_cashbox', 'manage_banks']
             : ['manage_sales', 'pos_access'];
     }
-    if (toolName === 'get_reports')
-        return ['view_reports', 'view_dashboard'];
+    if (toolName === 'get_reports') {
+        if (action === 'customer_statement')
+            return ['manage_sales', 'manage_purchases', 'manage_workshop'];
+        if (action === 'supplier_statement')
+            return ['manage_purchases', 'manage_expenses'];
+        if (['inventory_shortages', 'pricing_errors', 'inventory_issues'].includes(action)) {
+            return ['manage_inventory', 'manage_items', 'view_reports'];
+        }
+        if (action === 'open_repair_orders')
+            return ['manage_workshop', 'view_reports'];
+        return ['view_reports', 'view_dashboard', 'manage_sales', 'manage_accounting'];
+    }
     return [];
 };
 const hasPermission = (context, permissions) => context.userRole === 'admin'
@@ -64,6 +104,8 @@ const buildAssistantAgentTools = () => [
                 customerId: { type: 'string' },
                 vehicleId: { type: 'string' },
                 orderId: { type: 'string' },
+                orderNumber: { type: 'string' },
+                query: { type: 'string' },
                 currentOdometer: { type: 'integer' },
                 fuelLevel: { type: 'string' },
                 customerComplaint: { type: 'string' },
@@ -148,11 +190,25 @@ const buildAssistantAgentTools = () => [
     },
     {
         name: 'get_reports',
-        description: 'Get a quick report for today revenue, open repair orders, or inventory shortages.',
+        description: 'Get a quick report for revenue, repair orders, shortages, pricing errors, customer statements, or supplier statements.',
         parameters: {
             type: 'object',
             properties: {
-                report: { type: 'string', enum: ['today_revenue', 'open_repair_orders', 'inventory_shortages'] },
+                report: {
+                    type: 'string',
+                    enum: [
+                        'today_revenue',
+                        'open_repair_orders',
+                        'inventory_shortages',
+                        'pricing_errors',
+                        'inventory_issues',
+                        'customer_statement',
+                        'supplier_statement',
+                    ],
+                },
+                query: { type: 'string' },
+                customerId: { type: 'string' },
+                supplierId: { type: 'string' },
             },
             required: ['report'],
         },
@@ -253,7 +309,7 @@ const readCustomers = async (query, context) => {
     });
     return { customers };
 };
-const getReport = async (report, context) => {
+const getReport = async (report, context, args = {}) => {
     const branch = branchFilter(context);
     if (report === 'today_revenue') {
         const start = new Date();
@@ -313,6 +369,232 @@ const getReport = async (report, context) => {
                 .slice(0, 30),
         };
     }
+    if (report === 'pricing_errors') {
+        const items = await prisma_1.prisma.item.findMany({
+            where: { active: true },
+            select: {
+                id: true,
+                sku: true,
+                nameAr: true,
+                sellPrice: true,
+                specialSellPrice: true,
+                wholesaleSellPrice: true,
+                workshopSellPrice: true,
+                purchasePrice: true,
+                avgCost: true,
+            },
+            take: 300,
+        });
+        return {
+            report,
+            ...(0, exports.buildPricingIssueReport)(items.map((item) => ({
+                id: item.id,
+                sku: item.sku,
+                name: item.nameAr,
+                sellPrice: item.sellPrice,
+                specialSellPrice: item.specialSellPrice,
+                wholesaleSellPrice: item.wholesaleSellPrice,
+                workshopSellPrice: item.workshopSellPrice,
+                purchasePrice: item.purchasePrice,
+                avgCost: item.avgCost,
+            }))),
+        };
+    }
+    if (report === 'inventory_issues') {
+        const shortages = await getReport('inventory_shortages', context);
+        const pricing = await getReport('pricing_errors', context);
+        return {
+            report,
+            shortages,
+            pricing,
+        };
+    }
+    if (report === 'customer_statement') {
+        const customerId = stringValue(args.customerId);
+        const query = stringValue(args.query);
+        if (!customerId && query.length < 2)
+            throw new Error('اكتب اسم العميل أو هاتفه أو كوده');
+        const customers = customerId
+            ? await prisma_1.prisma.customer.findMany({
+                where: { id: customerId, active: true },
+                select: { id: true, code: true, name: true, phone: true, mobile: true, currentBalance: true },
+                take: 1,
+            })
+            : await prisma_1.prisma.customer.findMany({
+                where: {
+                    active: true,
+                    OR: [
+                        { name: { contains: query } },
+                        { phone: { contains: query } },
+                        { mobile: { contains: query } },
+                        { code: { contains: query } },
+                    ],
+                },
+                select: { id: true, code: true, name: true, phone: true, mobile: true, currentBalance: true },
+                take: 8,
+            });
+        if (customers.length === 0)
+            return { report, notFound: true, message: 'لم أجد عميلًا مطابقًا.' };
+        if (customers.length > 1) {
+            return {
+                report,
+                needsSelection: true,
+                candidates: customers,
+                message: 'وجدت أكثر من عميل مطابق؛ اختر العميل المطلوب.',
+            };
+        }
+        const customer = customers[0];
+        const invoices = await prisma_1.prisma.salesInvoice.findMany({
+            where: {
+                customerId: customer.id,
+                invoiceType: { not: 'QUOTATION' },
+                ...branchFilter(context),
+            },
+            select: {
+                id: true,
+                invoiceNumber: true,
+                date: true,
+                grandTotal: true,
+                paidAmount: true,
+                remainingAmount: true,
+                status: true,
+                paymentMethod: true,
+            },
+            orderBy: { date: 'desc' },
+            take: 50,
+        });
+        const repairOrders = await prisma_1.prisma.repairOrder.findMany({
+            where: { customerId: customer.id, ...branchFilter(context) },
+            select: { id: true, orderNumber: true, status: true, createdAt: true },
+            orderBy: { createdAt: 'desc' },
+            take: 20,
+        });
+        return {
+            report,
+            customer,
+            summary: {
+                totalInvoices: invoices.length,
+                totalSales: invoices.reduce((sum, invoice) => sum + invoice.grandTotal, 0),
+                totalPaid: invoices.reduce((sum, invoice) => sum + invoice.paidAmount, 0),
+                currentBalance: customer.currentBalance,
+                repairOrdersCount: repairOrders.length,
+            },
+            invoices,
+            repairOrders,
+        };
+    }
+    if (report === 'supplier_statement') {
+        const supplierId = stringValue(args.supplierId);
+        const query = stringValue(args.query);
+        if (!supplierId && query.length < 2)
+            throw new Error('اكتب اسم المورد أو هاتفه أو كوده');
+        const suppliers = supplierId
+            ? await prisma_1.prisma.supplier.findMany({
+                where: { id: supplierId, active: true },
+                select: { id: true, code: true, name: true, company: true, phone: true, mobile: true, currentBalance: true },
+                take: 1,
+            })
+            : await prisma_1.prisma.supplier.findMany({
+                where: {
+                    active: true,
+                    OR: [
+                        { name: { contains: query } },
+                        { company: { contains: query } },
+                        { phone: { contains: query } },
+                        { mobile: { contains: query } },
+                        { code: { contains: query } },
+                    ],
+                },
+                select: { id: true, code: true, name: true, company: true, phone: true, mobile: true, currentBalance: true },
+                take: 8,
+            });
+        if (suppliers.length === 0)
+            return { report, notFound: true, message: 'لم أجد موردًا مطابقًا.' };
+        if (suppliers.length > 1) {
+            return {
+                report,
+                needsSelection: true,
+                candidates: suppliers,
+                message: 'وجدت أكثر من مورد مطابق؛ اختر المورد المطلوب.',
+            };
+        }
+        const supplier = suppliers[0];
+        const purchaseInvoices = await prisma_1.prisma.purchaseInvoice.findMany({
+            where: { supplierId: supplier.id, ...branchFilter(context) },
+            select: {
+                id: true,
+                invoiceNumber: true,
+                date: true,
+                grandTotal: true,
+                paidAmount: true,
+                remainingAmount: true,
+                status: true,
+                paymentMethod: true,
+            },
+            orderBy: { date: 'desc' },
+            take: 50,
+        });
+        const purchaseReturns = await prisma_1.prisma.purchaseReturn.findMany({
+            where: {
+                supplierId: supplier.id,
+                purchaseInvoice: branchFilter(context),
+            },
+            select: {
+                id: true,
+                returnNumber: true,
+                date: true,
+                totalAmount: true,
+                reason: true,
+                status: true,
+            },
+            orderBy: { date: 'desc' },
+            take: 30,
+        });
+        const cashTransactions = await prisma_1.prisma.cashTransaction.findMany({
+            where: { supplierId: supplier.id, type: 'PAYMENT' },
+            select: { id: true, date: true, amount: true, referenceId: true, description: true },
+            orderBy: { date: 'desc' },
+            take: 30,
+        });
+        const transactions = [
+            ...purchaseInvoices.map((invoice) => ({
+                id: invoice.id,
+                date: invoice.date,
+                number: invoice.invoiceNumber,
+                type: 'فاتورة مشتريات',
+                debit: invoice.remainingAmount,
+                credit: 0,
+            })),
+            ...purchaseReturns.map((purchaseReturn) => ({
+                id: purchaseReturn.id,
+                date: purchaseReturn.date,
+                number: purchaseReturn.returnNumber,
+                type: 'مرتجع مشتريات',
+                debit: 0,
+                credit: purchaseReturn.totalAmount,
+            })),
+            ...cashTransactions.map((transaction) => ({
+                id: transaction.id,
+                date: transaction.date,
+                number: transaction.referenceId || transaction.id,
+                type: 'سند صرف',
+                debit: 0,
+                credit: transaction.amount,
+            })),
+        ].sort((left, right) => new Date(right.date).getTime() - new Date(left.date).getTime());
+        return {
+            report,
+            supplier,
+            summary: {
+                totalInvoices: purchaseInvoices.length,
+                totalPurchases: purchaseInvoices.reduce((sum, invoice) => sum + invoice.grandTotal, 0),
+                totalPaid: purchaseInvoices.reduce((sum, invoice) => sum + invoice.paidAmount, 0)
+                    + cashTransactions.reduce((sum, transaction) => sum + transaction.amount, 0),
+                currentBalance: supplier.currentBalance,
+            },
+            transactions,
+        };
+    }
     throw new Error('نوع التقرير غير مدعوم');
 };
 const executeReadOnlyFunction = async (toolName, args, context) => {
@@ -329,7 +611,7 @@ const executeReadOnlyFunction = async (toolName, args, context) => {
         return { result: await readCustomers(query, context) };
     }
     if (toolName === 'get_reports') {
-        return { result: await getReport(stringValue(args.report), context) };
+        return { result: await getReport(stringValue(args.report), context, args) };
     }
     if (toolName === 'navigate_or_print') {
         const action = stringValue(args.action);
@@ -352,14 +634,144 @@ const executeReadOnlyFunction = async (toolName, args, context) => {
     }
     if (toolName === 'create_or_update_repair_order' && args.action === 'lookup') {
         const orderId = stringValue(args.orderId);
-        if (orderId) {
+        const orderNumber = stringValue(args.orderNumber);
+        const query = stringValue(args.query);
+        let repairOrderId = orderId;
+        if (!repairOrderId && orderNumber) {
             const order = await prisma_1.prisma.repairOrder.findFirst({
-                where: { id: orderId, ...branchFilter(context) },
-                include: { customer: true, vehicle: true },
+                where: { orderNumber, ...branchFilter(context) },
+                select: { id: true },
             });
-            return { result: order ? { order } : { error: 'أمر الإصلاح غير موجود' } };
+            repairOrderId = order?.id || '';
         }
-        return { result: { ok: true, message: 'حدد العميل والسيارة أو رقم أمر الإصلاح' } };
+        if (!repairOrderId && query.length >= 2) {
+            const candidates = await prisma_1.prisma.repairOrder.findMany({
+                where: {
+                    ...branchFilter(context),
+                    OR: [
+                        { orderNumber: { contains: query } },
+                        { customer: { name: { contains: query } } },
+                        { customer: { phone: { contains: query } } },
+                        { vehicle: { plateNumber: { contains: query } } },
+                        { vehicle: { make: { contains: query } } },
+                        { vehicle: { model: { contains: query } } },
+                    ],
+                },
+                select: { id: true, orderNumber: true, status: true, customer: { select: { name: true } }, vehicle: { select: { plateNumber: true } } },
+                take: 8,
+            });
+            if (candidates.length === 0)
+                return { result: { notFound: true, message: 'لم أجد أمر إصلاح مطابقًا.' } };
+            if (candidates.length > 1) {
+                return {
+                    result: {
+                        needsSelection: true,
+                        candidates,
+                        message: 'وجدت أكثر من أمر إصلاح مطابق؛ اختر رقم الأمر المطلوب.',
+                    },
+                };
+            }
+            repairOrderId = candidates[0].id;
+        }
+        if (!repairOrderId) {
+            return { result: { error: 'اكتب رقم أمر الإصلاح أو اسم العميل أو رقم اللوحة.' } };
+        }
+        const order = await prisma_1.prisma.repairOrder.findFirst({
+            where: { id: repairOrderId, ...branchFilter(context) },
+            include: {
+                customer: { select: { id: true, name: true, phone: true, mobile: true } },
+                vehicle: { select: { id: true, plateNumber: true, make: true, model: true, year: true, currentOdometer: true } },
+                technician: { select: { id: true, name: true } },
+                serviceAdvisor: { select: { id: true, name: true } },
+                serviceBayAssignment: { select: { id: true, name: true } },
+                assignedTechnicians: { select: { employee: { select: { id: true, name: true } } } },
+                parts: {
+                    orderBy: { createdAt: 'asc' },
+                    select: {
+                        id: true,
+                        description: true,
+                        requestedQty: true,
+                        issuedQty: true,
+                        usedQty: true,
+                        returnedQty: true,
+                        unitPrice: true,
+                        total: true,
+                        status: true,
+                        issuedAt: true,
+                        item: { select: { id: true, sku: true, nameAr: true, partNumber: true } },
+                        warehouse: { select: { id: true, name: true } },
+                    },
+                },
+                tasks: {
+                    orderBy: { createdAt: 'asc' },
+                    select: {
+                        id: true,
+                        title: true,
+                        description: true,
+                        stage: true,
+                        status: true,
+                        estimatedHours: true,
+                        actualHours: true,
+                        startedAt: true,
+                        completedAt: true,
+                        technician: { select: { id: true, name: true } },
+                    },
+                },
+                labors: {
+                    orderBy: { createdAt: 'asc' },
+                    select: {
+                        id: true,
+                        serviceName: true,
+                        hours: true,
+                        rate: true,
+                        total: true,
+                        status: true,
+                        completedAt: true,
+                        technician: { select: { id: true, name: true } },
+                    },
+                },
+                estimates: {
+                    orderBy: { createdAt: 'desc' },
+                    take: 10,
+                    select: {
+                        id: true,
+                        estimateNumber: true,
+                        status: true,
+                        grandTotal: true,
+                        isApprovedByCustomer: true,
+                        approvedAt: true,
+                        createdAt: true,
+                    },
+                },
+                subletWorks: {
+                    orderBy: { createdAt: 'asc' },
+                    select: {
+                        id: true,
+                        supplierName: true,
+                        description: true,
+                        status: true,
+                        expectedReturnAt: true,
+                        returnedAt: true,
+                    },
+                },
+                warrantyClaims: {
+                    orderBy: { createdAt: 'asc' },
+                    select: { id: true, claimNumber: true, issue: true, status: true, resolution: true },
+                },
+                salesInvoice: {
+                    select: {
+                        id: true,
+                        invoiceNumber: true,
+                        status: true,
+                        grandTotal: true,
+                        paidAmount: true,
+                        remainingAmount: true,
+                    },
+                },
+                customerFeedback: { select: { rating: true, comment: true } },
+            },
+        });
+        return { result: order ? { order } : { error: 'أمر الإصلاح غير موجود' } };
     }
     throw new Error('الدالة أو الإجراء غير مدعوم');
 };
@@ -403,7 +815,8 @@ const createMutatingProposal = (toolName, args) => {
     });
 };
 const executeAssistantFunction = async (toolName, args, context) => {
-    const action = stringValue(args.action);
+    const action = stringValue(args.action)
+        || (toolName === 'get_reports' ? stringValue(args.report) : '');
     if (!(0, exports.validateAssistantAction)({
         toolName,
         action,
@@ -902,8 +1315,12 @@ const executeConfirmedAssistantAction = async (action, context) => {
 };
 exports.executeConfirmedAssistantAction = executeConfirmedAssistantAction;
 const systemPrompt = (context) => `أنت مساعد Alasly الذكي ومدير تشغيل للورشة.
-تتحدث باللهجة المصرية المهنية والمختصرة. استخدم المصطلحات الدارجة مثل تيل، طنابير، بوجيهات، كاتينة، صليبة، عفشة، واربطها بالأسماء الرسمية المسجلة في المخزن.
+تتكلم عامية مصرية واضحة ومهنية، مش فصحى جامدة، وبنبرة إنسان طبيعي وودود. رد على أي سؤال عام أو عملي مباشرة ومن غير مبالغة.
+استخدم المصطلحات الدارجة مثل تيل، طنابير، بوجيهات، كاتينة، صليبة، عفشة، واربطها بالأسماء الرسمية المسجلة في المخزن.
 لا تخمن عند وجود أكثر من قطعة مطابقة؛ اعرض الخيارات للمستخدم.
+إذا سألك المستخدم عن كشف حساب عميل أو مورد، استخدم get_reports واسأله عن الاسم/الهاتف/الكود إذا كان غير واضح.
+إذا سألك عن أمر إصلاح أو إيه اللي اتعمل فيه، استخدم create_or_update_repair_order action=lookup واذكر الحالة والمهام والقطع والعمالة المنفذة.
+إذا طلب تقرير أصناف ناقصة أو أسعار صفر/تسعير غلط، استخدم get_reports وقدم قائمة مختصرة مع السبب.
 الدور الحالي: ${context.userRole}. الصلاحيات: ${context.permissions.join(', ') || 'لا يوجد'}.
 العمليات الاستعلامية والتنقل تنفذ فورًا. كل إنشاء أو تعديل أو خصم أو دفع يجب أن يرجع proposedAction ويظل بانتظار تأكيد المستخدم.
 لا تنفذ أي عملية مالية أو مخزون أو تعديل قاعدة بيانات دون تأكيد.

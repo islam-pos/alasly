@@ -79,6 +79,11 @@ const createEmptyRepairDraft = (): RepairOrderDraft => ({
 
 const quickPrompts = [
   'إزايك؟',
+  'اعمل تقرير بالأصناف الناقصه',
+  'اعمل تقرير بالأصناف اللي سعرها صفر أو فيه خلل تسعير',
+  'اعمل كشف حساب عميل',
+  'اعمل كشف حساب مورد',
+  'قولّي إيه اللي اتعمل في أمر الإصلاح',
   'أين قطعة فلتر الزيت؟',
   'افتح أمر إصلاح جديد',
   'كيف أفتح أمر إصلاح؟',
@@ -93,7 +98,7 @@ export const AiAssistantWidget: React.FC = () => {
   const [sending, setSending] = useState(false);
   const [mode, setMode] = useState<'local' | 'ai' | 'inventory'>('local');
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { role: 'assistant', content: 'أهلًا، أنا مساعد Alasly. اسألني عن أي موضوع أو عن خطوات العمل في النظام. أستطيع البحث على الويب وإرفاق المصادر عند تفعيل الخدمة، كما يمكنك البحث عن القطع داخل مخزونك.' },
+    { role: 'assistant', content: 'أهلًا بيك! أنا مساعد Alasly. اسألني أي سؤال عام أو عن النظام، أقدر أعملك تقرير نواقص أو تسعير، كشف حساب عميل أو مورد، وأقولك إيه اللي اتعمل في أمر الإصلاح.' },
   ]);
   const [repairFlowOpen, setRepairFlowOpen] = useState(false);
   const [repairReviewOpen, setRepairReviewOpen] = useState(false);

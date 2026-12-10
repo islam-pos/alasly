@@ -33,3 +33,7 @@ client/tsconfig.tsbuildinfo
 !/client/dist/**
 !/server/dist/
 !/server/dist/**
+release_client/
+**/release_client/
+*.exe
+client/windows-build/

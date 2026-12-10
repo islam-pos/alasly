@@ -11,6 +11,7 @@ vi.mock('../../services/api', () => ({
     getPurchaseInvoices: vi.fn(),
     approvePurchaseInvoice: vi.fn(),
     rejectPurchaseInvoice: vi.fn(),
+    createPurchaseRequest: vi.fn(),
     getSuppliers: vi.fn(),
     getWarehouses: vi.fn(),
     getItems: vi.fn(),
@@ -331,9 +332,43 @@ describe('PurchasesList invoice entry', () => {
     fireEvent.click(screen.getByRole('button', { name: 'طلب النواقص من مورد' }));
     const quantityInput = await screen.findByRole('spinbutton', { name: 'الكمية المطلوبة لـ فلتر زيت' });
     expect((quantityInput as HTMLInputElement).value).toBe('0');
+    expect((quantityInput as HTMLInputElement).disabled).toBe(true);
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'اختيار فلتر زيت' }));
+    expect((quantityInput as HTMLInputElement).disabled).toBe(false);
 
     fireEvent.change(quantityInput, { target: { value: '12' } });
     expect((quantityInput as HTMLInputElement).value).toBe('12');
+  });
+
+  it('sends only selected shortage items with the quantities entered by the user', async () => {
+    vi.mocked(api.createPurchaseRequest).mockResolvedValue({
+      requestNumber: 'PR-001',
+      whatsappNotification: { sent: true },
+    });
+    await renderPurchaseForm([], [{ id: 'warehouse-1', name: 'المخزن الرئيسي' }], [
+      { id: 'supplier-1', name: 'المورد الأول' },
+    ], [
+      { id: 'item-1', nameAr: 'فلتر زيت', totalQuantity: 1, minStock: 5, purchasePrice: 40 },
+      { id: 'item-2', nameAr: 'طقم قاعدة موتور', totalQuantity: 0, minStock: 3, purchasePrice: 80 },
+    ]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'طلب النواقص من مورد' }));
+    fireEvent.change(screen.getByLabelText('المورد'), { target: { value: 'supplier-1' } });
+    fireEvent.change(screen.getByLabelText('المخزن'), { target: { value: 'warehouse-1' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'اختيار فلتر زيت' }));
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'الكمية المطلوبة لـ فلتر زيت' }), {
+      target: { value: '7' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'إنشاء وإرسال الطلب' }));
+
+    await waitFor(() => {
+      expect(api.createPurchaseRequest).toHaveBeenCalledWith(expect.objectContaining({
+        supplierId: 'supplier-1',
+        warehouseId: 'warehouse-1',
+        items: [{ itemId: 'item-1', quantity: 7, estimatedPrice: 40 }],
+      }));
+    });
   });
 
   it('shows historical price summaries and supplier credit terms for a low-stock item', async () => {

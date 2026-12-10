@@ -138,6 +138,7 @@ export const PurchasesList: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [shortageModalOpen, setShortageModalOpen] = useState(false);
   const [shortageQuantities, setShortageQuantities] = useState<Record<string, number>>({});
+  const [shortageSelectedItems, setShortageSelectedItems] = useState<Record<string, boolean>>({});
   const [shortageSubmitting, setShortageSubmitting] = useState(false);
   const [priceHistory, setPriceHistory] = useState<any>(null);
   const [priceHistoryLoading, setPriceHistoryLoading] = useState(false);
@@ -689,22 +690,33 @@ export const PurchasesList: React.FC = () => {
       item.id,
       0,
     ])));
+    setShortageSelectedItems({});
     setShortageModalOpen(true);
   };
 
   const handleCreateShortageRequest = async (event: React.FormEvent) => {
     event.preventDefault();
-    const requestItems = lowStockItems
-      .filter((item) => Number.isInteger(shortageQuantities[item.id]) && shortageQuantities[item.id] > 0)
-      .map((item) => ({
+    const selectedItems = lowStockItems.filter((item) => shortageSelectedItems[item.id]);
+    if (!selectedSupplierId || !selectedWarehouseId) {
+      error('اختر المورد والمخزن');
+      return;
+    }
+    if (selectedItems.length === 0) {
+      error('حدد صنفًا واحدًا على الأقل لإرساله للمورد');
+      return;
+    }
+    if (selectedItems.some((item) =>
+      !Number.isInteger(shortageQuantities[item.id]) || shortageQuantities[item.id] < 1,
+    )) {
+      error('أدخل كمية صحيحة موجبة لكل صنف محدد');
+      return;
+    }
+
+    const requestItems = selectedItems.map((item) => ({
         itemId: item.id,
         quantity: shortageQuantities[item.id],
         estimatedPrice: item.purchasePrice || 0,
       }));
-    if (!selectedSupplierId || !selectedWarehouseId || requestItems.length === 0) {
-      error('اختر المورد والمخزن وحدد كمية لصنف ناقص واحد على الأقل');
-      return;
-    }
 
     setShortageSubmitting(true);
     try {
@@ -1004,7 +1016,7 @@ export const PurchasesList: React.FC = () => {
             <div className="flex items-center justify-between border-b pb-3">
               <div>
                 <h2 className="font-bold text-slate-900">إرسال طلب نواقص لمورد</h2>
-                <p className="mt-1 text-xs text-slate-500">تُجمع الأصناف تحت حد المخزون، ويمكن تعديل كميات الطلب.</p>
+                <p className="mt-1 text-xs text-slate-500">حدد الأصناف التي تريد إرسالها، وأدخل الكمية المطلوبة لكل صنف.</p>
               </div>
               <button type="button" onClick={() => setShortageModalOpen(false)} aria-label="إغلاق" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100">
                 <X className="h-5 w-5" />
@@ -1029,26 +1041,40 @@ export const PurchasesList: React.FC = () => {
             <div className="max-h-80 overflow-auto rounded-xl border">
               <table className="w-full text-right text-xs">
                 <thead className="sticky top-0 bg-slate-50">
-                  <tr><th className="p-3">الصنف</th><th className="p-3">المتاح</th><th className="p-3">حد الطلب</th><th className="p-3">الكمية المطلوبة</th><th className="p-3">الأسعار</th></tr>
+                  <tr><th className="p-3">اختيار</th><th className="p-3">الصنف</th><th className="p-3">المتاح</th><th className="p-3">حد الطلب</th><th className="p-3">الكمية المطلوبة</th><th className="p-3">الأسعار</th></tr>
                 </thead>
                 <tbody className="divide-y">
                   {lowStockItems.map((item) => (
                     <tr key={item.id}>
+                      <td className="p-3">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(shortageSelectedItems[item.id])}
+                          aria-label={`اختيار ${item.nameAr}`}
+                          onChange={(event) => setShortageSelectedItems((current) => ({
+                            ...current,
+                            [item.id]: event.target.checked,
+                          }))}
+                          className="h-4 w-4 accent-amber-600"
+                        />
+                      </td>
                       <td className="p-3 font-semibold">{item.nameAr}</td>
                       <td className="p-3">{item.totalQuantity || 0}</td>
                       <td className="p-3">{item.minStock}</td>
                       <td className="p-3">
                         <input
                           type="number"
-                          min="0"
+                          min="1"
                           step="1"
                           value={shortageQuantities[item.id] || 0}
                           aria-label={`الكمية المطلوبة لـ ${item.nameAr}`}
+                          disabled={!shortageSelectedItems[item.id]}
+                          required={Boolean(shortageSelectedItems[item.id])}
                           onChange={(e) => setShortageQuantities((current) => ({
                             ...current,
                             [item.id]: Math.max(0, parseInt(e.target.value, 10) || 0),
                           }))}
-                          className="w-24 rounded-lg border px-2 py-1 text-center"
+                          className="w-24 rounded-lg border px-2 py-1 text-center disabled:bg-slate-100 disabled:text-slate-400"
                         />
                       </td>
                       <td className="p-3">
@@ -1058,13 +1084,13 @@ export const PurchasesList: React.FC = () => {
                       </td>
                     </tr>
                   ))}
-                  {!lowStockItems.length && <tr><td colSpan={5} className="p-6 text-center text-slate-500">لا توجد أصناف تحت حد الطلب.</td></tr>}
+                  {!lowStockItems.length && <tr><td colSpan={6} className="p-6 text-center text-slate-500">لا توجد أصناف تحت حد الطلب.</td></tr>}
                 </tbody>
               </table>
             </div>
             <div className="flex justify-end gap-2 border-t pt-4">
               <button type="button" onClick={() => setShortageModalOpen(false)} className="rounded-xl border px-4 py-2 text-sm">إلغاء</button>
-              <button type="submit" disabled={shortageSubmitting || !lowStockItems.length} className="rounded-xl bg-amber-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
+              <button type="submit" disabled={shortageSubmitting || !lowStockItems.length || !Object.values(shortageSelectedItems).some(Boolean)} className="rounded-xl bg-amber-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
                 {shortageSubmitting ? 'جارٍ إنشاء وإرسال الطلب...' : 'إنشاء وإرسال الطلب'}
               </button>
             </div>
