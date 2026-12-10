@@ -20,6 +20,7 @@ const costDataAccess_1 = require("../services/costDataAccess");
 const inventoryLots_1 = require("../services/inventoryLots");
 const customerCreditLimit_1 = require("../services/customerCreditLimit");
 const partKits_1 = require("../services/partKits");
+const itemNames_1 = require("../services/itemNames");
 const router = (0, express_1.Router)();
 const presentSalesInvoice = (invoice, req) => (0, costDataAccess_1.canViewCostData)(req) ? invoice : (0, costDataAccess_1.hideSalesInvoiceCostFields)(invoice);
 class PosQuickPurchaseError extends Error {
@@ -1703,14 +1704,28 @@ router.post('/pos', async (req, res) => {
 router.post('/quotations', async (req, res) => {
     try {
         const { customerId, warehouseId, branchId, items, discount = 0, notes, } = req.body || {};
+        const hasPermission = (permission) => req.authenticatedRole === 'admin' || req.rolePermissions?.includes(permission) === true;
         if (!Array.isArray(items) || items.length === 0 || items.length > 500
-            || items.some((item) => !item || typeof item.itemId !== 'string'
-                || !Number.isInteger(Number(item.quantity)) || Number(item.quantity) < 1
-                || !Number.isFinite(Number(item.unitPrice)) || Number(item.unitPrice) < 0)
+            || items.some((item) => {
+                if (!item
+                    || !Number.isInteger(Number(item.quantity)) || Number(item.quantity) < 1
+                    || !Number.isFinite(Number(item.unitPrice)) || Number(item.unitPrice) < 0)
+                    return true;
+                if (typeof item.itemId === 'string' && item.itemId.trim())
+                    return false;
+                return item.createIfMissing !== true
+                    || typeof item.description !== 'string' || !item.description.trim() || item.description.trim().length > 200
+                    || typeof item.categoryId !== 'string' || !item.categoryId.trim()
+                    || typeof item.unitId !== 'string' || !item.unitId.trim();
+            })
             || !Number.isFinite(Number(discount)) || Number(discount) < 0
             || (customerId !== undefined && customerId !== null && typeof customerId !== 'string')
             || (branchId !== undefined && branchId !== null && typeof branchId !== 'string')) {
             return res.status(400).json({ error: 'بيانات عرض السعر غير مكتملة أو غير صالحة' });
+        }
+        if (items.some((item) => !item.itemId && item.createIfMissing === true)
+            && (!hasPermission('manage_items') || !hasPermission('manage_item_prices'))) {
+            return res.status(403).json({ error: 'إضافة صنف جديد من عرض السعر تتطلب صلاحية إدارة الأصناف والأسعار' });
         }
         const warehouse = warehouseId
             ? await prisma_1.prisma.warehouse.findUnique({ where: { id: warehouseId } })
@@ -1723,9 +1738,58 @@ router.post('/quotations', async (req, res) => {
         const grandTotal = taxable;
         if (grandTotal <= 0)
             return res.status(400).json({ error: 'إجمالي عرض السعر يجب أن يكون أكبر من صفر' });
-        const quotation = await (0, documentNumbers_1.withInvoiceTransaction)(prisma_1.prisma, async (tx) => {
+        const { quotation, createdItems } = await (0, documentNumbers_1.withInvoiceTransaction)(prisma_1.prisma, async (tx) => {
             const invoiceNumber = await (0, documentNumbers_1.nextInvoiceNumber)(tx, 'QUO');
-            return tx.salesInvoice.create({
+            const resolvedItems = [];
+            const created = [];
+            for (const line of items) {
+                let product;
+                if (typeof line.itemId === 'string' && line.itemId.trim()) {
+                    product = await tx.item.findUnique({ where: { id: line.itemId } });
+                    if (!product || !product.active)
+                        throw new Error(`الصنف ${line.itemId} غير موجود أو غير نشط`);
+                }
+                else {
+                    const description = String(line.description).trim();
+                    const category = await tx.itemCategory.findUnique({ where: { id: line.categoryId } });
+                    if (!category?.active)
+                        throw new Error('التصنيف غير موجود أو غير نشط');
+                    const unit = await tx.unit.findUnique({ where: { id: line.unitId } });
+                    if (!unit)
+                        throw new Error('وحدة القياس غير موجودة');
+                    const categoryItems = await tx.item.findMany({
+                        where: { categoryId: category.id },
+                        select: { id: true, nameAr: true, active: true, avgCost: true },
+                    });
+                    const existingItem = (0, itemNames_1.findItemByNormalizedName)(categoryItems.filter((item) => item.active), description);
+                    const inactiveItem = existingItem
+                        ? undefined
+                        : (0, itemNames_1.findItemByNormalizedName)(categoryItems.filter((item) => !item.active), description);
+                    if (inactiveItem)
+                        throw new Error(`الصنف "${description}" موجود لكنه غير نشط`);
+                    product = existingItem || await tx.item.create({
+                        data: {
+                            nameAr: description,
+                            sku: `QUO-${(0, node_crypto_1.randomUUID)().replace(/-/g, '').slice(0, 12).toUpperCase()}`,
+                            categoryId: category.id,
+                            unitId: unit.id,
+                            purchasePrice: 0,
+                            avgCost: 0,
+                            sellPrice: Number(line.unitPrice),
+                            minStock: 5,
+                            maxStock: 100,
+                        },
+                    });
+                    if (!existingItem)
+                        created.push({ id: product.id, nameAr: product.nameAr });
+                }
+                resolvedItems.push({
+                    product,
+                    quantity: Number(line.quantity),
+                    unitPrice: Number(line.unitPrice),
+                });
+            }
+            const quotation = await tx.salesInvoice.create({
                 data: {
                     invoiceNumber,
                     customerId: customerId || null,
@@ -1743,16 +1807,13 @@ router.post('/quotations', async (req, res) => {
                     notes: typeof notes === 'string' ? notes.trim() || null : null,
                     createdById: req.user?.id || null,
                     items: {
-                        create: await Promise.all(items.map(async (item) => {
-                            const product = await tx.item.findUnique({ where: { id: item.itemId } });
-                            if (!product || !product.active)
-                                throw new Error(`الصنف ${item.itemId} غير موجود أو غير نشط`);
-                            const lineSubtotal = Number(item.unitPrice) * Number(item.quantity);
+                        create: resolvedItems.map(({ product, quantity, unitPrice }) => {
+                            const lineSubtotal = unitPrice * quantity;
                             return {
                                 itemId: product.id,
                                 description: product.nameAr,
-                                quantity: Number(item.quantity),
-                                unitPrice: Number(item.unitPrice),
+                                quantity,
+                                unitPrice,
                                 costPrice: product.avgCost,
                                 discount: 0,
                                 taxRate: 0,
@@ -1760,19 +1821,33 @@ router.post('/quotations', async (req, res) => {
                                 total: lineSubtotal,
                                 itemType: 'PART',
                             };
-                        })),
+                        }),
                     },
                 },
                 include: { items: { include: { item: true } }, customer: true, warehouse: true },
             });
+            return { quotation, createdItems: created };
         });
+        for (const item of createdItems) {
+            await (0, audit_1.logAudit)({
+                userId: req.user?.id,
+                action: 'CREATE',
+                entity: 'Item',
+                entityId: item.id,
+                details: `إضافة صنف من عرض السعر: ${item.nameAr} برصيد افتتاحي صفر`,
+                ipAddress: req.ip,
+            });
+        }
         await (0, audit_1.logAudit)({
             action: 'CREATE',
             entity: 'SalesQuotation',
             entityId: quotation.id,
             details: `إنشاء عرض السعر ${quotation.invoiceNumber} بإجمالي ${grandTotal} ج.م`,
         });
-        res.status(201).json(presentSalesInvoice(quotation, req));
+        res.status(201).json({
+            ...presentSalesInvoice(quotation, req),
+            createdItems: createdItems.map((item) => item.nameAr),
+        });
     }
     catch (error) {
         console.error('Sales quotation creation failed:', error);

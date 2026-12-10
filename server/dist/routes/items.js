@@ -13,15 +13,8 @@ const itemCrossReference_1 = require("../services/itemCrossReference");
 const inventoryLots_1 = require("../services/inventoryLots");
 const fxPricing_1 = require("../services/fxPricing");
 const partKits_1 = require("../services/partKits");
+const itemNames_1 = require("../services/itemNames");
 const router = (0, express_1.Router)();
-const normalizeItemName = (value) => value
-    .normalize('NFKC')
-    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
-    .replace(/[آأإ]/g, 'ا')
-    .replace(/ى/g, 'ي')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .toLocaleLowerCase();
 const normalizeItemCode = (value) => value.normalize('NFKC').trim().toLocaleUpperCase();
 const ITEM_QUALITY_GRADES = ['OEM', 'OES', 'COMMERCIAL_FIRST', 'USED_IMPORT'];
 const findItemDuplicate = async (client, item) => {
@@ -40,7 +33,7 @@ const findItemDuplicate = async (client, item) => {
         return 'الباركود مستخدم بالفعل في صنف آخر';
     }
     if (others.some((candidate) => candidate.categoryId === item.categoryId
-        && normalizeItemName(candidate.nameAr) === normalizeItemName(item.nameAr))) {
+        && (0, itemNames_1.normalizeItemName)(candidate.nameAr) === (0, itemNames_1.normalizeItemName)(item.nameAr))) {
         return 'اسم الصنف موجود بالفعل داخل التصنيف المحدد';
     }
     return null;
@@ -277,7 +270,7 @@ router.post('/import', async (req, res) => {
             }
             const skuKey = normalizeItemCode(sku);
             const barcodeKey = normalizeItemCode(barcode);
-            const nameKey = `${normalizeItemName(category?.name || categoryValue)}:${normalizeItemName(nameAr)}`;
+            const nameKey = `${(0, itemNames_1.normalizeItemName)(category?.name || categoryValue)}:${(0, itemNames_1.normalizeItemName)(nameAr)}`;
             const duplicateReason = seenSkus.has(skuKey)
                 ? 'كود SKU مكرر داخل الملف؛ تم تخطي الصف'
                 : barcode && seenBarcodes.has(barcodeKey)

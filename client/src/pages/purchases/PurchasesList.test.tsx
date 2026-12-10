@@ -4,9 +4,13 @@ import { MemoryRouter } from 'react-router-dom';
 import { api } from '../../services/api';
 import { mergeDuplicatePurchaseRows, PurchasesList } from './PurchasesList';
 
+const mockAuth = vi.hoisted(() => ({ user: { id: 'reviewer-1', role: 'admin' } }));
+
 vi.mock('../../services/api', () => ({
   api: {
     getPurchaseInvoices: vi.fn(),
+    approvePurchaseInvoice: vi.fn(),
+    rejectPurchaseInvoice: vi.fn(),
     getSuppliers: vi.fn(),
     getWarehouses: vi.fn(),
     getItems: vi.fn(),
@@ -22,22 +26,27 @@ vi.mock('../../services/api', () => ({
 }));
 
 vi.mock('../../context/AuthContext', () => ({
-  useAuth: () => ({ user: { role: 'admin' } }),
+  useAuth: () => mockAuth,
 }));
 
 vi.mock('../../context/ToastContext', () => ({
   useToast: () => ({ success: vi.fn(), error: vi.fn() }),
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  mockAuth.user = { id: 'reviewer-1', role: 'admin' };
+});
 
 const renderPurchaseForm = async (
   purchaseRequests: any[] = [],
   warehouses = [{ id: 'warehouse-1', name: 'المخزن الرئيسي' }],
   suppliers: any[] = [],
   items: any[] = [],
+  initialEntry = '/purchases?action=new',
+  invoices: any[] = [],
 ) => {
-  vi.mocked(api.getPurchaseInvoices).mockResolvedValue({ data: [] });
+  vi.mocked(api.getPurchaseInvoices).mockResolvedValue({ data: invoices });
   vi.mocked(api.getSuppliers).mockResolvedValue({ data: suppliers });
   vi.mocked(api.getWarehouses).mockResolvedValue({ data: warehouses });
   vi.mocked(api.getItems).mockResolvedValue({ data: items });
@@ -45,8 +54,10 @@ const renderPurchaseForm = async (
   vi.mocked(api.getCategories).mockResolvedValue({ data: [{ id: 'category-1' }] });
   vi.mocked(api.getUnits).mockResolvedValue({ data: [{ id: 'unit-1' }] });
 
-  render(<MemoryRouter initialEntries={['/purchases?action=new']}><PurchasesList /></MemoryRouter>);
-  return screen.findByPlaceholderText('اكتب للبحث ثم اختر المورد');
+  render(<MemoryRouter initialEntries={[initialEntry]}><PurchasesList /></MemoryRouter>);
+  return initialEntry.includes('action=new')
+    ? screen.findByPlaceholderText('اكتب للبحث ثم اختر المورد')
+    : screen.findByText('رقم الفاتورة');
 };
 
 describe('PurchasesList invoice entry', () => {
@@ -230,6 +241,86 @@ describe('PurchasesList invoice entry', () => {
 
     expect(screen.queryByLabelText('المستودع المستلم *')).toBeNull();
     expect(screen.queryByText('لا توجد مستودعات مسجلة')).toBeNull();
+  });
+
+  it('opens invoice details for review before showing approval and rejection actions', async () => {
+    await renderPurchaseForm([], [{ id: 'warehouse-1', name: 'المخزن الرئيسي' }], [], [], '/purchases', [{
+      id: 'invoice-1',
+      invoiceNumber: 'PINV-001',
+      supplierInvoiceNumber: 'SUP-001',
+      supplier: { name: 'مورد الاختبار' },
+      warehouse: { name: 'المخزن الرئيسي' },
+      grandTotal: 250,
+      paidAmount: 0,
+      remainingAmount: 250,
+      paymentMethod: 'CREDIT',
+      status: 'DRAFT',
+      createdById: 'creator-1',
+      date: '2026-12-10T00:00:00.000Z',
+      items: [{
+        id: 'line-1',
+        item: { nameAr: 'فلتر زيت', sku: 'FLT-1' },
+        quantity: 2,
+        unitPrice: 125,
+        total: 250,
+      }],
+    }]);
+
+    expect(screen.queryByRole('button', { name: 'اعتماد الفاتورة وتحديث المخزون والمالية' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'عرض ومراجعة' }));
+
+    expect(await screen.findByRole('region', { name: 'مراجعة فاتورة PINV-001' })).toBeTruthy();
+    expect(screen.getByText('فلتر زيت')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'اعتماد الفاتورة وتحديث المخزون والمالية' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'رفض الفاتورة' })).toBeTruthy();
+  });
+
+  it('lets the manager review and approve an invoice they created', async () => {
+    await renderPurchaseForm([], [{ id: 'warehouse-1', name: 'المخزن الرئيسي' }], [], [], '/purchases', [{
+      id: 'invoice-self',
+      invoiceNumber: 'PINV-SELF',
+      supplier: { name: 'مورد الاختبار' },
+      warehouse: { name: 'المخزن الرئيسي' },
+      grandTotal: 100,
+      paidAmount: 0,
+      remainingAmount: 100,
+      paymentMethod: 'CREDIT',
+      status: 'DRAFT',
+      createdById: 'reviewer-1',
+      date: '2026-12-10T00:00:00.000Z',
+      items: [],
+    }]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'عرض ومراجعة' }));
+
+    expect(await screen.findByRole('region', { name: 'مراجعة فاتورة PINV-SELF' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'اعتماد الفاتورة وتحديث المخزون والمالية' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'رفض الفاتورة' })).toBeTruthy();
+  });
+
+  it('shows review details to a non-manager but hides invoice approval and rejection', async () => {
+    mockAuth.user = { id: 'employee-1', role: 'employee' };
+    await renderPurchaseForm([], [{ id: 'warehouse-1', name: 'المخزن الرئيسي' }], [], [], '/purchases', [{
+      id: 'invoice-non-manager',
+      invoiceNumber: 'PINV-EMPLOYEE',
+      supplier: { name: 'مورد الاختبار' },
+      warehouse: { name: 'المخزن الرئيسي' },
+      grandTotal: 100,
+      paidAmount: 0,
+      remainingAmount: 100,
+      paymentMethod: 'CREDIT',
+      status: 'DRAFT',
+      createdById: 'another-user',
+      date: '2026-12-10T00:00:00.000Z',
+      items: [],
+    }]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'عرض ومراجعة' }));
+
+    expect(await screen.findByRole('region', { name: 'مراجعة فاتورة PINV-EMPLOYEE' })).toBeTruthy();
+    expect(screen.getByText('اعتماد أو رفض فواتير المشتريات متاح للمدير فقط.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'اعتماد الفاتورة وتحديث المخزون والمالية' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'رفض الفاتورة' })).toBeNull();
   });
 
   it('starts shortage request quantities at zero for manual entry', async () => {

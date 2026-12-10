@@ -11,17 +11,9 @@ import { findCrossReferenceItemIds } from '../services/itemCrossReference';
 import { receiveInventoryLot } from '../services/inventoryLots';
 import { calculateLocalSellingPrice, normalizeCurrencyCode, parseExchangeRateInput } from '../services/fxPricing';
 import { flattenKitRequirements, getKitAvailableQuantity, getKitBasePrice, type KitDefinition } from '../services/partKits';
+import { normalizeItemName } from '../services/itemNames';
 
 const router = Router();
-
-const normalizeItemName = (value: string) => value
-  .normalize('NFKC')
-  .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
-  .replace(/[آأإ]/g, 'ا')
-  .replace(/ى/g, 'ي')
-  .replace(/\s+/g, ' ')
-  .trim()
-  .toLocaleLowerCase();
 
 const normalizeItemCode = (value: string) => value.normalize('NFKC').trim().toLocaleUpperCase();
 const ITEM_QUALITY_GRADES = ['OEM', 'OES', 'COMMERCIAL_FIRST', 'USED_IMPORT'] as const;

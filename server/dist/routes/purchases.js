@@ -758,6 +758,9 @@ router.post('/invoices', async (req, res) => {
     }
 });
 router.post('/invoices/:id/approve', async (req, res) => {
+    if (req.user?.role !== 'admin') {
+        return res.status(403).json({ error: 'اعتماد فواتير المشتريات متاح للمدير فقط' });
+    }
     try {
         const invoice = await prisma_1.prisma.$transaction(async (tx) => {
             const draft = await tx.purchaseInvoice.findFirst({
@@ -768,8 +771,6 @@ router.post('/invoices/:id/approve', async (req, res) => {
                 throw new Error('فاتورة المشتريات غير موجودة');
             if (draft.status !== 'DRAFT')
                 throw new Error('الفاتورة ليست مسودة بانتظار الاعتماد');
-            if (draft.createdById === req.user?.id)
-                throw new Error('لا يمكن اعتماد فاتورة أنشأتها بنفسك');
             if (draft.paidAmount < 0 || draft.paidAmount > draft.grandTotal)
                 throw new Error('المبلغ المدفوع المسجل غير صالح');
             const remainingAmount = Math.max(0, draft.grandTotal - draft.paidAmount);
@@ -901,6 +902,9 @@ router.post('/invoices/:id/approve', async (req, res) => {
     }
 });
 router.post('/invoices/:id/reject', async (req, res) => {
+    if (req.user?.role !== 'admin') {
+        return res.status(403).json({ error: 'اعتماد أو رفض فواتير المشتريات متاح للمدير فقط' });
+    }
     const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
     if (!reason || reason.length > 500) {
         return res.status(400).json({ error: 'سبب رفض الفاتورة مطلوب وبحد أقصى 500 حرف' });
@@ -913,8 +917,6 @@ router.post('/invoices/:id/reject', async (req, res) => {
             return res.status(404).json({ error: 'فاتورة المشتريات غير موجودة' });
         if (invoice.status !== 'DRAFT')
             return res.status(400).json({ error: 'لا يمكن رفض إلا فاتورة بانتظار الاعتماد' });
-        if (invoice.createdById === req.user?.id)
-            return res.status(400).json({ error: 'لا يمكن رفض فاتورة أنشأتها بنفسك' });
         const rejected = await prisma_1.prisma.purchaseInvoice.update({
             where: { id: invoice.id },
             data: {

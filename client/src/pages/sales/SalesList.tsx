@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
+import { useAuth } from '../../context/AuthContext';
 import { exportToExcel, exportToPdf, formatExportDate } from '../../utils/exports';
 import { printSalesInvoice } from '../../utils/invoicePrint';
 import { SalesReturnsList } from '../invoices/InvoiceReturns';
@@ -39,6 +40,12 @@ export const SalesList: React.FC = () => {
   const [quotationDiscount, setQuotationDiscount] = useState(0);
   const [quotationNotes, setQuotationNotes] = useState('');
   const [quotationCart, setQuotationCart] = useState<any[]>([]);
+  const [quotationCategories, setQuotationCategories] = useState<any[]>([]);
+  const [quotationUnits, setQuotationUnits] = useState<any[]>([]);
+  const [quotationNewCategoryId, setQuotationNewCategoryId] = useState('');
+  const [quotationNewUnitId, setQuotationNewUnitId] = useState('');
+  const [quotationNewQuantity, setQuotationNewQuantity] = useState(1);
+  const [quotationNewUnitPrice, setQuotationNewUnitPrice] = useState(0);
   const [convertingQuotationId, setConvertingQuotationId] = useState<string | null>(null);
   const [selectedQuotationForConversion, setSelectedQuotationForConversion] = useState<any>(null);
   const [paymentInvoice, setPaymentInvoice] = useState<any>(null);
@@ -59,6 +66,8 @@ export const SalesList: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { success, error } = useToast();
+  const { hasPermission } = useAuth();
+  const canCreateQuotationItem = hasPermission('manage_items') && hasPermission('manage_item_prices');
 
   useEffect(() => {
     const typeParam = searchParams.get('type');
@@ -153,6 +162,11 @@ export const SalesList: React.FC = () => {
       const [itemsRes, customersRes] = await Promise.all([api.getItems(), api.getCustomers()]);
       setQuotationProducts(itemsRes.data || []);
       setQuotationCustomers(customersRes.data || []);
+      if (canCreateQuotationItem) {
+        const [categoriesRes, unitsRes] = await Promise.all([api.getCategories(), api.getUnits()]);
+        setQuotationCategories((categoriesRes.data || []).filter((category: any) => category.active !== false));
+        setQuotationUnits(unitsRes.data || []);
+      }
     } catch (loadError: any) {
       error(loadError.message || 'تعذر تحميل الأصناف والعملاء لإنشاء عرض السعر');
     } finally {
@@ -169,6 +183,7 @@ export const SalesList: React.FC = () => {
           : line);
       }
       return [...current, {
+        lineId: product.id,
         itemId: product.id,
         name: product.nameAr,
         sku: product.sku,
@@ -177,6 +192,43 @@ export const SalesList: React.FC = () => {
       }];
     });
     setQuotationSearch('');
+  };
+
+  const addQuotationFreeItem = () => {
+    const description = quotationSearch.trim();
+    const quantity = Number(quotationNewQuantity);
+    const unitPrice = Number(quotationNewUnitPrice);
+    if (!description || description.length > 200) {
+      error('اكتب وصفًا لا يتجاوز 200 حرف للبند الجديد');
+      return;
+    }
+    if (!canCreateQuotationItem) {
+      error('إضافة صنف جديد من عرض السعر تتطلب صلاحية إدارة الأصناف والأسعار');
+      return;
+    }
+    if (!quotationNewCategoryId || !quotationNewUnitId) {
+      error('اختر تصنيف الصنف ووحدة القياس');
+      return;
+    }
+    if (!Number.isSafeInteger(quantity) || quantity < 1 || !Number.isFinite(unitPrice) || unitPrice < 0) {
+      error('أدخل كمية صحيحة وسعر وحدة غير سالب');
+      return;
+    }
+
+    setQuotationCart((current) => [...current, {
+      lineId: `new-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      itemId: null,
+      createIfMissing: true,
+      categoryId: quotationNewCategoryId,
+      unitId: quotationNewUnitId,
+      name: description,
+      sku: '',
+      unitPrice,
+      quantity,
+    }]);
+    setQuotationSearch('');
+    setQuotationNewQuantity(1);
+    setQuotationNewUnitPrice(0);
   };
 
   const createQuotation = async (event: React.FormEvent) => {
@@ -189,11 +241,25 @@ export const SalesList: React.FC = () => {
       setQuotationSaving(true);
       const response = await api.createSalesQuotation({
         customerId: quotationCustomerId || null,
-        items: quotationCart.map(({ itemId, quantity, unitPrice }) => ({ itemId, quantity, unitPrice })),
+        items: quotationCart.map((line) => ({
+          ...(line.itemId
+            ? { itemId: line.itemId }
+            : {
+              createIfMissing: true,
+              description: line.name,
+              categoryId: line.categoryId,
+              unitId: line.unitId,
+            }),
+          quantity: line.quantity,
+          unitPrice: line.unitPrice,
+        })),
         discount: quotationDiscount,
         notes: quotationNotes,
       });
-      success(`تم إنشاء عرض السعر ${response.invoiceNumber} دون خصم المخزون`);
+      const createdItems = response.createdItems || [];
+      success(createdItems.length
+        ? `تم إنشاء عرض السعر ${response.invoiceNumber} وإضافة ${createdItems.join('، ')} للأصناف برصيد صفر`
+        : `تم إنشاء عرض السعر ${response.invoiceNumber} دون خصم المخزون`);
       setQuotationModalOpen(false);
       setQuotationCart([]);
       setQuotationDiscount(0);
@@ -533,7 +599,7 @@ export const SalesList: React.FC = () => {
             <div className="flex items-center justify-between border-b border-slate-100 p-5">
               <div>
                 <h2 className="flex items-center gap-2 text-lg font-black text-slate-900"><FileText className="h-5 w-5 text-blue-700" /> إنشاء عرض سعر</h2>
-                <p className="mt-1 text-xs text-slate-500">عرض السعر لا يحجز ولا يخصم الأصناف من المخزون.</p>
+                <p className="mt-1 text-xs text-slate-500">عرض السعر لا يحجز ولا يخصم المخزون؛ الصنف الجديد يُسجل برصيد صفر.</p>
               </div>
               <button type="button" onClick={() => setQuotationModalOpen(false)} aria-label="إغلاق" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><X className="h-5 w-5" /></button>
             </div>
@@ -570,6 +636,76 @@ export const SalesList: React.FC = () => {
                   </div>
                 )}
                 {quotationLoading && <p className="mt-2 text-xs text-slate-500">جارٍ تحميل الأصناف والعملاء...</p>}
+                {!quotationLoading && quotationSearch.trim() && matchingQuotationProducts.length === 0 && (
+                  <div className="mt-2 space-y-3 rounded-xl border border-dashed border-blue-200 bg-blue-50 p-3">
+                    <p className="text-xs text-slate-600">
+                      الصنف غير موجود. أضفه يدويًا وسيُنشأ في قائمة الأصناف برصيد صفر عند حفظ العرض.
+                    </p>
+                    {canCreateQuotationItem ? (
+                      <>
+                        <div className="grid gap-3 md:grid-cols-2">
+                          <label className="text-xs font-bold text-slate-700">
+                            التصنيف
+                            <select
+                              aria-label="تصنيف الصنف الجديد"
+                              value={quotationNewCategoryId}
+                              onChange={(event) => setQuotationNewCategoryId(event.target.value)}
+                              className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2"
+                            >
+                              <option value="">اختر التصنيف</option>
+                              {quotationCategories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+                            </select>
+                          </label>
+                          <label className="text-xs font-bold text-slate-700">
+                            وحدة القياس
+                            <select
+                              aria-label="وحدة الصنف الجديد"
+                              value={quotationNewUnitId}
+                              onChange={(event) => setQuotationNewUnitId(event.target.value)}
+                              className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2"
+                            >
+                              <option value="">اختر الوحدة</option>
+                              {quotationUnits.map((unit) => <option key={unit.id} value={unit.id}>{unit.name} ({unit.symbol})</option>)}
+                            </select>
+                          </label>
+                          <label className="text-xs font-bold text-slate-700">
+                            الكمية
+                            <input
+                              aria-label="كمية البند الجديد"
+                              type="number"
+                              min="1"
+                              step="1"
+                              value={quotationNewQuantity}
+                              onChange={(event) => setQuotationNewQuantity(Number(event.target.value))}
+                              className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2"
+                            />
+                          </label>
+                          <label className="text-xs font-bold text-slate-700">
+                            سعر الوحدة (ج.م)
+                            <input
+                              aria-label="سعر وحدة البند الجديد"
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={quotationNewUnitPrice}
+                              onChange={(event) => setQuotationNewUnitPrice(Number(event.target.value))}
+                              className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2"
+                            />
+                          </label>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={addQuotationFreeItem}
+                          className="rounded-lg bg-blue-700 px-3 py-2 text-xs font-bold text-white"
+                        >
+                          إضافة البند لعرض السعر
+                        </button>
+                      </>
+                    ) : (
+                      <p className="text-xs font-semibold text-amber-700">تتطلب إضافة صنف جديد صلاحية إدارة الأصناف والأسعار.</p>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div className="overflow-x-auto rounded-xl border border-slate-200">
@@ -577,12 +713,17 @@ export const SalesList: React.FC = () => {
                   <thead className="bg-slate-50 text-xs text-slate-500"><tr><th className="p-3">الصنف</th><th className="p-3">الكمية</th><th className="p-3">سعر الوحدة</th><th className="p-3">الإجمالي</th><th className="p-3" /></tr></thead>
                   <tbody>
                     {quotationCart.map((line) => (
-                      <tr key={line.itemId} className="border-t border-slate-100">
-                        <td className="p-3 font-semibold">{line.name}<span className="mr-2 font-mono text-xs text-slate-400">{line.sku}</span></td>
-                        <td className="p-3"><input aria-label={`كمية ${line.name}`} type="number" min="1" step="1" value={line.quantity} onChange={(event) => setQuotationCart((current) => current.map((item) => item.itemId === line.itemId ? { ...item, quantity: Math.max(1, Number(event.target.value) || 1) } : item))} className="w-20 rounded-lg border border-slate-200 p-1.5" /></td>
-                        <td className="p-3"><input aria-label={`سعر ${line.name}`} type="number" min="0" step="0.01" value={line.unitPrice} onChange={(event) => setQuotationCart((current) => current.map((item) => item.itemId === line.itemId ? { ...item, unitPrice: Math.max(0, Number(event.target.value) || 0) } : item))} className="w-28 rounded-lg border border-slate-200 p-1.5" /></td>
+                      <tr key={line.lineId || line.itemId} className="border-t border-slate-100">
+                        <td className="p-3 font-semibold">
+                          {line.name}
+                          {line.itemId
+                            ? <span className="mr-2 font-mono text-xs text-slate-400">{line.sku}</span>
+                            : <span className="mr-2 text-xs font-normal text-emerald-700">صنف جديد، رصيده صفر</span>}
+                        </td>
+                        <td className="p-3"><input aria-label={`كمية ${line.name}`} type="number" min="1" step="1" value={line.quantity} onChange={(event) => setQuotationCart((current) => current.map((item) => item.lineId === line.lineId ? { ...item, quantity: Math.max(1, Number(event.target.value) || 1) } : item))} className="w-20 rounded-lg border border-slate-200 p-1.5" /></td>
+                        <td className="p-3"><input aria-label={`سعر ${line.name}`} type="number" min="0" step="0.01" value={line.unitPrice} onChange={(event) => setQuotationCart((current) => current.map((item) => item.lineId === line.lineId ? { ...item, unitPrice: Math.max(0, Number(event.target.value) || 0) } : item))} className="w-28 rounded-lg border border-slate-200 p-1.5" /></td>
                         <td className="p-3 font-bold">{(line.quantity * line.unitPrice).toLocaleString()} ج.م</td>
-                        <td className="p-3"><button type="button" onClick={() => setQuotationCart((current) => current.filter((item) => item.itemId !== line.itemId))} title="حذف الصنف" className="rounded-lg p-1.5 text-rose-600 hover:bg-rose-50"><X className="h-4 w-4" /></button></td>
+                        <td className="p-3"><button type="button" onClick={() => setQuotationCart((current) => current.filter((item) => item.lineId !== line.lineId))} title="حذف الصنف" className="rounded-lg p-1.5 text-rose-600 hover:bg-rose-50"><X className="h-4 w-4" /></button></td>
                       </tr>
                     ))}
                     {quotationCart.length === 0 && <tr><td colSpan={5} className="p-8 text-center text-slate-400">ابحث وأضف الأصناف إلى عرض السعر</td></tr>}

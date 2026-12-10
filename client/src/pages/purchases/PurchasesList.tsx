@@ -18,6 +18,7 @@ import {
   Download,
   Printer,
   RotateCcw,
+  Eye,
   Pencil,
   Trash2,
 } from 'lucide-react';
@@ -133,6 +134,7 @@ export const PurchasesList: React.FC = () => {
   const [units, setUnits] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [expandedInvoiceId, setExpandedInvoiceId] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [shortageModalOpen, setShortageModalOpen] = useState(false);
   const [shortageQuantities, setShortageQuantities] = useState<Record<string, number>>({});
@@ -642,6 +644,7 @@ export const PurchasesList: React.FC = () => {
       } else if (approvedInvoice.whatsappNotification?.error) {
         error(`تعذر إرسال فاتورة المورد عبر واتساب: ${approvedInvoice.whatsappNotification.error}`);
       }
+      setExpandedInvoiceId(null);
       await loadData();
     } catch (err: any) {
       error(err.message || 'تعذر اعتماد فاتورة المشتريات');
@@ -654,6 +657,7 @@ export const PurchasesList: React.FC = () => {
     try {
       await api.rejectPurchaseInvoice(invoiceId, reason.trim());
       success('تم رفض الفاتورة دون التأثير على المخزون أو الحسابات');
+      setExpandedInvoiceId(null);
       await loadData();
     } catch (err: any) {
       error(err.message || 'تعذر رفض فاتورة المشتريات');
@@ -860,50 +864,133 @@ export const PurchasesList: React.FC = () => {
                 </tr>
               ) : (
                 filteredInvoices.map((inv) => (
-                  <tr key={inv.id} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="p-3.5 font-mono font-bold text-brand-700">{inv.invoiceNumber}</td>
-                    <td className="p-3.5 font-bold text-slate-900">{inv.supplier?.name}</td>
-                    <td className="p-3.5 font-mono text-slate-500">{inv.supplierInvoiceNumber || '-'}</td>
-                    <td className="p-3.5 text-slate-600">{inv.warehouse?.name}</td>
-                    <td className="p-3.5 font-black text-slate-900 font-mono">
-                      {inv.grandTotal.toLocaleString()} ج.م
-                    </td>
-                    <td className="p-3.5 font-mono text-emerald-600">{inv.paidAmount.toLocaleString()} ج.م</td>
-                    <td className="p-3.5 font-mono text-rose-600">{inv.remainingAmount.toLocaleString()} ج.م</td>
-                    <td className="p-3.5 font-semibold text-slate-600">{inv.paymentMethod}</td>
-                    <td className="p-3.5">
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                        {inv.status === 'DRAFT' ? 'مسودة بانتظار الاعتماد' : inv.status}
-                      </span>
-                    </td>
-                    <td className="p-3.5 text-slate-500 font-mono text-[11px]">
-                      {new Date(inv.date).toLocaleDateString('ar-SA')}
-                    </td>
-                    <td className="p-3.5">
-                      <div className="flex items-center gap-1">
-                        {inv.status === 'DRAFT' && inv.createdById !== user?.id && (
-                          <>
-                            <button onClick={() => handleApproveInvoice(inv.id)} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white">
-                              اعتماد
-                            </button>
-                            <button onClick={() => handleRejectInvoice(inv.id)} className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white">
-                              رفض
-                            </button>
-                          </>
-                        )}
-                        {!['DRAFT', 'CANCELLED'].includes(inv.status) && (
+                  <React.Fragment key={inv.id}>
+                    <tr className="hover:bg-slate-50/80 transition-colors">
+                      <td className="p-3.5 font-mono font-bold text-brand-700">{inv.invoiceNumber}</td>
+                      <td className="p-3.5 font-bold text-slate-900">{inv.supplier?.name}</td>
+                      <td className="p-3.5 font-mono text-slate-500">{inv.supplierInvoiceNumber || '-'}</td>
+                      <td className="p-3.5 text-slate-600">{inv.warehouse?.name}</td>
+                      <td className="p-3.5 font-black text-slate-900 font-mono">
+                        {inv.grandTotal.toLocaleString()} ج.م
+                      </td>
+                      <td className="p-3.5 font-mono text-emerald-600">{inv.paidAmount.toLocaleString()} ج.م</td>
+                      <td className="p-3.5 font-mono text-rose-600">{inv.remainingAmount.toLocaleString()} ج.م</td>
+                      <td className="p-3.5 font-semibold text-slate-600">{inv.paymentMethod}</td>
+                      <td className="p-3.5">
+                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                          {inv.status === 'DRAFT' ? 'مسودة بانتظار الاعتماد' : inv.status}
+                        </span>
+                      </td>
+                      <td className="p-3.5 text-slate-500 font-mono text-[11px]">
+                        {new Date(inv.date).toLocaleDateString('ar-SA')}
+                      </td>
+                      <td className="p-3.5">
+                        <div className="flex items-center gap-1">
                           <button
                             type="button"
-                            onClick={() => navigate(`/purchases?tab=returns&invoiceId=${encodeURIComponent(inv.id)}`)}
-                            className="rounded-lg bg-amber-50 p-1.5 text-amber-700 hover:bg-amber-100"
-                            title="إرجاع أصناف للمورد"
+                            aria-expanded={expandedInvoiceId === inv.id}
+                            aria-controls={`purchase-invoice-review-${inv.id}`}
+                            onClick={() => setExpandedInvoiceId((current) => current === inv.id ? null : inv.id)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-100"
                           >
-                            <RotateCcw className="h-4 w-4" />
+                            <Eye className="h-3.5 w-3.5" />
+                            {expandedInvoiceId === inv.id ? 'إخفاء المراجعة' : 'عرض ومراجعة'}
                           </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
+                          {!['DRAFT', 'CANCELLED'].includes(inv.status) && (
+                            <button
+                              type="button"
+                              onClick={() => navigate(`/purchases?tab=returns&invoiceId=${encodeURIComponent(inv.id)}`)}
+                              className="rounded-lg bg-amber-50 p-1.5 text-amber-700 hover:bg-amber-100"
+                              title="إرجاع أصناف للمورد"
+                            >
+                              <RotateCcw className="h-4 w-4" />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                    {expandedInvoiceId === inv.id && (
+                      <tr>
+                        <td id={`purchase-invoice-review-${inv.id}`} colSpan={11} className="bg-slate-50 p-4">
+                          <section aria-label={`مراجعة فاتورة ${inv.invoiceNumber}`} className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
+                            <div className="flex flex-wrap items-start justify-between gap-3">
+                              <div>
+                                <h3 className="font-bold text-slate-900">مراجعة تفاصيل الفاتورة {inv.invoiceNumber}</h3>
+                                <p className="mt-1 text-xs text-slate-500">
+                                  المورد: {inv.supplier?.name || '-'} · المستودع: {inv.warehouse?.name || '-'}
+                                </p>
+                              </div>
+                              <div className="text-xs text-slate-600">
+                                فاتورة المورد: <span className="font-mono font-bold">{inv.supplierInvoiceNumber || '-'}</span>
+                                {' · '}طريقة الدفع: <span className="font-bold">{inv.paymentMethod}</span>
+                              </div>
+                            </div>
+                            <div className="overflow-x-auto rounded-lg border border-slate-200">
+                              <table className="w-full text-right text-xs">
+                                <thead className="bg-slate-100 text-slate-600">
+                                  <tr>
+                                    <th className="p-3">الصنف</th>
+                                    <th className="p-3">الكود</th>
+                                    <th className="p-3">الكمية</th>
+                                    <th className="p-3">سعر الوحدة</th>
+                                    <th className="p-3">الإجمالي</th>
+                                    <th className="p-3">الصلاحية</th>
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                  {(inv.items || []).map((line: any) => (
+                                    <tr key={line.id}>
+                                      <td className="p-3 font-bold text-slate-800">{line.item?.nameAr || '-'}</td>
+                                      <td className="p-3 font-mono text-slate-500">{line.item?.sku || '-'}</td>
+                                      <td className="p-3 font-mono">{Number(line.quantity || 0).toLocaleString('ar-EG')}</td>
+                                      <td className="p-3 font-mono">{Number(line.unitPrice || 0).toLocaleString('ar-EG')} ج.م</td>
+                                      <td className="p-3 font-mono font-bold">{Number(line.total || line.quantity * line.unitPrice || 0).toLocaleString('ar-EG')} ج.م</td>
+                                      <td className="p-3 text-slate-500">
+                                        {line.expiresAt ? new Date(line.expiresAt).toLocaleDateString('ar-EG') : '-'}
+                                      </td>
+                                    </tr>
+                                  ))}
+                                  {(inv.items || []).length === 0 && (
+                                    <tr><td colSpan={6} className="p-4 text-center text-slate-500">لا توجد تفاصيل أصناف لهذه الفاتورة</td></tr>
+                                  )}
+                                </tbody>
+                              </table>
+                            </div>
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                              <div className="flex flex-wrap gap-4 text-xs font-bold">
+                                <span>الإجمالي: {Number(inv.grandTotal || 0).toLocaleString('ar-EG')} ج.م</span>
+                                <span className="text-emerald-700">المدفوع: {Number(inv.paidAmount || 0).toLocaleString('ar-EG')} ج.م</span>
+                                <span className="text-rose-700">المتبقي: {Number(inv.remainingAmount || 0).toLocaleString('ar-EG')} ج.م</span>
+                              </div>
+                              {inv.status === 'DRAFT' && user?.role === 'admin' ? (
+                                <div className="flex gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleApproveInvoice(inv.id)}
+                                    className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700"
+                                  >
+                                    اعتماد الفاتورة وتحديث المخزون والمالية
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRejectInvoice(inv.id)}
+                                    className="rounded-lg bg-rose-600 px-3 py-2 text-xs font-bold text-white hover:bg-rose-700"
+                                  >
+                                    رفض الفاتورة
+                                  </button>
+                                </div>
+                              ) : inv.status === 'DRAFT' ? (
+                                <p className="text-xs font-semibold text-amber-700">
+                                  اعتماد أو رفض فواتير المشتريات متاح للمدير فقط.
+                                </p>
+                              ) : null}
+                            </div>
+                            {inv.notes && <p className="text-xs text-slate-500">ملاحظات: {inv.notes}</p>}
+                          </section>
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
                 ))
               )}
             </tbody>
