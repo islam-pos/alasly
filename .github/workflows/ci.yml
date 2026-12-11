@@ -99,7 +99,7 @@ jobs:
           ssh_options=(-i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -p "$CPANEL_SSH_PORT")
           remote="$CPANEL_SSH_USER@$CPANEL_SSH_HOST"
           remote_stage="$(ssh "${ssh_options[@]}" "$remote" 'umask 077; mkdir -p "$HOME/.cache" && mktemp -d "$HOME/.cache/alasly-deploy.XXXXXX"')"
-          remote_stage="$(printf '%s\n' "$remote_stage" | grep -E '/\.cache/alasly-deploy\.[A-Za-z0-9._/-]+$' | tail -n 1)"
+          remote_stage="$(printf '%s\n' "$remote_stage" | tr -d '\r' | grep -Eo '/[^[:space:]"]*/\.cache/alasly-deploy\.[A-Za-z0-9._/-]+$' | tail -n 1)"
           if [[ ! "$remote_stage" =~ ^/[A-Za-z0-9._/-]+$ || "$remote_stage" != */.cache/alasly-deploy.* ]]; then
             echo "::error::The cPanel host returned an invalid temporary deployment path."
             exit 1
