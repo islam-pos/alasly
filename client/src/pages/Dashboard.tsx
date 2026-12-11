@@ -90,6 +90,15 @@ export const Dashboard: React.FC = () => {
         </div>
 
         <div className="relative flex flex-wrap items-center gap-2">
+          {hasPermission('manage_employees') && (
+            <Link
+              to="/employees?tab=attendance"
+              className="flex items-center gap-1.5 rounded-xl border border-cyan-200 bg-cyan-50 px-4 py-2.5 text-xs font-black text-cyan-950 shadow-lg transition-all hover:-translate-y-0.5 hover:bg-cyan-100"
+            >
+              <Clock className="w-4 h-4" />
+              <span>تسجيل الحضور والانصراف</span>
+            </Link>
+          )}
           <Link
             to="/workshop/job-cards?action=new"
             className="flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-black text-brand-900 shadow-lg transition-all hover:-translate-y-0.5 hover:bg-blue-50"
