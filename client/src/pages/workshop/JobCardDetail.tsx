@@ -27,6 +27,7 @@ import { useAuth } from '../../context/AuthContext';
 import { exportToExcel, exportToPdf } from '../../utils/exports';
 import { SearchableSelect } from '../../components/common/SearchableSelect';
 import { getWorkshopEmployeesForRole, toWorkshopEmployeeOption } from '../../utils/workshopEmployees';
+import { getPrintableLogoUrl } from '../../utils/printLogo';
 
 const bodyPanels = [
   { id: 'frontBumper', label: 'الإكصدام الأمامي', x: 98, y: 22, width: 104, height: 28 },
@@ -425,6 +426,7 @@ export const JobCardDetail: React.FC = () => {
     const jobCard = data?.jobCard;
     if (!jobCard) return;
     const companyName = company?.name || 'مركز المحترف لصيانة السيارات وقطع الغيار';
+    const logoUrl = getPrintableLogoUrl(company?.logoUrl);
     const parts = Array.isArray(jobCard.parts) ? jobCard.parts : [];
     const labors = Array.isArray(jobCard.labors) ? jobCard.labors : [];
     const assignedTechnicians = (jobCard.assignedTechnicians || [])
@@ -437,6 +439,7 @@ export const JobCardDetail: React.FC = () => {
     const bodyHtml = `
       <header class="document-header">
         <div>
+          ${logoUrl ? `<img src="${escapePrintHtml(logoUrl)}" alt="شعار المنشأة" style="max-width:90px;max-height:70px;object-fit:contain;margin-bottom:6px">` : ''}
           <h1 class="company-name">${escapePrintHtml(companyName)}</h1>
           <div class="muted">${escapePrintHtml(company?.address || '')}</div>
           ${company?.phone ? `<div class="muted">هاتف: ${escapePrintHtml(company.phone)}</div>` : ''}
@@ -488,9 +491,11 @@ export const JobCardDetail: React.FC = () => {
     const jobCard = data?.jobCard;
     if (!jobCard) return;
     const companyName = company?.name || 'مركز المحترف لصيانة السيارات وقطع الغيار';
+    const logoUrl = getPrintableLogoUrl(company?.logoUrl);
     const bodyHtml = `
       <header class="document-header">
         <div>
+          ${logoUrl ? `<img src="${escapePrintHtml(logoUrl)}" alt="شعار المنشأة" style="max-width:90px;max-height:70px;object-fit:contain;margin-bottom:6px">` : ''}
           <h1 class="company-name">${escapePrintHtml(companyName)}</h1>
           <div class="muted">${escapePrintHtml(company?.address || '')}</div>
           ${company?.phone ? `<div class="muted">هاتف: ${escapePrintHtml(company.phone)}</div>` : ''}

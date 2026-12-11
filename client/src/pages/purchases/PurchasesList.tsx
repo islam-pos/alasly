@@ -23,6 +23,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { api } from '../../services/api';
+import { getPrintableLogoUrl } from '../../utils/printLogo';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
 import { exportToExcel, exportToPdf, formatExportDate } from '../../utils/exports';
@@ -64,8 +65,10 @@ const escapePrintText = (value: unknown) =>
     "'": '&#039;',
   })[character] || character);
 
-const printPurchaseReceipt = (supplierName: string, warehouseName: string, items: any[], companyName = 'مركز المحترف لصيانة السيارات وقطع الغيار') => {
+const printPurchaseReceipt = (supplierName: string, warehouseName: string, items: any[], company: any = {}) => {
   const validItems = items.filter((item) => item.itemId && Number(item.quantity) > 0);
+  const companyName = company.name || 'مركز المحترف لصيانة السيارات وقطع الغيار';
+  const logoUrl = getPrintableLogoUrl(company.logoUrl);
   const printWindow = window.open('', '_blank');
   if (!printWindow) return false;
   printWindow.document.open();
@@ -77,6 +80,7 @@ const printPurchaseReceipt = (supplierName: string, warehouseName: string, items
         <style>
           body { font-family: Arial, sans-serif; max-width: 210mm; margin: 20px auto; color: #111827; }
           header { text-align: center; border-bottom: 2px solid #111827; padding-bottom: 12px; }
+          .company-logo { max-width: 90px; max-height: 70px; object-fit: contain; margin-bottom: 6px; }
           .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0; }
           .meta div { border: 1px solid #d1d5db; border-radius: 8px; padding: 10px; }
           table { width: 100%; border-collapse: collapse; }
@@ -90,6 +94,7 @@ const printPurchaseReceipt = (supplierName: string, warehouseName: string, items
       </head>
       <body>
         <header>
+          ${logoUrl ? `<img class="company-logo" src="${escapePrintText(logoUrl)}" alt="شعار المنشأة">` : ''}
           <h1>${escapePrintText(companyName)}</h1>
           <h2>إذن استلام بضاعة</h2>
           <div>تاريخ الاستلام: ${escapePrintText(new Date().toLocaleDateString('ar-EG'))}</div>
@@ -561,14 +566,14 @@ export const PurchasesList: React.FC = () => {
       || '';
     const warehouseName = warehouses.find((warehouse) => warehouse.id === selectedWarehouseId)?.name
       || '';
-    let companyName = 'مركز المحترف لصيانة السيارات وقطع الغيار';
+    let company: any = {};
     try {
       const cachedCompany = JSON.parse(localStorage.getItem('alasly-print-company') || '{}');
-      if (typeof cachedCompany.name === 'string' && cachedCompany.name.trim()) companyName = cachedCompany.name.trim();
+      company = cachedCompany;
     } catch {
       // Keep the default company name if no cached company settings exist.
     }
-    if (!printPurchaseReceipt(supplierName, warehouseName, receiptItems, companyName)) {
+    if (!printPurchaseReceipt(supplierName, warehouseName, receiptItems, company)) {
       error('يرجى السماح بالنوافذ المنبثقة لطباعة إذن الاستلام');
     }
   };

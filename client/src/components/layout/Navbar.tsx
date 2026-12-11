@@ -140,7 +140,8 @@ export const Navbar: React.FC = () => {
       items: [
         { label: 'الحضور والانصراف اليومي', to: '/employees?tab=attendance', desc: 'تسجيل الدخول وساعات العمل' },
         { label: 'عمولات الفنيين', to: '/employees?tab=commissions', desc: 'حساب النسبة من أجور اليد' },
-        { label: 'مسير الرواتب والسلف', to: '/employees?tab=payroll', desc: 'المسير الشهري والاستحقاقات' },
+        { label: 'مسير الرواتب', to: '/employees?tab=payroll', desc: 'المسير الشهري والاستحقاقات' },
+        { label: 'سلف الموظفين والفنيين', to: '/employees?tab=advances', desc: 'تسجيل السلف وخصم الأقساط من الرواتب' },
       ],
     },
     {
@@ -221,7 +222,7 @@ export const Navbar: React.FC = () => {
         if (path.startsWith('/workshop')) return hasPermission('manage_workshop');
         if (path === '/warehouses') return hasPermission('manage_inventory');
         if (path === '/employees') {
-          return params.get('tab') === 'payroll'
+          return ['payroll', 'advances', 'commissions'].includes(params.get('tab') || '')
             ? hasPermission('manage_payroll')
             : hasPermission('manage_employees');
         }

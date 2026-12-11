@@ -27,6 +27,14 @@ router.put('/company', async (req, res) => {
   try {
     const input = req.body as Record<string, unknown>;
     const data: Prisma.CompanySettingCreateInput = {};
+    if (typeof input.logoUrl === 'string' && input.logoUrl.trim()) {
+      const logoUrl = input.logoUrl.trim();
+      const isDataImage = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/i.test(logoUrl);
+      const isHttpUrl = /^https?:\/\/\S+$/i.test(logoUrl);
+      if ((!isDataImage && !isHttpUrl) || logoUrl.length > 3 * 1024 * 1024) {
+        return res.status(400).json({ error: 'رابط الشعار غير صالح أو يتجاوز الحجم المسموح' });
+      }
+    }
     const stringFields = [
       'name', 'nameEn', 'logoUrl', 'taxNumber', 'commercialRegister', 'address',
       'city', 'country', 'phone', 'mobile', 'email', 'website', 'currency',

@@ -80,6 +80,9 @@ export const ItemsCatalog: React.FC = () => {
   const [lowStockOnly, setLowStockOnly] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
+  const [editingMinStockItemId, setEditingMinStockItemId] = useState<string | null>(null);
+  const [minStockDraft, setMinStockDraft] = useState('');
+  const [savingMinStockItemId, setSavingMinStockItemId] = useState<string | null>(null);
   const [barcodePrintItems, setBarcodePrintItems] = useState<BarcodeLabelItem[] | null>(null);
   const [importing, setImporting] = useState(false);
   const [importReport, setImportReport] = useState<{
@@ -346,6 +349,42 @@ export const ItemsCatalog: React.FC = () => {
       initialStock: 0,
     });
     setModalOpen(true);
+  };
+
+  const handleStartMinStockEdit = (item: any) => {
+    setEditingMinStockItemId(item.id);
+    setMinStockDraft(String(item.minStock ?? 0));
+  };
+
+  const handleCancelMinStockEdit = () => {
+    setEditingMinStockItemId(null);
+    setMinStockDraft('');
+  };
+
+  const handleSaveMinStock = async (item: any) => {
+    const minStock = Number(minStockDraft);
+    if (!Number.isSafeInteger(minStock) || minStock < 0 || minStock > item.maxStock) {
+      error('حد الطلب يجب أن يكون عدداً صحيحاً غير سالب وألا يتجاوز الحد الأقصى للمخزون');
+      return;
+    }
+
+    setSavingMinStockItemId(item.id);
+    try {
+      await api.updateItem(item.id, { minStock });
+      setItems((currentItems) => currentItems.map((currentItem) => currentItem.id === item.id
+        ? {
+          ...currentItem,
+          minStock,
+          isLowStock: Number(currentItem.totalQuantity) <= minStock,
+        }
+        : currentItem));
+      handleCancelMinStockEdit();
+      success('تم تحديث حد الطلب للصنف');
+    } catch (err: any) {
+      error(err.response?.data?.error || err.message || 'تعذر تحديث حد الطلب');
+    } finally {
+      setSavingMinStockItemId(null);
+    }
   };
 
   const handleNewItem = () => {
@@ -695,7 +734,54 @@ export const ItemsCatalog: React.FC = () => {
                         {item.totalQuantity} {item.unit?.symbol}
                       </span>
                     </td>
-                    <td className="p-3.5 text-slate-400 font-mono">{item.minStock}</td>
+                    <td className="p-3.5">
+                      {editingMinStockItemId === item.id ? (
+                        <div className="flex items-center gap-1">
+                          <input
+                            type="number"
+                            min="0"
+                            max={item.maxStock}
+                            step="1"
+                            autoFocus
+                            value={minStockDraft}
+                            onChange={(event) => setMinStockDraft(event.target.value)}
+                            onKeyDown={(event) => {
+                              if (event.key === 'Enter') void handleSaveMinStock(item);
+                              if (event.key === 'Escape') handleCancelMinStockEdit();
+                            }}
+                            className="w-20 rounded-lg border border-slate-300 px-2 py-1 text-center font-mono"
+                          />
+                          <button
+                            type="button"
+                            disabled={savingMinStockItemId === item.id}
+                            onClick={() => void handleSaveMinStock(item)}
+                            aria-label={`حفظ حد الطلب لـ ${item.nameAr}`}
+                            className="rounded-lg p-1 text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
+                          >
+                            <Check className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={savingMinStockItemId === item.id}
+                            onClick={handleCancelMinStockEdit}
+                            aria-label={`إلغاء تعديل حد الطلب لـ ${item.nameAr}`}
+                            className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 disabled:opacity-50"
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleStartMinStockEdit(item)}
+                          aria-label={`تعديل حد الطلب لـ ${item.nameAr}`}
+                          className="flex items-center gap-1 rounded-lg px-2 py-1 font-mono text-slate-500 hover:bg-brand-50 hover:text-brand-700"
+                        >
+                          <span>{item.minStock}</span>
+                          <Edit2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </td>
                     <td className="p-3.5">
                       <button
                         type="button"

@@ -1364,6 +1364,14 @@ router.put('/:id', authenticate, loadUserPermissions, requirePermission('manage_
     }
     const currentItem = await prisma.item.findUnique({ where: { id: req.params.id } });
     if (!currentItem) return res.status(404).json({ error: 'الصنف غير موجود' });
+    const minStock = updateData.minStock === undefined ? currentItem.minStock : Number(updateData.minStock);
+    const maxStock = updateData.maxStock === undefined ? currentItem.maxStock : Number(updateData.maxStock);
+    if (!Number.isSafeInteger(minStock) || minStock < 0
+      || !Number.isSafeInteger(maxStock) || maxStock < minStock) {
+      return res.status(400).json({ error: 'حد الطلب والحد الأقصى للمخزون يجب أن يكونا عددين صحيحين، والحد الأقصى لا يقل عن حد الطلب' });
+    }
+    if (updateData.minStock !== undefined) updateData.minStock = minStock;
+    if (updateData.maxStock !== undefined) updateData.maxStock = maxStock;
     if (hasPermission(authenticatedReq, 'manage_item_prices')) {
       const hasForeignPricingInput = ['currency', 'foreignPrice', 'profitMarginPct']
         .some((field) => Object.prototype.hasOwnProperty.call(updateData, field));

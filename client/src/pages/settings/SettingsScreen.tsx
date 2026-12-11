@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { 
   Settings, Building, ShieldCheck, History, 
   Save, Plus, MapPin, Phone, Mail, CheckCircle2, Printer,
-  Users, Key, FileText, Search, MessageCircle, Database, Download, RotateCcw, Warehouse
+  Users, Key, FileText, Search, MessageCircle, Database, Download, RotateCcw, Warehouse, Upload
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -40,6 +40,7 @@ const invoicePrintFieldLabels: { key: keyof PrintSettings['invoiceFields']; labe
 ];
 
 export const SettingsScreen: React.FC = () => {
+  const logoInputRef = useRef<HTMLInputElement>(null);
   const [searchParams] = useSearchParams();
   const { showToast } = useToast();
   const { user } = useAuth();
@@ -364,6 +365,29 @@ export const SettingsScreen: React.FC = () => {
     } catch (err: any) {
       showToast(err.response?.data?.error || 'فشل حفظ البيانات', 'error');
     }
+  };
+
+  const handleLogoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      showToast('يرجى اختيار صورة بصيغة JPG أو PNG أو WebP', 'error');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      showToast('يجب ألا يتجاوز حجم الشعار 2 ميجابايت', 'error');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setCompany({ ...company, logoUrl: reader.result });
+        showToast('تم اختيار الشعار، اضغط حفظ بيانات المنشأة لإتمام التحديث', 'success');
+      }
+    };
+    reader.onerror = () => showToast('تعذر قراءة ملف الشعار', 'error');
+    reader.readAsDataURL(file);
   };
 
   // Add Branch
@@ -770,10 +794,36 @@ export const SettingsScreen: React.FC = () => {
                 <span className="mb-1 block">الموقع الإلكتروني</span>
                 <input value={company.website || ''} onChange={(e) => setCompany({ ...company, website: e.target.value })} className="w-full rounded-xl border px-3 py-2 text-sm font-normal" dir="ltr" />
               </label>
-              <label className="text-xs font-bold text-slate-700">
-                <span className="mb-1 block">رابط شعار المنشأة</span>
-                <input value={company.logoUrl || ''} onChange={(e) => setCompany({ ...company, logoUrl: e.target.value })} className="w-full rounded-xl border px-3 py-2 text-sm font-normal" dir="ltr" />
-              </label>
+              <div className="text-xs font-bold text-slate-700">
+                <span className="mb-1 block">شعار المنشأة</span>
+                <div className="flex items-center gap-2">
+                  {company.logoUrl && (
+                    <img src={company.logoUrl} alt="شعار المنشأة" className="h-12 w-12 rounded-lg border object-contain" />
+                  )}
+                  <input
+                    ref={logoInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleLogoUpload}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => logoInputRef.current?.click()}
+                    className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
+                  >
+                    <Upload className="h-4 w-4" />
+                    إضافة / تغيير الشعار
+                  </button>
+                </div>
+                <input
+                  value={company.logoUrl || ''}
+                  onChange={(e) => setCompany({ ...company, logoUrl: e.target.value })}
+                  placeholder="أو أدخل رابط صورة الشعار"
+                  className="mt-2 w-full rounded-xl border px-3 py-2 text-sm font-normal"
+                  dir="ltr"
+                />
+              </div>
               <label className="text-xs font-bold text-slate-700">
                 <span className="mb-1 block">العملة الرسمية</span>
                 <input value="جنيه مصري (ج.م)" readOnly className="w-full rounded-xl border bg-slate-100 px-3 py-2 text-sm font-normal" />

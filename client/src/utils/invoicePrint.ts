@@ -1,4 +1,5 @@
 import { getPaperSizeCss, parsePrintSettings, type PrintSettings } from './printSettings';
+import { getPrintableLogoUrl } from './printLogo';
 
 const escapeHtml = (value: unknown) =>
   String(value ?? '').replace(/[&<>"']/g, (character) => ({
@@ -30,6 +31,7 @@ export const printSalesInvoice = (
   const invoiceItems = Array.isArray(invoice.items) ? invoice.items : [];
   const isQuotation = invoice.invoiceType === 'QUOTATION';
   const documentLabel = isQuotation ? 'عرض سعر' : 'فاتورة';
+  const logoUrl = getPrintableLogoUrl(company?.logoUrl);
 
   const columns = [
     { key: 'itemCode', title: 'الكود', render: (item: any) => item.item?.sku || item.item?.barcode || '-' },
@@ -88,6 +90,8 @@ export const printSalesInvoice = (
           * { box-sizing: border-box; }
           body { color: #111827; font: ${thermal ? '11px' : '13px'} Arial, sans-serif; margin: 0 auto; max-width: ${settings.documents.paperSize === 'THERMAL_58' ? '52mm' : settings.documents.paperSize === 'THERMAL_80' ? '74mm' : '100%'}; }
           header { border-bottom: 1px solid #9ca3af; margin-bottom: 12px; padding-bottom: 10px; }
+          .company-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+          .company-logo { max-width: 90px; max-height: 70px; object-fit: contain; }
           h1 { font-size: ${thermal ? '16px' : '21px'}; margin: 0 0 6px; }
           .meta, .details { display: grid; gap: 4px; margin-bottom: 12px; }
           .details { border: 1px solid #d1d5db; padding: 8px; }
@@ -103,9 +107,14 @@ export const printSalesInvoice = (
       </head>
       <body>
         <header>
-          ${settings.showCompanyName && company?.name ? `<h1>${escapeHtml(company.name)}</h1>` : ''}
-          ${company?.invoiceHeader ? `<div>${escapeHtml(company.invoiceHeader)}</div>` : ''}
-          ${companyDetails}
+          <div class="company-header">
+            <div>
+              ${settings.showCompanyName && company?.name ? `<h1>${escapeHtml(company.name)}</h1>` : ''}
+              ${company?.invoiceHeader ? `<div>${escapeHtml(company.invoiceHeader)}</div>` : ''}
+              ${companyDetails}
+            </div>
+            ${logoUrl ? `<img class="company-logo" src="${escapeHtml(logoUrl)}" alt="شعار المنشأة">` : ''}
+          </div>
           <div class="meta"><strong>${documentLabel} رقم: ${escapeHtml(invoice.invoiceNumber)}</strong>
             ${fields.invoiceDate ? `<span>التاريخ: ${escapeHtml(new Date(invoice.date || invoice.createdAt || Date.now()).toLocaleString('ar-EG'))}</span>` : ''}
           </div>
