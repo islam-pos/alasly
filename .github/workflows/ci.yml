@@ -49,6 +49,21 @@ jobs:
           path: client/dist/
           if-no-files-found: error
           retention-days: 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-deploy
+          path: |
+            server/dist/
+            server/generated/prisma/
+            server/src/
+            server/cpanel-start.cjs
+            server/cpanel-start.mjs
+            server/package.json
+            server/package-lock.json
+            server/tsconfig.json
+            server/prisma/schema.prisma
+          if-no-files-found: error
+          retention-days: 1
 
   deploy-cpanel:
     needs: validate
@@ -69,6 +84,10 @@ jobs:
         with:
           name: client-dist
           path: client-dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: server-deploy
+          path: server-deploy
       - name: Configure cPanel SSH access
         shell: bash
         run: |
@@ -98,36 +117,12 @@ jobs:
           set -euo pipefail
           ssh_options=(-i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -p "$CPANEL_SSH_PORT")
           remote="$CPANEL_SSH_USER@$CPANEL_SSH_HOST"
-          remote_stage="$CPANEL_REPOSITORY_PATH/.git/alasly-deploy-$GITHUB_SHA"
-          ssh "${ssh_options[@]}" "$remote" "umask 077; mkdir -p '$remote_stage'"
-          cleanup() {
-            ssh "${ssh_options[@]}" "$remote" "rm -rf -- '$remote_stage'" >/dev/null 2>&1 || true
-            rm -f "$HOME/.ssh/id_ed25519"
-          }
-          trap cleanup EXIT
-          scp -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -P "$CPANEL_SSH_PORT" -r client-dist "$remote:$remote_stage/"
-          ssh "${ssh_options[@]}" "$remote" bash -s -- "$CPANEL_REPOSITORY_PATH" "$GITHUB_SHA" "$remote_stage/client-dist" <<'REMOTE'
-          set -euo pipefail
-          repository="$1"
-          expected_commit="$2"
-          client_dist="$3"
-          if [[ ! -d "$repository/.git" || ! -f "$repository/.cpanel.yml" ]]; then
-            echo "The configured path is not the cPanel Git repository root." >&2
-            exit 1
-          fi
-          if [[ "$(git -C "$repository" branch --show-current)" != "main" ]]; then
-            echo "The cPanel repository must have its main branch checked out." >&2
-            exit 1
-          fi
-          if [[ -n "$(git -C "$repository" status --porcelain)" ]]; then
-            echo "The cPanel Git working tree must be clean before deployment." >&2
-            exit 1
-          fi
-          git -C "$repository" fetch origin main
-          git -C "$repository" merge --ff-only FETCH_HEAD
-          if [[ "$(git -C "$repository" rev-parse HEAD)" != "$expected_commit" ]]; then
-            echo "The cPanel checkout does not match the GitHub commit that passed CI." >&2
-            exit 1
-          fi
-          CLIENT_DIST_DIR="$client_dist" /bin/bash "$repository/server/cpanel-deploy.sh"
-          REMOTE
+          scp -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -P "$CPANEL_SSH_PORT" -r client-dist/. "$remote:autocare-erp/client/dist/"
+          scp -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -P "$CPANEL_SSH_PORT" -r server-deploy/dist/. "$remote:autocare-erp/server/dist/"
+          scp -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -P "$CPANEL_SSH_PORT" -r server-deploy/generated/prisma/. "$remote:autocare-erp/server/generated/prisma/"
+          scp -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -P "$CPANEL_SSH_PORT" -r server-deploy/src/. "$remote:autocare-erp/server/src/"
+          scp -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -P "$CPANEL_SSH_PORT" server-deploy/prisma/schema.prisma "$remote:autocare-erp/server/prisma/schema.prisma"
+          scp -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -P "$CPANEL_SSH_PORT" server-deploy/cpanel-start.cjs server-deploy/cpanel-start.mjs server-deploy/package.json server-deploy/package-lock.json server-deploy/tsconfig.json "$remote:autocare-erp/server/"
+          printf 'restart\n' > "$RUNNER_TEMP/restart.txt"
+          scp -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -P "$CPANEL_SSH_PORT" "$RUNNER_TEMP/restart.txt" "$remote:autocare-erp/server/tmp/restart.txt"
+          rm -f "$HOME/.ssh/id_ed25519"
