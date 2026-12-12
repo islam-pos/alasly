@@ -170,6 +170,7 @@ const sendTemplate = async (
   templateName: string,
   bodyParameters: string[],
   documentId?: string,
+  documentFileName = 'invoice.pdf',
 ) => {
   const config = getWhatsAppConfig();
   if (!config.graphVersion || !config.phoneNumberId || !config.accessToken) {
@@ -179,7 +180,7 @@ const sendTemplate = async (
   if (documentId) {
     components.push({
       type: 'header',
-      parameters: [{ type: 'document', document: { id: documentId, filename: 'invoice.pdf' } }],
+      parameters: [{ type: 'document', document: { id: documentId, filename: documentFileName } }],
     });
   }
   if (bodyParameters.length) {
@@ -233,7 +234,7 @@ export const sendInvoicePdf = async (
     recipientName || '',
     invoice.invoiceNumber,
     String(invoice.grandTotal ?? ''),
-  ], mediaId);
+  ], mediaId, `${invoice.invoiceNumber}.pdf`);
 };
 
 export const createPublicPurchaseRequestLink = async (requestId: string) => {

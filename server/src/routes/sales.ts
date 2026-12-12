@@ -2135,6 +2135,10 @@ router.post('/invoices/:id/convert-quotation', async (req: AuthenticatedRequest,
       return { invoice, alreadyConverted: false };
     });
 
+    let whatsappNotification: { sent: boolean; reason?: string } | { sent: false; error: string } = {
+      sent: false,
+      reason: 'no_opt_in_or_number',
+    };
     if (!result.alreadyConverted) {
       await logAudit({
         action: 'CONVERT',
@@ -2142,8 +2146,24 @@ router.post('/invoices/:id/convert-quotation', async (req: AuthenticatedRequest,
         entityId: req.params.id,
         details: `تحويل عرض السعر إلى الفاتورة ${result.invoice.invoiceNumber}`,
       });
+      if (result.invoice.customer?.whatsappOptIn && result.invoice.customer.whatsappNumber) {
+        try {
+          const company = await prisma.companySetting.findFirst();
+          if (!company) throw new Error('بيانات المنشأة غير موجودة لإنشاء ملف الفاتورة');
+          whatsappNotification = await sendInvoicePdf('sales', result.invoice, company, result.invoice.customer);
+        } catch (whatsappError) {
+          console.error(`WhatsApp sales invoice send failed for ${result.invoice.invoiceNumber}:`, whatsappError);
+          whatsappNotification = {
+            sent: false,
+            error: whatsappError instanceof Error ? whatsappError.message : 'تعذر إرسال الفاتورة عبر واتساب',
+          };
+        }
+      }
     }
-    res.status(result.alreadyConverted ? 200 : 201).json(presentSalesInvoice(result.invoice, req));
+    res.status(result.alreadyConverted ? 200 : 201).json({
+      ...presentSalesInvoice(result.invoice, req),
+      whatsappNotification,
+    });
   } catch (error: any) {
     console.error('Sales quotation conversion failed:', error);
     res.status(400).json({ error: error.message || 'تعذر تحويل عرض السعر إلى فاتورة' });
