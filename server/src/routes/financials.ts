@@ -6,6 +6,7 @@ import { logAudit } from '../middleware/audit';
 import { postJournalEntry } from '../services/accounting';
 import { getChequePostingLines, getChequeReversalLines } from '../services/chequeAccounting';
 import { findUniqueBankTransactionMatch, isStatementDirection, parseBankStatementCsv } from '../services/bankReconciliation';
+import { enqueueWhatsappDocument } from '../services/whatsappDocuments';
 
 const router = Router();
 
@@ -304,6 +305,22 @@ router.post('/cash/vouchers', async (req, res) => {
       entityId: transaction.id,
       details: `${type === 'RECEIPT' ? 'سند قبض' : 'سند صرف'} بمبلغ ${amountVal} ج.م لصالح/من ${partyName}`,
     });
+    if (type === 'PAYMENT' && supplierId && typeof referenceId === 'string' && referenceId) {
+      const invoice = await prisma.purchaseInvoice.findFirst({
+        where: { id: referenceId, supplierId },
+        select: { id: true, invoiceNumber: true },
+      });
+      if (invoice) {
+        void enqueueWhatsappDocument(
+          'purchaseInvoice',
+          invoice.id,
+          (req as AuthenticatedRequest).user?.id,
+          false,
+          undefined,
+          `payment-${transaction.id}`,
+        ).catch((error) => console.error(`Supplier payment notice enqueue failed for ${invoice.invoiceNumber}:`, error));
+      }
+    }
 
     res.status(201).json(transaction);
   } catch (err: any) {

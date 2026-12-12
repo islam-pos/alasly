@@ -7,6 +7,7 @@ const audit_1 = require("../middleware/audit");
 const accounting_1 = require("../services/accounting");
 const chequeAccounting_1 = require("../services/chequeAccounting");
 const bankReconciliation_1 = require("../services/bankReconciliation");
+const whatsappDocuments_1 = require("../services/whatsappDocuments");
 const router = (0, express_1.Router)();
 router.get('/cashboxes', async (_req, res) => {
     try {
@@ -273,6 +274,15 @@ router.post('/cash/vouchers', async (req, res) => {
             entityId: transaction.id,
             details: `${type === 'RECEIPT' ? 'سند قبض' : 'سند صرف'} بمبلغ ${amountVal} ج.م لصالح/من ${partyName}`,
         });
+        if (type === 'PAYMENT' && supplierId && typeof referenceId === 'string' && referenceId) {
+            const invoice = await prisma_1.prisma.purchaseInvoice.findFirst({
+                where: { id: referenceId, supplierId },
+                select: { id: true, invoiceNumber: true },
+            });
+            if (invoice) {
+                void (0, whatsappDocuments_1.enqueueWhatsappDocument)('purchaseInvoice', invoice.id, req.user?.id, false, undefined, `payment-${transaction.id}`).catch((error) => console.error(`Supplier payment notice enqueue failed for ${invoice.invoiceNumber}:`, error));
+            }
+        }
         res.status(201).json(transaction);
     }
     catch (err) {

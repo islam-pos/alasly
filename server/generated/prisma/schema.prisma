@@ -156,6 +156,26 @@ model NotificationDelivery {
   @@index([status, updatedAt])
 }
 
+model WhatsappDocumentDelivery {
+  id            String    @id @default(uuid())
+  eventKey      String    @unique
+  documentType  String
+  documentId    String
+  recipient     String
+  format        String
+  status        String    @default("PENDING")
+  attemptCount  Int       @default(0)
+  nextAttemptAt DateTime  @default(now())
+  lastError     String?
+  createdById   String?
+  sentAt        DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([status, nextAttemptAt])
+  @@index([documentType, documentId, createdAt])
+}
+
 model Branch {
   id               String               @id @default(uuid())
   code             String               @unique

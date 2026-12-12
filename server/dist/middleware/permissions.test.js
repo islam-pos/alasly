@@ -39,3 +39,9 @@ const permissions_1 = require("./permissions");
     strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/master/suppliers/supplier-id/credit-limit', 'PATCH'), ['manage_purchases', 'manage_expenses']);
     strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/inventory/items/item-id/prices', 'PUT'), ['manage_inventory']);
 });
+(0, node_test_1.default)('manual WhatsApp document sends require the matching business permission', () => {
+    strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/settings/integrations/documents/salesInvoice/invoice-id/send', 'POST'), ['manage_sales']);
+    strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/settings/integrations/documents/repairOrder/order-id/send', 'POST'), ['manage_workshop', 'manage_jobcards']);
+    strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/settings/integrations/documents/purchaseReturn/return-id/send', 'POST'), ['manage_purchases']);
+    strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/settings/integrations/documents/queue', 'GET'), ['manage_settings']);
+});

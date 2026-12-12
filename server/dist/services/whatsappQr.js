@@ -36,7 +36,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.startWhatsappQrSessionIfPresent = exports.sendWhatsappQrDocument = exports.sendWhatsappQrMessage = exports.disconnectWhatsappQr = exports.startWhatsappQrPairing = exports.getWhatsappQrStatus = void 0;
+exports.startWhatsappQrSessionIfPresent = exports.sendWhatsappQrImage = exports.sendWhatsappQrDocument = exports.sendWhatsappQrMessage = exports.disconnectWhatsappQr = exports.startWhatsappQrPairing = exports.getWhatsappQrStatus = void 0;
 const baileys_1 = __importStar(require("@whiskeysockets/baileys"));
 const boom_1 = require("@hapi/boom");
 const pino_1 = __importDefault(require("pino"));
@@ -191,7 +191,9 @@ const connect = async () => {
                 status.connecting = false;
                 status.qrCode = null;
                 status.error = null;
-                status.phoneNumber = client.user?.id.split(':')[0].split('@')[0] || '';
+                status.phoneNumber = client.user?.jid?.split('@')[0]
+                    || client.user?.id.split(':')[0].split('@')[0]
+                    || '';
                 return;
             }
             if (update.connection !== 'close')
@@ -293,7 +295,10 @@ const sendWhatsappQrMessage = async (phoneNumber, text) => {
     if (!status.connected || !socket)
         throw new Error('WhatsApp QR account is not connected');
     const digits = normalizeQrPhone(phoneNumber);
-    await socket.sendMessage(`${digits}@s.whatsapp.net`, { text: text.slice(0, 3900) });
+    const target = digits === status.phoneNumber && socket.user?.lid
+        ? socket.user.lid
+        : `${digits}@s.whatsapp.net`;
+    await socket.sendMessage(target, { text: text.slice(0, 3900) });
 };
 exports.sendWhatsappQrMessage = sendWhatsappQrMessage;
 const sendWhatsappQrDocument = async (phoneNumber, fileName, content, caption) => {
@@ -308,6 +313,17 @@ const sendWhatsappQrDocument = async (phoneNumber, fileName, content, caption) =
     });
 };
 exports.sendWhatsappQrDocument = sendWhatsappQrDocument;
+const sendWhatsappQrImage = async (phoneNumber, content, mimeType, caption) => {
+    if (!status.connected || !socket)
+        throw new Error('WhatsApp QR account is not connected');
+    const digits = normalizeQrPhone(phoneNumber);
+    await socket.sendMessage(`${digits}@s.whatsapp.net`, {
+        image: content,
+        mimetype: mimeType,
+        caption: caption.slice(0, 3900),
+    });
+};
+exports.sendWhatsappQrImage = sendWhatsappQrImage;
 const startWhatsappQrSessionIfPresent = async () => {
     if (initialConnectionStarted)
         return;

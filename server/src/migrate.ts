@@ -87,6 +87,25 @@ const migrateLegacySchema = async () => {
   await prisma.$executeRaw`CREATE UNIQUE INDEX IF NOT EXISTS "NotificationDelivery_channel_eventKey_key" ON "NotificationDelivery"("channel", "eventKey")`;
   await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "NotificationDelivery_status_nextAttemptAt_idx" ON "NotificationDelivery"("status", "nextAttemptAt")`;
   await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "NotificationDelivery_status_updatedAt_idx" ON "NotificationDelivery"("status", "updatedAt")`;
+  await prisma.$executeRaw`CREATE TABLE IF NOT EXISTS "WhatsappDocumentDelivery" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "eventKey" TEXT NOT NULL,
+    "documentType" TEXT NOT NULL,
+    "documentId" TEXT NOT NULL,
+    "recipient" TEXT NOT NULL,
+    "format" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'PENDING',
+    "attemptCount" INTEGER NOT NULL DEFAULT 0,
+    "nextAttemptAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "lastError" TEXT,
+    "createdById" TEXT,
+    "sentAt" DATETIME,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`;
+  await prisma.$executeRaw`CREATE UNIQUE INDEX IF NOT EXISTS "WhatsappDocumentDelivery_eventKey_key" ON "WhatsappDocumentDelivery"("eventKey")`;
+  await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "WhatsappDocumentDelivery_status_nextAttemptAt_idx" ON "WhatsappDocumentDelivery"("status", "nextAttemptAt")`;
+  await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "WhatsappDocumentDelivery_documentType_documentId_createdAt_idx" ON "WhatsappDocumentDelivery"("documentType", "documentId", "createdAt")`;
   await prisma.$executeRaw`CREATE TABLE IF NOT EXISTS "MaintenanceReminder" ("id" TEXT NOT NULL PRIMARY KEY, "vehicleId" TEXT NOT NULL, "serviceName" TEXT NOT NULL, "dueDate" DATETIME, "dueOdometer" INTEGER, "status" TEXT NOT NULL DEFAULT 'PENDING', "notes" TEXT, "sentAt" DATETIME, "lastAttemptAt" DATETIME, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "MaintenanceReminder_vehicleId_fkey" FOREIGN KEY ("vehicleId") REFERENCES "Vehicle"("id") ON DELETE CASCADE ON UPDATE CASCADE)`;
   await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "MaintenanceReminder_status_dueDate_idx" ON "MaintenanceReminder"("status", "dueDate")`;
   await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "MaintenanceReminder_vehicleId_status_idx" ON "MaintenanceReminder"("vehicleId", "status")`;

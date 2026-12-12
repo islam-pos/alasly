@@ -293,6 +293,21 @@ export const sendWhatsappQrDocument = async (
   });
 };
 
+export const sendWhatsappQrImage = async (
+  phoneNumber: string,
+  content: Buffer,
+  mimeType: 'image/png' | 'image/jpeg',
+  caption: string,
+) => {
+  if (!status.connected || !socket) throw new Error('WhatsApp QR account is not connected');
+  const digits = normalizeQrPhone(phoneNumber);
+  await socket.sendMessage(`${digits}@s.whatsapp.net`, {
+    image: content,
+    mimetype: mimeType,
+    caption: caption.slice(0, 3900),
+  });
+};
+
 export const startWhatsappQrSessionIfPresent = async () => {
   if (initialConnectionStarted) return;
   initialConnectionStarted = true;

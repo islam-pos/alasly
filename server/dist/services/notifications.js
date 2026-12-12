@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.startNotificationScheduler = exports.sendShiftSummary = exports.notifyAuditActivity = exports.notifyEvent = exports.testIntegration = exports.processNotificationOutbox = exports.saveIntegrationSettings = exports.getIntegrationStatus = exports.getIntegrationState = void 0;
+exports.startNotificationScheduler = exports.sendShiftSummary = exports.notifyAuditActivity = exports.notifyEvent = exports.testIntegration = exports.processNotificationOutbox = exports.saveIntegrationSettings = exports.getIntegrationStatus = exports.getIntegrationState = exports.defaultWhatsappDocumentSettings = void 0;
 const crypto_1 = require("crypto");
 const prisma_1 = require("../lib/prisma");
 const whatsappQr_1 = require("./whatsappQr");
@@ -18,6 +18,16 @@ const defaultOptions = {
     updates: false,
     shiftSummary: false,
 };
+exports.defaultWhatsappDocumentSettings = {
+    salesInvoice: { enabled: false, format: 'PDF' },
+    quotation: { enabled: false, format: 'PDF' },
+    repairOrder: { enabled: false, format: 'PDF' },
+    purchaseRequest: { enabled: false, format: 'PDF' },
+    purchaseInvoice: { enabled: false, format: 'PDF' },
+    purchaseReturn: { enabled: false, format: 'PDF' },
+};
+const documentTypes = Object.keys(exports.defaultWhatsappDocumentSettings);
+const validDocumentFormats = ['PDF', 'PNG', 'JPEG'];
 const integrationRow = () => prisma_1.prisma.notificationIntegration.upsert({
     where: { id: 1 },
     create: { id: 1 },
@@ -29,10 +39,28 @@ const getIntegrationState = async () => {
 exports.getIntegrationState = getIntegrationState;
 const readIntegrationState = async () => {
     const row = await integrationRow();
+    const parsedOptions = JSON.parse(row.options);
+    const rawDocuments = parsedOptions.documentDelivery;
+    const documents = Object.fromEntries(documentTypes.map((type) => {
+        const raw = rawDocuments && typeof rawDocuments === 'object'
+            ? rawDocuments[type]
+            : undefined;
+        const settings = raw && typeof raw === 'object' ? raw : {};
+        return [type, {
+                enabled: settings.enabled === true,
+                format: validDocumentFormats.includes(settings.format)
+                    ? settings.format
+                    : 'PDF',
+            }];
+    }));
     return {
         state: {
             whatsappPhone: row.whatsappPhone || '',
-            options: { ...defaultOptions, ...JSON.parse(row.options) },
+            options: Object.fromEntries(optionKeys.map((key) => [
+                key,
+                typeof parsedOptions[key] === 'boolean' ? parsedOptions[key] : defaultOptions[key],
+            ])),
+            documents,
             shiftEndTime: row.shiftEndTime,
             timeZone: row.timeZone,
         },
@@ -53,6 +81,7 @@ const getIntegrationStatus = async () => {
         },
         telegram,
         options: state.options,
+        documents: state.documents,
         shiftEndTime: state.shiftEndTime,
         timeZone: state.timeZone,
     };
@@ -70,6 +99,20 @@ const saveIntegrationSettings = async (input) => {
         key,
         typeof rawOptions[key] === 'boolean' ? rawOptions[key] : current.options[key],
     ]));
+    const rawDocuments = input.documents && typeof input.documents === 'object'
+        ? input.documents
+        : current.documents;
+    const documents = Object.fromEntries(documentTypes.map((type) => {
+        const raw = rawDocuments[type];
+        const settings = raw && typeof raw === 'object' ? raw : current.documents[type];
+        const format = validDocumentFormats.includes(settings.format)
+            ? settings.format
+            : current.documents[type].format;
+        return [type, {
+                enabled: typeof settings.enabled === 'boolean' ? settings.enabled : current.documents[type].enabled,
+                format,
+            }];
+    }));
     const shiftEndTime = typeof input.shiftEndTime === 'string' && /^\d{2}:\d{2}$/.test(input.shiftEndTime)
         ? input.shiftEndTime
         : current.shiftEndTime;
@@ -86,7 +129,7 @@ const saveIntegrationSettings = async (input) => {
             whatsapp: null,
             whatsappPhone,
             telegram: null,
-            options: JSON.stringify(options),
+            options: JSON.stringify({ ...options, documentDelivery: documents }),
             shiftEndTime,
             timeZone: 'Africa/Cairo',
         },
@@ -94,7 +137,7 @@ const saveIntegrationSettings = async (input) => {
             whatsapp: null,
             whatsappPhone,
             telegram: null,
-            options: JSON.stringify(options),
+            options: JSON.stringify({ ...options, documentDelivery: documents }),
             shiftEndTime,
             timeZone: 'Africa/Cairo',
         },

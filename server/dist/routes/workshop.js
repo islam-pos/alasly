@@ -8,6 +8,7 @@ const crypto_1 = require("crypto");
 const promises_1 = require("fs/promises");
 const path_1 = __importDefault(require("path"));
 const prisma_1 = require("../lib/prisma");
+const whatsappDocuments_1 = require("../services/whatsappDocuments");
 const audit_1 = require("../middleware/audit");
 const documentNumbers_1 = require("../services/documentNumbers");
 const accounting_1 = require("../services/accounting");
@@ -772,6 +773,8 @@ router.post('/job-cards', async (req, res) => {
             entityId: jobCard.id,
             details: `فتح أمر إصلاح جديد رقم ${orderNumber} للسيارة ${jobCard.vehicle.plateNumber}`,
         });
+        void (0, whatsappDocuments_1.enqueueWhatsappDocument)('repairOrder', jobCard.id, req.user?.id)
+            .catch((error) => console.error(`Repair order WhatsApp enqueue failed for ${jobCard.orderNumber}:`, error));
         res.status(201).json(jobCard);
     }
     catch (err) {
@@ -1264,6 +1267,8 @@ router.patch('/job-cards/:id/status', async (req, res) => {
             entityId: updated.id,
             details: `تحديث حالة أمر الإصلاح ${updated.orderNumber} من ${currentOrder.status} إلى ${status}`,
         });
+        void (0, whatsappDocuments_1.enqueueWhatsappDocument)('repairOrder', updated.id, req.user?.id, false, undefined, `status-${updated.status}`)
+            .catch((error) => console.error(`Repair order status WhatsApp enqueue failed for ${updated.orderNumber}:`, error));
         res.json(updated);
     }
     catch (err) {

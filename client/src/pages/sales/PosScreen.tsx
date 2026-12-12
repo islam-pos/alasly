@@ -1046,6 +1046,8 @@ export const PosScreen: React.FC = () => {
       success(`تم إصدار فاتورة البيع ${res.invoiceNumber} بنجاح!`);
       if (res.whatsappNotification?.sent) {
         success('تم إرسال نسخة PDF للعميل عبر واتساب');
+      } else if (res.whatsappNotification?.queued) {
+        success('تمت إضافة نسخة الفاتورة إلى قائمة إرسال WhatsApp');
       } else if (selectedCustomerId && res.whatsappNotification?.reason === 'not_configured') {
         error('لم تُرسل الفاتورة عبر واتساب: إعدادات WhatsApp Cloud API غير مكتملة');
       } else if (selectedCustomerId && res.whatsappNotification?.reason === 'no_opt_in_or_number') {

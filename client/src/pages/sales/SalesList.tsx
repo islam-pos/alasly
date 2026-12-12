@@ -22,6 +22,7 @@ import { useAuth } from '../../context/AuthContext';
 import { exportToExcel, exportToPdf, formatExportDate } from '../../utils/exports';
 import { printSalesInvoice } from '../../utils/invoicePrint';
 import { SalesReturnsList } from '../invoices/InvoiceReturns';
+import { WhatsappDocumentSendButton } from '../../components/common/WhatsappDocumentSendButton';
 
 export const SalesList: React.FC = () => {
   const [invoices, setInvoices] = useState<any[]>([]);
@@ -822,7 +823,12 @@ export const SalesList: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex justify-between pt-2">
+            <div className="flex flex-wrap justify-between gap-2 pt-2">
+              <WhatsappDocumentSendButton
+                type={selectedInvoice.invoiceType === 'QUOTATION' ? 'quotation' : 'salesInvoice'}
+                documentId={selectedInvoice.id}
+                title="المستند"
+              />
               <button
                 onClick={() => handlePrintInvoice(selectedInvoice)}
                 className="px-4 py-2 bg-slate-900 text-white font-bold rounded-xl text-xs flex items-center gap-1.5"

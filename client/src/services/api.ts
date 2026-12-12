@@ -6,6 +6,7 @@ import type {
   NotificationIntegrationStatus,
   NotificationQrStatus,
   NotificationTelegramQrStatus,
+  WhatsappDocumentDeliveryRecord,
 } from '../types/notifications';
 import { getCachedResponse, getCurrentOfflineCacheScope, saveCachedResponse } from './offlineCache';
 import { queueOfflineMutation } from './offlineSync';
@@ -1697,6 +1698,21 @@ const apiClient = {
       body: JSON.stringify(data),
     }).then((res) => handleResponse<{ data: NotificationIntegrationStatus }>(res)),
 
+  sendWhatsappDocument: (
+    type: 'salesInvoice' | 'quotation' | 'repairOrder' | 'purchaseRequest' | 'purchaseInvoice' | 'purchaseReturn',
+    id: string,
+    format?: 'PDF' | 'PNG' | 'JPEG',
+  ) =>
+    fetch(`${BASE_URL}/settings/integrations/documents/${type}/${encodeURIComponent(id)}/send`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ format }),
+    }).then((res) => handleResponse<{ data: { queued: boolean } }>(res)),
+
+  getWhatsappDocumentQueue: () =>
+    fetch(`${BASE_URL}/settings/integrations/documents/queue`, { headers: getHeaders() })
+      .then((res) => handleResponse<{ data: WhatsappDocumentDeliveryRecord[] }>(res)),
+
   testNotificationIntegration: (
     channel: 'whatsapp' | 'telegram',
     data: NotificationConnectionInput,
@@ -1872,6 +1888,7 @@ export const api = Object.assign(apiClient, {
     disconnectTelegramQr: apiClient.disconnectTelegramQr,
     saveNotificationIntegrations: apiClient.saveNotificationIntegrations,
     testNotificationIntegration: apiClient.testNotificationIntegration,
+    getWhatsappDocumentQueue: apiClient.getWhatsappDocumentQueue,
     getBackups: apiClient.getBackups,
     getOperationsHealth: apiClient.getOperationsHealth,
     testOffsiteBackups: apiClient.testOffsiteBackups,

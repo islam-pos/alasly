@@ -83,6 +83,15 @@ const getRequiredPermissions = (path, method) => {
         return ['manage_accounting'];
     if (path.startsWith('/settings/audit-logs'))
         return ['view_audit_logs'];
+    if (path.startsWith('/settings/integrations/documents/') && method === 'POST') {
+        const type = path.split('/')[4];
+        if (type === 'salesInvoice' || type === 'quotation')
+            return ['manage_sales'];
+        if (type === 'repairOrder')
+            return ['manage_workshop', 'manage_jobcards'];
+        if (type === 'purchaseRequest' || type === 'purchaseInvoice' || type === 'purchaseReturn')
+            return ['manage_purchases'];
+    }
     if (path.startsWith('/settings'))
         return ['manage_settings'];
     if (path.startsWith('/assistant/inventory-search'))

@@ -245,6 +245,23 @@ exports.Prisma.NotificationDeliveryScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.WhatsappDocumentDeliveryScalarFieldEnum = {
+  id: 'id',
+  eventKey: 'eventKey',
+  documentType: 'documentType',
+  documentId: 'documentId',
+  recipient: 'recipient',
+  format: 'format',
+  status: 'status',
+  attemptCount: 'attemptCount',
+  nextAttemptAt: 'nextAttemptAt',
+  lastError: 'lastError',
+  createdById: 'createdById',
+  sentAt: 'sentAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.BranchScalarFieldEnum = {
   id: 'id',
   code: 'code',
@@ -1625,6 +1642,7 @@ exports.Prisma.ModelName = {
   WhatsappAuthData: 'WhatsappAuthData',
   TelegramAuthSession: 'TelegramAuthSession',
   NotificationDelivery: 'NotificationDelivery',
+  WhatsappDocumentDelivery: 'WhatsappDocumentDelivery',
   Branch: 'Branch',
   Role: 'Role',
   User: 'User',

@@ -7,6 +7,7 @@ const notifications_1 = require("../services/notifications");
 const whatsappQr_1 = require("../services/whatsappQr");
 const telegramQr_1 = require("../services/telegramQr");
 const offsiteBackups_1 = require("../services/offsiteBackups");
+const whatsappDocuments_1 = require("../services/whatsappDocuments");
 const router = (0, express_1.Router)();
 const requireAdmin = async (req, res) => {
     if (!req.user) {
@@ -93,6 +94,75 @@ router.put('/integrations', async (req, res) => {
     catch (error) {
         const message = error instanceof Error ? error.message : 'تعذر حفظ إعدادات التنبيهات';
         res.status(400).json({ error: message });
+    }
+});
+router.post('/integrations/documents/:type/:id/send', async (req, res) => {
+    const authenticatedRequest = req;
+    if (!authenticatedRequest.user) {
+        res.status(401).json({ error: 'يرجى تسجيل الدخول أولاً' });
+        return;
+    }
+    const documentTypes = [
+        'salesInvoice', 'quotation', 'repairOrder', 'purchaseRequest', 'purchaseInvoice', 'purchaseReturn',
+    ];
+    const requiredPermission = {
+        salesInvoice: ['manage_sales'],
+        quotation: ['manage_sales'],
+        repairOrder: ['manage_workshop', 'manage_jobcards'],
+        purchaseRequest: ['manage_purchases'],
+        purchaseInvoice: ['manage_purchases'],
+        purchaseReturn: ['manage_purchases'],
+    };
+    const formats = ['PDF', 'PNG', 'JPEG'];
+    if (!documentTypes.includes(req.params.type)) {
+        res.status(400).json({ error: 'نوع المستند غير معروف' });
+        return;
+    }
+    const type = req.params.type;
+    if (authenticatedRequest.authenticatedRole !== 'admin'
+        && !requiredPermission[type].some((permission) => authenticatedRequest.rolePermissions?.includes(permission))) {
+        res.status(403).json({ error: 'لا تملك صلاحية إرسال هذا النوع من المستندات' });
+        return;
+    }
+    const format = req.body?.format;
+    if (format !== undefined && !formats.includes(format)) {
+        res.status(400).json({ error: 'صيغة المستند غير مدعومة' });
+        return;
+    }
+    try {
+        await (0, whatsappDocuments_1.sendWhatsappDocumentManually)(type, req.params.id, authenticatedRequest.user.id, format);
+        res.status(202).json({ queued: true });
+    }
+    catch (error) {
+        const message = error instanceof Error ? error.message : 'تعذر إرسال المستند عبر WhatsApp';
+        res.status(400).json({ error: message });
+    }
+});
+router.get('/integrations/documents/queue', async (req, res) => {
+    if (!await requireAdmin(req, res))
+        return;
+    try {
+        const deliveries = await prisma_1.prisma.whatsappDocumentDelivery.findMany({
+            orderBy: { createdAt: 'desc' },
+            take: 50,
+            select: {
+                id: true,
+                documentType: true,
+                documentId: true,
+                recipient: true,
+                format: true,
+                status: true,
+                attemptCount: true,
+                lastError: true,
+                sentAt: true,
+                createdAt: true,
+            },
+        });
+        res.json(deliveries);
+    }
+    catch (error) {
+        console.error('Failed to load WhatsApp document delivery queue:', error);
+        res.status(500).json({ error: 'تعذر تحميل سجل إرسال المستندات' });
     }
 });
 router.get('/integrations/whatsapp/qr', async (req, res) => {

@@ -3,6 +3,7 @@ import { Plus, RotateCcw, X } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
+import { WhatsappDocumentSendButton } from '../../components/common/WhatsappDocumentSendButton';
 
 type ReturnableItem = {
   id: string;
@@ -376,13 +377,14 @@ export const PurchaseReturnsList: React.FC = () => {
                 <th className="p-3">الإجمالي</th>
                 <th className="p-3">التاريخ</th>
                 <th className="p-3">متابعة المورد</th>
+                <th className="p-3">إرسال</th>
               </tr>
             </thead>
             <tbody className="divide-y">
               {loading ? (
-                <tr><td colSpan={8} className="p-8 text-center text-slate-500">جاري تحميل المرتجعات...</td></tr>
+                <tr><td colSpan={9} className="p-8 text-center text-slate-500">جاري تحميل المرتجعات...</td></tr>
               ) : returns.length === 0 ? (
-                <tr><td colSpan={8} className="p-8 text-center text-slate-500">لا توجد مرتجعات شراء مسجلة.</td></tr>
+                <tr><td colSpan={9} className="p-8 text-center text-slate-500">لا توجد مرتجعات شراء مسجلة.</td></tr>
               ) : returns.map((record) => (
                 <tr key={record.id}>
                   <td className="p-3 font-mono font-bold text-amber-700">{record.returnNumber}</td>
@@ -411,6 +413,9 @@ export const PurchaseReturnsList: React.FC = () => {
                         <button type="button" onClick={() => updateSupplierResolution(record, 'REJECTED')} className="rounded bg-rose-100 px-2 py-1 text-[10px] font-bold text-rose-800">رفض</button>
                       </div>
                     )}
+                  </td>
+                  <td className="p-3">
+                    <WhatsappDocumentSendButton type="purchaseReturn" documentId={record.id} title="مرتجع المشتريات" />
                   </td>
                 </tr>
               ))}

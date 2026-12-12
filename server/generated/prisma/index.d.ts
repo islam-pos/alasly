@@ -69,6 +69,11 @@ export type TelegramAuthSession = $Result.DefaultSelection<Prisma.$TelegramAuthS
  */
 export type NotificationDelivery = $Result.DefaultSelection<Prisma.$NotificationDeliveryPayload>
 /**
+ * Model WhatsappDocumentDelivery
+ * 
+ */
+export type WhatsappDocumentDelivery = $Result.DefaultSelection<Prisma.$WhatsappDocumentDeliveryPayload>
+/**
  * Model Branch
  * 
  */
@@ -781,6 +786,16 @@ export class PrismaClient<
     * ```
     */
   get notificationDelivery(): Prisma.NotificationDeliveryDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.whatsappDocumentDelivery`: Exposes CRUD operations for the **WhatsappDocumentDelivery** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more WhatsappDocumentDeliveries
+    * const whatsappDocumentDeliveries = await prisma.whatsappDocumentDelivery.findMany()
+    * ```
+    */
+  get whatsappDocumentDelivery(): Prisma.WhatsappDocumentDeliveryDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.branch`: Exposes CRUD operations for the **Branch** model.
@@ -2203,6 +2218,7 @@ export namespace Prisma {
     WhatsappAuthData: 'WhatsappAuthData',
     TelegramAuthSession: 'TelegramAuthSession',
     NotificationDelivery: 'NotificationDelivery',
+    WhatsappDocumentDelivery: 'WhatsappDocumentDelivery',
     Branch: 'Branch',
     Role: 'Role',
     User: 'User',
@@ -2318,7 +2334,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "offlineMutationReceipt" | "companySetting" | "numberSequence" | "account" | "accountingJournal" | "journalEntry" | "journalEntryLine" | "notificationIntegration" | "whatsappAuthData" | "telegramAuthSession" | "notificationDelivery" | "branch" | "role" | "user" | "passwordResetRequest" | "auditLog" | "jobTitle" | "employee" | "hrSetting" | "attendance" | "commission" | "payroll" | "employeeAdvance" | "employeeAdvanceRepayment" | "salaryAdjustment" | "employeeCustody" | "employeeCustodyMovement" | "supplier" | "customer" | "customerSupplierClearing" | "vehicle" | "maintenanceReminder" | "appointment" | "lead" | "campaign" | "fixedAsset" | "taxSetting" | "etaDocument" | "customerPortalLink" | "itemCategory" | "unit" | "warehouse" | "branchEmployee" | "warehouseEmployee" | "warehouseLocation" | "item" | "exchangeRate" | "partKit" | "partKitComponent" | "itemAlternative" | "stockBalance" | "stockTransaction" | "inventoryLot" | "inventoryLotAllocation" | "dismantling" | "dismantlingItem" | "purchaseRequest" | "purchaseRequestItem" | "purchaseInvoice" | "purchaseInvoiceItem" | "purchaseReturn" | "purchaseReturnItem" | "salesInvoice" | "invoicePayment" | "salesInvoiceItem" | "posHeldInvoice" | "trialIssue" | "trialIssueItem" | "supplierPriceComparison" | "customerShortageRequest" | "salesReturn" | "salesReturnItem" | "repairOrder" | "repairAttachment" | "repairInspection" | "repairEstimate" | "repairEstimateItem" | "repairPart" | "repairOrderTechnician" | "repairLabor" | "workshopServicePackage" | "workshopServiceBay" | "repairTask" | "repairSublet" | "repairWarrantyClaim" | "repairFeedback" | "warehouseTransfer" | "warehouseTransferItem" | "inventoryCount" | "inventoryCountItem" | "inventoryAdjustment" | "cashbox" | "cashTransaction" | "cashShift" | "bank" | "bankTransaction" | "cheque" | "zakatSnapshot" | "partner" | "partnerMovement" | "partnerProfitDistribution" | "partnerProfitDistributionLine" | "bankReconciliation" | "bankStatementLine" | "expenseCategory" | "expense" | "revenueCategory" | "revenue"
+      modelProps: "offlineMutationReceipt" | "companySetting" | "numberSequence" | "account" | "accountingJournal" | "journalEntry" | "journalEntryLine" | "notificationIntegration" | "whatsappAuthData" | "telegramAuthSession" | "notificationDelivery" | "whatsappDocumentDelivery" | "branch" | "role" | "user" | "passwordResetRequest" | "auditLog" | "jobTitle" | "employee" | "hrSetting" | "attendance" | "commission" | "payroll" | "employeeAdvance" | "employeeAdvanceRepayment" | "salaryAdjustment" | "employeeCustody" | "employeeCustodyMovement" | "supplier" | "customer" | "customerSupplierClearing" | "vehicle" | "maintenanceReminder" | "appointment" | "lead" | "campaign" | "fixedAsset" | "taxSetting" | "etaDocument" | "customerPortalLink" | "itemCategory" | "unit" | "warehouse" | "branchEmployee" | "warehouseEmployee" | "warehouseLocation" | "item" | "exchangeRate" | "partKit" | "partKitComponent" | "itemAlternative" | "stockBalance" | "stockTransaction" | "inventoryLot" | "inventoryLotAllocation" | "dismantling" | "dismantlingItem" | "purchaseRequest" | "purchaseRequestItem" | "purchaseInvoice" | "purchaseInvoiceItem" | "purchaseReturn" | "purchaseReturnItem" | "salesInvoice" | "invoicePayment" | "salesInvoiceItem" | "posHeldInvoice" | "trialIssue" | "trialIssueItem" | "supplierPriceComparison" | "customerShortageRequest" | "salesReturn" | "salesReturnItem" | "repairOrder" | "repairAttachment" | "repairInspection" | "repairEstimate" | "repairEstimateItem" | "repairPart" | "repairOrderTechnician" | "repairLabor" | "workshopServicePackage" | "workshopServiceBay" | "repairTask" | "repairSublet" | "repairWarrantyClaim" | "repairFeedback" | "warehouseTransfer" | "warehouseTransferItem" | "inventoryCount" | "inventoryCountItem" | "inventoryAdjustment" | "cashbox" | "cashTransaction" | "cashShift" | "bank" | "bankTransaction" | "cheque" | "zakatSnapshot" | "partner" | "partnerMovement" | "partnerProfitDistribution" | "partnerProfitDistributionLine" | "bankReconciliation" | "bankStatementLine" | "expenseCategory" | "expense" | "revenueCategory" | "revenue"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -3133,6 +3149,80 @@ export namespace Prisma {
           count: {
             args: Prisma.NotificationDeliveryCountArgs<ExtArgs>
             result: $Utils.Optional<NotificationDeliveryCountAggregateOutputType> | number
+          }
+        }
+      }
+      WhatsappDocumentDelivery: {
+        payload: Prisma.$WhatsappDocumentDeliveryPayload<ExtArgs>
+        fields: Prisma.WhatsappDocumentDeliveryFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.WhatsappDocumentDeliveryFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsappDocumentDeliveryPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.WhatsappDocumentDeliveryFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsappDocumentDeliveryPayload>
+          }
+          findFirst: {
+            args: Prisma.WhatsappDocumentDeliveryFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsappDocumentDeliveryPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.WhatsappDocumentDeliveryFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsappDocumentDeliveryPayload>
+          }
+          findMany: {
+            args: Prisma.WhatsappDocumentDeliveryFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsappDocumentDeliveryPayload>[]
+          }
+          create: {
+            args: Prisma.WhatsappDocumentDeliveryCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsappDocumentDeliveryPayload>
+          }
+          createMany: {
+            args: Prisma.WhatsappDocumentDeliveryCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.WhatsappDocumentDeliveryCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsappDocumentDeliveryPayload>[]
+          }
+          delete: {
+            args: Prisma.WhatsappDocumentDeliveryDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsappDocumentDeliveryPayload>
+          }
+          update: {
+            args: Prisma.WhatsappDocumentDeliveryUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsappDocumentDeliveryPayload>
+          }
+          deleteMany: {
+            args: Prisma.WhatsappDocumentDeliveryDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.WhatsappDocumentDeliveryUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.WhatsappDocumentDeliveryUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsappDocumentDeliveryPayload>[]
+          }
+          upsert: {
+            args: Prisma.WhatsappDocumentDeliveryUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WhatsappDocumentDeliveryPayload>
+          }
+          aggregate: {
+            args: Prisma.WhatsappDocumentDeliveryAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateWhatsappDocumentDelivery>
+          }
+          groupBy: {
+            args: Prisma.WhatsappDocumentDeliveryGroupByArgs<ExtArgs>
+            result: $Utils.Optional<WhatsappDocumentDeliveryGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.WhatsappDocumentDeliveryCountArgs<ExtArgs>
+            result: $Utils.Optional<WhatsappDocumentDeliveryCountAggregateOutputType> | number
           }
         }
       }
@@ -10421,6 +10511,7 @@ export namespace Prisma {
     whatsappAuthData?: WhatsappAuthDataOmit
     telegramAuthSession?: TelegramAuthSessionOmit
     notificationDelivery?: NotificationDeliveryOmit
+    whatsappDocumentDelivery?: WhatsappDocumentDeliveryOmit
     branch?: BranchOmit
     role?: RoleOmit
     user?: UserOmit
@@ -24930,6 +25021,1150 @@ export namespace Prisma {
      * Omit specific fields from the NotificationDelivery
      */
     omit?: NotificationDeliveryOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model WhatsappDocumentDelivery
+   */
+
+  export type AggregateWhatsappDocumentDelivery = {
+    _count: WhatsappDocumentDeliveryCountAggregateOutputType | null
+    _avg: WhatsappDocumentDeliveryAvgAggregateOutputType | null
+    _sum: WhatsappDocumentDeliverySumAggregateOutputType | null
+    _min: WhatsappDocumentDeliveryMinAggregateOutputType | null
+    _max: WhatsappDocumentDeliveryMaxAggregateOutputType | null
+  }
+
+  export type WhatsappDocumentDeliveryAvgAggregateOutputType = {
+    attemptCount: number | null
+  }
+
+  export type WhatsappDocumentDeliverySumAggregateOutputType = {
+    attemptCount: number | null
+  }
+
+  export type WhatsappDocumentDeliveryMinAggregateOutputType = {
+    id: string | null
+    eventKey: string | null
+    documentType: string | null
+    documentId: string | null
+    recipient: string | null
+    format: string | null
+    status: string | null
+    attemptCount: number | null
+    nextAttemptAt: Date | null
+    lastError: string | null
+    createdById: string | null
+    sentAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type WhatsappDocumentDeliveryMaxAggregateOutputType = {
+    id: string | null
+    eventKey: string | null
+    documentType: string | null
+    documentId: string | null
+    recipient: string | null
+    format: string | null
+    status: string | null
+    attemptCount: number | null
+    nextAttemptAt: Date | null
+    lastError: string | null
+    createdById: string | null
+    sentAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type WhatsappDocumentDeliveryCountAggregateOutputType = {
+    id: number
+    eventKey: number
+    documentType: number
+    documentId: number
+    recipient: number
+    format: number
+    status: number
+    attemptCount: number
+    nextAttemptAt: number
+    lastError: number
+    createdById: number
+    sentAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type WhatsappDocumentDeliveryAvgAggregateInputType = {
+    attemptCount?: true
+  }
+
+  export type WhatsappDocumentDeliverySumAggregateInputType = {
+    attemptCount?: true
+  }
+
+  export type WhatsappDocumentDeliveryMinAggregateInputType = {
+    id?: true
+    eventKey?: true
+    documentType?: true
+    documentId?: true
+    recipient?: true
+    format?: true
+    status?: true
+    attemptCount?: true
+    nextAttemptAt?: true
+    lastError?: true
+    createdById?: true
+    sentAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type WhatsappDocumentDeliveryMaxAggregateInputType = {
+    id?: true
+    eventKey?: true
+    documentType?: true
+    documentId?: true
+    recipient?: true
+    format?: true
+    status?: true
+    attemptCount?: true
+    nextAttemptAt?: true
+    lastError?: true
+    createdById?: true
+    sentAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type WhatsappDocumentDeliveryCountAggregateInputType = {
+    id?: true
+    eventKey?: true
+    documentType?: true
+    documentId?: true
+    recipient?: true
+    format?: true
+    status?: true
+    attemptCount?: true
+    nextAttemptAt?: true
+    lastError?: true
+    createdById?: true
+    sentAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type WhatsappDocumentDeliveryAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WhatsappDocumentDelivery to aggregate.
+     */
+    where?: WhatsappDocumentDeliveryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WhatsappDocumentDeliveries to fetch.
+     */
+    orderBy?: WhatsappDocumentDeliveryOrderByWithRelationInput | WhatsappDocumentDeliveryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: WhatsappDocumentDeliveryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WhatsappDocumentDeliveries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WhatsappDocumentDeliveries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned WhatsappDocumentDeliveries
+    **/
+    _count?: true | WhatsappDocumentDeliveryCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: WhatsappDocumentDeliveryAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: WhatsappDocumentDeliverySumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: WhatsappDocumentDeliveryMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: WhatsappDocumentDeliveryMaxAggregateInputType
+  }
+
+  export type GetWhatsappDocumentDeliveryAggregateType<T extends WhatsappDocumentDeliveryAggregateArgs> = {
+        [P in keyof T & keyof AggregateWhatsappDocumentDelivery]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateWhatsappDocumentDelivery[P]>
+      : GetScalarType<T[P], AggregateWhatsappDocumentDelivery[P]>
+  }
+
+
+
+
+  export type WhatsappDocumentDeliveryGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WhatsappDocumentDeliveryWhereInput
+    orderBy?: WhatsappDocumentDeliveryOrderByWithAggregationInput | WhatsappDocumentDeliveryOrderByWithAggregationInput[]
+    by: WhatsappDocumentDeliveryScalarFieldEnum[] | WhatsappDocumentDeliveryScalarFieldEnum
+    having?: WhatsappDocumentDeliveryScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: WhatsappDocumentDeliveryCountAggregateInputType | true
+    _avg?: WhatsappDocumentDeliveryAvgAggregateInputType
+    _sum?: WhatsappDocumentDeliverySumAggregateInputType
+    _min?: WhatsappDocumentDeliveryMinAggregateInputType
+    _max?: WhatsappDocumentDeliveryMaxAggregateInputType
+  }
+
+  export type WhatsappDocumentDeliveryGroupByOutputType = {
+    id: string
+    eventKey: string
+    documentType: string
+    documentId: string
+    recipient: string
+    format: string
+    status: string
+    attemptCount: number
+    nextAttemptAt: Date
+    lastError: string | null
+    createdById: string | null
+    sentAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: WhatsappDocumentDeliveryCountAggregateOutputType | null
+    _avg: WhatsappDocumentDeliveryAvgAggregateOutputType | null
+    _sum: WhatsappDocumentDeliverySumAggregateOutputType | null
+    _min: WhatsappDocumentDeliveryMinAggregateOutputType | null
+    _max: WhatsappDocumentDeliveryMaxAggregateOutputType | null
+  }
+
+  type GetWhatsappDocumentDeliveryGroupByPayload<T extends WhatsappDocumentDeliveryGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<WhatsappDocumentDeliveryGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof WhatsappDocumentDeliveryGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], WhatsappDocumentDeliveryGroupByOutputType[P]>
+            : GetScalarType<T[P], WhatsappDocumentDeliveryGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type WhatsappDocumentDeliverySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    eventKey?: boolean
+    documentType?: boolean
+    documentId?: boolean
+    recipient?: boolean
+    format?: boolean
+    status?: boolean
+    attemptCount?: boolean
+    nextAttemptAt?: boolean
+    lastError?: boolean
+    createdById?: boolean
+    sentAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["whatsappDocumentDelivery"]>
+
+  export type WhatsappDocumentDeliverySelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    eventKey?: boolean
+    documentType?: boolean
+    documentId?: boolean
+    recipient?: boolean
+    format?: boolean
+    status?: boolean
+    attemptCount?: boolean
+    nextAttemptAt?: boolean
+    lastError?: boolean
+    createdById?: boolean
+    sentAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["whatsappDocumentDelivery"]>
+
+  export type WhatsappDocumentDeliverySelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    eventKey?: boolean
+    documentType?: boolean
+    documentId?: boolean
+    recipient?: boolean
+    format?: boolean
+    status?: boolean
+    attemptCount?: boolean
+    nextAttemptAt?: boolean
+    lastError?: boolean
+    createdById?: boolean
+    sentAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["whatsappDocumentDelivery"]>
+
+  export type WhatsappDocumentDeliverySelectScalar = {
+    id?: boolean
+    eventKey?: boolean
+    documentType?: boolean
+    documentId?: boolean
+    recipient?: boolean
+    format?: boolean
+    status?: boolean
+    attemptCount?: boolean
+    nextAttemptAt?: boolean
+    lastError?: boolean
+    createdById?: boolean
+    sentAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type WhatsappDocumentDeliveryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "eventKey" | "documentType" | "documentId" | "recipient" | "format" | "status" | "attemptCount" | "nextAttemptAt" | "lastError" | "createdById" | "sentAt" | "createdAt" | "updatedAt", ExtArgs["result"]["whatsappDocumentDelivery"]>
+
+  export type $WhatsappDocumentDeliveryPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "WhatsappDocumentDelivery"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      eventKey: string
+      documentType: string
+      documentId: string
+      recipient: string
+      format: string
+      status: string
+      attemptCount: number
+      nextAttemptAt: Date
+      lastError: string | null
+      createdById: string | null
+      sentAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["whatsappDocumentDelivery"]>
+    composites: {}
+  }
+
+  type WhatsappDocumentDeliveryGetPayload<S extends boolean | null | undefined | WhatsappDocumentDeliveryDefaultArgs> = $Result.GetResult<Prisma.$WhatsappDocumentDeliveryPayload, S>
+
+  type WhatsappDocumentDeliveryCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<WhatsappDocumentDeliveryFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: WhatsappDocumentDeliveryCountAggregateInputType | true
+    }
+
+  export interface WhatsappDocumentDeliveryDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['WhatsappDocumentDelivery'], meta: { name: 'WhatsappDocumentDelivery' } }
+    /**
+     * Find zero or one WhatsappDocumentDelivery that matches the filter.
+     * @param {WhatsappDocumentDeliveryFindUniqueArgs} args - Arguments to find a WhatsappDocumentDelivery
+     * @example
+     * // Get one WhatsappDocumentDelivery
+     * const whatsappDocumentDelivery = await prisma.whatsappDocumentDelivery.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends WhatsappDocumentDeliveryFindUniqueArgs>(args: SelectSubset<T, WhatsappDocumentDeliveryFindUniqueArgs<ExtArgs>>): Prisma__WhatsappDocumentDeliveryClient<$Result.GetResult<Prisma.$WhatsappDocumentDeliveryPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one WhatsappDocumentDelivery that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {WhatsappDocumentDeliveryFindUniqueOrThrowArgs} args - Arguments to find a WhatsappDocumentDelivery
+     * @example
+     * // Get one WhatsappDocumentDelivery
+     * const whatsappDocumentDelivery = await prisma.whatsappDocumentDelivery.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends WhatsappDocumentDeliveryFindUniqueOrThrowArgs>(args: SelectSubset<T, WhatsappDocumentDeliveryFindUniqueOrThrowArgs<ExtArgs>>): Prisma__WhatsappDocumentDeliveryClient<$Result.GetResult<Prisma.$WhatsappDocumentDeliveryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WhatsappDocumentDelivery that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WhatsappDocumentDeliveryFindFirstArgs} args - Arguments to find a WhatsappDocumentDelivery
+     * @example
+     * // Get one WhatsappDocumentDelivery
+     * const whatsappDocumentDelivery = await prisma.whatsappDocumentDelivery.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends WhatsappDocumentDeliveryFindFirstArgs>(args?: SelectSubset<T, WhatsappDocumentDeliveryFindFirstArgs<ExtArgs>>): Prisma__WhatsappDocumentDeliveryClient<$Result.GetResult<Prisma.$WhatsappDocumentDeliveryPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WhatsappDocumentDelivery that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WhatsappDocumentDeliveryFindFirstOrThrowArgs} args - Arguments to find a WhatsappDocumentDelivery
+     * @example
+     * // Get one WhatsappDocumentDelivery
+     * const whatsappDocumentDelivery = await prisma.whatsappDocumentDelivery.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends WhatsappDocumentDeliveryFindFirstOrThrowArgs>(args?: SelectSubset<T, WhatsappDocumentDeliveryFindFirstOrThrowArgs<ExtArgs>>): Prisma__WhatsappDocumentDeliveryClient<$Result.GetResult<Prisma.$WhatsappDocumentDeliveryPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more WhatsappDocumentDeliveries that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WhatsappDocumentDeliveryFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all WhatsappDocumentDeliveries
+     * const whatsappDocumentDeliveries = await prisma.whatsappDocumentDelivery.findMany()
+     * 
+     * // Get first 10 WhatsappDocumentDeliveries
+     * const whatsappDocumentDeliveries = await prisma.whatsappDocumentDelivery.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const whatsappDocumentDeliveryWithIdOnly = await prisma.whatsappDocumentDelivery.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends WhatsappDocumentDeliveryFindManyArgs>(args?: SelectSubset<T, WhatsappDocumentDeliveryFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WhatsappDocumentDeliveryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a WhatsappDocumentDelivery.
+     * @param {WhatsappDocumentDeliveryCreateArgs} args - Arguments to create a WhatsappDocumentDelivery.
+     * @example
+     * // Create one WhatsappDocumentDelivery
+     * const WhatsappDocumentDelivery = await prisma.whatsappDocumentDelivery.create({
+     *   data: {
+     *     // ... data to create a WhatsappDocumentDelivery
+     *   }
+     * })
+     * 
+     */
+    create<T extends WhatsappDocumentDeliveryCreateArgs>(args: SelectSubset<T, WhatsappDocumentDeliveryCreateArgs<ExtArgs>>): Prisma__WhatsappDocumentDeliveryClient<$Result.GetResult<Prisma.$WhatsappDocumentDeliveryPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many WhatsappDocumentDeliveries.
+     * @param {WhatsappDocumentDeliveryCreateManyArgs} args - Arguments to create many WhatsappDocumentDeliveries.
+     * @example
+     * // Create many WhatsappDocumentDeliveries
+     * const whatsappDocumentDelivery = await prisma.whatsappDocumentDelivery.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends WhatsappDocumentDeliveryCreateManyArgs>(args?: SelectSubset<T, WhatsappDocumentDeliveryCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many WhatsappDocumentDeliveries and returns the data saved in the database.
+     * @param {WhatsappDocumentDeliveryCreateManyAndReturnArgs} args - Arguments to create many WhatsappDocumentDeliveries.
+     * @example
+     * // Create many WhatsappDocumentDeliveries
+     * const whatsappDocumentDelivery = await prisma.whatsappDocumentDelivery.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many WhatsappDocumentDeliveries and only return the `id`
+     * const whatsappDocumentDeliveryWithIdOnly = await prisma.whatsappDocumentDelivery.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends WhatsappDocumentDeliveryCreateManyAndReturnArgs>(args?: SelectSubset<T, WhatsappDocumentDeliveryCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WhatsappDocumentDeliveryPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a WhatsappDocumentDelivery.
+     * @param {WhatsappDocumentDeliveryDeleteArgs} args - Arguments to delete one WhatsappDocumentDelivery.
+     * @example
+     * // Delete one WhatsappDocumentDelivery
+     * const WhatsappDocumentDelivery = await prisma.whatsappDocumentDelivery.delete({
+     *   where: {
+     *     // ... filter to delete one WhatsappDocumentDelivery
+     *   }
+     * })
+     * 
+     */
+    delete<T extends WhatsappDocumentDeliveryDeleteArgs>(args: SelectSubset<T, WhatsappDocumentDeliveryDeleteArgs<ExtArgs>>): Prisma__WhatsappDocumentDeliveryClient<$Result.GetResult<Prisma.$WhatsappDocumentDeliveryPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one WhatsappDocumentDelivery.
+     * @param {WhatsappDocumentDeliveryUpdateArgs} args - Arguments to update one WhatsappDocumentDelivery.
+     * @example
+     * // Update one WhatsappDocumentDelivery
+     * const whatsappDocumentDelivery = await prisma.whatsappDocumentDelivery.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends WhatsappDocumentDeliveryUpdateArgs>(args: SelectSubset<T, WhatsappDocumentDeliveryUpdateArgs<ExtArgs>>): Prisma__WhatsappDocumentDeliveryClient<$Result.GetResult<Prisma.$WhatsappDocumentDeliveryPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more WhatsappDocumentDeliveries.
+     * @param {WhatsappDocumentDeliveryDeleteManyArgs} args - Arguments to filter WhatsappDocumentDeliveries to delete.
+     * @example
+     * // Delete a few WhatsappDocumentDeliveries
+     * const { count } = await prisma.whatsappDocumentDelivery.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends WhatsappDocumentDeliveryDeleteManyArgs>(args?: SelectSubset<T, WhatsappDocumentDeliveryDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WhatsappDocumentDeliveries.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WhatsappDocumentDeliveryUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many WhatsappDocumentDeliveries
+     * const whatsappDocumentDelivery = await prisma.whatsappDocumentDelivery.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends WhatsappDocumentDeliveryUpdateManyArgs>(args: SelectSubset<T, WhatsappDocumentDeliveryUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WhatsappDocumentDeliveries and returns the data updated in the database.
+     * @param {WhatsappDocumentDeliveryUpdateManyAndReturnArgs} args - Arguments to update many WhatsappDocumentDeliveries.
+     * @example
+     * // Update many WhatsappDocumentDeliveries
+     * const whatsappDocumentDelivery = await prisma.whatsappDocumentDelivery.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more WhatsappDocumentDeliveries and only return the `id`
+     * const whatsappDocumentDeliveryWithIdOnly = await prisma.whatsappDocumentDelivery.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends WhatsappDocumentDeliveryUpdateManyAndReturnArgs>(args: SelectSubset<T, WhatsappDocumentDeliveryUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WhatsappDocumentDeliveryPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one WhatsappDocumentDelivery.
+     * @param {WhatsappDocumentDeliveryUpsertArgs} args - Arguments to update or create a WhatsappDocumentDelivery.
+     * @example
+     * // Update or create a WhatsappDocumentDelivery
+     * const whatsappDocumentDelivery = await prisma.whatsappDocumentDelivery.upsert({
+     *   create: {
+     *     // ... data to create a WhatsappDocumentDelivery
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the WhatsappDocumentDelivery we want to update
+     *   }
+     * })
+     */
+    upsert<T extends WhatsappDocumentDeliveryUpsertArgs>(args: SelectSubset<T, WhatsappDocumentDeliveryUpsertArgs<ExtArgs>>): Prisma__WhatsappDocumentDeliveryClient<$Result.GetResult<Prisma.$WhatsappDocumentDeliveryPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of WhatsappDocumentDeliveries.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WhatsappDocumentDeliveryCountArgs} args - Arguments to filter WhatsappDocumentDeliveries to count.
+     * @example
+     * // Count the number of WhatsappDocumentDeliveries
+     * const count = await prisma.whatsappDocumentDelivery.count({
+     *   where: {
+     *     // ... the filter for the WhatsappDocumentDeliveries we want to count
+     *   }
+     * })
+    **/
+    count<T extends WhatsappDocumentDeliveryCountArgs>(
+      args?: Subset<T, WhatsappDocumentDeliveryCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], WhatsappDocumentDeliveryCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a WhatsappDocumentDelivery.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WhatsappDocumentDeliveryAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends WhatsappDocumentDeliveryAggregateArgs>(args: Subset<T, WhatsappDocumentDeliveryAggregateArgs>): Prisma.PrismaPromise<GetWhatsappDocumentDeliveryAggregateType<T>>
+
+    /**
+     * Group by WhatsappDocumentDelivery.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WhatsappDocumentDeliveryGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends WhatsappDocumentDeliveryGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: WhatsappDocumentDeliveryGroupByArgs['orderBy'] }
+        : { orderBy?: WhatsappDocumentDeliveryGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, WhatsappDocumentDeliveryGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetWhatsappDocumentDeliveryGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the WhatsappDocumentDelivery model
+   */
+  readonly fields: WhatsappDocumentDeliveryFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for WhatsappDocumentDelivery.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__WhatsappDocumentDeliveryClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the WhatsappDocumentDelivery model
+   */
+  interface WhatsappDocumentDeliveryFieldRefs {
+    readonly id: FieldRef<"WhatsappDocumentDelivery", 'String'>
+    readonly eventKey: FieldRef<"WhatsappDocumentDelivery", 'String'>
+    readonly documentType: FieldRef<"WhatsappDocumentDelivery", 'String'>
+    readonly documentId: FieldRef<"WhatsappDocumentDelivery", 'String'>
+    readonly recipient: FieldRef<"WhatsappDocumentDelivery", 'String'>
+    readonly format: FieldRef<"WhatsappDocumentDelivery", 'String'>
+    readonly status: FieldRef<"WhatsappDocumentDelivery", 'String'>
+    readonly attemptCount: FieldRef<"WhatsappDocumentDelivery", 'Int'>
+    readonly nextAttemptAt: FieldRef<"WhatsappDocumentDelivery", 'DateTime'>
+    readonly lastError: FieldRef<"WhatsappDocumentDelivery", 'String'>
+    readonly createdById: FieldRef<"WhatsappDocumentDelivery", 'String'>
+    readonly sentAt: FieldRef<"WhatsappDocumentDelivery", 'DateTime'>
+    readonly createdAt: FieldRef<"WhatsappDocumentDelivery", 'DateTime'>
+    readonly updatedAt: FieldRef<"WhatsappDocumentDelivery", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * WhatsappDocumentDelivery findUnique
+   */
+  export type WhatsappDocumentDeliveryFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsappDocumentDelivery
+     */
+    select?: WhatsappDocumentDeliverySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsappDocumentDelivery
+     */
+    omit?: WhatsappDocumentDeliveryOmit<ExtArgs> | null
+    /**
+     * Filter, which WhatsappDocumentDelivery to fetch.
+     */
+    where: WhatsappDocumentDeliveryWhereUniqueInput
+  }
+
+  /**
+   * WhatsappDocumentDelivery findUniqueOrThrow
+   */
+  export type WhatsappDocumentDeliveryFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsappDocumentDelivery
+     */
+    select?: WhatsappDocumentDeliverySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsappDocumentDelivery
+     */
+    omit?: WhatsappDocumentDeliveryOmit<ExtArgs> | null
+    /**
+     * Filter, which WhatsappDocumentDelivery to fetch.
+     */
+    where: WhatsappDocumentDeliveryWhereUniqueInput
+  }
+
+  /**
+   * WhatsappDocumentDelivery findFirst
+   */
+  export type WhatsappDocumentDeliveryFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsappDocumentDelivery
+     */
+    select?: WhatsappDocumentDeliverySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsappDocumentDelivery
+     */
+    omit?: WhatsappDocumentDeliveryOmit<ExtArgs> | null
+    /**
+     * Filter, which WhatsappDocumentDelivery to fetch.
+     */
+    where?: WhatsappDocumentDeliveryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WhatsappDocumentDeliveries to fetch.
+     */
+    orderBy?: WhatsappDocumentDeliveryOrderByWithRelationInput | WhatsappDocumentDeliveryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WhatsappDocumentDeliveries.
+     */
+    cursor?: WhatsappDocumentDeliveryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WhatsappDocumentDeliveries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WhatsappDocumentDeliveries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WhatsappDocumentDeliveries.
+     */
+    distinct?: WhatsappDocumentDeliveryScalarFieldEnum | WhatsappDocumentDeliveryScalarFieldEnum[]
+  }
+
+  /**
+   * WhatsappDocumentDelivery findFirstOrThrow
+   */
+  export type WhatsappDocumentDeliveryFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsappDocumentDelivery
+     */
+    select?: WhatsappDocumentDeliverySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsappDocumentDelivery
+     */
+    omit?: WhatsappDocumentDeliveryOmit<ExtArgs> | null
+    /**
+     * Filter, which WhatsappDocumentDelivery to fetch.
+     */
+    where?: WhatsappDocumentDeliveryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WhatsappDocumentDeliveries to fetch.
+     */
+    orderBy?: WhatsappDocumentDeliveryOrderByWithRelationInput | WhatsappDocumentDeliveryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WhatsappDocumentDeliveries.
+     */
+    cursor?: WhatsappDocumentDeliveryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WhatsappDocumentDeliveries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WhatsappDocumentDeliveries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WhatsappDocumentDeliveries.
+     */
+    distinct?: WhatsappDocumentDeliveryScalarFieldEnum | WhatsappDocumentDeliveryScalarFieldEnum[]
+  }
+
+  /**
+   * WhatsappDocumentDelivery findMany
+   */
+  export type WhatsappDocumentDeliveryFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsappDocumentDelivery
+     */
+    select?: WhatsappDocumentDeliverySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsappDocumentDelivery
+     */
+    omit?: WhatsappDocumentDeliveryOmit<ExtArgs> | null
+    /**
+     * Filter, which WhatsappDocumentDeliveries to fetch.
+     */
+    where?: WhatsappDocumentDeliveryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WhatsappDocumentDeliveries to fetch.
+     */
+    orderBy?: WhatsappDocumentDeliveryOrderByWithRelationInput | WhatsappDocumentDeliveryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing WhatsappDocumentDeliveries.
+     */
+    cursor?: WhatsappDocumentDeliveryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WhatsappDocumentDeliveries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WhatsappDocumentDeliveries.
+     */
+    skip?: number
+    distinct?: WhatsappDocumentDeliveryScalarFieldEnum | WhatsappDocumentDeliveryScalarFieldEnum[]
+  }
+
+  /**
+   * WhatsappDocumentDelivery create
+   */
+  export type WhatsappDocumentDeliveryCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsappDocumentDelivery
+     */
+    select?: WhatsappDocumentDeliverySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsappDocumentDelivery
+     */
+    omit?: WhatsappDocumentDeliveryOmit<ExtArgs> | null
+    /**
+     * The data needed to create a WhatsappDocumentDelivery.
+     */
+    data: XOR<WhatsappDocumentDeliveryCreateInput, WhatsappDocumentDeliveryUncheckedCreateInput>
+  }
+
+  /**
+   * WhatsappDocumentDelivery createMany
+   */
+  export type WhatsappDocumentDeliveryCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many WhatsappDocumentDeliveries.
+     */
+    data: WhatsappDocumentDeliveryCreateManyInput | WhatsappDocumentDeliveryCreateManyInput[]
+  }
+
+  /**
+   * WhatsappDocumentDelivery createManyAndReturn
+   */
+  export type WhatsappDocumentDeliveryCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsappDocumentDelivery
+     */
+    select?: WhatsappDocumentDeliverySelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsappDocumentDelivery
+     */
+    omit?: WhatsappDocumentDeliveryOmit<ExtArgs> | null
+    /**
+     * The data used to create many WhatsappDocumentDeliveries.
+     */
+    data: WhatsappDocumentDeliveryCreateManyInput | WhatsappDocumentDeliveryCreateManyInput[]
+  }
+
+  /**
+   * WhatsappDocumentDelivery update
+   */
+  export type WhatsappDocumentDeliveryUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsappDocumentDelivery
+     */
+    select?: WhatsappDocumentDeliverySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsappDocumentDelivery
+     */
+    omit?: WhatsappDocumentDeliveryOmit<ExtArgs> | null
+    /**
+     * The data needed to update a WhatsappDocumentDelivery.
+     */
+    data: XOR<WhatsappDocumentDeliveryUpdateInput, WhatsappDocumentDeliveryUncheckedUpdateInput>
+    /**
+     * Choose, which WhatsappDocumentDelivery to update.
+     */
+    where: WhatsappDocumentDeliveryWhereUniqueInput
+  }
+
+  /**
+   * WhatsappDocumentDelivery updateMany
+   */
+  export type WhatsappDocumentDeliveryUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update WhatsappDocumentDeliveries.
+     */
+    data: XOR<WhatsappDocumentDeliveryUpdateManyMutationInput, WhatsappDocumentDeliveryUncheckedUpdateManyInput>
+    /**
+     * Filter which WhatsappDocumentDeliveries to update
+     */
+    where?: WhatsappDocumentDeliveryWhereInput
+    /**
+     * Limit how many WhatsappDocumentDeliveries to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * WhatsappDocumentDelivery updateManyAndReturn
+   */
+  export type WhatsappDocumentDeliveryUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsappDocumentDelivery
+     */
+    select?: WhatsappDocumentDeliverySelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsappDocumentDelivery
+     */
+    omit?: WhatsappDocumentDeliveryOmit<ExtArgs> | null
+    /**
+     * The data used to update WhatsappDocumentDeliveries.
+     */
+    data: XOR<WhatsappDocumentDeliveryUpdateManyMutationInput, WhatsappDocumentDeliveryUncheckedUpdateManyInput>
+    /**
+     * Filter which WhatsappDocumentDeliveries to update
+     */
+    where?: WhatsappDocumentDeliveryWhereInput
+    /**
+     * Limit how many WhatsappDocumentDeliveries to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * WhatsappDocumentDelivery upsert
+   */
+  export type WhatsappDocumentDeliveryUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsappDocumentDelivery
+     */
+    select?: WhatsappDocumentDeliverySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsappDocumentDelivery
+     */
+    omit?: WhatsappDocumentDeliveryOmit<ExtArgs> | null
+    /**
+     * The filter to search for the WhatsappDocumentDelivery to update in case it exists.
+     */
+    where: WhatsappDocumentDeliveryWhereUniqueInput
+    /**
+     * In case the WhatsappDocumentDelivery found by the `where` argument doesn't exist, create a new WhatsappDocumentDelivery with this data.
+     */
+    create: XOR<WhatsappDocumentDeliveryCreateInput, WhatsappDocumentDeliveryUncheckedCreateInput>
+    /**
+     * In case the WhatsappDocumentDelivery was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<WhatsappDocumentDeliveryUpdateInput, WhatsappDocumentDeliveryUncheckedUpdateInput>
+  }
+
+  /**
+   * WhatsappDocumentDelivery delete
+   */
+  export type WhatsappDocumentDeliveryDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsappDocumentDelivery
+     */
+    select?: WhatsappDocumentDeliverySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsappDocumentDelivery
+     */
+    omit?: WhatsappDocumentDeliveryOmit<ExtArgs> | null
+    /**
+     * Filter which WhatsappDocumentDelivery to delete.
+     */
+    where: WhatsappDocumentDeliveryWhereUniqueInput
+  }
+
+  /**
+   * WhatsappDocumentDelivery deleteMany
+   */
+  export type WhatsappDocumentDeliveryDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WhatsappDocumentDeliveries to delete
+     */
+    where?: WhatsappDocumentDeliveryWhereInput
+    /**
+     * Limit how many WhatsappDocumentDeliveries to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * WhatsappDocumentDelivery without action
+   */
+  export type WhatsappDocumentDeliveryDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WhatsappDocumentDelivery
+     */
+    select?: WhatsappDocumentDeliverySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WhatsappDocumentDelivery
+     */
+    omit?: WhatsappDocumentDeliveryOmit<ExtArgs> | null
   }
 
 
@@ -143684,6 +144919,26 @@ export namespace Prisma {
   export type NotificationDeliveryScalarFieldEnum = (typeof NotificationDeliveryScalarFieldEnum)[keyof typeof NotificationDeliveryScalarFieldEnum]
 
 
+  export const WhatsappDocumentDeliveryScalarFieldEnum: {
+    id: 'id',
+    eventKey: 'eventKey',
+    documentType: 'documentType',
+    documentId: 'documentId',
+    recipient: 'recipient',
+    format: 'format',
+    status: 'status',
+    attemptCount: 'attemptCount',
+    nextAttemptAt: 'nextAttemptAt',
+    lastError: 'lastError',
+    createdById: 'createdById',
+    sentAt: 'sentAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type WhatsappDocumentDeliveryScalarFieldEnum = (typeof WhatsappDocumentDeliveryScalarFieldEnum)[keyof typeof WhatsappDocumentDeliveryScalarFieldEnum]
+
+
   export const BranchScalarFieldEnum: {
     id: 'id',
     code: 'code',
@@ -146194,6 +147449,105 @@ export namespace Prisma {
     lastError?: StringNullableWithAggregatesFilter<"NotificationDelivery"> | string | null
     sentAt?: DateTimeWithAggregatesFilter<"NotificationDelivery"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"NotificationDelivery"> | Date | string
+  }
+
+  export type WhatsappDocumentDeliveryWhereInput = {
+    AND?: WhatsappDocumentDeliveryWhereInput | WhatsappDocumentDeliveryWhereInput[]
+    OR?: WhatsappDocumentDeliveryWhereInput[]
+    NOT?: WhatsappDocumentDeliveryWhereInput | WhatsappDocumentDeliveryWhereInput[]
+    id?: StringFilter<"WhatsappDocumentDelivery"> | string
+    eventKey?: StringFilter<"WhatsappDocumentDelivery"> | string
+    documentType?: StringFilter<"WhatsappDocumentDelivery"> | string
+    documentId?: StringFilter<"WhatsappDocumentDelivery"> | string
+    recipient?: StringFilter<"WhatsappDocumentDelivery"> | string
+    format?: StringFilter<"WhatsappDocumentDelivery"> | string
+    status?: StringFilter<"WhatsappDocumentDelivery"> | string
+    attemptCount?: IntFilter<"WhatsappDocumentDelivery"> | number
+    nextAttemptAt?: DateTimeFilter<"WhatsappDocumentDelivery"> | Date | string
+    lastError?: StringNullableFilter<"WhatsappDocumentDelivery"> | string | null
+    createdById?: StringNullableFilter<"WhatsappDocumentDelivery"> | string | null
+    sentAt?: DateTimeNullableFilter<"WhatsappDocumentDelivery"> | Date | string | null
+    createdAt?: DateTimeFilter<"WhatsappDocumentDelivery"> | Date | string
+    updatedAt?: DateTimeFilter<"WhatsappDocumentDelivery"> | Date | string
+  }
+
+  export type WhatsappDocumentDeliveryOrderByWithRelationInput = {
+    id?: SortOrder
+    eventKey?: SortOrder
+    documentType?: SortOrder
+    documentId?: SortOrder
+    recipient?: SortOrder
+    format?: SortOrder
+    status?: SortOrder
+    attemptCount?: SortOrder
+    nextAttemptAt?: SortOrder
+    lastError?: SortOrderInput | SortOrder
+    createdById?: SortOrderInput | SortOrder
+    sentAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WhatsappDocumentDeliveryWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    eventKey?: string
+    AND?: WhatsappDocumentDeliveryWhereInput | WhatsappDocumentDeliveryWhereInput[]
+    OR?: WhatsappDocumentDeliveryWhereInput[]
+    NOT?: WhatsappDocumentDeliveryWhereInput | WhatsappDocumentDeliveryWhereInput[]
+    documentType?: StringFilter<"WhatsappDocumentDelivery"> | string
+    documentId?: StringFilter<"WhatsappDocumentDelivery"> | string
+    recipient?: StringFilter<"WhatsappDocumentDelivery"> | string
+    format?: StringFilter<"WhatsappDocumentDelivery"> | string
+    status?: StringFilter<"WhatsappDocumentDelivery"> | string
+    attemptCount?: IntFilter<"WhatsappDocumentDelivery"> | number
+    nextAttemptAt?: DateTimeFilter<"WhatsappDocumentDelivery"> | Date | string
+    lastError?: StringNullableFilter<"WhatsappDocumentDelivery"> | string | null
+    createdById?: StringNullableFilter<"WhatsappDocumentDelivery"> | string | null
+    sentAt?: DateTimeNullableFilter<"WhatsappDocumentDelivery"> | Date | string | null
+    createdAt?: DateTimeFilter<"WhatsappDocumentDelivery"> | Date | string
+    updatedAt?: DateTimeFilter<"WhatsappDocumentDelivery"> | Date | string
+  }, "id" | "eventKey">
+
+  export type WhatsappDocumentDeliveryOrderByWithAggregationInput = {
+    id?: SortOrder
+    eventKey?: SortOrder
+    documentType?: SortOrder
+    documentId?: SortOrder
+    recipient?: SortOrder
+    format?: SortOrder
+    status?: SortOrder
+    attemptCount?: SortOrder
+    nextAttemptAt?: SortOrder
+    lastError?: SortOrderInput | SortOrder
+    createdById?: SortOrderInput | SortOrder
+    sentAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: WhatsappDocumentDeliveryCountOrderByAggregateInput
+    _avg?: WhatsappDocumentDeliveryAvgOrderByAggregateInput
+    _max?: WhatsappDocumentDeliveryMaxOrderByAggregateInput
+    _min?: WhatsappDocumentDeliveryMinOrderByAggregateInput
+    _sum?: WhatsappDocumentDeliverySumOrderByAggregateInput
+  }
+
+  export type WhatsappDocumentDeliveryScalarWhereWithAggregatesInput = {
+    AND?: WhatsappDocumentDeliveryScalarWhereWithAggregatesInput | WhatsappDocumentDeliveryScalarWhereWithAggregatesInput[]
+    OR?: WhatsappDocumentDeliveryScalarWhereWithAggregatesInput[]
+    NOT?: WhatsappDocumentDeliveryScalarWhereWithAggregatesInput | WhatsappDocumentDeliveryScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"WhatsappDocumentDelivery"> | string
+    eventKey?: StringWithAggregatesFilter<"WhatsappDocumentDelivery"> | string
+    documentType?: StringWithAggregatesFilter<"WhatsappDocumentDelivery"> | string
+    documentId?: StringWithAggregatesFilter<"WhatsappDocumentDelivery"> | string
+    recipient?: StringWithAggregatesFilter<"WhatsappDocumentDelivery"> | string
+    format?: StringWithAggregatesFilter<"WhatsappDocumentDelivery"> | string
+    status?: StringWithAggregatesFilter<"WhatsappDocumentDelivery"> | string
+    attemptCount?: IntWithAggregatesFilter<"WhatsappDocumentDelivery"> | number
+    nextAttemptAt?: DateTimeWithAggregatesFilter<"WhatsappDocumentDelivery"> | Date | string
+    lastError?: StringNullableWithAggregatesFilter<"WhatsappDocumentDelivery"> | string | null
+    createdById?: StringNullableWithAggregatesFilter<"WhatsappDocumentDelivery"> | string | null
+    sentAt?: DateTimeNullableWithAggregatesFilter<"WhatsappDocumentDelivery"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"WhatsappDocumentDelivery"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"WhatsappDocumentDelivery"> | Date | string
   }
 
   export type BranchWhereInput = {
@@ -156160,6 +157514,125 @@ export namespace Prisma {
     nextAttemptAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastError?: NullableStringFieldUpdateOperationsInput | string | null
     sentAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WhatsappDocumentDeliveryCreateInput = {
+    id?: string
+    eventKey: string
+    documentType: string
+    documentId: string
+    recipient: string
+    format: string
+    status?: string
+    attemptCount?: number
+    nextAttemptAt?: Date | string
+    lastError?: string | null
+    createdById?: string | null
+    sentAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WhatsappDocumentDeliveryUncheckedCreateInput = {
+    id?: string
+    eventKey: string
+    documentType: string
+    documentId: string
+    recipient: string
+    format: string
+    status?: string
+    attemptCount?: number
+    nextAttemptAt?: Date | string
+    lastError?: string | null
+    createdById?: string | null
+    sentAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WhatsappDocumentDeliveryUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    eventKey?: StringFieldUpdateOperationsInput | string
+    documentType?: StringFieldUpdateOperationsInput | string
+    documentId?: StringFieldUpdateOperationsInput | string
+    recipient?: StringFieldUpdateOperationsInput | string
+    format?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    attemptCount?: IntFieldUpdateOperationsInput | number
+    nextAttemptAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WhatsappDocumentDeliveryUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    eventKey?: StringFieldUpdateOperationsInput | string
+    documentType?: StringFieldUpdateOperationsInput | string
+    documentId?: StringFieldUpdateOperationsInput | string
+    recipient?: StringFieldUpdateOperationsInput | string
+    format?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    attemptCount?: IntFieldUpdateOperationsInput | number
+    nextAttemptAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WhatsappDocumentDeliveryCreateManyInput = {
+    id?: string
+    eventKey: string
+    documentType: string
+    documentId: string
+    recipient: string
+    format: string
+    status?: string
+    attemptCount?: number
+    nextAttemptAt?: Date | string
+    lastError?: string | null
+    createdById?: string | null
+    sentAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WhatsappDocumentDeliveryUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    eventKey?: StringFieldUpdateOperationsInput | string
+    documentType?: StringFieldUpdateOperationsInput | string
+    documentId?: StringFieldUpdateOperationsInput | string
+    recipient?: StringFieldUpdateOperationsInput | string
+    format?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    attemptCount?: IntFieldUpdateOperationsInput | number
+    nextAttemptAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WhatsappDocumentDeliveryUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    eventKey?: StringFieldUpdateOperationsInput | string
+    documentType?: StringFieldUpdateOperationsInput | string
+    documentId?: StringFieldUpdateOperationsInput | string
+    recipient?: StringFieldUpdateOperationsInput | string
+    format?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    attemptCount?: IntFieldUpdateOperationsInput | number
+    nextAttemptAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -166821,6 +168294,90 @@ export namespace Prisma {
     attemptCount?: SortOrder
   }
 
+  export type DateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | null
+    notIn?: Date[] | string[] | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
+  export type WhatsappDocumentDeliveryCountOrderByAggregateInput = {
+    id?: SortOrder
+    eventKey?: SortOrder
+    documentType?: SortOrder
+    documentId?: SortOrder
+    recipient?: SortOrder
+    format?: SortOrder
+    status?: SortOrder
+    attemptCount?: SortOrder
+    nextAttemptAt?: SortOrder
+    lastError?: SortOrder
+    createdById?: SortOrder
+    sentAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WhatsappDocumentDeliveryAvgOrderByAggregateInput = {
+    attemptCount?: SortOrder
+  }
+
+  export type WhatsappDocumentDeliveryMaxOrderByAggregateInput = {
+    id?: SortOrder
+    eventKey?: SortOrder
+    documentType?: SortOrder
+    documentId?: SortOrder
+    recipient?: SortOrder
+    format?: SortOrder
+    status?: SortOrder
+    attemptCount?: SortOrder
+    nextAttemptAt?: SortOrder
+    lastError?: SortOrder
+    createdById?: SortOrder
+    sentAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WhatsappDocumentDeliveryMinOrderByAggregateInput = {
+    id?: SortOrder
+    eventKey?: SortOrder
+    documentType?: SortOrder
+    documentId?: SortOrder
+    recipient?: SortOrder
+    format?: SortOrder
+    status?: SortOrder
+    attemptCount?: SortOrder
+    nextAttemptAt?: SortOrder
+    lastError?: SortOrder
+    createdById?: SortOrder
+    sentAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WhatsappDocumentDeliverySumOrderByAggregateInput = {
+    attemptCount?: SortOrder
+  }
+
+  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | null
+    notIn?: Date[] | string[] | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  }
+
   export type UserNullableScalarRelationFilter = {
     is?: UserWhereInput | null
     isNot?: UserWhereInput | null
@@ -166992,17 +168549,6 @@ export namespace Prisma {
     createdAt?: SortOrder
   }
 
-  export type DateTimeNullableFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | null
-    notIn?: Date[] | string[] | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
-  }
-
   export type RoleScalarRelationFilter = {
     is?: RoleWhereInput
     isNot?: RoleWhereInput
@@ -167123,20 +168669,6 @@ export namespace Prisma {
 
   export type UserSumOrderByAggregateInput = {
     failedLoginAttempts?: SortOrder
-  }
-
-  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | null
-    notIn?: Date[] | string[] | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedDateTimeNullableFilter<$PrismaModel>
-    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
   export type UserScalarRelationFilter = {
@@ -173169,6 +174701,10 @@ export namespace Prisma {
     update?: XOR<XOR<AccountUpdateToOneWithWhereWithoutJournalLinesInput, AccountUpdateWithoutJournalLinesInput>, AccountUncheckedUpdateWithoutJournalLinesInput>
   }
 
+  export type NullableDateTimeFieldUpdateOperationsInput = {
+    set?: Date | string | null
+  }
+
   export type UserCreateNestedOneWithoutManagedBranchesInput = {
     create?: XOR<UserCreateWithoutManagedBranchesInput, UserUncheckedCreateWithoutManagedBranchesInput>
     connectOrCreate?: UserCreateOrConnectWithoutManagedBranchesInput
@@ -173719,10 +175255,6 @@ export namespace Prisma {
     connectOrCreate?: WarehouseCreateOrConnectWithoutManagerInput | WarehouseCreateOrConnectWithoutManagerInput[]
     createMany?: WarehouseCreateManyManagerInputEnvelope
     connect?: WarehouseWhereUniqueInput | WarehouseWhereUniqueInput[]
-  }
-
-  export type NullableDateTimeFieldUpdateOperationsInput = {
-    set?: Date | string | null
   }
 
   export type RoleUpdateOneRequiredWithoutUsersNestedInput = {

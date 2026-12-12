@@ -3,6 +3,7 @@ import { createHash, randomBytes, randomUUID } from 'crypto';
 import { mkdir, readFile, unlink, writeFile } from 'fs/promises';
 import path from 'path';
 import { prisma } from '../lib/prisma';
+import { enqueueWhatsappDocument } from '../services/whatsappDocuments';
 import { logAudit } from '../middleware/audit';
 import { nextInvoiceNumber, withInvoiceTransaction } from '../services/documentNumbers';
 import { postJournalEntry } from '../services/accounting';
@@ -786,6 +787,8 @@ router.post('/job-cards', async (req: AuthenticatedRequest, res) => {
       entityId: jobCard.id,
       details: `فتح أمر إصلاح جديد رقم ${orderNumber} للسيارة ${jobCard.vehicle.plateNumber}`,
     });
+    void enqueueWhatsappDocument('repairOrder', jobCard.id, req.user?.id)
+      .catch((error) => console.error(`Repair order WhatsApp enqueue failed for ${jobCard.orderNumber}:`, error));
 
     res.status(201).json(jobCard);
   } catch (err: any) {
@@ -1291,6 +1294,8 @@ router.patch('/job-cards/:id/status', async (req: AuthenticatedRequest, res) => 
       entityId: updated.id,
       details: `تحديث حالة أمر الإصلاح ${updated.orderNumber} من ${currentOrder.status} إلى ${status}`,
     });
+    void enqueueWhatsappDocument('repairOrder', updated.id, req.user?.id, false, undefined, `status-${updated.status}`)
+      .catch((error) => console.error(`Repair order status WhatsApp enqueue failed for ${updated.orderNumber}:`, error));
 
     res.json(updated);
   } catch (err: any) {

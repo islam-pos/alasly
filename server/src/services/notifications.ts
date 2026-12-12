@@ -14,9 +14,22 @@ export type NotificationOptions = {
   updates: boolean;
   shiftSummary: boolean;
 };
+export type WhatsappDocumentType =
+  | 'salesInvoice'
+  | 'quotation'
+  | 'repairOrder'
+  | 'purchaseRequest'
+  | 'purchaseInvoice'
+  | 'purchaseReturn';
+export type WhatsappDocumentFormat = 'PDF' | 'PNG' | 'JPEG';
+export type WhatsappDocumentSettings = Record<WhatsappDocumentType, {
+  enabled: boolean;
+  format: WhatsappDocumentFormat;
+}>;
 type IntegrationState = {
   whatsappPhone: string;
   options: NotificationOptions;
+  documents: WhatsappDocumentSettings;
   shiftEndTime: string;
   timeZone: string;
 };
@@ -33,6 +46,16 @@ const defaultOptions: NotificationOptions = {
   updates: false,
   shiftSummary: false,
 };
+export const defaultWhatsappDocumentSettings: WhatsappDocumentSettings = {
+  salesInvoice: { enabled: false, format: 'PDF' },
+  quotation: { enabled: false, format: 'PDF' },
+  repairOrder: { enabled: false, format: 'PDF' },
+  purchaseRequest: { enabled: false, format: 'PDF' },
+  purchaseInvoice: { enabled: false, format: 'PDF' },
+  purchaseReturn: { enabled: false, format: 'PDF' },
+};
+const documentTypes = Object.keys(defaultWhatsappDocumentSettings) as WhatsappDocumentType[];
+const validDocumentFormats: WhatsappDocumentFormat[] = ['PDF', 'PNG', 'JPEG'];
 
 const integrationRow = () => prisma.notificationIntegration.upsert({
   where: { id: 1 },
@@ -46,10 +69,28 @@ export const getIntegrationState = async (): Promise<IntegrationState> => {
 
 const readIntegrationState = async () => {
   const row = await integrationRow();
+  const parsedOptions = JSON.parse(row.options) as Record<string, unknown>;
+  const rawDocuments = parsedOptions.documentDelivery;
+  const documents = Object.fromEntries(documentTypes.map((type) => {
+    const raw = rawDocuments && typeof rawDocuments === 'object'
+      ? (rawDocuments as Record<string, unknown>)[type]
+      : undefined;
+    const settings = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
+    return [type, {
+      enabled: settings.enabled === true,
+      format: validDocumentFormats.includes(settings.format as WhatsappDocumentFormat)
+        ? settings.format as WhatsappDocumentFormat
+        : 'PDF',
+    }];
+  })) as WhatsappDocumentSettings;
   return {
     state: {
       whatsappPhone: row.whatsappPhone || '',
-      options: { ...defaultOptions, ...JSON.parse(row.options) },
+      options: Object.fromEntries(optionKeys.map((key) => [
+        key,
+        typeof parsedOptions[key] === 'boolean' ? parsedOptions[key] : defaultOptions[key],
+      ])) as NotificationOptions,
+      documents,
       shiftEndTime: row.shiftEndTime,
       timeZone: row.timeZone,
     } as IntegrationState,
@@ -71,6 +112,7 @@ export const getIntegrationStatus = async () => {
     },
     telegram,
     options: state.options,
+    documents: state.documents,
     shiftEndTime: state.shiftEndTime,
     timeZone: state.timeZone,
   };
@@ -88,6 +130,20 @@ export const saveIntegrationSettings = async (input: Record<string, unknown>) =>
     key,
     typeof rawOptions[key] === 'boolean' ? rawOptions[key] : current.options[key],
   ])) as NotificationOptions;
+  const rawDocuments = input.documents && typeof input.documents === 'object'
+    ? input.documents as Record<string, unknown>
+    : current.documents;
+  const documents = Object.fromEntries(documentTypes.map((type) => {
+    const raw = rawDocuments[type];
+    const settings = raw && typeof raw === 'object' ? raw as Record<string, unknown> : current.documents[type];
+    const format = validDocumentFormats.includes(settings.format as WhatsappDocumentFormat)
+      ? settings.format as WhatsappDocumentFormat
+      : current.documents[type].format;
+    return [type, {
+      enabled: typeof settings.enabled === 'boolean' ? settings.enabled : current.documents[type].enabled,
+      format,
+    }];
+  })) as WhatsappDocumentSettings;
   const shiftEndTime = typeof input.shiftEndTime === 'string' && /^\d{2}:\d{2}$/.test(input.shiftEndTime)
     ? input.shiftEndTime
     : current.shiftEndTime;
@@ -104,7 +160,7 @@ export const saveIntegrationSettings = async (input: Record<string, unknown>) =>
       whatsapp: null,
       whatsappPhone,
       telegram: null,
-      options: JSON.stringify(options),
+      options: JSON.stringify({ ...options, documentDelivery: documents }),
       shiftEndTime,
       timeZone: 'Africa/Cairo',
     },
@@ -112,7 +168,7 @@ export const saveIntegrationSettings = async (input: Record<string, unknown>) =>
       whatsapp: null,
       whatsappPhone,
       telegram: null,
-      options: JSON.stringify(options),
+      options: JSON.stringify({ ...options, documentDelivery: documents }),
       shiftEndTime,
       timeZone: 'Africa/Cairo',
     },

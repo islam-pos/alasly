@@ -29,6 +29,7 @@ import { useAuth } from '../../context/AuthContext';
 import { exportToExcel, exportToPdf, formatExportDate } from '../../utils/exports';
 import { SearchableSelect } from '../../components/common/SearchableSelect';
 import { PurchaseReturnsList } from '../invoices/InvoiceReturns';
+import { WhatsappDocumentSendButton } from '../../components/common/WhatsappDocumentSendButton';
 
 export const mergeDuplicatePurchaseRows = (rows: any[]) => {
   const merged: any[] = [];
@@ -268,9 +269,9 @@ export const PurchasesList: React.FC = () => {
         items: purchaseRequestEditItems,
       });
       setEditingPurchaseRequest(null);
-      success(updated.whatsappNotification?.sent
-        ? 'تم تحديث الطلب وإرسال رابط جديد للمورد'
-        : 'تم تحديث الطلب وإبطال الرابط السابق؛ لم يُرسل رابط واتساب جديد');
+      success(updated.whatsappNotification?.queued
+        ? 'تم تحديث الطلب وإضافته إلى قائمة إرسال WhatsApp'
+        : 'تم تحديث طلب النواقص');
       await loadData();
     } catch (requestError: any) {
       error(requestError.message || 'تعذر تعديل طلب النواقص');
@@ -652,6 +653,8 @@ export const PurchasesList: React.FC = () => {
       success(`تم اعتماد الفاتورة ${approvedInvoice.invoiceNumber} وتحديث المخزون والحسابات`);
       if (approvedInvoice.whatsappNotification?.sent) {
         success('تم إرسال نسخة PDF للمورد عبر واتساب');
+      } else if (approvedInvoice.whatsappNotification?.queued) {
+        success('تمت إضافة نسخة الفاتورة إلى قائمة إرسال WhatsApp');
       } else if (approvedInvoice.whatsappNotification?.error) {
         error(`تعذر إرسال فاتورة المورد عبر واتساب: ${approvedInvoice.whatsappNotification.error}`);
       }
@@ -865,8 +868,10 @@ export const PurchasesList: React.FC = () => {
       });
       setShortageModalOpen(false);
       loadData();
-      if (request.whatsappNotification?.sent) {
-        success(`تم إنشاء الطلب وإرساله للمورد عبر واتساب (${request.requestNumber})`);
+      if (request.whatsappNotification?.sent || request.whatsappNotification?.queued) {
+        success(`تم إنشاء الطلب وإضافته إلى قائمة إرسال WhatsApp (${request.requestNumber})`);
+      } else if (request.whatsappNotification?.reason === 'automatic_delivery_disabled') {
+        success(`تم إنشاء الطلب ${request.requestNumber}؛ الإرسال التلقائي معطل من الإعدادات`);
       } else {
         error(`تم إنشاء الطلب ${request.requestNumber} لكن لم يُرسل عبر واتساب: ${
           request.whatsappNotification?.error
@@ -1044,6 +1049,9 @@ export const PurchasesList: React.FC = () => {
                             <Eye className="h-3.5 w-3.5" />
                             {expandedInvoiceId === inv.id ? 'إخفاء المراجعة' : 'عرض ومراجعة'}
                           </button>
+                          {!['DRAFT', 'CANCELLED'].includes(inv.status) && (
+                            <WhatsappDocumentSendButton type="purchaseInvoice" documentId={inv.id} title="فاتورة المشتريات" />
+                          )}
                           {!['DRAFT', 'CANCELLED'].includes(inv.status) && (
                             <button
                               type="button"
@@ -1480,9 +1488,12 @@ export const PurchasesList: React.FC = () => {
                       <div key={request.id} className="space-y-2 p-3 text-xs">
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-mono font-black text-brand-700">{request.requestNumber}</span>
-                          <span className="text-[10px] text-slate-500">
-                            {new Date(request.createdAt).toLocaleDateString('ar-EG')}
-                          </span>
+                          <div className="flex items-center gap-2">
+                            <span className="text-[10px] text-slate-500">
+                              {new Date(request.createdAt).toLocaleDateString('ar-EG')}
+                            </span>
+                            <WhatsappDocumentSendButton type="purchaseRequest" documentId={request.id} title="طلب التوريد" />
+                          </div>
                         </div>
                         <p className="text-slate-600">
                           {request.warehouse?.name || 'مخزن غير محدد'} · {request.items?.length || 0} أصناف

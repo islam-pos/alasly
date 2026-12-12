@@ -52,6 +52,12 @@ export const getRequiredPermissions = (path: string, method: string): string[] |
   if (path.startsWith('/financials/expenses') || path.startsWith('/financials/revenues') || path.startsWith('/financials/expense-categories')) return ['manage_expenses'];
   if (path.startsWith('/accounting')) return ['manage_accounting'];
   if (path.startsWith('/settings/audit-logs')) return ['view_audit_logs'];
+  if (path.startsWith('/settings/integrations/documents/') && method === 'POST') {
+    const type = path.split('/')[4];
+    if (type === 'salesInvoice' || type === 'quotation') return ['manage_sales'];
+    if (type === 'repairOrder') return ['manage_workshop', 'manage_jobcards'];
+    if (type === 'purchaseRequest' || type === 'purchaseInvoice' || type === 'purchaseReturn') return ['manage_purchases'];
+  }
   if (path.startsWith('/settings')) return ['manage_settings'];
   if (path.startsWith('/assistant/inventory-search')) return ['manage_inventory'];
   if (path.startsWith('/assistant/repair-customers') || path.startsWith('/assistant/repair-vehicles')) return ['manage_workshop'];

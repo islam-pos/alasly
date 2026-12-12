@@ -28,6 +28,7 @@ import { exportToExcel, exportToPdf } from '../../utils/exports';
 import { SearchableSelect } from '../../components/common/SearchableSelect';
 import { getWorkshopEmployeesForRole, toWorkshopEmployeeOption } from '../../utils/workshopEmployees';
 import { getPrintableLogoUrl } from '../../utils/printLogo';
+import { WhatsappDocumentSendButton } from '../../components/common/WhatsappDocumentSendButton';
 
 const bodyPanels = [
   { id: 'frontBumper', label: 'الإكصدام الأمامي', x: 98, y: 22, width: 104, height: 28 },
@@ -1115,6 +1116,7 @@ export const JobCardDetail: React.FC = () => {
 
           {/* Quick Actions */}
           <div className="flex flex-wrap items-center gap-2">
+            <WhatsappDocumentSendButton type="repairOrder" documentId={jobCard.id} title="أمر الإصلاح" />
             {jobCard.status !== 'CLOSED' && jobCard.status !== 'CANCELLED' && (
               <>
                 {jobCard.status === 'NEW' && (

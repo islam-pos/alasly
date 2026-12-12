@@ -46,3 +46,22 @@ test('credit limit edits inherit customer and supplier master-data permissions',
   );
   assert.deepEqual(getRequiredPermissions('/inventory/items/item-id/prices', 'PUT'), ['manage_inventory']);
 });
+
+test('manual WhatsApp document sends require the matching business permission', () => {
+  assert.deepEqual(
+    getRequiredPermissions('/settings/integrations/documents/salesInvoice/invoice-id/send', 'POST'),
+    ['manage_sales'],
+  );
+  assert.deepEqual(
+    getRequiredPermissions('/settings/integrations/documents/repairOrder/order-id/send', 'POST'),
+    ['manage_workshop', 'manage_jobcards'],
+  );
+  assert.deepEqual(
+    getRequiredPermissions('/settings/integrations/documents/purchaseReturn/return-id/send', 'POST'),
+    ['manage_purchases'],
+  );
+  assert.deepEqual(
+    getRequiredPermissions('/settings/integrations/documents/queue', 'GET'),
+    ['manage_settings'],
+  );
+});

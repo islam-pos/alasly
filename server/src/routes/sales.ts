@@ -4,7 +4,7 @@ import { Prisma } from '../lib/prisma-client';
 import { AuthenticatedRequest } from '../middleware/auth';
 import { prisma } from '../lib/prisma';
 import { logAudit } from '../middleware/audit';
-import { sendInvoicePdf } from '../services/whatsapp';
+import { enqueueWhatsappDocument } from '../services/whatsappDocuments';
 import { nextInvoiceNumber, withInvoiceTransaction } from '../services/documentNumbers';
 import { postJournalEntry } from '../services/accounting';
 import { branchWhere, resolveBranchId } from '../services/branchScope';
@@ -1746,19 +1746,15 @@ router.post('/pos', async (req: AuthenticatedRequest, res) => {
       details: `إصدار فاتورة بيع كاشير ${invoice.invoiceNumber} بمبلغ ${grandTotal} ج.م`,
     });
 
-    let whatsappNotification: { sent: boolean; reason?: string } | { sent: false; error: string } = {
-      sent: false,
-      reason: 'no_opt_in_or_number',
+    let whatsappNotification: { sent: false; queued: boolean; reason?: string; error?: string } = {
+      sent: false, queued: false, reason: 'automatic_delivery_disabled',
     };
-    if (invoice.customer?.whatsappOptIn && invoice.customer.whatsappNumber) {
-      try {
-        const company = await prisma.companySetting.findFirst();
-        if (!company) throw new Error('بيانات المنشأة غير موجودة لإنشاء ملف الفاتورة');
-        whatsappNotification = await sendInvoicePdf('sales', invoice, company, invoice.customer);
-      } catch (whatsappError: any) {
-        console.error(`WhatsApp sales invoice send failed for ${invoice.invoiceNumber}:`, whatsappError);
-        whatsappNotification = { sent: false, error: whatsappError.message || 'تعذر إرسال الفاتورة عبر واتساب' };
-      }
+    try {
+      const delivery = await enqueueWhatsappDocument('salesInvoice', invoice.id, req.user?.id);
+      whatsappNotification = { sent: false, queued: Boolean(delivery), reason: delivery ? undefined : 'automatic_delivery_disabled' };
+    } catch (error) {
+      console.error(`WhatsApp sales invoice enqueue failed for ${invoice.invoiceNumber}:`, error);
+      whatsappNotification = { sent: false, queued: false, error: error instanceof Error ? error.message : 'تعذر وضع الفاتورة في قائمة الإرسال' };
     }
 
     res.status(201).json({
@@ -1925,6 +1921,8 @@ router.post('/quotations', async (req: AuthenticatedRequest, res) => {
       entityId: quotation.id,
       details: `إنشاء عرض السعر ${quotation.invoiceNumber} بإجمالي ${grandTotal} ج.م`,
     });
+    void enqueueWhatsappDocument('quotation', quotation.id, req.user?.id)
+      .catch((error) => console.error(`WhatsApp quotation enqueue failed for ${quotation.invoiceNumber}:`, error));
     res.status(201).json({
       ...presentSalesInvoice(quotation, req),
       createdItems: createdItems.map((item) => item.nameAr),
@@ -2135,9 +2133,10 @@ router.post('/invoices/:id/convert-quotation', async (req: AuthenticatedRequest,
       return { invoice, alreadyConverted: false };
     });
 
-    let whatsappNotification: { sent: boolean; reason?: string } | { sent: false; error: string } = {
+    let whatsappNotification: { sent: false; queued: boolean; reason?: string; error?: string } = {
       sent: false,
-      reason: 'no_opt_in_or_number',
+      queued: false,
+      reason: result.alreadyConverted ? 'already_converted' : 'automatic_delivery_disabled',
     };
     if (!result.alreadyConverted) {
       await logAudit({
@@ -2146,18 +2145,12 @@ router.post('/invoices/:id/convert-quotation', async (req: AuthenticatedRequest,
         entityId: req.params.id,
         details: `تحويل عرض السعر إلى الفاتورة ${result.invoice.invoiceNumber}`,
       });
-      if (result.invoice.customer?.whatsappOptIn && result.invoice.customer.whatsappNumber) {
-        try {
-          const company = await prisma.companySetting.findFirst();
-          if (!company) throw new Error('بيانات المنشأة غير موجودة لإنشاء ملف الفاتورة');
-          whatsappNotification = await sendInvoicePdf('sales', result.invoice, company, result.invoice.customer);
-        } catch (whatsappError) {
-          console.error(`WhatsApp sales invoice send failed for ${result.invoice.invoiceNumber}:`, whatsappError);
-          whatsappNotification = {
-            sent: false,
-            error: whatsappError instanceof Error ? whatsappError.message : 'تعذر إرسال الفاتورة عبر واتساب',
-          };
-        }
+      try {
+        const delivery = await enqueueWhatsappDocument('salesInvoice', result.invoice.id, req.user?.id);
+        whatsappNotification = { sent: false, queued: Boolean(delivery), reason: delivery ? undefined : 'automatic_delivery_disabled' };
+      } catch (error) {
+        console.error(`WhatsApp sales invoice enqueue failed for ${result.invoice.invoiceNumber}:`, error);
+        whatsappNotification = { sent: false, queued: false, error: error instanceof Error ? error.message : 'تعذر وضع الفاتورة في قائمة الإرسال' };
       }
     }
     res.status(result.alreadyConverted ? 200 : 201).json({

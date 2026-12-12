@@ -70,6 +70,38 @@ const createInvoicePdf = async (invoiceType, invoice, company) => {
     doc.end();
     return pdf;
 };
+const createPurchaseRequestPdf = async (request) => {
+    const fontPath = process.env.ARABIC_FONT_PATH || '/usr/share/fonts/ttf-dejavu/DejaVuSans.ttf';
+    if (!(0, fs_1.existsSync)(fontPath))
+        throw new Error('خط PDF العربي غير موجود على الخادم');
+    const doc = new pdfkit_1.default({ size: 'A4', margin: 42 });
+    const chunks = [];
+    const pdf = new Promise((resolve, reject) => {
+        doc.on('data', (chunk) => chunks.push(chunk));
+        doc.on('end', () => resolve(Buffer.concat(chunks)));
+        doc.on('error', reject);
+    });
+    const writeLine = (text, options = {}) => {
+        doc.text(text, { align: 'right', features: ['rtla', 'liga'], ...options });
+    };
+    doc.font(fontPath);
+    writeLine('طلب نواقص مخزون', { fontSize: 18 });
+    writeLine(`رقم الطلب: ${request.requestNumber}`);
+    writeLine(`التاريخ: ${new Date(request.createdAt || Date.now()).toLocaleDateString('ar-EG')}`);
+    writeLine(`المورد: ${request.supplier?.name || ''}`);
+    writeLine(`المخزن: ${request.warehouse?.name || ''}`);
+    if (request.reason)
+        writeLine(`السبب: ${request.reason}`);
+    doc.moveDown();
+    writeLine('الأصناف والكميات المطلوبة', { fontSize: 14 });
+    for (const [index, row] of (request.items || []).entries()) {
+        writeLine(`${index + 1}. ${row.item?.nameAr || 'صنف'} — الكمية المطلوبة: ${row.quantity}`);
+        if (row.item?.sku)
+            writeLine(`SKU: ${row.item.sku}`, { fontSize: 9, color: '#475569' });
+    }
+    doc.end();
+    return pdf;
+};
 const uploadPdf = async (phoneNumberId, fileName, content) => {
     const config = getWhatsAppConfig();
     const form = new FormData();
@@ -86,7 +118,49 @@ const uploadPdf = async (phoneNumberId, fileName, content) => {
         throw new Error(body.error?.message || 'فشل رفع ملف الفاتورة إلى واتساب');
     return body.id;
 };
-const sendTemplate = async (recipient, templateName, bodyParameters, documentId) => {
+const sendDocumentTemplate = async (recipient, templateName, bodyParameters, documentId, fileName, buttonToken) => {
+    const config = getWhatsAppConfig();
+    if (!config.graphVersion || !config.phoneNumberId || !config.accessToken) {
+        return { sent: false, reason: 'not_configured' };
+    }
+    const response = await fetch(`https://graph.facebook.com/${config.graphVersion}/${config.phoneNumberId}/messages`, {
+        method: 'POST',
+        headers: {
+            Authorization: `Bearer ${config.accessToken}`,
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            messaging_product: 'whatsapp',
+            to: normalizePhone(recipient),
+            type: 'template',
+            template: {
+                name: templateName,
+                language: { code: process.env.WHATSAPP_TEMPLATE_LANGUAGE || 'ar' },
+                components: [
+                    {
+                        type: 'header',
+                        parameters: [{ type: 'document', document: { id: documentId, filename: fileName } }],
+                    },
+                    {
+                        type: 'body',
+                        parameters: bodyParameters.map((text) => ({ type: 'text', text })),
+                    },
+                    {
+                        type: 'button',
+                        sub_type: 'url',
+                        index: '0',
+                        parameters: [{ type: 'text', text: buttonToken }],
+                    },
+                ],
+            },
+        }),
+    });
+    const body = await response.json();
+    if (!response.ok || !body.messages?.length)
+        throw new Error(body.error?.message || 'تعذر إرسال ملف طلب النواقص عبر واتساب');
+    return { sent: true };
+};
+const sendTemplate = async (recipient, templateName, bodyParameters, documentId, documentFileName = 'invoice.pdf') => {
     const config = getWhatsAppConfig();
     if (!config.graphVersion || !config.phoneNumberId || !config.accessToken) {
         return { sent: false, reason: 'not_configured' };
@@ -95,7 +169,7 @@ const sendTemplate = async (recipient, templateName, bodyParameters, documentId)
     if (documentId) {
         components.push({
             type: 'header',
-            parameters: [{ type: 'document', document: { id: documentId, filename: 'invoice.pdf' } }],
+            parameters: [{ type: 'document', document: { id: documentId, filename: documentFileName } }],
         });
     }
     if (bodyParameters.length) {
@@ -142,7 +216,7 @@ const sendInvoicePdf = async (type, invoice, company, recipient) => {
         recipientName || '',
         invoice.invoiceNumber,
         String(invoice.grandTotal ?? ''),
-    ], mediaId);
+    ], mediaId, `${invoice.invoiceNumber}.pdf`);
 };
 exports.sendInvoicePdf = sendInvoicePdf;
 const createPublicPurchaseRequestLink = async (requestId) => {
@@ -171,44 +245,15 @@ const sendShortageRequest = async (request, recipient) => {
     if (!config.graphVersion || !config.phoneNumberId || !config.accessToken) {
         return { sent: false, reason: 'not_configured' };
     }
-    const phone = normalizePhone(recipient.whatsappNumber);
-    const template = process.env.WHATSAPP_SHORTAGE_TEMPLATE || 'stock_shortage_request_ar';
-    const response = await fetch(`https://graph.facebook.com/${config.graphVersion}/${config.phoneNumberId}/messages`, {
-        method: 'POST',
-        headers: {
-            Authorization: `Bearer ${config.accessToken}`,
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            messaging_product: 'whatsapp',
-            to: phone,
-            type: 'template',
-            template: {
-                name: template,
-                language: { code: process.env.WHATSAPP_TEMPLATE_LANGUAGE || 'ar' },
-                components: [
-                    {
-                        type: 'body',
-                        parameters: [
-                            { type: 'text', text: request.supplier?.name || '' },
-                            { type: 'text', text: request.requestNumber },
-                            { type: 'text', text: String(request.items?.length || 0) },
-                        ],
-                    },
-                    {
-                        type: 'button',
-                        sub_type: 'url',
-                        index: '0',
-                        parameters: [{ type: 'text', text: link.split('/').pop() || '' }],
-                    },
-                ],
-            },
-        }),
-    });
-    const body = await response.json();
-    if (!response.ok || !body.messages?.length)
-        throw new Error(body.error?.message || 'تعذر إرسال طلب النواقص عبر واتساب');
-    return { sent: true };
+    const pdf = await createPurchaseRequestPdf(request);
+    const fileName = `${request.requestNumber}.pdf`;
+    const documentId = await uploadPdf(config.phoneNumberId, fileName, pdf);
+    const template = process.env.WHATSAPP_SHORTAGE_PDF_TEMPLATE || 'stock_shortage_request_pdf_ar';
+    return sendDocumentTemplate(recipient.whatsappNumber, template, [
+        request.supplier?.name || '',
+        request.requestNumber,
+        String(request.items?.length || 0),
+    ], documentId, fileName, link.split('/').pop() || '');
 };
 exports.sendShortageRequest = sendShortageRequest;
 const findPublicPurchaseRequest = async (token) => {

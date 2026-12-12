@@ -2,7 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Loader2, LogOut, MessageCircle, QrCode, RefreshCw, Send, ShieldCheck } from 'lucide-react';
 import { api } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
-import type { NotificationIntegrationInput, NotificationIntegrationStatus, NotificationOptions } from '../../types/notifications';
+import type {
+  NotificationIntegrationInput,
+  NotificationIntegrationStatus,
+  NotificationOptions,
+  WhatsappDocumentDeliveryRecord,
+} from '../../types/notifications';
 
 const optionLabels: { key: keyof NotificationOptions; label: string; description: string }[] = [
   { key: 'userActivity', label: 'نشاط المستخدمين', description: 'عمليات الدخول والإنشاء والتعديل المسجلة في سجل الرقابة.' },
@@ -15,10 +20,19 @@ const optionLabels: { key: keyof NotificationOptions; label: string; description
 ];
 
 const inputClass = 'w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500';
+const documentLabels = [
+  { key: 'salesInvoice', label: 'فواتير المبيعات', description: 'تُرسل للعميل عند إصدار الفاتورة.' },
+  { key: 'quotation', label: 'عروض الأسعار', description: 'تُرسل للعميل عند إنشاء عرض السعر.' },
+  { key: 'repairOrder', label: 'أوامر الإصلاح', description: 'تُرسل عند إنشاء أمر الإصلاح أو تحديث حالته.' },
+  { key: 'purchaseRequest', label: 'طلبات النواقص والتوريد', description: 'تُرسل للمورد عند إنشاء الطلب.' },
+  { key: 'purchaseInvoice', label: 'فواتير المشتريات', description: 'تُرسل للمورد بعد اعتماد الفاتورة.' },
+  { key: 'purchaseReturn', label: 'مرتجعات المشتريات', description: 'تُرسل للمورد عند تسجيل المرتجع.' },
+] as const;
 
 export const NotificationIntegrations: React.FC = () => {
   const { showToast } = useToast();
   const [status, setStatus] = useState<NotificationIntegrationStatus | null>(null);
+  const [documentDeliveries, setDocumentDeliveries] = useState<WhatsappDocumentDeliveryRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState<'whatsapp' | 'telegram' | null>(null);
@@ -38,6 +52,14 @@ export const NotificationIntegrations: React.FC = () => {
         showToast(error.response?.data?.error || 'تعذر تحميل إعدادات الربط', 'error');
       })
       .finally(() => setLoading(false));
+  }, [showToast]);
+
+  useEffect(() => {
+    api.settings.getWhatsappDocumentQueue()
+      .then(({ data }) => setDocumentDeliveries(data))
+      .catch((error: { message?: string }) => {
+        showToast(error.message || 'تعذر تحميل سجل إرسال المستندات', 'error');
+      });
   }, [showToast]);
 
   useEffect(() => {
@@ -107,6 +129,7 @@ export const NotificationIntegrations: React.FC = () => {
       const input: NotificationIntegrationInput = {
         whatsappPhone,
         options: status.options,
+        documents: status.documents,
         shiftEndTime: '23:00',
         timeZone: 'Africa/Cairo',
       };
@@ -212,6 +235,32 @@ export const NotificationIntegrations: React.FC = () => {
 
   const updateOption = (key: keyof NotificationOptions, value: boolean) => {
     setStatus((current) => current ? { ...current, options: { ...current.options, [key]: value } } : current);
+  };
+  const updateDocument = (
+    key: keyof NotificationIntegrationStatus['documents'],
+    change: Partial<NotificationIntegrationStatus['documents'][keyof NotificationIntegrationStatus['documents']]>,
+  ) => {
+    setStatus((current) => current ? {
+      ...current,
+      documents: {
+        ...current.documents,
+        [key]: { ...current.documents[key], ...change },
+      },
+    } : current);
+  };
+  const refreshDocumentDeliveries = async () => {
+    try {
+      const { data } = await api.settings.getWhatsappDocumentQueue();
+      setDocumentDeliveries(data);
+    } catch (error: any) {
+      showToast(error.message || 'تعذر تحديث سجل إرسال المستندات', 'error');
+    }
+  };
+  const deliveryStatusLabels: Record<WhatsappDocumentDeliveryRecord['status'], string> = {
+    PENDING: 'بانتظار الإرسال',
+    SENDING: 'جارٍ الإرسال',
+    SENT: 'تم الإرسال',
+    FAILED: 'فشل الإرسال',
   };
 
   return (
@@ -322,6 +371,45 @@ export const NotificationIntegrations: React.FC = () => {
 
       <section className="space-y-3 rounded-2xl border border-slate-200 p-5">
         <div>
+          <h3 className="font-bold text-slate-900">إرسال المستندات عبر WhatsApp</h3>
+          <p className="mt-1 text-xs text-slate-500">الإرسال التلقائي معطل افتراضيًا. يتم الإرسال فقط لجهة لديها رقم WhatsApp وموافقة مسجلة.</p>
+        </div>
+        <div className="grid gap-3 md:grid-cols-2">
+          {documentLabels.map((document) => (
+            <div key={document.key} className="space-y-3 rounded-xl bg-slate-50 p-3">
+              <label className="flex cursor-pointer items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={status.documents[document.key].enabled}
+                  onChange={(event) => updateDocument(document.key, { enabled: event.target.checked })}
+                  className="mt-0.5 h-4 w-4 accent-emerald-600"
+                />
+                <span>
+                  <span className="block text-sm font-bold text-slate-800">{document.label}</span>
+                  <span className="mt-0.5 block text-xs leading-5 text-slate-500">{document.description}</span>
+                </span>
+              </label>
+              <label className="block space-y-1 text-xs font-semibold text-slate-600">
+                الصيغة الافتراضية
+                <select
+                  value={status.documents[document.key].format}
+                  onChange={(event) => updateDocument(document.key, {
+                    format: event.target.value as typeof status.documents[typeof document.key]['format'],
+                  })}
+                  className={inputClass}
+                >
+                  <option value="PDF">ملف PDF</option>
+                  <option value="PNG">صورة PNG عالية الجودة</option>
+                  <option value="JPEG">صورة JPG عالية الجودة</option>
+                </select>
+              </label>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-3 rounded-2xl border border-slate-200 p-5">
+        <div>
           <h3 className="font-bold text-slate-900">التنبيهات والملخص</h3>
           <p className="mt-1 text-xs text-slate-500">تُرسل إلى كل قناة اكتمل إعدادها، ويمكن تفعيل الفئات المطلوبة فقط.</p>
         </div>
@@ -340,6 +428,44 @@ export const NotificationIntegrations: React.FC = () => {
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           موعد ملخص الوردية ثابت على {status.shiftEndTime} بتوقيت القاهرة (Africa/Cairo).
         </div>
+      </section>
+
+      <section className="space-y-3 rounded-2xl border border-slate-200 p-5">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h3 className="font-bold text-slate-900">سجل إرسال المستندات</h3>
+            <p className="mt-1 text-xs text-slate-500">آخر 50 محاولة عبر جلسة WhatsApp.</p>
+          </div>
+          <button type="button" onClick={() => void refreshDocumentDeliveries()} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold">
+            تحديث السجل
+          </button>
+        </div>
+        {documentDeliveries.length === 0 ? (
+          <p className="rounded-xl bg-slate-50 p-4 text-center text-xs text-slate-500">لا توجد محاولات إرسال حتى الآن.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[620px] text-right text-xs">
+              <thead className="bg-slate-50 text-slate-500">
+                <tr><th className="p-2">النوع</th><th className="p-2">المعرّف</th><th className="p-2">المستلم</th><th className="p-2">الصيغة</th><th className="p-2">الحالة</th><th className="p-2">التاريخ</th></tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {documentDeliveries.map((delivery) => (
+                  <tr key={delivery.id}>
+                    <td className="p-2">{documentLabels.find((document) => document.key === delivery.documentType)?.label || delivery.documentType}</td>
+                    <td className="p-2 font-mono">{delivery.documentId.slice(0, 8)}</td>
+                    <td className="p-2 font-mono" dir="ltr">{delivery.recipient}</td>
+                    <td className="p-2">{delivery.format}</td>
+                    <td className={`p-2 font-bold ${delivery.status === 'FAILED' ? 'text-rose-700' : delivery.status === 'SENT' ? 'text-emerald-700' : 'text-amber-700'}`}>
+                      {deliveryStatusLabels[delivery.status]}
+                      {delivery.lastError ? <span className="mt-1 block max-w-xs font-normal text-rose-600">{delivery.lastError}</span> : null}
+                    </td>
+                    <td className="p-2">{new Date(delivery.createdAt).toLocaleString('ar-EG')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
 
       <button type="button" disabled={saving} onClick={persist} className="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-50">
