@@ -8,7 +8,7 @@ import { parseItemPriceTier } from '../services/itemPriceTiers';
 import { branchWhere } from '../services/branchScope';
 import { findImportReference } from '../services/itemImportMatching';
 import { findCrossReferenceItemIds } from '../services/itemCrossReference';
-import { receiveInventoryLot } from '../services/inventoryLots';
+import { consumeInventoryLots, receiveInventoryLot } from '../services/inventoryLots';
 import { calculateLocalSellingPrice, normalizeCurrencyCode, parseExchangeRateInput } from '../services/fxPricing';
 import { flattenKitRequirements, getKitAvailableQuantity, getKitBasePrice, type KitDefinition } from '../services/partKits';
 import { normalizeItemName } from '../services/itemNames';
@@ -226,6 +226,7 @@ router.get('/', authenticate, loadUserPermissions, async (req, res) => {
 
 router.post('/import', async (req, res) => {
   const rows = req.body?.rows;
+  const requestedActions = req.body?.actions;
   if (!Array.isArray(rows) || rows.length === 0) {
     return res.status(400).json({ error: 'ملف الاستيراد لا يحتوي على أصناف' });
   }
@@ -236,6 +237,21 @@ router.post('/import', async (req, res) => {
   try {
     const authenticatedReq = req as AuthenticatedRequest;
     const canManagePrices = hasPermission(authenticatedReq, 'manage_item_prices');
+    const canManageInventory = hasPermission(authenticatedReq, 'manage_inventory');
+    const actions = {
+      prices: requestedActions?.prices === true,
+      quantities: requestedActions?.quantities === true,
+      newItems: requestedActions?.newItems === true,
+    };
+    if (!actions.prices && !actions.quantities && !actions.newItems) {
+      return res.status(400).json({ error: 'حدد نوع التعديل المطلوب قبل استيراد الملف' });
+    }
+    if (actions.prices && !canManagePrices) {
+      return res.status(403).json({ error: 'ليست لديك صلاحية تعديل أسعار الأصناف' });
+    }
+    if (actions.quantities && !canManageInventory) {
+      return res.status(403).json({ error: 'ليست لديك صلاحية تعديل كميات المخزون' });
+    }
     const [categories, units, warehouses] = await Promise.all([
       prisma.itemCategory.findMany({ select: { id: true, name: true } }),
       prisma.unit.findMany({ select: { id: true, name: true, symbol: true } }),
@@ -247,6 +263,7 @@ router.post('/import', async (req, res) => {
     const unitReferences = units.map(({ id, name, symbol }) => ({ id, name, aliases: [symbol] }));
     const createdCategories = new Map<string, string>();
     const created: string[] = [];
+    const updated: string[] = [];
     const duplicates: { row: number; sku: string; reason: string }[] = [];
     const errors: { row: number; sku?: string; reason: string }[] = [];
     const seenSkus = new Set<string>();
@@ -283,12 +300,43 @@ router.post('/import', async (req, res) => {
       const minStock = parseImportedNumber(row.minStock, 5);
       const maxStock = parseImportedNumber(row.maxStock, 100);
       const initialStock = parseImportedNumber(row.initialStock, 0);
+      const priceFields = ['purchasePrice', 'sellPrice', 'specialSellPrice', 'wholesaleSellPrice', 'workshopSellPrice'] as const;
+      const priceUpdates = Object.fromEntries(
+        priceFields
+          .filter((field) => Object.prototype.hasOwnProperty.call(row, field))
+          .map((field) => [field, parseImportedNumber(row[field], 0)]),
+      );
+      if (actions.prices && !priceFields.some((field) => Object.prototype.hasOwnProperty.call(row, field))) {
+        errors.push({ row: rowNumber, sku, reason: 'ملف تعديل الأسعار لا يحتوي على أي عمود أسعار' });
+        continue;
+      }
+      if (actions.quantities && !Object.prototype.hasOwnProperty.call(row, 'initialStock')) {
+        errors.push({ row: rowNumber, sku, reason: 'ملف تعديل الكميات لا يحتوي على عمود الكمية الافتتاحية' });
+        continue;
+      }
 
-      if (!nameAr || !sku || !categoryValue || !unit) {
+      const existingMatches = await prisma.$queryRaw<{ id: string }[]>`
+        SELECT "id"
+        FROM "Item"
+        WHERE LOWER(TRIM("sku")) = LOWER(TRIM(${sku}))
+        LIMIT 1
+      `;
+      const existingItem = existingMatches[0]
+        ? await prisma.item.findUnique({ where: { id: existingMatches[0].id } })
+        : null;
+      const shouldUpdateExisting = existingItem && (actions.prices || actions.quantities);
+
+      if (!sku || (!existingItem && actions.newItems && (!nameAr || !categoryValue || !unit))) {
         errors.push({
           row: rowNumber,
           sku: sku || undefined,
-          reason: !nameAr ? 'اسم الصنف مطلوب' : !sku ? 'كود SKU مطلوب' : !categoryValue ? 'التصنيف مطلوب؛ أدخل اسم التصنيف في الملف' : 'الوحدة غير موجودة؛ استخدم اسم وحدة مسجلًا في النظام',
+          reason: !sku
+            ? 'كود SKU مطلوب'
+            : !nameAr
+              ? 'اسم الصنف مطلوب'
+              : !categoryValue
+                ? 'التصنيف مطلوب؛ أدخل اسم التصنيف في الملف'
+                : 'الوحدة غير موجودة؛ استخدم اسم وحدة مسجلًا في النظام',
         });
         continue;
       }
@@ -311,6 +359,10 @@ router.post('/import', async (req, res) => {
         errors.push({ row: rowNumber, sku, reason: 'حدد مخزنًا صحيحًا عند استيراد رصيد افتتاحي أكبر من صفر' });
         continue;
       }
+      if (actions.quantities && !warehouse) {
+        errors.push({ row: rowNumber, sku, reason: 'حدد مخزنًا صحيحًا عند تعديل الكميات' });
+        continue;
+      }
 
       const skuKey = normalizeItemCode(sku);
       const barcodeKey = normalizeItemCode(barcode);
@@ -321,7 +373,13 @@ router.post('/import', async (req, res) => {
           ? 'الباركود مكرر داخل الملف؛ تم تخطي الصف'
           : seenNames.has(nameKey)
             ? 'اسم الصنف مكرر داخل التصنيف داخل الملف؛ تم تخطي الصف'
-            : category
+            : existingItem && !shouldUpdateExisting
+              ? 'الصنف موجود بالفعل؛ تم تخطي الصف'
+              : !existingItem && !actions.newItems
+                ? 'الصنف غير موجود؛ فعّل إضافة أصناف جديدة لإنشاءه'
+                : existingItem && shouldUpdateExisting
+                  ? null
+                  : category
               ? await findItemDuplicate(prisma, { sku, barcode, nameAr, categoryId: category.id })
               : null;
       if (duplicateReason) {
@@ -331,6 +389,63 @@ router.post('/import', async (req, res) => {
 
       try {
         const result = await prisma.$transaction(async (tx) => {
+          if (existingItem && shouldUpdateExisting) {
+            const updatedItem = actions.prices
+              ? await tx.item.update({ where: { id: existingItem.id }, data: priceUpdates })
+              : existingItem;
+
+            if (actions.quantities && warehouse) {
+              const currentBalance = await tx.stockBalance.findUnique({
+                where: { itemId_warehouseId: { itemId: existingItem.id, warehouseId: warehouse.id } },
+              });
+              const currentQuantity = currentBalance?.quantity || 0;
+              const difference = initialStock - currentQuantity;
+              if (difference !== 0) {
+                if (currentBalance) {
+                  await tx.stockBalance.update({
+                    where: { id: currentBalance.id },
+                    data: { quantity: initialStock },
+                  });
+                } else {
+                  await tx.stockBalance.create({
+                    data: { itemId: existingItem.id, warehouseId: warehouse.id, quantity: initialStock },
+                  });
+                }
+                const adjustmentTransaction = await tx.stockTransaction.create({
+                  data: {
+                    itemId: existingItem.id,
+                    warehouseId: warehouse.id,
+                    type: 'ADJUSTMENT',
+                    quantity: difference,
+                    unitCost: existingItem.avgCost,
+                    totalCost: difference * existingItem.avgCost,
+                    referenceType: 'Import',
+                    notes: 'تعديل الكمية عند استيراد ملف الأصناف',
+                  },
+                });
+                if (difference > 0) {
+                  await receiveInventoryLot(tx, {
+                    itemId: existingItem.id,
+                    warehouseId: warehouse.id,
+                    stockTransactionId: adjustmentTransaction.id,
+                    quantity: difference,
+                    unitCost: existingItem.avgCost,
+                  });
+                } else {
+                  await consumeInventoryLots(tx, {
+                    itemId: existingItem.id,
+                    warehouseId: warehouse.id,
+                    stockTransactionId: adjustmentTransaction.id,
+                    quantity: Math.abs(difference),
+                    allowExpired: true,
+                  });
+                }
+              }
+            }
+
+            return { item: updatedItem, newCategory: undefined, updated: true };
+          }
+
           let resolvedCategory = category;
           let newCategory: { id: string; name: string } | undefined;
           if (!resolvedCategory) {
@@ -351,6 +466,7 @@ router.post('/import', async (req, res) => {
             categoryId: resolvedCategory.id,
           });
           if (transactionDuplicate) throw new Error(transactionDuplicate);
+          if (!unit) throw new Error('الوحدة غير موجودة؛ استخدم اسم وحدة مسجلًا في النظام');
           const createdItem = await tx.item.create({
             data: {
               nameAr,
@@ -405,13 +521,17 @@ router.post('/import', async (req, res) => {
               unitCost: purchasePrice,
             });
           }
-          return { item: createdItem, newCategory };
+          return { item: createdItem, newCategory, updated: false };
         });
-        const { item, newCategory } = result;
+        const { item, newCategory, updated: wasUpdated } = result;
         seenSkus.add(skuKey);
         if (barcode) seenBarcodes.add(barcodeKey);
-        seenNames.add(nameKey);
-        created.push(item.nameAr);
+        if (nameAr && category) seenNames.add(nameKey);
+        if (wasUpdated) {
+          updated.push(item.nameAr);
+        } else {
+          created.push(item.nameAr);
+        }
         if (newCategory) {
           categories.push(newCategory);
           createdCategories.set(newCategory.id, newCategory.name);
@@ -422,7 +542,14 @@ router.post('/import', async (req, res) => {
             details: `إنشاء تصنيف أثناء استيراد الأصناف: ${newCategory.name}`,
           });
         }
-        await logAudit({ action: 'CREATE', entity: 'Item', entityId: item.id, details: `استيراد صنف: ${item.nameAr} (${item.sku})` });
+        await logAudit({
+          action: wasUpdated ? 'UPDATE' : 'CREATE',
+          entity: 'Item',
+          entityId: item.id,
+          details: wasUpdated
+            ? `تحديث صنف من ملف الاستيراد: ${item.nameAr} (${item.sku})`
+            : `استيراد صنف: ${item.nameAr} (${item.sku})`,
+        });
       } catch (error) {
         console.error(`Failed to import item at row ${rowNumber}:`, error);
         const message = error instanceof Error ? error.message : '';
@@ -434,7 +561,13 @@ router.post('/import', async (req, res) => {
       }
     }
 
-    res.json({ created: created.length, createdCategories: [...createdCategories.values()], duplicates, errors });
+    res.json({
+      created: created.length,
+      updated: updated.length,
+      createdCategories: [...createdCategories.values()],
+      duplicates,
+      errors,
+    });
   } catch (error) {
     console.error('Failed to import item spreadsheet:', error);
     res.status(500).json({ error: 'تعذر استيراد ملف الأصناف' });

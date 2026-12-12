@@ -69,6 +69,7 @@ const normalizeItemCode = (value: string) => value.normalize('NFKC').trim().toLo
 export const ItemsCatalog: React.FC = () => {
   const { hasPermission } = useAuth();
   const canManagePrices = hasPermission('manage_item_prices');
+  const canManageInventory = hasPermission('manage_inventory');
   const [items, setItems] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
   const [units, setUnits] = useState<any[]>([]);
@@ -85,8 +86,15 @@ export const ItemsCatalog: React.FC = () => {
   const [savingMinStockItemId, setSavingMinStockItemId] = useState<string | null>(null);
   const [barcodePrintItems, setBarcodePrintItems] = useState<BarcodeLabelItem[] | null>(null);
   const [importing, setImporting] = useState(false);
+  const [importModeDialogOpen, setImportModeDialogOpen] = useState(false);
+  const [importActions, setImportActions] = useState({
+    prices: false,
+    quantities: false,
+    newItems: false,
+  });
   const [importReport, setImportReport] = useState<{
     created: number;
+    updated: number;
     createdCategories: string[];
     duplicates: { row: number; sku: string; reason: string }[];
     errors: { row: number; sku?: string; reason: string }[];
@@ -522,9 +530,31 @@ export const ItemsCatalog: React.FC = () => {
           normalizedHeaders.findIndex((header) => aliases.some((alias) => normalizeHeader(alias) === header)),
         ]),
       );
-      const missingHeaders = ['sku', 'nameAr', 'category', 'unit'].filter((field) => columnIndices[field] < 0);
+      const requiredHeaders = ['sku'];
+      if (importActions.newItems) requiredHeaders.push('nameAr', 'category', 'unit');
+      const priceFields = ['purchasePrice', 'sellPrice', 'specialSellPrice', 'wholesaleSellPrice', 'workshopSellPrice'];
+      if (importActions.prices && !priceFields.some((field) => columnIndices[field] >= 0)) {
+        requiredHeaders.push('price');
+      }
+      if (importActions.quantities) requiredHeaders.push('initialStock', 'warehouse');
+      const missingHeaders = requiredHeaders.filter((field) => columnIndices[field] < 0);
       if (missingHeaders.length) {
-        throw new Error('الأعمدة المطلوبة في الملف هي: SKU، اسم الصنف، التصنيف، والوحدة');
+        const labels: Record<string, string> = {
+          sku: 'SKU',
+          nameAr: 'اسم الصنف',
+          category: 'التصنيف',
+          unit: 'الوحدة',
+          purchasePrice: 'سعر الشراء',
+          sellPrice: 'سعر البيع',
+          specialSellPrice: 'السعر الخاص',
+          wholesaleSellPrice: 'سعر الجملة',
+          workshopSellPrice: 'سعر الورش',
+          price: 'عمود سعر واحد على الأقل',
+          initialStock: 'الكمية الافتتاحية',
+          warehouse: 'المخزن',
+        };
+        const missingLabels = missingHeaders.map((field) => labels[field] || field);
+        throw new Error(`الأعمدة المطلوبة في الملف هي: ${missingLabels.join('، ')}`);
       }
 
       const importRows = rows.slice(1)
@@ -538,13 +568,13 @@ export const ItemsCatalog: React.FC = () => {
         );
       if (!importRows.length) throw new Error('لم يتم العثور على صفوف أصناف أسفل عناوين الأعمدة');
 
-      const result = await api.importItems(importRows);
+      const result = await api.importItems(importRows, importActions);
       setImportReport(result);
-      if (result.created > 0) {
-        success(`تم استيراد ${result.created} صنف بنجاح`);
+      if (result.created > 0 || result.updated > 0) {
+        success(`تمت إضافة ${result.created} صنف وتحديث ${result.updated} صنف`);
         await loadData();
       }
-      if (result.created === 0) success('اكتملت مراجعة ملف الأصناف؛ راجع تقرير الاستيراد');
+      if (result.created === 0 && result.updated === 0) success('اكتملت مراجعة ملف الأصناف؛ راجع تقرير الاستيراد');
     } catch (importError: any) {
       error(importError.message || 'تعذر استيراد ملف الأصناف');
     } finally {
@@ -584,7 +614,7 @@ export const ItemsCatalog: React.FC = () => {
             aria-label="استيراد ملف أصناف Excel"
           />
           <button
-            onClick={() => importInputRef.current?.click()}
+            onClick={() => setImportModeDialogOpen(true)}
             disabled={importing}
             className="flex items-center gap-2 px-3 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl text-xs font-bold disabled:opacity-60"
           >
@@ -1222,6 +1252,81 @@ export const ItemsCatalog: React.FC = () => {
         </div>
       )}
 
+      {importModeDialogOpen && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-5">
+            <div>
+              <h3 className="font-bold text-slate-900 text-base">ما نوع التعديل المطلوب؟</h3>
+              <p className="text-xs text-slate-500 mt-1">
+                اختر عملية واحدة أو أكثر، ثم اختر ملف Excel. يتم مطابقة الأصناف الحالية بواسطة كود SKU.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <label className={`flex items-start gap-3 rounded-xl border p-4 ${canManagePrices ? 'border-slate-200 hover:border-brand-300 cursor-pointer' : 'border-slate-100 opacity-60'}`}>
+                <input
+                  type="checkbox"
+                  checked={importActions.prices}
+                  disabled={!canManagePrices}
+                  onChange={(event) => setImportActions((current) => ({ ...current, prices: event.target.checked }))}
+                  className="mt-0.5 h-4 w-4 accent-brand-600"
+                />
+                <span>
+                  <span className="block text-sm font-bold text-slate-900">تعديل الأسعار</span>
+                  <span className="block text-xs text-slate-500 mt-1">تحديث أسعار الشراء والبيع الموجودة في الملف.</span>
+                </span>
+              </label>
+
+              <label className={`flex items-start gap-3 rounded-xl border p-4 ${canManageInventory ? 'border-slate-200 hover:border-brand-300 cursor-pointer' : 'border-slate-100 opacity-60'}`}>
+                <input
+                  type="checkbox"
+                  checked={importActions.quantities}
+                  disabled={!canManageInventory}
+                  onChange={(event) => setImportActions((current) => ({ ...current, quantities: event.target.checked }))}
+                  className="mt-0.5 h-4 w-4 accent-brand-600"
+                />
+                <span>
+                  <span className="block text-sm font-bold text-slate-900">تعديل الكميات</span>
+                  <span className="block text-xs text-slate-500 mt-1">تعيين الكمية في المخزن المحدد بالملف.</span>
+                </span>
+              </label>
+
+              <label className="flex items-start gap-3 rounded-xl border border-slate-200 p-4 hover:border-brand-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={importActions.newItems}
+                  onChange={(event) => setImportActions((current) => ({ ...current, newItems: event.target.checked }))}
+                  className="mt-0.5 h-4 w-4 accent-brand-600"
+                />
+                <span>
+                  <span className="block text-sm font-bold text-slate-900">إضافة أصناف جديدة</span>
+                  <span className="block text-xs text-slate-500 mt-1">إنشاء الأصناف غير الموجودة في النظام.</span>
+                </span>
+              </label>
+            </div>
+
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={() => setImportModeDialogOpen(false)}
+                className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs"
+              >
+                إلغاء
+              </button>
+              <button
+                onClick={() => {
+                  setImportModeDialogOpen(false);
+                  importInputRef.current?.click();
+                }}
+                disabled={!importActions.prices && !importActions.quantities && !importActions.newItems}
+                className="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-xs disabled:opacity-50"
+              >
+                متابعة واختيار الملف
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {importReport && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
           <div className="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] flex flex-col">
@@ -1229,7 +1334,8 @@ export const ItemsCatalog: React.FC = () => {
               <div>
                 <h3 className="font-bold text-slate-900 text-base">تقرير استيراد الأصناف</h3>
                 <p className="text-xs text-slate-500 mt-1">
-                  تمت إضافة {importReport.created} صنف، وتخطي {importReport.duplicates.length + importReport.errors.length} صف.
+                  تمت إضافة {importReport.created} صنف، وتحديث {importReport.updated} صنف،
+                  وتخطي {importReport.duplicates.length + importReport.errors.length} صف.
                 </p>
                 {importReport.createdCategories.length > 0 && (
                   <p className="text-xs text-slate-600 mt-1">

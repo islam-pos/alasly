@@ -547,12 +547,21 @@ const apiClient = {
       body: JSON.stringify(data),
     }).then((res) => handleResponse<any>(res)),
 
-  importItems: (rows: Record<string, unknown>[]) =>
+  importItems: (
+    rows: Record<string, unknown>[],
+    actions: { prices: boolean; quantities: boolean; newItems: boolean },
+  ) =>
     fetch(`${BASE_URL}/items/import`, {
       method: 'POST',
       headers: getHeaders(),
-      body: JSON.stringify({ rows }),
-    }).then((res) => handleResponse<{ created: number; createdCategories: string[]; duplicates: { row: number; sku: string; reason: string }[]; errors: { row: number; sku?: string; reason: string }[] }>(res)),
+      body: JSON.stringify({ rows, actions }),
+    }).then((res) => handleResponse<{
+      created: number;
+      updated: number;
+      createdCategories: string[];
+      duplicates: { row: number; sku: string; reason: string }[];
+      errors: { row: number; sku?: string; reason: string }[];
+    }>(res)),
 
   archiveItems: (itemIds: string[]) =>
     fetch(`${BASE_URL}/items/bulk/archive`, {
