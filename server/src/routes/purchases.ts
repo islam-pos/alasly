@@ -727,6 +727,27 @@ router.post('/invoices', async (req: AuthenticatedRequest, res) => {
     const invoice = await withInvoiceTransaction(prisma, async (tx) => {
       const invoiceNumber = await nextInvoiceNumber(tx, 'PINV');
       const warehouse = await ensureDefaultPurchaseWarehouse(tx, req.user?.branchId);
+      const [supplier, branch, existingItems] = await Promise.all([
+        tx.supplier.findUnique({
+          where: { id: data.supplierId },
+          select: { id: true },
+        }),
+        data.branchId
+          ? tx.branch.findUnique({ where: { id: data.branchId }, select: { id: true } })
+          : Promise.resolve(null),
+        tx.item.findMany({
+          where: {
+            id: { in: items.map((item: any) => item.itemId) },
+            active: true,
+          },
+          select: { id: true },
+        }),
+      ]);
+      if (!supplier) throw new Error('المورد المحدد لم يعد موجودًا؛ حدّث بيانات الفاتورة وحاول مرة أخرى');
+      if (data.branchId && !branch) throw new Error('الفرع المحدد لم يعد موجودًا؛ حدّث بيانات الفاتورة وحاول مرة أخرى');
+      if (existingItems.length !== items.length) {
+        throw new Error('أحد الأصناف المحددة لم يعد موجودًا أو غير نشط؛ حدّث الأصناف وحاول مرة أخرى');
+      }
       return tx.purchaseInvoice.create({
         data: {
           invoiceNumber,
@@ -774,7 +795,10 @@ router.post('/invoices', async (req: AuthenticatedRequest, res) => {
     res.status(201).json(invoice);
   } catch (err: any) {
     console.error('Purchase invoice error:', err);
-    res.status(400).json({ error: err.message });
+    const errorMessage = err?.code === 'P2003'
+      ? 'بيانات فاتورة المشتريات تحتوي على مرجع غير موجود؛ حدّث المورد والأصناف وحاول مرة أخرى'
+      : err.message;
+    res.status(400).json({ error: errorMessage });
   }
 });
 

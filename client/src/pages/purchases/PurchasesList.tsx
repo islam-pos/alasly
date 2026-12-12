@@ -145,6 +145,11 @@ export const PurchasesList: React.FC = () => {
   const [shortageQuantities, setShortageQuantities] = useState<Record<string, number>>({});
   const [shortageSelectedItems, setShortageSelectedItems] = useState<Record<string, boolean>>({});
   const [shortageSubmitting, setShortageSubmitting] = useState(false);
+  const [shortageSearchQuery, setShortageSearchQuery] = useState('');
+  const [shortageSupplierId, setShortageSupplierId] = useState('');
+  const [shortageSupplierValue, setShortageSupplierValue] = useState('');
+  const [shortageWarehouseId, setShortageWarehouseId] = useState('');
+  const [shortageWarehouseValue, setShortageWarehouseValue] = useState('');
   const [priceHistory, setPriceHistory] = useState<any>(null);
   const [priceHistoryLoading, setPriceHistoryLoading] = useState(false);
   const [barcodeInput, setBarcodeInput] = useState('');
@@ -673,6 +678,13 @@ export const PurchasesList: React.FC = () => {
   const lowStockItems = items.filter((item) =>
     item.isLowStock || (Number(item.totalQuantity) || 0) <= (Number(item.minStock) || 0),
   );
+  const normalizedShortageSearch = shortageSearchQuery.trim().toLocaleLowerCase();
+  const shortageItems = lowStockItems.filter((item) =>
+    !normalizedShortageSearch
+    || `${item.nameAr || ''} ${item.nameEn || ''} ${item.sku || ''} ${item.barcode || ''} ${item.partNumber || ''} ${item.manufacturer || ''}`
+      .toLocaleLowerCase()
+      .includes(normalizedShortageSearch),
+  );
 
   const shortageRequestsBySupplier = new Map<string, { name: string; requests: any[] }>();
   purchaseRequests
@@ -696,13 +708,96 @@ export const PurchasesList: React.FC = () => {
       0,
     ])));
     setShortageSelectedItems({});
+    setShortageSearchQuery('');
+    setShortageSupplierId('');
+    setShortageSupplierValue('');
+    setShortageWarehouseId('');
+    setShortageWarehouseValue('');
     setShortageModalOpen(true);
+  };
+
+  const handleShortageSupplierChange = (value: string) => {
+    const matchingSupplier = suppliers.find((supplier) =>
+      supplier.id === value
+      || supplier.name.trim().toLocaleLowerCase() === value.trim().toLocaleLowerCase(),
+    );
+    if (matchingSupplier) {
+      setShortageSupplierId(matchingSupplier.id);
+      setShortageSupplierValue(matchingSupplier.id);
+    } else {
+      setShortageSupplierId('');
+      setShortageSupplierValue(value);
+    }
+  };
+
+  const handleCustomShortageSupplier = async (name: string) => {
+    const trimmedName = name.trim();
+    if (!trimmedName) return;
+    const existing = suppliers.find((supplier) =>
+      supplier.name.trim().toLocaleLowerCase() === trimmedName.toLocaleLowerCase(),
+    );
+    if (existing) {
+      setShortageSupplierId(existing.id);
+      setShortageSupplierValue(existing.id);
+      return;
+    }
+    try {
+      const response = await api.createSupplier({ name: trimmedName, active: true });
+      const supplier = response.data || response;
+      setSuppliers((current) => [supplier, ...current]);
+      setShortageSupplierId(supplier.id);
+      setShortageSupplierValue(supplier.id);
+      success(`تمت إضافة المورد ${supplier.name}`);
+    } catch (err: any) {
+      error(err.message || 'تعذر إضافة المورد');
+    }
+  };
+
+  const handleShortageWarehouseChange = (value: string) => {
+    const matchingWarehouse = warehouses.find((warehouse) =>
+      warehouse.id === value
+      || warehouse.name.trim().toLocaleLowerCase() === value.trim().toLocaleLowerCase(),
+    );
+    if (matchingWarehouse) {
+      setShortageWarehouseId(matchingWarehouse.id);
+      setShortageWarehouseValue(matchingWarehouse.id);
+    } else {
+      setShortageWarehouseId('');
+      setShortageWarehouseValue(value);
+    }
+  };
+
+  const handleCustomShortageWarehouse = async (name: string) => {
+    const trimmedName = name.trim();
+    if (!trimmedName) return;
+    const existing = warehouses.find((warehouse) =>
+      warehouse.name.trim().toLocaleLowerCase() === trimmedName.toLocaleLowerCase(),
+    );
+    if (existing) {
+      setShortageWarehouseId(existing.id);
+      setShortageWarehouseValue(existing.id);
+      return;
+    }
+    try {
+      const response = await api.createWarehouse({
+        name: trimmedName,
+        code: `WH-${Date.now().toString(36).toUpperCase()}`,
+        active: true,
+      });
+      const warehouse = response.data || response;
+      setWarehouses((current) => [warehouse, ...current]);
+      setShortageWarehouseId(warehouse.id);
+      setShortageWarehouseValue(warehouse.id);
+      success(`تمت إضافة المستودع ${warehouse.name}`);
+    } catch (err: any) {
+      error(err.message || 'تعذر إضافة المستودع');
+    }
   };
 
   const handleCreateShortageRequest = async (event: React.FormEvent) => {
     event.preventDefault();
     const selectedItems = lowStockItems.filter((item) => shortageSelectedItems[item.id]);
-    if (!selectedSupplierId || !selectedWarehouseId) {
+    if (!shortageSupplierValue.trim() || !shortageWarehouseValue.trim()) {
       error('اختر المورد والمخزن');
       return;
     }
@@ -725,9 +820,45 @@ export const PurchasesList: React.FC = () => {
 
     setShortageSubmitting(true);
     try {
+      let supplierId = shortageSupplierId;
+      const supplierName = shortageSupplierValue.trim();
+      if (!supplierId && supplierName) {
+        const existingSupplier = suppliers.find((supplier) =>
+          supplier.name.trim().toLocaleLowerCase() === supplierName.toLocaleLowerCase(),
+        );
+        if (existingSupplier) {
+          supplierId = existingSupplier.id;
+        } else {
+          const response = await api.createSupplier({ name: supplierName, active: true });
+          const supplier = response.data || response;
+          supplierId = supplier.id;
+          setSuppliers((current) => [supplier, ...current]);
+        }
+      }
+
+      let warehouseId = shortageWarehouseId;
+      const warehouseName = shortageWarehouseValue.trim();
+      if (!warehouseId && warehouseName) {
+        const existingWarehouse = warehouses.find((warehouse) =>
+          warehouse.name.trim().toLocaleLowerCase() === warehouseName.toLocaleLowerCase(),
+        );
+        if (existingWarehouse) {
+          warehouseId = existingWarehouse.id;
+        } else {
+          const response = await api.createWarehouse({
+            name: warehouseName,
+            code: `WH-${Date.now().toString(36).toUpperCase()}`,
+            active: true,
+          });
+          const warehouse = response.data || response;
+          warehouseId = warehouse.id;
+          setWarehouses((current) => [warehouse, ...current]);
+        }
+      }
+
       const request = await api.createPurchaseRequest({
-        supplierId: selectedSupplierId,
-        warehouseId: selectedWarehouseId,
+        supplierId,
+        warehouseId,
         reason: 'نواقص المخزون',
         notes: 'طلب نواقص تم إنشاؤه من شاشة المشتريات',
         items: requestItems,
@@ -1030,18 +1161,49 @@ export const PurchasesList: React.FC = () => {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="text-xs font-bold text-slate-700">
                 <span className="mb-1 block">المورد</span>
-                <select value={selectedSupplierId} onChange={(e) => setSelectedSupplierId(e.target.value)} className="w-full rounded-xl border px-3 py-2">
-                  <option value="">اختر المورد</option>
-                  {suppliers.map((supplier) => <option key={supplier.id} value={supplier.id}>{supplier.name}</option>)}
-                </select>
+                <SearchableSelect
+                  options={suppliers.map((supplier) => ({
+                    value: supplier.id,
+                    label: supplier.name,
+                    searchText: `${supplier.code || ''} ${supplier.company || ''} ${supplier.phone || ''} ${supplier.mobile || ''}`,
+                  }))}
+                  value={shortageSupplierValue}
+                  onChange={handleShortageSupplierChange}
+                  onCommit={handleCustomShortageSupplier}
+                  placeholder="اكتب أو اختر المورد"
+                  allowClear
+                  allowCustom
+                />
               </label>
               <label className="text-xs font-bold text-slate-700">
                 <span className="mb-1 block">المخزن</span>
-                <select value={selectedWarehouseId} onChange={(e) => setSelectedWarehouseId(e.target.value)} className="w-full rounded-xl border px-3 py-2">
-                  <option value="">اختر المخزن</option>
-                  {warehouses.map((warehouse) => <option key={warehouse.id} value={warehouse.id}>{warehouse.name}</option>)}
-                </select>
+                <SearchableSelect
+                  options={warehouses.map((warehouse) => ({
+                    value: warehouse.id,
+                    label: warehouse.name,
+                    searchText: warehouse.code || '',
+                  }))}
+                  value={shortageWarehouseValue}
+                  onChange={handleShortageWarehouseChange}
+                  onCommit={handleCustomShortageWarehouse}
+                  placeholder="اكتب أو اختر المستودع"
+                  allowClear
+                  allowCustom
+                />
               </label>
+            </div>
+            <div>
+              <label htmlFor="shortage-part-search" className="mb-1 block text-xs font-bold text-slate-700">
+                بحث عن قطعة
+              </label>
+              <input
+                id="shortage-part-search"
+                type="text"
+                value={shortageSearchQuery}
+                onChange={(event) => setShortageSearchQuery(event.target.value)}
+                placeholder="ابحث بالاسم أو SKU أو الباركود أو رقم القطعة"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs outline-none focus:border-brand-500"
+              />
             </div>
             <div className="max-h-80 overflow-auto rounded-xl border">
               <table className="w-full text-right text-xs">
@@ -1049,7 +1211,7 @@ export const PurchasesList: React.FC = () => {
                   <tr><th className="p-3">اختيار</th><th className="p-3">الصنف</th><th className="p-3">المتاح</th><th className="p-3">حد الطلب</th><th className="p-3">الكمية المطلوبة</th><th className="p-3">الأسعار</th></tr>
                 </thead>
                 <tbody className="divide-y">
-                  {lowStockItems.map((item) => (
+                  {shortageItems.map((item) => (
                     <tr key={item.id}>
                       <td className="p-3">
                         <input
@@ -1089,6 +1251,13 @@ export const PurchasesList: React.FC = () => {
                       </td>
                     </tr>
                   ))}
+                  {shortageItems.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="p-6 text-center text-slate-500">
+                        لا توجد قطع مطابقة لبحثك
+                      </td>
+                    </tr>
+                  )}
                   {!lowStockItems.length && <tr><td colSpan={6} className="p-6 text-center text-slate-500">لا توجد أصناف تحت حد الطلب.</td></tr>}
                 </tbody>
               </table>

@@ -22,6 +22,7 @@ vi.mock('../../services/api', () => ({
     getUnits: vi.fn(),
     getSupplierPriceHistory: vi.fn(),
     createSupplier: vi.fn(),
+    createWarehouse: vi.fn(),
     createItem: vi.fn(),
   },
 }));
@@ -346,6 +347,7 @@ describe('PurchasesList invoice entry', () => {
       requestNumber: 'PR-001',
       whatsappNotification: { sent: true },
     });
+
     await renderPurchaseForm([], [{ id: 'warehouse-1', name: 'المخزن الرئيسي' }], [
       { id: 'supplier-1', name: 'المورد الأول' },
     ], [
@@ -369,6 +371,57 @@ describe('PurchasesList invoice entry', () => {
         items: [{ itemId: 'item-1', quantity: 7, estimatedPrice: 40 }],
       }));
     });
+  });
+
+  it('creates custom supplier and warehouse names for a shortage request', async () => {
+    vi.mocked(api.createSupplier).mockResolvedValue({
+      data: { id: 'supplier-custom', name: 'مورد حر' },
+    });
+    vi.mocked(api.createWarehouse).mockResolvedValue({
+      data: { id: 'warehouse-custom', name: 'مخزن حر' },
+    });
+    vi.mocked(api.createPurchaseRequest).mockResolvedValue({
+      requestNumber: 'PR-002',
+      whatsappNotification: { sent: true },
+    });
+    await renderPurchaseForm([], [], [], [
+      { id: 'item-1', nameAr: 'فلتر زيت', totalQuantity: 1, minStock: 5, purchasePrice: 40 },
+    ]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'طلب النواقص من مورد' }));
+    fireEvent.change(screen.getByLabelText('المورد'), { target: { value: 'مورد حر' } });
+    fireEvent.change(screen.getByLabelText('المخزن'), { target: { value: 'مخزن حر' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'اختيار فلتر زيت' }));
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'الكمية المطلوبة لـ فلتر زيت' }), {
+      target: { value: '4' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'إنشاء وإرسال الطلب' }));
+
+    await waitFor(() => {
+      expect(api.createSupplier).toHaveBeenCalledWith({ name: 'مورد حر', active: true });
+      expect(api.createWarehouse).toHaveBeenCalledWith(expect.objectContaining({
+        name: 'مخزن حر',
+        active: true,
+      }));
+      expect(api.createPurchaseRequest).toHaveBeenCalledWith(expect.objectContaining({
+        supplierId: 'supplier-custom',
+        warehouseId: 'warehouse-custom',
+        items: [{ itemId: 'item-1', quantity: 4, estimatedPrice: 40 }],
+      }));
+    });
+  });
+
+  it('filters shortage items by name, SKU, barcode, or part number', async () => {
+    await renderPurchaseForm([], [], [], [
+      { id: 'item-1', nameAr: 'فلتر زيت', sku: 'FLT-1', totalQuantity: 1, minStock: 5 },
+      { id: 'item-2', nameAr: 'طقم قاعدة موتور', sku: 'ENG-2', totalQuantity: 0, minStock: 3 },
+    ]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'طلب النواقص من مورد' }));
+    fireEvent.change(screen.getByLabelText('بحث عن قطعة'), { target: { value: 'ENG-2' } });
+
+    expect(screen.queryByRole('checkbox', { name: 'اختيار فلتر زيت' })).toBeNull();
+    expect(screen.getByRole('checkbox', { name: 'اختيار طقم قاعدة موتور' })).toBeTruthy();
   });
 
   it('shows historical price summaries and supplier credit terms for a low-stock item', async () => {
