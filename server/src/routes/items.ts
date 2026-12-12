@@ -12,6 +12,7 @@ import { consumeInventoryLots, receiveInventoryLot } from '../services/inventory
 import { calculateLocalSellingPrice, normalizeCurrencyCode, parseExchangeRateInput } from '../services/fxPricing';
 import { flattenKitRequirements, getKitAvailableQuantity, getKitBasePrice, type KitDefinition } from '../services/partKits';
 import { normalizeItemName } from '../services/itemNames';
+import { getNextItemSku } from '../services/itemSku';
 
 const router = Router();
 
@@ -1342,9 +1343,14 @@ router.post('/', authenticate, loadUserPermissions, requirePermission('manage_it
     const categoryId = String(safeItemData.categoryId || '').trim();
     let sku = normalizeItemCode(String(safeItemData.sku || ''));
     if (!sku) {
-      let nextSku = await prisma.item.count() + 1;
+      const generatedSkus = await prisma.item.findMany({
+        select: { sku: true },
+      });
+      let nextSku = getNextItemSku(generatedSkus.map(({ sku: value }) => value));
       do {
-        sku = `SKU-${String(nextSku++).padStart(4, '0')}`;
+        sku = nextSku;
+        const currentNumber = Number(sku.slice(4));
+        nextSku = `SKU-${String(currentNumber + 1).padStart(4, '0')}`;
       } while ((await prisma.$queryRaw<{ id: string }[]>`
         SELECT "id" FROM "Item" WHERE LOWER(TRIM("sku")) = LOWER(TRIM(${sku})) LIMIT 1
       `).length > 0);
