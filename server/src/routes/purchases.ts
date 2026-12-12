@@ -343,7 +343,7 @@ router.post('/requests', async (req, res) => {
           })),
         },
       },
-      include: { items: { include: { item: true } }, supplier: true },
+      include: { items: { include: { item: true } }, supplier: true, warehouse: true },
     });
 
     await logAudit({ action: 'CREATE', entity: 'PurchaseRequest', entityId: request.id, details: `إنشاء طلب شراء ${requestNumber}` });

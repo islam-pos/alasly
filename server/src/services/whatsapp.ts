@@ -68,6 +68,38 @@ const createInvoicePdf = async (
   return pdf;
 };
 
+const createPurchaseRequestPdf = async (request: any): Promise<Buffer> => {
+  const fontPath = process.env.ARABIC_FONT_PATH || '/usr/share/fonts/ttf-dejavu/DejaVuSans.ttf';
+  if (!existsSync(fontPath)) throw new Error('خط PDF العربي غير موجود على الخادم');
+
+  const doc = new PDFDocument({ size: 'A4', margin: 42 });
+  const chunks: Buffer[] = [];
+  const pdf = new Promise<Buffer>((resolve, reject) => {
+    doc.on('data', (chunk: Buffer) => chunks.push(chunk));
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+  });
+  const writeLine = (text: string, options: Record<string, unknown> = {}) => {
+    doc.text(text, { align: 'right', features: ['rtla', 'liga'], ...options });
+  };
+
+  doc.font(fontPath);
+  writeLine('طلب نواقص مخزون', { fontSize: 18 });
+  writeLine(`رقم الطلب: ${request.requestNumber}`);
+  writeLine(`التاريخ: ${new Date(request.createdAt || Date.now()).toLocaleDateString('ar-EG')}`);
+  writeLine(`المورد: ${request.supplier?.name || ''}`);
+  writeLine(`المخزن: ${request.warehouse?.name || ''}`);
+  if (request.reason) writeLine(`السبب: ${request.reason}`);
+  doc.moveDown();
+  writeLine('الأصناف والكميات المطلوبة', { fontSize: 14 });
+  for (const [index, row] of (request.items || []).entries()) {
+    writeLine(`${index + 1}. ${row.item?.nameAr || 'صنف'} — الكمية المطلوبة: ${row.quantity}`);
+    if (row.item?.sku) writeLine(`SKU: ${row.item.sku}`, { fontSize: 9, color: '#475569' });
+  }
+  doc.end();
+  return pdf;
+};
+
 const uploadPdf = async (phoneNumberId: string, fileName: string, content: Buffer) => {
   const config = getWhatsAppConfig();
   const form = new FormData();
@@ -82,6 +114,55 @@ const uploadPdf = async (phoneNumberId: string, fileName: string, content: Buffe
   const body = await response.json() as { id?: string; error?: { message?: string } };
   if (!response.ok || !body.id) throw new Error(body.error?.message || 'فشل رفع ملف الفاتورة إلى واتساب');
   return body.id;
+};
+
+const sendDocumentTemplate = async (
+  recipient: string,
+  templateName: string,
+  bodyParameters: string[],
+  documentId: string,
+  fileName: string,
+  buttonToken: string,
+) => {
+  const config = getWhatsAppConfig();
+  if (!config.graphVersion || !config.phoneNumberId || !config.accessToken) {
+    return { sent: false, reason: 'not_configured' as const };
+  }
+  const response = await fetch(`https://graph.facebook.com/${config.graphVersion}/${config.phoneNumberId}/messages`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${config.accessToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      messaging_product: 'whatsapp',
+      to: normalizePhone(recipient),
+      type: 'template',
+      template: {
+        name: templateName,
+        language: { code: process.env.WHATSAPP_TEMPLATE_LANGUAGE || 'ar' },
+        components: [
+          {
+            type: 'header',
+            parameters: [{ type: 'document', document: { id: documentId, filename: fileName } }],
+          },
+          {
+            type: 'body',
+            parameters: bodyParameters.map((text) => ({ type: 'text', text })),
+          },
+          {
+            type: 'button',
+            sub_type: 'url',
+            index: '0',
+            parameters: [{ type: 'text', text: buttonToken }],
+          },
+        ],
+      },
+    }),
+  });
+  const body = await response.json() as { messages?: unknown[]; error?: { message?: string } };
+  if (!response.ok || !body.messages?.length) throw new Error(body.error?.message || 'تعذر إرسال ملف طلب النواقص عبر واتساب');
+  return { sent: true as const };
 };
 
 const sendTemplate = async (
@@ -181,43 +262,22 @@ export const sendShortageRequest = async (
   if (!config.graphVersion || !config.phoneNumberId || !config.accessToken) {
     return { sent: false, reason: 'not_configured' as const };
   }
-  const phone = normalizePhone(recipient.whatsappNumber);
-  const template = process.env.WHATSAPP_SHORTAGE_TEMPLATE || 'stock_shortage_request_ar';
-  const response = await fetch(`https://graph.facebook.com/${config.graphVersion}/${config.phoneNumberId}/messages`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${config.accessToken}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      messaging_product: 'whatsapp',
-      to: phone,
-      type: 'template',
-      template: {
-        name: template,
-        language: { code: process.env.WHATSAPP_TEMPLATE_LANGUAGE || 'ar' },
-        components: [
-          {
-            type: 'body',
-            parameters: [
-              { type: 'text', text: request.supplier?.name || '' },
-              { type: 'text', text: request.requestNumber },
-              { type: 'text', text: String(request.items?.length || 0) },
-            ],
-          },
-          {
-            type: 'button',
-            sub_type: 'url',
-            index: '0',
-            parameters: [{ type: 'text', text: link.split('/').pop() || '' }],
-          },
-        ],
-      },
-    }),
-  });
-  const body = await response.json() as { messages?: unknown[]; error?: { message?: string } };
-  if (!response.ok || !body.messages?.length) throw new Error(body.error?.message || 'تعذر إرسال طلب النواقص عبر واتساب');
-  return { sent: true as const };
+  const pdf = await createPurchaseRequestPdf(request);
+  const fileName = `${request.requestNumber}.pdf`;
+  const documentId = await uploadPdf(config.phoneNumberId, fileName, pdf);
+  const template = process.env.WHATSAPP_SHORTAGE_PDF_TEMPLATE || 'stock_shortage_request_pdf_ar';
+  return sendDocumentTemplate(
+    recipient.whatsappNumber,
+    template,
+    [
+      request.supplier?.name || '',
+      request.requestNumber,
+      String(request.items?.length || 0),
+    ],
+    documentId,
+    fileName,
+    link.split('/').pop() || '',
+  );
 };
 
 export const findPublicPurchaseRequest = async (token: string) => {
