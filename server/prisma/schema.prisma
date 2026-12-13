@@ -26,7 +26,7 @@ model OfflineMutationReceipt {
 
 model CompanySetting {
   id                 String   @id @default(uuid())
-  name               String   @default("مركز المحترف لصيانة السيارات وقطع الغيار")
+  name               String   @default("مركز الأصلي لصيانة السيارات وقطع الغيار")
   nameEn             String?
   logoUrl            String?
   taxNumber          String   @default("310245897100003")
@@ -41,7 +41,7 @@ model CompanySetting {
   currency           String   @default("EGP")
   currencySymbol     String   @default("ج.م")
   taxRate            Float    @default(0)
-  invoiceHeader      String?  @default("أهلاً بكم في مركز المحترف لخدمات وصيانة السيارات")
+  invoiceHeader      String?  @default("أهلاً بكم في مركز الأصلي لخدمات وصيانة السيارات")
   invoiceFooter      String?  @default("الضمان يشمل قطع الغيار الأصلية لمدة شهر من تاريخ الفاتورة")
   termsAndConditions String?
   supportTitle       String   @default("الدعم الفني والخدمات")

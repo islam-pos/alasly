@@ -59,7 +59,7 @@
   },
   "build": {
     "appId": "com.alasly.autocare",
-    "productName": "المحترف AutoCare",
+    "productName": "الأصلي AutoCare",
     "asar": true,
     "directories": {
       "output": "release"

@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.alasly.autocare',
-  appName: 'المحترف AutoCare',
+  appName: 'الأصلي AutoCare',
   webDir: 'dist',
   backgroundColor: '#f8fafc',
   android: {

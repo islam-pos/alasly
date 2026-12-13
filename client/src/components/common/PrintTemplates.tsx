@@ -53,7 +53,7 @@ export const PrintModal: React.FC<PrintModalProps> = ({ title, isOpen, onClose, 
 // 1. Sales invoice template
 export const TaxInvoicePrint: React.FC<{ invoice: any; company?: any }> = ({ invoice, company }) => {
   const comp = company || {
-    name: 'مركز المحترف لصيانة السيارات وقطع الغيار',
+    name: 'مركز الأصلي لصيانة السيارات وقطع الغيار',
     taxNumber: '301234567800003',
     address: 'جمهورية مصر العربية - القاهرة',
     phone: '0551234567',
@@ -181,7 +181,7 @@ export const TaxInvoicePrint: React.FC<{ invoice: any; company?: any }> = ({ inv
       {/* Footer policy */}
       <div className="mt-8 pt-4 border-t text-[10px] text-slate-500 text-center">
         <p>القطع الكهربائية والإلكترونية غير قابلة للاسترجاع بعد فتح الغلاف الأصلي. ضمان شغل اليد 30 يوماً من تاريخ الفاتورة.</p>
-        <p className="mt-1 font-semibold text-slate-700">شكراً لثقتكم بمركز المحترف لصيانة السيارات وقطع الغيار</p>
+        <p className="mt-1 font-semibold text-slate-700">شكراً لثقتكم بمركز الأصلي لصيانة السيارات وقطع الغيار</p>
       </div>
     </div>
   );
@@ -195,7 +195,7 @@ export const CashVoucherPrint: React.FC<{ voucher: any; company?: any }> = ({ vo
     <div className="font-sans max-w-2xl mx-auto p-6 border-2 border-dashed border-slate-300 rounded-2xl bg-white">
       <div className="flex justify-between items-center border-b pb-4 mb-4">
         <div>
-          <h2 className="text-lg font-bold text-slate-900">مركز المحترف لصيانة السيارات</h2>
+          <h2 className="text-lg font-bold text-slate-900">مركز الأصلي لصيانة السيارات</h2>
           <p className="text-xs text-slate-500">إدارة الحسابات والخزينة العامة</p>
         </div>
         <div className="text-left">

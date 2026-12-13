@@ -445,7 +445,7 @@ const sendDueMaintenanceReminders = async () => {
         const due = reminder.dueDate
             ? `التاريخ المقترح: ${reminder.dueDate.toLocaleDateString('ar-EG')}`
             : `العداد المستهدف: ${reminder.dueOdometer?.toLocaleString('ar-EG')} كم`;
-        await enqueueNotification('whatsapp', eventKey, `تذكير صيانة من مركز المحترف: حان موعد ${reminder.serviceName} لسيارتك ${reminder.vehicle.make} ${reminder.vehicle.model}. ${due}`, customer.whatsappNumber);
+        await enqueueNotification('whatsapp', eventKey, `تذكير صيانة من مركز الأصلي: حان موعد ${reminder.serviceName} لسيارتك ${reminder.vehicle.make} ${reminder.vehicle.model}. ${due}`, customer.whatsappNumber);
         await prisma_1.prisma.maintenanceReminder.updateMany({
             where: { id: reminder.id },
             data: { lastAttemptAt: now },

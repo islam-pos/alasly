@@ -426,7 +426,7 @@ export const JobCardDetail: React.FC = () => {
   const printJobCardDocument = (includePrices: boolean) => {
     const jobCard = data?.jobCard;
     if (!jobCard) return;
-    const companyName = company?.name || 'مركز المحترف لصيانة السيارات وقطع الغيار';
+    const companyName = company?.name || 'مركز الأصلي لصيانة السيارات وقطع الغيار';
     const logoUrl = getPrintableLogoUrl(company?.logoUrl);
     const parts = Array.isArray(jobCard.parts) ? jobCard.parts : [];
     const labors = Array.isArray(jobCard.labors) ? jobCard.labors : [];
@@ -491,7 +491,7 @@ export const JobCardDetail: React.FC = () => {
   const printHandoverDocument = () => {
     const jobCard = data?.jobCard;
     if (!jobCard) return;
-    const companyName = company?.name || 'مركز المحترف لصيانة السيارات وقطع الغيار';
+    const companyName = company?.name || 'مركز الأصلي لصيانة السيارات وقطع الغيار';
     const logoUrl = getPrintableLogoUrl(company?.logoUrl);
     const bodyHtml = `
       <header class="document-header">

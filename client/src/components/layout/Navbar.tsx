@@ -264,7 +264,7 @@ export const Navbar: React.FC = () => {
             </div>
             <div>
               <span className="text-lg font-black text-slate-900 tracking-tight block leading-tight">
-                المحترف <span className="text-brand-600 font-bold text-sm">AutoCare</span>
+                الأصلي <span className="text-brand-600 font-bold text-sm">AutoCare</span>
               </span>
               <span className="text-[10px] text-slate-400 font-medium block">نظام إدارة صيانة السيارات المتكامل</span>
             </div>

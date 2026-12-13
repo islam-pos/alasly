@@ -491,7 +491,7 @@ const sendDueMaintenanceReminders = async () => {
     await enqueueNotification(
       'whatsapp',
       eventKey,
-      `تذكير صيانة من مركز المحترف: حان موعد ${reminder.serviceName} لسيارتك ${reminder.vehicle.make} ${reminder.vehicle.model}. ${due}`,
+      `تذكير صيانة من مركز الأصلي: حان موعد ${reminder.serviceName} لسيارتك ${reminder.vehicle.make} ${reminder.vehicle.model}. ${due}`,
       customer.whatsappNumber,
     );
     await prisma.maintenanceReminder.updateMany({

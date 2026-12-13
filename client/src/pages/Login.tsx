@@ -70,7 +70,7 @@ export const Login: React.FC = () => {
           <div className="w-14 h-14 bg-gradient-to-br from-brand-600 to-brand-800 text-white rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg shadow-brand-500/30">
             <Wrench className="w-7 h-7" />
           </div>
-          <h1 className="text-2xl font-black text-slate-900">نظام المحترف AutoCare</h1>
+          <h1 className="text-2xl font-black text-slate-900">نظام الأصلي AutoCare</h1>
           <p className="text-xs text-slate-500 mt-1 font-medium">
             ERP إدارة مركز صيانة السيارات ومبيعات قطع الغيار
           </p>

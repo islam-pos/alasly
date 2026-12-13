@@ -19,8 +19,8 @@ export default defineConfig(({ mode }) => {
         includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
         manifest: {
           id: '/',
-          name: 'المحترف لإدارة مراكز صيانة السيارات',
-          short_name: 'المحترف',
+          name: 'الأصلي لإدارة مراكز صيانة السيارات',
+          short_name: 'الأصلي',
           description: 'نظام إدارة مراكز صيانة السيارات وقطع الغيار',
           lang: 'ar',
           dir: 'rtl',

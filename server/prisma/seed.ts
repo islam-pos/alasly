@@ -68,7 +68,7 @@ async function main() {
   // 1. Company Settings
   const company = await prisma.companySetting.create({
     data: {
-      name: 'مركز المحترف لصيانة السيارات وقطع الغيار',
+      name: 'مركز الأصلي لصيانة السيارات وقطع الغيار',
       taxNumber: '310245897100003',
       commercialRegister: '1010892341',
       address: 'القاهرة، جمهورية مصر العربية',
@@ -81,7 +81,7 @@ async function main() {
       currency: 'EGP',
       currencySymbol: 'ج.م',
       taxRate: 0,
-      invoiceHeader: 'أهلاً بكم في مركز المحترف لخدمات وصيانة السيارات المتكاملة',
+      invoiceHeader: 'أهلاً بكم في مركز الأصلي لخدمات وصيانة السيارات المتكاملة',
       invoiceFooter: 'ضمان قطع الغيار 30 يوماً واليد العاملة 14 يوماً من تاريخ الفاتورة',
       termsAndConditions: 'تطبق الشروط والأحكام.',
     },

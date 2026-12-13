@@ -68,7 +68,7 @@ const escapePrintText = (value: unknown) =>
 
 const printPurchaseReceipt = (supplierName: string, warehouseName: string, items: any[], company: any = {}) => {
   const validItems = items.filter((item) => item.itemId && Number(item.quantity) > 0);
-  const companyName = company.name || 'مركز المحترف لصيانة السيارات وقطع الغيار';
+  const companyName = company.name || 'مركز الأصلي لصيانة السيارات وقطع الغيار';
   const logoUrl = getPrintableLogoUrl(company.logoUrl);
   const printWindow = window.open('', '_blank');
   if (!printWindow) return false;

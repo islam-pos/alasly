@@ -24,7 +24,7 @@ const createEstimatePdf = async (estimate) => {
         doc.text(text, { align: 'right', features: ['rtla', 'liga'], ...options });
     };
     doc.font(fontPath);
-    writeLine('مركز المحترف AutoCare', { fontSize: 18 });
+    writeLine('مركز الأصلي AutoCare', { fontSize: 18 });
     writeLine(`أمر شغل رقم: ${estimate.repairOrder.orderNumber}`);
     writeLine(`عرض سعر رقم: ${estimate.estimateNumber}`);
     writeLine(`التاريخ: ${new Date(estimate.date).toLocaleDateString('ar-EG')}`);
