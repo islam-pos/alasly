@@ -44,15 +44,27 @@ router.get('/expenses', async (req, res) => {
 });
 router.post('/expenses', async (req, res) => {
     try {
-        const { categoryId, beneficiary, amount, paymentMethod = 'CASH', cashboxId, bankId, description } = req.body;
+        const { categoryId: submittedCategoryId, categoryName: submittedCategoryName, beneficiary, amount, paymentMethod = 'CASH', cashboxId, bankId, description, } = req.body;
+        const categoryId = typeof submittedCategoryId === 'string' ? submittedCategoryId.trim() : '';
+        const categoryName = typeof submittedCategoryName === 'string' ? submittedCategoryName.trim() : '';
+        if (!categoryId && !categoryName) {
+            return res.status(400).json({ error: 'اختر بند المصروف أو اكتب تصنيفًا جديدًا' });
+        }
         const count = await prisma_1.prisma.expense.count();
         const expenseNumber = `EXP-${new Date().getFullYear()}-${String(count + 1).padStart(3, '0')}`;
         const totalAmount = parseFloat(amount);
         const expense = await prisma_1.prisma.$transaction(async (tx) => {
+            const resolvedCategoryId = categoryId
+                ? categoryId
+                : (await tx.expenseCategory.upsert({
+                    where: { name: categoryName },
+                    update: {},
+                    create: { name: categoryName },
+                })).id;
             const exp = await tx.expense.create({
                 data: {
                     expenseNumber,
-                    categoryId,
+                    categoryId: resolvedCategoryId,
                     beneficiary,
                     amount: parseFloat(amount),
                     taxAmount: 0,

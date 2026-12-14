@@ -82,6 +82,7 @@ export const FinancialsScreen: React.FC = () => {
   // Forms
   const [expenseForm, setExpenseForm] = useState({
     categoryId: '',
+    categoryName: '',
     beneficiary: '',
     amount: '',
     paymentMethod: 'CASH',
@@ -409,7 +410,7 @@ export const FinancialsScreen: React.FC = () => {
       });
       showToast('تم تسجيل سند المصروف بنجاح', 'success');
       setIsExpenseModalOpen(false);
-      setExpenseForm({ categoryId: '', beneficiary: '', amount: '', paymentMethod: 'CASH', cashboxId: '', bankId: '', description: '' });
+      setExpenseForm({ categoryId: '', categoryName: '', beneficiary: '', amount: '', paymentMethod: 'CASH', cashboxId: '', bankId: '', description: '' });
       loadData();
     } catch (err: any) {
       showToast(err.response?.data?.error || 'فشل حفظ المصروف', 'error');
@@ -693,7 +694,7 @@ export const FinancialsScreen: React.FC = () => {
                       <td className="py-3 px-4 text-xs text-slate-500">{new Date(exp.date).toLocaleDateString('ar-SA')}</td>
                       <td className="py-3 px-4">
                         <span className="text-xs bg-slate-100 px-2 py-0.5 rounded font-semibold text-slate-700">
-                          {exp.category?.nameAr || 'مصروف عام'}
+                          {exp.category?.nameAr || exp.category?.name || 'مصروف عام'}
                         </span>
                       </td>
                       <td className="py-3 px-4 font-medium text-slate-800">{exp.beneficiary}</td>
@@ -711,7 +712,7 @@ export const FinancialsScreen: React.FC = () => {
                             date: exp.date,
                             partyName: exp.beneficiary,
                             amount: exp.totalAmount,
-                            description: exp.description || `سداد مصروف ${exp.category?.nameAr || ''}`,
+                            description: exp.description || `سداد مصروف ${exp.category?.nameAr || exp.category?.name || ''}`,
                             paymentMethod: exp.paymentMethod,
                             cashbox: exp.cashbox
                           })}
@@ -1479,17 +1480,31 @@ export const FinancialsScreen: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-600 mb-1">بند المصروف:</label>
-                  <select
+                  <input
+                    type="text"
                     required
-                    value={expenseForm.categoryId}
-                    onChange={(e) => setExpenseForm({ ...expenseForm, categoryId: e.target.value })}
+                    list="expense-category-options"
+                    value={expenseForm.categoryName}
+                    onChange={(e) => {
+                      const categoryName = e.target.value;
+                      const matchingCategory = expenseCategories.find((category) =>
+                        (category.nameAr || category.name || '').trim().toLocaleLowerCase()
+                          === categoryName.trim().toLocaleLowerCase()
+                      );
+                      setExpenseForm({
+                        ...expenseForm,
+                        categoryName,
+                        categoryId: matchingCategory?.id || '',
+                      });
+                    }}
+                    placeholder="اختر أو اكتب التصنيف"
                     className="w-full border rounded-xl px-3 py-2 text-sm bg-white outline-none"
-                  >
-                    <option value="">اختر التصنيف</option>
+                  />
+                  <datalist id="expense-category-options">
                     {expenseCategories.map(c => (
-                      <option key={c.id} value={c.id}>{c.nameAr}</option>
+                      <option key={c.id} value={c.nameAr || c.name} />
                     ))}
-                  </select>
+                  </datalist>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-600 mb-1">الجهة / المستفيد:</label>
