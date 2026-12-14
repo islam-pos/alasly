@@ -65,3 +65,10 @@ test('manual WhatsApp document sends require the matching business permission', 
     ['manage_settings'],
   );
 });
+
+test('repair part deletion requires workshop management access', () => {
+  assert.deepEqual(
+    getRequiredPermissions('/workshop/job-cards/order-id/parts/part-id', 'DELETE'),
+    ['manage_workshop', 'manage_jobcards'],
+  );
+});

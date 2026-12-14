@@ -112,6 +112,70 @@ router.patch('/job-cards/:id/parts/:partId/catalog-item', async (req: Authentica
   }
 });
 
+router.delete('/job-cards/:id/parts/:partId', async (req: AuthenticatedRequest, res) => {
+  try {
+    const deletedPart = await prisma.$transaction(async (tx) => {
+      const order = await tx.repairOrder.findFirst({
+        where: { id: req.params.id, ...branchWhere(req) },
+        select: { id: true, orderNumber: true, status: true },
+      });
+      if (!order) throw workshopError(404, 'أمر الإصلاح غير موجود أو خارج فرعك');
+      if (['CLOSED', 'CANCELLED'].includes(order.status)) {
+        throw workshopError(409, 'لا يمكن حذف صنف من أمر إصلاح مغلق أو ملغى');
+      }
+
+      const part = await tx.repairPart.findFirst({
+        where: { id: req.params.partId, repairOrderId: order.id },
+        select: {
+          id: true,
+          description: true,
+          issuedQty: true,
+          usedQty: true,
+          returnedQty: true,
+          item: { select: { nameAr: true } },
+        },
+      });
+      if (!part) throw workshopError(404, 'الصنف غير موجود في أمر الإصلاح');
+      if (part.issuedQty > 0 || part.usedQty > 0 || part.returnedQty > 0) {
+        throw workshopError(409, 'لا يمكن حذف صنف بدأت عليه حركة مخزنية');
+      }
+
+      const result = await tx.repairPart.deleteMany({
+        where: {
+          id: part.id,
+          repairOrderId: order.id,
+          issuedQty: 0,
+          usedQty: 0,
+          returnedQty: 0,
+        },
+      });
+      if (result.count !== 1) throw workshopError(409, 'تغيرت حركة الصنف؛ حدّث الصفحة ثم حاول مجددًا');
+
+      return {
+        orderId: order.id,
+        orderNumber: order.orderNumber,
+        partName: part.item?.nameAr || part.description || 'قطعة غيار',
+      };
+    });
+
+    await logAudit({
+      userId: req.user?.id,
+      action: 'DELETE_WORKSHOP_PART',
+      entity: 'RepairOrder',
+      entityId: deletedPart.orderId,
+      details: `حذف القطعة ${deletedPart.partName} من أمر الإصلاح ${deletedPart.orderNumber}`,
+      ipAddress: req.ip,
+    });
+    res.json({ success: true });
+  } catch (error: any) {
+    if (typeof error?.statusCode === 'number') {
+      return res.status(error.statusCode).json({ error: error.message });
+    }
+    console.error('Deleting workshop part failed:', error);
+    res.status(500).json({ error: 'تعذر حذف الصنف من أمر الإصلاح' });
+  }
+});
+
 router.post('/service-bays', async (req: AuthenticatedRequest, res) => {
   const name = req.body?.name;
   const isAdmin = (req.authenticatedRole || req.user?.role) === 'admin';

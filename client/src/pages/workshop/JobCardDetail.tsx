@@ -20,6 +20,7 @@ import {
   Plus,
   ArrowRight,
   Sparkles,
+  Trash2,
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -265,6 +266,7 @@ export const JobCardDetail: React.FC = () => {
   const [paymentMethodForReceipt, setPaymentMethodForReceipt] = useState<'CASH' | 'CARD'>('CASH');
   const [savingPayment, setSavingPayment] = useState(false);
   const [partActionQuantities, setPartActionQuantities] = useState<Record<string, number>>({});
+  const [deletingPartId, setDeletingPartId] = useState<string | null>(null);
   const [uploadingAttachments, setUploadingAttachments] = useState(false);
   const [attachmentPreviews, setAttachmentPreviews] = useState<Record<string, string>>({});
   const [handoverCustomerName, setHandoverCustomerName] = useState('');
@@ -315,6 +317,7 @@ export const JobCardDetail: React.FC = () => {
   const { success, error } = useToast();
   const { hasPermission, user } = useAuth();
   const canIssueParts = hasPermission('issue_parts') || hasPermission('manage_inventory');
+  const canManageWorkshop = hasPermission('manage_workshop') || hasPermission('manage_jobcards');
   const canManageItems = hasPermission('manage_items');
 
   useEffect(() => {
@@ -869,6 +872,22 @@ export const JobCardDetail: React.FC = () => {
       await loadDetails();
     } catch (err: any) {
       error(err.message || 'تعذر تحديث حركة القطعة');
+    }
+  };
+
+  const handleDeletePart = async (part: any) => {
+    const partName = part.item?.nameAr || part.description || 'قطعة غيار';
+    if (!window.confirm(`هل تريد حذف "${partName}" من أمر الإصلاح؟`)) return;
+
+    setDeletingPartId(part.id);
+    try {
+      await api.deleteWorkshopPart(jobCard.id, part.id);
+      success('تم حذف القطعة من أمر الإصلاح');
+      await loadDetails();
+    } catch (err: any) {
+      error(err.message || 'تعذر حذف القطعة من أمر الإصلاح');
+    } finally {
+      setDeletingPartId(null);
     }
   };
 
@@ -2287,6 +2306,21 @@ export const JobCardDetail: React.FC = () => {
                                   )}
                                 </>
                               )}
+                              {canManageWorkshop
+                                && !['CLOSED', 'CANCELLED'].includes(jobCard.status)
+                                && p.issuedQty === 0
+                                && p.usedQty === 0
+                                && p.returnedQty === 0 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => void handleDeletePart(p)}
+                                    disabled={deletingPartId === p.id}
+                                    aria-label={`حذف ${p.item?.nameAr || p.description || 'القطعة'} من أمر الإصلاح`}
+                                    className="rounded-lg bg-rose-50 px-2 py-1 font-bold text-rose-700 disabled:opacity-50"
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </button>
+                                )}
                             </div>
                           </td>
                         </tr>

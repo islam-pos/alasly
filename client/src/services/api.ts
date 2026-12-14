@@ -932,6 +932,12 @@ const apiClient = {
       body: JSON.stringify({ itemId }),
     }).then((res) => handleResponse<any>(res)),
 
+  deleteWorkshopPart: (jobCardId: string, partId: string) =>
+    fetch(`${BASE_URL}/workshop/job-cards/${jobCardId}/parts/${partId}`, {
+      method: 'DELETE',
+      headers: getHeaders(),
+    }).then((res) => handleResponse<any>(res)),
+
   updateJobCardAssignees: (jobCardId: string, data: {
     technicianId: string | null;
     technicianName: string | null;
