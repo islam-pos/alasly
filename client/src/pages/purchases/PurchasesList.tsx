@@ -33,6 +33,12 @@ import { WhatsappDocumentSendButton } from '../../components/common/WhatsappDocu
 
 export const mergeDuplicatePurchaseRows = (rows: any[]) => {
   const merged: any[] = [];
+  const rowTotal = (row: any) => {
+    const total = Number(row.total);
+    return Number.isFinite(total)
+      ? total
+      : (Number(row.unitPrice) || 0) * (Number(row.quantity) || 0);
+  };
 
   rows.forEach((row) => {
     if (!row.itemId) {
@@ -40,17 +46,22 @@ export const mergeDuplicatePurchaseRows = (rows: any[]) => {
       return;
     }
 
+    const rowWithoutExpiry = { ...row };
+    delete rowWithoutExpiry.expiresAt;
     const existingIndex = merged.findIndex((entry) => entry.itemId === row.itemId);
     if (existingIndex === -1) {
-      merged.push({ ...row });
+      merged.push({ ...rowWithoutExpiry });
       return;
     }
 
+    const quantity = (Number(merged[existingIndex].quantity) || 0) + (Number(row.quantity) || 0);
+    const total = rowTotal(merged[existingIndex]) + rowTotal(row);
+    const roundedTotal = Math.round((total + Number.EPSILON) * 100) / 100;
     merged[existingIndex] = {
       ...merged[existingIndex],
-      quantity: (Number(merged[existingIndex].quantity) || 0) + (Number(row.quantity) || 0),
-      unitPrice: Number(row.unitPrice) || Number(merged[existingIndex].unitPrice) || 0,
-      expiresAt: merged[existingIndex].expiresAt || row.expiresAt || '',
+      quantity,
+      total: roundedTotal,
+      unitPrice: quantity > 0 ? roundedTotal / quantity : 0,
     };
   });
 
@@ -165,7 +176,7 @@ export const PurchasesList: React.FC = () => {
   const [paymentMethod, setPaymentMethod] = useState('CREDIT');
   const [paidAmount, setPaidAmount] = useState<number>(0);
   const [invoiceItems, setInvoiceItems] = useState<any[]>([
-    { itemId: '', quantity: 10, unitPrice: 0, expiresAt: '' },
+    { itemId: '', quantity: 10, unitPrice: 0, total: 0 },
   ]);
   const [autoFocusItemRow, setAutoFocusItemRow] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -293,7 +304,7 @@ export const PurchasesList: React.FC = () => {
 
   const handleAddItemRow = () => {
     setAutoFocusItemRow(invoiceItems.length);
-    setInvoiceItems((prev) => [...prev, { itemId: '', quantity: 1, unitPrice: 0, expiresAt: '' }]);
+    setInvoiceItems((prev) => [...prev, { itemId: '', quantity: 1, unitPrice: 0, total: 0 }]);
   };
 
   const handleCustomItem = async (idx: number, name: string) => {
@@ -325,11 +336,16 @@ export const PurchasesList: React.FC = () => {
       setInvoiceItems((current) => {
         const next = current.map((row, rowIndex) =>
           rowIndex === idx
-            ? { ...row, itemId: item.id, unitPrice: item.purchasePrice || 0 }
+            ? {
+              ...row,
+              itemId: item.id,
+              unitPrice: Number(item.purchasePrice) || 0,
+              total: (Number(item.purchasePrice) || 0) * (Number(row.quantity) || 0),
+            }
             : row
         );
         if (idx === current.length - 1) {
-          next.push({ itemId: '', quantity: 1, unitPrice: 0, expiresAt: '' });
+          next.push({ itemId: '', quantity: 1, unitPrice: 0, total: 0 });
         }
         return next;
       });
@@ -350,10 +366,34 @@ export const PurchasesList: React.FC = () => {
         if (i !== idx) return row;
         if (field === 'itemId') {
           const found = items.find((it) => it.id === val);
+          const unitPrice = found ? Number(found.purchasePrice) || 0 : row.unitPrice;
           return {
             ...row,
             itemId: val,
-            unitPrice: found ? found.purchasePrice : row.unitPrice,
+            unitPrice,
+            total: Math.round((unitPrice * (Number(row.quantity) || 0) + Number.EPSILON) * 100) / 100,
+          };
+        }
+        if (field === 'total') {
+          const total = Math.round(((Number(val) || 0) + Number.EPSILON) * 100) / 100;
+          const quantity = Number(row.quantity) || 0;
+          return { ...row, total: val, unitPrice: quantity > 0 ? total / quantity : 0 };
+        }
+        if (field === 'quantity') {
+          const quantity = Number(val) || 1;
+          const unitPrice = Number(row.unitPrice) || 0;
+          return {
+            ...row,
+            quantity,
+            total: Math.round((unitPrice * quantity + Number.EPSILON) * 100) / 100,
+          };
+        }
+        if (field === 'unitPrice') {
+          const unitPrice = Number(val) || 0;
+          return {
+            ...row,
+            unitPrice,
+            total: Math.round((unitPrice * (Number(row.quantity) || 0) + Number.EPSILON) * 100) / 100,
           };
         }
         return { ...row, [field]: val };
@@ -429,21 +469,26 @@ export const PurchasesList: React.FC = () => {
       if (existingRowIndex !== -1) {
         const quantity = (Number(current[existingRowIndex].quantity) || 0)
           + (Number(current[idx].quantity) || 0);
+        const total = Math.round((
+          (Number(current[existingRowIndex].total) || 0)
+          + (Number(current[idx].total) || 0)
+          + Number.EPSILON
+        ) * 100) / 100;
         const next = current
           .map((row, rowIndex) => rowIndex === existingRowIndex
             ? {
               ...row,
               itemId: existing.id,
               quantity,
-              unitPrice: Number(row.unitPrice) || Number(existing.purchasePrice) || 0,
-              expiresAt: row.expiresAt || current[idx].expiresAt || '',
+              total,
+              unitPrice: quantity > 0 ? total / quantity : 0,
             }
             : row)
           .filter((_, rowIndex) => rowIndex !== idx);
 
         setAutoFocusItemRow(next.length > 0 ? next.findIndex((row) => !row.itemId) : null);
         if (next.every((row) => row.itemId)) {
-          next.push({ itemId: '', quantity: 1, unitPrice: 0, expiresAt: '' });
+          next.push({ itemId: '', quantity: 1, unitPrice: 0, total: 0 });
           setAutoFocusItemRow(next.length - 1);
         }
         return next;
@@ -451,11 +496,16 @@ export const PurchasesList: React.FC = () => {
 
       const next = current.map((row, rowIndex) =>
         rowIndex === idx
-          ? { ...row, itemId: existing.id, unitPrice: existing.purchasePrice || 0 }
+          ? {
+            ...row,
+            itemId: existing.id,
+            unitPrice: Number(existing.purchasePrice) || 0,
+            total: (Number(existing.purchasePrice) || 0) * (Number(row.quantity) || 0),
+          }
           : row,
       );
       if (idx === current.length - 1) {
-        next.push({ itemId: '', quantity: 1, unitPrice: 0, expiresAt: '' });
+        next.push({ itemId: '', quantity: 1, unitPrice: 0, total: 0 });
         setAutoFocusItemRow(next.length - 1);
       }
       return next;
@@ -472,12 +522,23 @@ export const PurchasesList: React.FC = () => {
         const existingRow = current.find((row) => row.itemId === item.id);
         if (existingRow) {
           return current.map((row) =>
-            row.itemId === item.id ? { ...row, quantity: (Number(row.quantity) || 0) + 1 } : row,
+            row.itemId === item.id
+              ? {
+                ...row,
+                quantity: (Number(row.quantity) || 0) + 1,
+                total: Math.round(((Number(row.total) || 0) + (Number(row.unitPrice) || 0) + Number.EPSILON) * 100) / 100,
+              }
+              : row,
           );
         }
 
         const emptyRowIndex = current.findIndex((row) => !row.itemId);
-        const newRow = { itemId: item.id, quantity: 1, unitPrice: item.purchasePrice || 0, expiresAt: '' };
+        const newRow = {
+          itemId: item.id,
+          quantity: 1,
+          unitPrice: Number(item.purchasePrice) || 0,
+          total: Number(item.purchasePrice) || 0,
+        };
         if (emptyRowIndex === -1) return [...current, newRow];
         return current.map((row, index) => index === emptyRowIndex ? newRow : row);
       });
@@ -547,7 +608,7 @@ export const PurchasesList: React.FC = () => {
     setSupplierInvoiceNo('');
     setPaymentMethod('CREDIT');
     setPaidAmount(0);
-    setInvoiceItems([{ itemId: '', quantity: 10, unitPrice: 0, expiresAt: '' }]);
+    setInvoiceItems([{ itemId: '', quantity: 10, unitPrice: 0, total: 0 }]);
     setModalOpen(true);
   };
 
@@ -584,10 +645,9 @@ export const PurchasesList: React.FC = () => {
     }
   };
 
-  const subtotal = invoiceItems.reduce(
-    (sum, it) => sum + (parseFloat(it.unitPrice) || 0) * (parseInt(it.quantity) || 0),
-    0
-  );
+  const subtotal = Math.round((
+    invoiceItems.reduce((sum, item) => sum + (Number(item.total) || 0), 0) + Number.EPSILON
+  ) * 100) / 100;
   const grandTotal = subtotal;
 
   const handleSaveInvoice = async (e: React.FormEvent) => {
@@ -635,7 +695,7 @@ export const PurchasesList: React.FC = () => {
       setModalOpen(false);
       setSelectedSupplierId('');
       setSelectedSupplierName('');
-      setInvoiceItems([{ itemId: '', quantity: 10, unitPrice: 0, expiresAt: '' }]);
+      setInvoiceItems([{ itemId: '', quantity: 10, unitPrice: 0, total: 0 }]);
       setSupplierInvoiceNo('');
       setPaymentMethod('CREDIT');
       setPaidAmount(0);
@@ -1691,24 +1751,26 @@ export const PurchasesList: React.FC = () => {
                       <input
                         type="number"
                         min="0"
-                        step="0.01"
+                        step="any"
                         value={row.unitPrice}
                         onChange={(e) =>
                           handleItemChange(idx, 'unitPrice', parseFloat(e.target.value) || 0)
                         }
-                        aria-label="سعر شراء الصنف"
+                        aria-label={`سعر الوحدة ${idx + 1}`}
                         placeholder="سعر الشراء"
                         className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-center font-mono font-bold"
                       />
                     </div>
 
                     <input
-                      type="date"
-                      value={row.expiresAt || ''}
-                      onChange={(e) => handleItemChange(idx, 'expiresAt', e.target.value)}
-                      aria-label="تاريخ صلاحية الدفعة"
-                      title="تاريخ صلاحية الدفعة (اختياري)"
-                      className="w-40 p-2 bg-slate-50 border border-slate-200 rounded-xl text-center text-sm"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={row.total ?? ((Number(row.unitPrice) || 0) * (Number(row.quantity) || 0))}
+                      onChange={(e) => handleItemChange(idx, 'total', e.target.value)}
+                      aria-label={`إجمالي سعر الصنف ${idx + 1}`}
+                      placeholder="إجمالي الصنف"
+                      className="w-32 p-2 bg-slate-50 border border-slate-200 rounded-xl text-center font-mono font-bold"
                     />
 
                     <button

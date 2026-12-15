@@ -672,7 +672,7 @@ router.get('/advances', async (req, res) => {
 router.post('/advances', async (req: AuthenticatedRequest, res) => {
   const employeeId = typeof req.body?.employeeId === 'string' ? req.body.employeeId.trim() : '';
   const amount = Number(req.body?.amount);
-  const installmentAmount = Number(req.body?.installmentAmount);
+  const installmentAmount = amount;
   const paymentMethod = req.body?.paymentMethod;
   const cashboxId = typeof req.body?.cashboxId === 'string' ? req.body.cashboxId.trim() : '';
   const bankId = typeof req.body?.bankId === 'string' ? req.body.bankId.trim() : '';
@@ -681,8 +681,6 @@ router.post('/advances', async (req: AuthenticatedRequest, res) => {
     !employeeId
     || !Number.isFinite(amount) || amount <= 0 || amount > 1_000_000_000
     || roundMoney(amount) !== amount
-    || !Number.isFinite(installmentAmount) || installmentAmount <= 0 || installmentAmount > amount
-    || roundMoney(installmentAmount) !== installmentAmount
     || !['CASH', 'BANK'].includes(paymentMethod)
     || (paymentMethod === 'CASH' && !cashboxId)
     || (paymentMethod === 'BANK' && !bankId)
@@ -798,7 +796,7 @@ router.post('/advances', async (req: AuthenticatedRequest, res) => {
       action: 'CREATE',
       entity: 'EmployeeAdvance',
       entityId: advance.id,
-      details: `صرف سلفة للموظف ${advance.employee.name} بمبلغ ${amount} ج.م وقسط شهري ${installmentAmount} ج.م`,
+      details: `صرف سلفة للموظف ${advance.employee.name} بمبلغ ${amount} ج.م`,
       ipAddress: req.ip,
     });
     return res.status(201).json(advance);

@@ -1515,7 +1515,6 @@ const apiClient = {
   createEmployeeAdvance: (data: {
     employeeId: string;
     amount: number;
-    installmentAmount: number;
     paymentMethod: 'CASH' | 'BANK';
     cashboxId?: string;
     bankId?: string;

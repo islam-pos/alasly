@@ -104,7 +104,6 @@ export const EmployeesScreen: React.FC = () => {
   const [advanceForm, setAdvanceForm] = useState({
     employeeId: '',
     amount: '',
-    installmentAmount: '',
     paymentMethod: 'CASH' as 'CASH' | 'BANK',
     cashboxId: '',
     bankId: '',
@@ -513,14 +512,12 @@ export const EmployeesScreen: React.FC = () => {
   const handleSaveAdvance = async (event: React.FormEvent) => {
     event.preventDefault();
     const amount = Number(advanceForm.amount);
-    const installmentAmount = Number(advanceForm.installmentAmount);
     if (
       !advanceForm.employeeId || !Number.isFinite(amount) || amount <= 0
-      || !Number.isFinite(installmentAmount) || installmentAmount <= 0 || installmentAmount > amount
       || (advanceForm.paymentMethod === 'CASH' && !advanceForm.cashboxId)
       || (advanceForm.paymentMethod === 'BANK' && !advanceForm.bankId)
     ) {
-      showToast('اختر الموظف ومصدر الصرف وأدخل مبلغ السلفة والقسط بشكل صحيح', 'error');
+      showToast('اختر الموظف ومصدر الصرف وأدخل مبلغ السلفة بشكل صحيح', 'error');
       return;
     }
     try {
@@ -528,7 +525,6 @@ export const EmployeesScreen: React.FC = () => {
       await api.hr.createEmployeeAdvance({
         employeeId: advanceForm.employeeId,
         amount,
-        installmentAmount,
         paymentMethod: advanceForm.paymentMethod,
         cashboxId: advanceForm.paymentMethod === 'CASH' ? advanceForm.cashboxId : undefined,
         bankId: advanceForm.paymentMethod === 'BANK' ? advanceForm.bankId : undefined,
@@ -538,7 +534,6 @@ export const EmployeesScreen: React.FC = () => {
       setAdvanceForm({
         employeeId: '',
         amount: '',
-        installmentAmount: '',
         paymentMethod: 'CASH',
         cashboxId: '',
         bankId: '',
@@ -1369,10 +1364,6 @@ export const EmployeesScreen: React.FC = () => {
                 <label className="text-xs font-semibold text-slate-600">
                   إجمالي السلفة (ج.م)
                   <input required type="number" min="0.01" step="0.01" value={advanceForm.amount} onChange={(event) => setAdvanceForm({ ...advanceForm, amount: event.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2 font-mono text-sm" />
-                </label>
-                <label className="text-xs font-semibold text-slate-600">
-                  القسط الشهري (ج.م)
-                  <input required type="number" min="0.01" step="0.01" value={advanceForm.installmentAmount} onChange={(event) => setAdvanceForm({ ...advanceForm, installmentAmount: event.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2 font-mono text-sm" />
                 </label>
                 <label className="text-xs font-semibold text-slate-600">
                   طريقة الصرف

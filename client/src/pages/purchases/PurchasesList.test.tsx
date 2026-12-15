@@ -63,13 +63,32 @@ const renderPurchaseForm = async (
 };
 
 describe('PurchasesList invoice entry', () => {
-  it('merges duplicate purchase rows and adds their quantities', () => {
+  it('merges duplicate rows using their combined totals and removes expiry from invoice entry', () => {
     expect(mergeDuplicatePurchaseRows([
-      { itemId: 'item-1', quantity: 1, unitPrice: 25, expiresAt: '' },
-      { itemId: 'item-1', quantity: 3, unitPrice: 25, expiresAt: '' },
+      { itemId: 'item-1', quantity: 1, unitPrice: 25, total: 25, expiresAt: '' },
+      { itemId: 'item-1', quantity: 3, unitPrice: 25, total: 75, expiresAt: '' },
     ])).toEqual([
-      { itemId: 'item-1', quantity: 4, unitPrice: 25, expiresAt: '' },
+      { itemId: 'item-1', quantity: 4, total: 100, unitPrice: 25 },
     ]);
+  });
+  it('updates line total from quantity and unit price, and unit price from line total', async () => {
+    await renderPurchaseForm([], [], [], [
+      { id: 'item-1', nameAr: 'فلتر', purchasePrice: 25 },
+    ]);
+
+    const itemInput = screen.getByPlaceholderText('اكتب واقترح أو اختر الصنف');
+    fireEvent.focus(itemInput);
+    fireEvent.change(itemInput, { target: { value: 'فلتر' } });
+    fireEvent.click(screen.getByRole('option', { name: 'فلتر' }));
+
+    const quantityInput = screen.getAllByPlaceholderText('الكمية')[0];
+    const totalInput = screen.getByRole('spinbutton', { name: 'إجمالي سعر الصنف 1' });
+    const unitPriceInput = screen.getByRole('spinbutton', { name: 'سعر الوحدة 1' });
+    fireEvent.change(quantityInput, { target: { value: '3' } });
+    expect((totalInput as HTMLInputElement).value).toBe('75');
+
+    fireEvent.change(totalInput, { target: { value: '100' } });
+    expect(Number((unitPriceInput as HTMLInputElement).value)).toBeCloseTo(100 / 3, 5);
   });
   it('searches and selects an existing supplier without offering to register a new one', async () => {
     const supplierInput = await renderPurchaseForm([], [], [

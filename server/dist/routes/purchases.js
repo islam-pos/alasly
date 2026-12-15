@@ -666,17 +666,27 @@ router.post('/invoices', async (req, res) => {
                 const itemId = typeof submittedItem?.itemId === 'string' ? submittedItem.itemId : '';
                 if (!itemId)
                     continue;
+                const quantity = Number(submittedItem.quantity);
+                const unitPrice = Number(submittedItem.unitPrice);
+                const submittedTotal = submittedItem.total === undefined
+                    ? unitPrice * quantity
+                    : Number(submittedItem.total);
+                const total = submittedItem.total === undefined
+                    ? submittedTotal
+                    : Math.round((submittedTotal + Number.EPSILON) * 100) / 100;
                 const existingItem = items.find((item) => item.itemId === itemId);
                 if (existingItem) {
-                    existingItem.quantity = Number(existingItem.quantity) + Number(submittedItem.quantity);
-                    existingItem.unitPrice = Number(submittedItem.unitPrice) || Number(existingItem.unitPrice) || 0;
+                    existingItem.quantity += quantity;
+                    existingItem.total = Math.round((existingItem.total + total + Number.EPSILON) * 100) / 100;
+                    existingItem.unitPrice = existingItem.total / existingItem.quantity;
                     existingItem.expiresAt = existingItem.expiresAt || submittedItem.expiresAt || '';
                 }
                 else {
                     items.push({
                         itemId,
-                        quantity: Number(submittedItem.quantity),
-                        unitPrice: Number(submittedItem.unitPrice) || 0,
+                        quantity,
+                        unitPrice: quantity > 0 ? total / quantity : unitPrice,
+                        total,
                         expiresAt: submittedItem.expiresAt || '',
                     });
                 }
@@ -687,9 +697,10 @@ router.post('/invoices', async (req, res) => {
             submittedItems.some((item) => typeof item?.itemId !== 'string' ||
                 !Number.isInteger(Number(item.quantity)) || Number(item.quantity) <= 0 ||
                 !Number.isFinite(Number(item.unitPrice)) || Number(item.unitPrice) < 0 ||
+                (item.total !== undefined && (!Number.isFinite(Number(item.total)) || Number(item.total) < 0)) ||
                 !(0, inventoryLots_1.parseLotExpiryDate)(item?.expiresAt).valid))
             return res.status(400).json({ error: 'بيانات فاتورة المشتريات غير صالحة' });
-        const subtotal = items.reduce((sum, it) => sum + (parseFloat(it.unitPrice) * parseInt(it.quantity)), 0);
+        const subtotal = Math.round((items.reduce((sum, item) => sum + item.total, 0) + Number.EPSILON) * 100) / 100;
         const discount = parseFloat(data.discount) || 0;
         if (!Number.isFinite(discount) || discount < 0 || discount > subtotal) {
             return res.status(400).json({ error: 'قيمة الخصم غير صالحة' });
@@ -747,7 +758,6 @@ router.post('/invoices', async (req, res) => {
                     createdById: req.user?.id,
                     items: {
                         create: items.map((it) => {
-                            const itemTotal = parseFloat(it.unitPrice) * parseInt(it.quantity);
                             return {
                                 itemId: it.itemId,
                                 quantity: parseInt(it.quantity),
@@ -755,7 +765,7 @@ router.post('/invoices', async (req, res) => {
                                 expiresAt: (0, inventoryLots_1.parseLotExpiryDate)(it.expiresAt).expiresAt,
                                 taxRate: 0,
                                 taxAmount: 0,
-                                total: itemTotal,
+                                total: it.total,
                             };
                         }),
                     },
