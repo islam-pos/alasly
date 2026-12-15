@@ -177,7 +177,78 @@ const migrateLegacySchema = async () => {
   await ensureColumn('RepairOrder', 'warrantyTerms', 'TEXT');
   await ensureColumn('RepairLabor', 'trackedMinutes', 'INTEGER NOT NULL DEFAULT 0');
   await ensureColumn('RepairLabor', 'timerStartedAt', 'DATETIME');
+  await ensureColumn('RepairLabor', 'estimateItemId', 'TEXT REFERENCES "RepairEstimateItem"("id") ON DELETE SET NULL ON UPDATE CASCADE');
+  await ensureColumn('RepairPart', 'estimateItemId', 'TEXT REFERENCES "RepairEstimateItem"("id") ON DELETE SET NULL ON UPDATE CASCADE');
   await ensureColumn('RepairPart', 'requestedById', 'TEXT');
+  await prisma.$executeRaw`CREATE UNIQUE INDEX IF NOT EXISTS "RepairLabor_estimateItemId_key" ON "RepairLabor"("estimateItemId")`;
+  await prisma.$executeRaw`CREATE UNIQUE INDEX IF NOT EXISTS "RepairPart_estimateItemId_key" ON "RepairPart"("estimateItemId")`;
+  await prisma.$executeRaw`
+    UPDATE "RepairPart"
+    SET "estimateItemId" = (
+      SELECT estimateItem."id"
+      FROM "RepairEstimateItem" estimateItem
+      INNER JOIN "RepairEstimate" estimate ON estimate."id" = estimateItem."estimateId"
+      WHERE estimate."repairOrderId" = "RepairPart"."repairOrderId"
+        AND estimateItem."type" = 'PART'
+        AND estimateItem."itemId" = "RepairPart"."itemId"
+        AND estimateItem."quantity" = "RepairPart"."requestedQty"
+        AND estimateItem."unitPrice" = "RepairPart"."unitPrice"
+      LIMIT 1
+    )
+    WHERE "RepairPart"."estimateItemId" IS NULL
+      AND "RepairPart"."itemId" IS NOT NULL
+      AND (
+        SELECT COUNT(*)
+        FROM "RepairEstimateItem" estimateItem
+        INNER JOIN "RepairEstimate" estimate ON estimate."id" = estimateItem."estimateId"
+        WHERE estimate."repairOrderId" = "RepairPart"."repairOrderId"
+          AND estimateItem."type" = 'PART'
+          AND estimateItem."itemId" = "RepairPart"."itemId"
+          AND estimateItem."quantity" = "RepairPart"."requestedQty"
+          AND estimateItem."unitPrice" = "RepairPart"."unitPrice"
+      ) = 1
+      AND (
+        SELECT COUNT(*)
+        FROM "RepairPart" candidate
+        WHERE candidate."repairOrderId" = "RepairPart"."repairOrderId"
+          AND candidate."itemId" = "RepairPart"."itemId"
+          AND candidate."requestedQty" = "RepairPart"."requestedQty"
+          AND candidate."unitPrice" = "RepairPart"."unitPrice"
+      ) = 1
+  `;
+  await prisma.$executeRaw`
+    UPDATE "RepairLabor"
+    SET "estimateItemId" = (
+      SELECT estimateItem."id"
+      FROM "RepairEstimateItem" estimateItem
+      INNER JOIN "RepairEstimate" estimate ON estimate."id" = estimateItem."estimateId"
+      WHERE estimate."repairOrderId" = "RepairLabor"."repairOrderId"
+        AND estimateItem."type" = 'LABOR'
+        AND estimateItem."description" = "RepairLabor"."serviceName"
+        AND estimateItem."unitPrice" = "RepairLabor"."rate"
+        AND estimateItem."total" = "RepairLabor"."total"
+      LIMIT 1
+    )
+    WHERE "RepairLabor"."estimateItemId" IS NULL
+      AND (
+        SELECT COUNT(*)
+        FROM "RepairEstimateItem" estimateItem
+        INNER JOIN "RepairEstimate" estimate ON estimate."id" = estimateItem."estimateId"
+        WHERE estimate."repairOrderId" = "RepairLabor"."repairOrderId"
+          AND estimateItem."type" = 'LABOR'
+          AND estimateItem."description" = "RepairLabor"."serviceName"
+          AND estimateItem."unitPrice" = "RepairLabor"."rate"
+          AND estimateItem."total" = "RepairLabor"."total"
+      ) = 1
+      AND (
+        SELECT COUNT(*)
+        FROM "RepairLabor" candidate
+        WHERE candidate."repairOrderId" = "RepairLabor"."repairOrderId"
+          AND candidate."serviceName" = "RepairLabor"."serviceName"
+          AND candidate."rate" = "RepairLabor"."rate"
+          AND candidate."total" = "RepairLabor"."total"
+      ) = 1
+  `;
   await ensureColumn('BankTransaction', 'reconciledAt', 'DATETIME');
   await ensureColumn('BankTransaction', 'reconciledById', 'TEXT');
   await ensureColumn('BankTransaction', 'statementReference', 'TEXT');

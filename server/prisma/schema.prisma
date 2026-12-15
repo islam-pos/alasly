@@ -1436,12 +1436,16 @@ model RepairEstimateItem {
   quantity    Int            @default(1)
   unitPrice   Float          @default(0)
   total       Float          @default(0)
+  repairPart  RepairPart?
+  repairLabor RepairLabor?
 }
 
 model RepairPart {
   id            String      @id @default(uuid())
   repairOrderId String
   repairOrder   RepairOrder @relation(fields: [repairOrderId], references: [id], onDelete: Cascade)
+  estimateItemId String?    @unique
+  estimateItem   RepairEstimateItem? @relation(fields: [estimateItemId], references: [id], onDelete: SetNull)
   itemId        String?
   item          Item?       @relation(fields: [itemId], references: [id], onDelete: SetNull)
   description   String?
@@ -1474,6 +1478,8 @@ model RepairLabor {
   id               String                  @id @default(uuid())
   repairOrderId    String
   repairOrder      RepairOrder             @relation(fields: [repairOrderId], references: [id], onDelete: Cascade)
+  estimateItemId   String?                 @unique
+  estimateItem     RepairEstimateItem?     @relation(fields: [estimateItemId], references: [id], onDelete: SetNull)
   servicePackageId String?
   servicePackage   WorkshopServicePackage? @relation(fields: [servicePackageId], references: [id], onDelete: SetNull)
   serviceName      String

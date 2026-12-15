@@ -1204,6 +1204,7 @@ exports.Prisma.RepairEstimateItemScalarFieldEnum = {
 exports.Prisma.RepairPartScalarFieldEnum = {
   id: 'id',
   repairOrderId: 'repairOrderId',
+  estimateItemId: 'estimateItemId',
   itemId: 'itemId',
   description: 'description',
   warehouseId: 'warehouseId',
@@ -1229,6 +1230,7 @@ exports.Prisma.RepairOrderTechnicianScalarFieldEnum = {
 exports.Prisma.RepairLaborScalarFieldEnum = {
   id: 'id',
   repairOrderId: 'repairOrderId',
+  estimateItemId: 'estimateItemId',
   servicePackageId: 'servicePackageId',
   serviceName: 'serviceName',
   technicianId: 'technicianId',

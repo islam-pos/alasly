@@ -1062,6 +1062,24 @@ const apiClient = {
       body: JSON.stringify({ quantity }),
     }).then((res) => handleResponse<any>(res)),
 
+  updateWorkshopPartPrice: (jobCardId: string, partId: string, unitPrice: number) =>
+    fetch(`${BASE_URL}/workshop/job-cards/${jobCardId}/parts/${partId}/price`, {
+      method: 'PATCH',
+      headers: getHeaders(),
+      body: JSON.stringify({ unitPrice }),
+    }).then((res) => handleResponse<any>(res)),
+
+  updateWorkshopLaborValues: (jobCardId: string, laborId: string, data: {
+    total: number;
+    commissionRate: number;
+    commissionAmount: number;
+  }) =>
+    fetch(`${BASE_URL}/workshop/job-cards/${jobCardId}/labor/${laborId}/values`, {
+      method: 'PATCH',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
   updateWorkshopLaborTimer: (jobCardId: string, laborId: string, action: 'START' | 'PAUSE' | 'COMPLETE') =>
     fetch(`${BASE_URL}/workshop/job-cards/${jobCardId}/labor/${laborId}/timer`, {
       method: 'POST',
@@ -1467,6 +1485,13 @@ const apiClient = {
     return fetch(`${BASE_URL}/hr/commissions?${query.toString()}`, { headers: getHeaders() }).then((res) => handleResponse<any>(res));
   },
 
+  updateCommission: (commissionId: string, data: { calculatedOn: number; rate: number; amount: number }) =>
+    fetch(`${BASE_URL}/hr/commissions/${encodeURIComponent(commissionId)}`, {
+      method: 'PUT',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
   getPayroll: (params?: { month?: number; year?: number }) => {
     const query = new URLSearchParams();
     if (params?.month) query.append('month', String(params.month));
@@ -1859,6 +1884,7 @@ export const api = Object.assign(apiClient, {
     checkIn: apiClient.checkIn,
     checkOut: apiClient.checkOut,
     getCommissions: apiClient.getCommissions,
+    updateCommission: apiClient.updateCommission,
     getPayroll: apiClient.getPayroll,
     payPayroll: apiClient.payPayroll,
     getPayrollEmployees: apiClient.getPayrollEmployees,

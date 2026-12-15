@@ -72,3 +72,8 @@ test('repair part deletion requires workshop management access', () => {
     ['manage_workshop', 'manage_jobcards'],
   );
 });
+
+test('commission management requires payroll access', () => {
+  assert.deepEqual(getRequiredPermissions('/hr/commissions', 'GET'), ['manage_payroll']);
+  assert.deepEqual(getRequiredPermissions('/hr/commissions/commission-id', 'PUT'), ['manage_payroll']);
+});

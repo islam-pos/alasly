@@ -1436,28 +1436,32 @@ model RepairEstimateItem {
   quantity    Int            @default(1)
   unitPrice   Float          @default(0)
   total       Float          @default(0)
+  repairPart  RepairPart?
+  repairLabor RepairLabor?
 }
 
 model RepairPart {
-  id            String      @id @default(uuid())
-  repairOrderId String
-  repairOrder   RepairOrder @relation(fields: [repairOrderId], references: [id], onDelete: Cascade)
-  itemId        String?
-  item          Item?       @relation(fields: [itemId], references: [id], onDelete: SetNull)
-  description   String?
-  warehouseId   String?
-  warehouse     Warehouse?  @relation(fields: [warehouseId], references: [id])
-  requestedQty  Int         @default(1)
-  issuedQty     Int         @default(0)
-  usedQty       Int         @default(0)
-  returnedQty   Int         @default(0)
-  unitPrice     Float       @default(0)
-  costPrice     Float       @default(0)
-  total         Float       @default(0)
-  status        String      @default("REQUESTED") // REQUESTED, ISSUED, USED, RETURNED
-  requestedById String?
-  issuedAt      DateTime?
-  createdAt     DateTime    @default(now())
+  id             String              @id @default(uuid())
+  repairOrderId  String
+  repairOrder    RepairOrder         @relation(fields: [repairOrderId], references: [id], onDelete: Cascade)
+  estimateItemId String?             @unique
+  estimateItem   RepairEstimateItem? @relation(fields: [estimateItemId], references: [id], onDelete: SetNull)
+  itemId         String?
+  item           Item?               @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  description    String?
+  warehouseId    String?
+  warehouse      Warehouse?          @relation(fields: [warehouseId], references: [id])
+  requestedQty   Int                 @default(1)
+  issuedQty      Int                 @default(0)
+  usedQty        Int                 @default(0)
+  returnedQty    Int                 @default(0)
+  unitPrice      Float               @default(0)
+  costPrice      Float               @default(0)
+  total          Float               @default(0)
+  status         String              @default("REQUESTED") // REQUESTED, ISSUED, USED, RETURNED
+  requestedById  String?
+  issuedAt       DateTime?
+  createdAt      DateTime            @default(now())
 }
 
 model RepairOrderTechnician {
@@ -1474,6 +1478,8 @@ model RepairLabor {
   id               String                  @id @default(uuid())
   repairOrderId    String
   repairOrder      RepairOrder             @relation(fields: [repairOrderId], references: [id], onDelete: Cascade)
+  estimateItemId   String?                 @unique
+  estimateItem     RepairEstimateItem?     @relation(fields: [estimateItemId], references: [id], onDelete: SetNull)
   servicePackageId String?
   servicePackage   WorkshopServicePackage? @relation(fields: [servicePackageId], references: [id], onDelete: SetNull)
   serviceName      String

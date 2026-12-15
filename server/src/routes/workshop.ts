@@ -112,6 +112,86 @@ router.patch('/job-cards/:id/parts/:partId/catalog-item', async (req: Authentica
   }
 });
 
+router.patch('/job-cards/:id/parts/:partId/price', async (req: AuthenticatedRequest, res) => {
+  const unitPrice = Number(req.body?.unitPrice);
+  if (!Number.isFinite(unitPrice) || unitPrice < 0) {
+    return res.status(400).json({ error: 'سعر القطعة يجب أن يكون رقمًا غير سالب' });
+  }
+  const roundedUnitPrice = Math.round((unitPrice + Number.EPSILON) * 100) / 100;
+
+  try {
+    const updatedPart = await prisma.$transaction(async (tx) => {
+      const order = await tx.repairOrder.findFirst({
+        where: { id: req.params.id, ...branchWhere(req) },
+        select: {
+          id: true,
+          orderNumber: true,
+          status: true,
+          totalLabor: true,
+          discount: true,
+          taxAmount: true,
+          salesInvoice: { select: { id: true } },
+        },
+      });
+      if (!order) throw workshopError(404, 'أمر الإصلاح غير موجود أو خارج فرعك');
+      if (['CLOSED', 'CANCELLED'].includes(order.status) || order.salesInvoice) {
+        throw workshopError(409, 'لا يمكن تعديل سعر قطعة في أمر إصلاح مغلق أو تمت فوترته');
+      }
+
+      const part = await tx.repairPart.findFirst({
+        where: { id: req.params.partId, repairOrderId: order.id },
+        select: { id: true, estimateItemId: true, requestedQty: true, unitPrice: true, item: { select: { nameAr: true } }, description: true },
+      });
+      if (!part) throw workshopError(404, 'القطعة غير موجودة في أمر الإصلاح');
+      if (part.estimateItemId) {
+        throw workshopError(409, 'عدّل سعر هذه القطعة من عرض السعر لإرسال التعديل إلى العميل للموافقة');
+      }
+
+      const result = await tx.repairPart.updateMany({
+        where: { id: part.id, unitPrice: part.unitPrice, requestedQty: part.requestedQty },
+        data: {
+          unitPrice: roundedUnitPrice,
+          total: Math.round((roundedUnitPrice * part.requestedQty + Number.EPSILON) * 100) / 100,
+        },
+      });
+      if (result.count !== 1) throw workshopError(409, 'تغيرت بيانات القطعة؛ حدّث الصفحة ثم حاول مجددًا');
+      const parts = await tx.repairPart.aggregate({
+        where: { repairOrderId: order.id },
+        _sum: { total: true },
+      });
+      const totalParts = parts._sum.total || 0;
+      await tx.repairOrder.update({
+        where: { id: order.id },
+        data: {
+          totalParts,
+          grandTotal: Math.max(0, totalParts + order.totalLabor - order.discount + order.taxAmount),
+        },
+      });
+      return {
+        orderId: order.id,
+        orderNumber: order.orderNumber,
+        partName: part.item?.nameAr || part.description || 'قطعة غيار',
+      };
+    });
+
+    await logAudit({
+      userId: req.user?.id,
+      action: 'UPDATE_WORKSHOP_PART_PRICE',
+      entity: 'RepairOrder',
+      entityId: updatedPart.orderId,
+      details: `تعديل سعر القطعة ${updatedPart.partName} في أمر الإصلاح ${updatedPart.orderNumber} إلى ${roundedUnitPrice} ج.م`,
+      ipAddress: req.ip,
+    });
+    res.json({ success: true, unitPrice: roundedUnitPrice });
+  } catch (error: any) {
+    if (typeof error?.statusCode === 'number') {
+      return res.status(error.statusCode).json({ error: error.message });
+    }
+    console.error('Updating workshop part price failed:', error);
+    res.status(500).json({ error: 'تعذر تعديل سعر القطعة في أمر الإصلاح' });
+  }
+});
+
 router.delete('/job-cards/:id/parts/:partId', async (req: AuthenticatedRequest, res) => {
   try {
     const deletedPart = await prisma.$transaction(async (tx) => {
@@ -587,7 +667,7 @@ router.get('/job-cards/:id', async (req, res) => {
         inspections: { orderBy: { createdAt: 'desc' } },
         estimates: {
           include: {
-            items: { include: { item: true } },
+            items: { include: { item: true, repairPart: true, repairLabor: true } },
           },
           orderBy: { createdAt: 'desc' },
         },
@@ -1499,7 +1579,7 @@ router.post('/job-cards/:id/estimate', async (req, res) => {
   }
 });
 
-// Update an estimate while it is still awaiting the customer's decision.
+// Update a pending estimate, or send an approved estimate back for customer approval.
 router.put('/job-cards/:id/estimate/:estimateId', async (req, res) => {
   try {
     const repairOrderId = req.params.id;
@@ -1538,12 +1618,63 @@ router.put('/job-cards/:id/estimate/:estimateId', async (req, res) => {
       return res.status(400).json({ error: 'الخصم غير صالح' });
     }
 
+    const order = await prisma.repairOrder.findFirst({
+      where: { id: repairOrderId, ...branchWhere(req) },
+      select: { id: true, status: true, salesInvoice: { select: { id: true } } },
+    });
+    if (!order) return res.status(404).json({ error: 'أمر الإصلاح غير موجود أو خارج فرعك' });
+
     const estimate = await prisma.repairEstimate.findFirst({
       where: { id: estimateId, repairOrderId },
+      include: { items: { include: { repairPart: true, repairLabor: true } } },
     });
     if (!estimate) return res.status(404).json({ error: 'عرض السعر غير موجود في أمر الإصلاح المحدد' });
-    if (estimate.status !== 'PENDING' && estimate.status !== 'DRAFT') {
+    const isApprovedRevision = estimate.status === 'APPROVED' && estimate.isApprovedByCustomer;
+    const preserveLinkedItems = isApprovedRevision
+      || estimate.items.some((item) => item.repairPart || item.repairLabor);
+    if (estimate.status !== 'PENDING' && estimate.status !== 'DRAFT' && !isApprovedRevision) {
       return res.status(409).json({ error: 'لا يمكن تعديل عرض سعر تمت الموافقة عليه أو رفضه' });
+    }
+    if (isApprovedRevision) {
+      if (order.status !== 'APPROVED' || order.salesInvoice) {
+        return res.status(409).json({ error: 'يمكن تعديل عرض السعر المعتمد قبل بدء العمل وإصدار الفاتورة فقط' });
+      }
+      const [movedParts, startedLabor] = await Promise.all([
+        prisma.repairPart.count({
+          where: { repairOrderId, OR: [{ issuedQty: { gt: 0 } }, { usedQty: { gt: 0 } }, { returnedQty: { gt: 0 } }] },
+        }),
+        prisma.repairLabor.count({
+          where: { repairOrderId, OR: [{ status: { not: 'PENDING' } }, { trackedMinutes: { gt: 0 } }, { timerStartedAt: { not: null } }] },
+        }),
+      ]);
+      if (movedParts || startedLabor) {
+        return res.status(409).json({ error: 'لا يمكن تعديل العرض بعد بدء صرف القطع أو تنفيذ العمل' });
+      }
+      const sameItems = normalizedItems.length === estimate.items.length
+        && normalizedItems.every((item, index) => {
+          const current = estimate.items[index];
+          return current
+            && current.type === item.type
+            && current.itemId === item.itemId
+            && current.description === item.description
+            && current.quantity === item.quantity;
+        });
+      if (!sameItems) {
+        return res.status(400).json({ error: 'بعد ارتباط بنود العرض بأمر الإصلاح يمكن تعديل الأسعار والخصم فقط؛ لتغيير البنود أنشئ عرضًا جديدًا' });
+      }
+    } else if (preserveLinkedItems) {
+      const sameItems = normalizedItems.length === estimate.items.length
+        && normalizedItems.every((item, index) => {
+          const current = estimate.items[index];
+          return current
+            && current.type === item.type
+            && current.itemId === item.itemId
+            && current.description === item.description
+            && current.quantity === item.quantity;
+        });
+      if (!sameItems) {
+        return res.status(400).json({ error: 'هذا العرض مرتبط ببنود أمر الإصلاح؛ يمكن تعديل الأسعار والخصم فقط' });
+      }
     }
 
     let subtotalParts = 0;
@@ -1559,8 +1690,90 @@ router.put('/job-cards/:id/estimate/:estimateId', async (req, res) => {
 
     const grandTotal = subtotal - disc;
     const updated = await prisma.$transaction(async (tx) => {
+      if (preserveLinkedItems) {
+        for (const [index, item] of estimate.items.entries()) {
+          if (item.type === 'PART' && item.itemId && !item.repairPart) {
+            const candidates = await tx.repairPart.findMany({
+              where: {
+                repairOrderId,
+                estimateItemId: null,
+                itemId: item.itemId,
+                requestedQty: item.quantity,
+                unitPrice: item.unitPrice,
+              },
+              select: { id: true },
+            });
+            if (candidates.length > 1) {
+              throw new Error('تعذر تحديد قطعة مرتبطة بعرض السعر بشكل فريد؛ راجع بيانات أمر الإصلاح');
+            }
+            if (candidates.length === 1) {
+              await tx.repairPart.update({
+                where: { id: candidates[0].id },
+                data: { estimateItemId: item.id },
+              });
+            }
+          } else if (item.type === 'LABOR' && !item.repairLabor) {
+            const candidates = await tx.repairLabor.findMany({
+              where: {
+                repairOrderId,
+                estimateItemId: null,
+                serviceName: item.description,
+                rate: item.unitPrice,
+                total: item.total,
+              },
+              select: { id: true },
+            });
+            if (candidates.length > 1) {
+              throw new Error('تعذر تحديد خدمة مرتبطة بعرض السعر بشكل فريد؛ راجع بيانات أمر الإصلاح');
+            }
+            if (candidates.length === 1) {
+              await tx.repairLabor.update({
+                where: { id: candidates[0].id },
+                data: { estimateItemId: item.id },
+              });
+            }
+          }
+          await tx.repairEstimateItem.update({
+            where: { id: item.id },
+            data: { unitPrice: normalizedItems[index].unitPrice, total: normalizedItems[index].total },
+          });
+        }
+        const revisedEstimate = await tx.repairEstimate.update({
+          where: { id: estimateId },
+          data: {
+            subtotalParts,
+            subtotalLabor,
+            discount: disc,
+            taxAmount: 0,
+            grandTotal,
+            customerNotes: typeof customerNotes === 'string' ? customerNotes.slice(0, 1000) : estimate.customerNotes,
+            isApprovedByCustomer: false,
+            approvedAt: null,
+            approvalMethod: null,
+            approvalRequestedAt: null,
+            approvalTokenHash: null,
+            approvalTokenExpiresAt: null,
+            decisionByUserId: null,
+            status: 'PENDING',
+          },
+          include: { items: true },
+        });
+        await tx.repairOrder.update({
+          where: { id: repairOrderId },
+          data: {
+            ...(isApprovedRevision ? { status: 'PENDING_APPROVAL' } : {}),
+            totalParts: subtotalParts,
+            totalLabor: subtotalLabor,
+            discount: disc,
+            taxAmount: 0,
+            grandTotal,
+          },
+        });
+        return revisedEstimate;
+      }
+
       await tx.repairEstimateItem.deleteMany({ where: { estimateId } });
-      return tx.repairEstimate.update({
+      const updatedEstimate = await tx.repairEstimate.update({
         where: { id: estimateId },
         data: {
           subtotalParts,
@@ -1575,24 +1788,24 @@ router.put('/job-cards/:id/estimate/:estimateId', async (req, res) => {
         },
         include: { items: true },
       });
-    });
-
-    await prisma.repairOrder.update({
-      where: { id: repairOrderId },
-      data: {
-        totalParts: subtotalParts,
-        totalLabor: subtotalLabor,
-        discount: disc,
-        taxAmount: 0,
-        grandTotal,
-      },
+      await tx.repairOrder.update({
+        where: { id: repairOrderId },
+        data: {
+          totalParts: subtotalParts,
+          totalLabor: subtotalLabor,
+          discount: disc,
+          taxAmount: 0,
+          grandTotal,
+        },
+      });
+      return updatedEstimate;
     });
 
     await logAudit({
       action: 'UPDATE_ESTIMATE',
       entity: 'RepairOrder',
       entityId: repairOrderId,
-      details: `تعديل عرض السعر ${estimate.estimateNumber} بإجمالي ${grandTotal} ج.م`,
+      details: `${isApprovedRevision ? 'إعادة إرسال' : 'تعديل'} عرض السعر ${estimate.estimateNumber} بإجمالي ${grandTotal} ج.م`,
     });
 
     res.json(updated);
@@ -1871,6 +2084,81 @@ router.post('/job-cards/:id/parts/:partId/return', async (req, res) => {
   } catch (error: any) {
     console.error('Repair part return failed:', error);
     res.status(400).json({ error: error.message || 'تعذر إرجاع القطعة إلى المخزون' });
+  }
+});
+
+router.patch('/job-cards/:id/labor/:laborId/values', async (req: AuthenticatedRequest, res) => {
+  const total = Number(req.body?.total);
+  const commissionRate = Number(req.body?.commissionRate);
+  const commissionAmount = Number(req.body?.commissionAmount);
+  if (![total, commissionRate, commissionAmount].every(Number.isFinite)
+    || total < 0 || commissionRate < 0 || commissionRate > 100 || commissionAmount < 0) {
+    return res.status(400).json({ error: 'قيمة المصنعية أو بيانات العمولة غير صحيحة' });
+  }
+
+  try {
+    const result = await prisma.$transaction(async (tx) => {
+      const order = await tx.repairOrder.findFirst({
+        where: { id: req.params.id, ...branchWhere(req) },
+        select: { id: true, orderNumber: true, status: true, salesInvoice: { select: { id: true } }, totalParts: true, discount: true, taxAmount: true },
+      });
+      if (!order) throw workshopError(404, 'أمر الإصلاح غير موجود أو خارج فرعك');
+      if (['CLOSED', 'CANCELLED'].includes(order.status) || order.salesInvoice) {
+        throw workshopError(409, 'لا يمكن تعديل المصنعية أو العمولة في أمر إصلاح مغلق أو تمت فوترته');
+      }
+
+      const labor = await tx.repairLabor.findFirst({
+        where: { id: req.params.laborId, repairOrderId: order.id },
+      });
+      if (!labor) throw workshopError(404, 'خدمة العمل غير موجودة في أمر الإصلاح');
+      if (total !== labor.total) {
+        if (labor.estimateItemId) {
+          throw workshopError(409, 'عدّل قيمة المصنعية من عرض السعر لإرسال التعديل إلى العميل للموافقة');
+        }
+        if (labor.status !== 'PENDING' || labor.trackedMinutes > 0 || labor.timerStartedAt) {
+          throw workshopError(409, 'لا يمكن تعديل قيمة المصنعية بعد بدء تنفيذ الخدمة');
+        }
+      }
+
+      const updatedLabor = await tx.repairLabor.update({
+        where: { id: labor.id },
+        data: {
+          total,
+          ...(total !== labor.total ? { rate: total } : {}),
+          commissionRate,
+          commissionAmount,
+        },
+      });
+      const [laborTotal, subletTotal] = await Promise.all([
+        tx.repairLabor.aggregate({ where: { repairOrderId: order.id }, _sum: { total: true } }),
+        tx.repairSublet.aggregate({ where: { repairOrderId: order.id, status: { not: 'CANCELLED' } }, _sum: { charge: true } }),
+      ]);
+      const totalLabor = (laborTotal._sum.total || 0) + (subletTotal._sum.charge || 0);
+      await tx.repairOrder.update({
+        where: { id: order.id },
+        data: {
+          totalLabor,
+          grandTotal: Math.max(0, order.totalParts + totalLabor - order.discount + order.taxAmount),
+        },
+      });
+      return { labor: updatedLabor, orderNumber: order.orderNumber };
+    });
+
+    await logAudit({
+      userId: req.user?.id,
+      action: 'UPDATE_REPAIR_LABOR_VALUES',
+      entity: 'RepairOrder',
+      entityId: req.params.id,
+      details: `تعديل المصنعية والعمولة للخدمة ${result.labor.serviceName} في أمر الإصلاح ${result.orderNumber}`,
+      ipAddress: req.ip,
+    });
+    res.json(result.labor);
+  } catch (error: any) {
+    if (typeof error?.statusCode === 'number') {
+      return res.status(error.statusCode).json({ error: error.message });
+    }
+    console.error('Updating repair labor values failed:', error);
+    res.status(500).json({ error: 'تعذر تعديل المصنعية والعمولة' });
   }
 });
 

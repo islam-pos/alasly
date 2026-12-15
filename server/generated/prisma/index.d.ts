@@ -106524,6 +106524,8 @@ export namespace Prisma {
     total?: boolean
     estimate?: boolean | RepairEstimateDefaultArgs<ExtArgs>
     item?: boolean | RepairEstimateItem$itemArgs<ExtArgs>
+    repairPart?: boolean | RepairEstimateItem$repairPartArgs<ExtArgs>
+    repairLabor?: boolean | RepairEstimateItem$repairLaborArgs<ExtArgs>
   }, ExtArgs["result"]["repairEstimateItem"]>
 
   export type RepairEstimateItemSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -106567,6 +106569,8 @@ export namespace Prisma {
   export type RepairEstimateItemInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     estimate?: boolean | RepairEstimateDefaultArgs<ExtArgs>
     item?: boolean | RepairEstimateItem$itemArgs<ExtArgs>
+    repairPart?: boolean | RepairEstimateItem$repairPartArgs<ExtArgs>
+    repairLabor?: boolean | RepairEstimateItem$repairLaborArgs<ExtArgs>
   }
   export type RepairEstimateItemIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     estimate?: boolean | RepairEstimateDefaultArgs<ExtArgs>
@@ -106582,6 +106586,8 @@ export namespace Prisma {
     objects: {
       estimate: Prisma.$RepairEstimatePayload<ExtArgs>
       item: Prisma.$ItemPayload<ExtArgs> | null
+      repairPart: Prisma.$RepairPartPayload<ExtArgs> | null
+      repairLabor: Prisma.$RepairLaborPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -106988,6 +106994,8 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     estimate<T extends RepairEstimateDefaultArgs<ExtArgs> = {}>(args?: Subset<T, RepairEstimateDefaultArgs<ExtArgs>>): Prisma__RepairEstimateClient<$Result.GetResult<Prisma.$RepairEstimatePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     item<T extends RepairEstimateItem$itemArgs<ExtArgs> = {}>(args?: Subset<T, RepairEstimateItem$itemArgs<ExtArgs>>): Prisma__ItemClient<$Result.GetResult<Prisma.$ItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    repairPart<T extends RepairEstimateItem$repairPartArgs<ExtArgs> = {}>(args?: Subset<T, RepairEstimateItem$repairPartArgs<ExtArgs>>): Prisma__RepairPartClient<$Result.GetResult<Prisma.$RepairPartPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    repairLabor<T extends RepairEstimateItem$repairLaborArgs<ExtArgs> = {}>(args?: Subset<T, RepairEstimateItem$repairLaborArgs<ExtArgs>>): Prisma__RepairLaborClient<$Result.GetResult<Prisma.$RepairLaborPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -107438,6 +107446,44 @@ export namespace Prisma {
   }
 
   /**
+   * RepairEstimateItem.repairPart
+   */
+  export type RepairEstimateItem$repairPartArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairPart
+     */
+    select?: RepairPartSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairPart
+     */
+    omit?: RepairPartOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairPartInclude<ExtArgs> | null
+    where?: RepairPartWhereInput
+  }
+
+  /**
+   * RepairEstimateItem.repairLabor
+   */
+  export type RepairEstimateItem$repairLaborArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairLabor
+     */
+    select?: RepairLaborSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairLabor
+     */
+    omit?: RepairLaborOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairLaborInclude<ExtArgs> | null
+    where?: RepairLaborWhereInput
+  }
+
+  /**
    * RepairEstimateItem without action
    */
   export type RepairEstimateItemDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -107491,6 +107537,7 @@ export namespace Prisma {
   export type RepairPartMinAggregateOutputType = {
     id: string | null
     repairOrderId: string | null
+    estimateItemId: string | null
     itemId: string | null
     description: string | null
     warehouseId: string | null
@@ -107510,6 +107557,7 @@ export namespace Prisma {
   export type RepairPartMaxAggregateOutputType = {
     id: string | null
     repairOrderId: string | null
+    estimateItemId: string | null
     itemId: string | null
     description: string | null
     warehouseId: string | null
@@ -107529,6 +107577,7 @@ export namespace Prisma {
   export type RepairPartCountAggregateOutputType = {
     id: number
     repairOrderId: number
+    estimateItemId: number
     itemId: number
     description: number
     warehouseId: number
@@ -107570,6 +107619,7 @@ export namespace Prisma {
   export type RepairPartMinAggregateInputType = {
     id?: true
     repairOrderId?: true
+    estimateItemId?: true
     itemId?: true
     description?: true
     warehouseId?: true
@@ -107589,6 +107639,7 @@ export namespace Prisma {
   export type RepairPartMaxAggregateInputType = {
     id?: true
     repairOrderId?: true
+    estimateItemId?: true
     itemId?: true
     description?: true
     warehouseId?: true
@@ -107608,6 +107659,7 @@ export namespace Prisma {
   export type RepairPartCountAggregateInputType = {
     id?: true
     repairOrderId?: true
+    estimateItemId?: true
     itemId?: true
     description?: true
     warehouseId?: true
@@ -107714,6 +107766,7 @@ export namespace Prisma {
   export type RepairPartGroupByOutputType = {
     id: string
     repairOrderId: string
+    estimateItemId: string | null
     itemId: string | null
     description: string | null
     warehouseId: string | null
@@ -107752,6 +107805,7 @@ export namespace Prisma {
   export type RepairPartSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     repairOrderId?: boolean
+    estimateItemId?: boolean
     itemId?: boolean
     description?: boolean
     warehouseId?: boolean
@@ -107767,6 +107821,7 @@ export namespace Prisma {
     issuedAt?: boolean
     createdAt?: boolean
     repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+    estimateItem?: boolean | RepairPart$estimateItemArgs<ExtArgs>
     item?: boolean | RepairPart$itemArgs<ExtArgs>
     warehouse?: boolean | RepairPart$warehouseArgs<ExtArgs>
   }, ExtArgs["result"]["repairPart"]>
@@ -107774,6 +107829,7 @@ export namespace Prisma {
   export type RepairPartSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     repairOrderId?: boolean
+    estimateItemId?: boolean
     itemId?: boolean
     description?: boolean
     warehouseId?: boolean
@@ -107789,6 +107845,7 @@ export namespace Prisma {
     issuedAt?: boolean
     createdAt?: boolean
     repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+    estimateItem?: boolean | RepairPart$estimateItemArgs<ExtArgs>
     item?: boolean | RepairPart$itemArgs<ExtArgs>
     warehouse?: boolean | RepairPart$warehouseArgs<ExtArgs>
   }, ExtArgs["result"]["repairPart"]>
@@ -107796,6 +107853,7 @@ export namespace Prisma {
   export type RepairPartSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     repairOrderId?: boolean
+    estimateItemId?: boolean
     itemId?: boolean
     description?: boolean
     warehouseId?: boolean
@@ -107811,6 +107869,7 @@ export namespace Prisma {
     issuedAt?: boolean
     createdAt?: boolean
     repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+    estimateItem?: boolean | RepairPart$estimateItemArgs<ExtArgs>
     item?: boolean | RepairPart$itemArgs<ExtArgs>
     warehouse?: boolean | RepairPart$warehouseArgs<ExtArgs>
   }, ExtArgs["result"]["repairPart"]>
@@ -107818,6 +107877,7 @@ export namespace Prisma {
   export type RepairPartSelectScalar = {
     id?: boolean
     repairOrderId?: boolean
+    estimateItemId?: boolean
     itemId?: boolean
     description?: boolean
     warehouseId?: boolean
@@ -107834,19 +107894,22 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
-  export type RepairPartOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "repairOrderId" | "itemId" | "description" | "warehouseId" | "requestedQty" | "issuedQty" | "usedQty" | "returnedQty" | "unitPrice" | "costPrice" | "total" | "status" | "requestedById" | "issuedAt" | "createdAt", ExtArgs["result"]["repairPart"]>
+  export type RepairPartOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "repairOrderId" | "estimateItemId" | "itemId" | "description" | "warehouseId" | "requestedQty" | "issuedQty" | "usedQty" | "returnedQty" | "unitPrice" | "costPrice" | "total" | "status" | "requestedById" | "issuedAt" | "createdAt", ExtArgs["result"]["repairPart"]>
   export type RepairPartInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+    estimateItem?: boolean | RepairPart$estimateItemArgs<ExtArgs>
     item?: boolean | RepairPart$itemArgs<ExtArgs>
     warehouse?: boolean | RepairPart$warehouseArgs<ExtArgs>
   }
   export type RepairPartIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+    estimateItem?: boolean | RepairPart$estimateItemArgs<ExtArgs>
     item?: boolean | RepairPart$itemArgs<ExtArgs>
     warehouse?: boolean | RepairPart$warehouseArgs<ExtArgs>
   }
   export type RepairPartIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+    estimateItem?: boolean | RepairPart$estimateItemArgs<ExtArgs>
     item?: boolean | RepairPart$itemArgs<ExtArgs>
     warehouse?: boolean | RepairPart$warehouseArgs<ExtArgs>
   }
@@ -107855,12 +107918,14 @@ export namespace Prisma {
     name: "RepairPart"
     objects: {
       repairOrder: Prisma.$RepairOrderPayload<ExtArgs>
+      estimateItem: Prisma.$RepairEstimateItemPayload<ExtArgs> | null
       item: Prisma.$ItemPayload<ExtArgs> | null
       warehouse: Prisma.$WarehousePayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       repairOrderId: string
+      estimateItemId: string | null
       itemId: string | null
       description: string | null
       warehouseId: string | null
@@ -108270,6 +108335,7 @@ export namespace Prisma {
   export interface Prisma__RepairPartClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     repairOrder<T extends RepairOrderDefaultArgs<ExtArgs> = {}>(args?: Subset<T, RepairOrderDefaultArgs<ExtArgs>>): Prisma__RepairOrderClient<$Result.GetResult<Prisma.$RepairOrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    estimateItem<T extends RepairPart$estimateItemArgs<ExtArgs> = {}>(args?: Subset<T, RepairPart$estimateItemArgs<ExtArgs>>): Prisma__RepairEstimateItemClient<$Result.GetResult<Prisma.$RepairEstimateItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     item<T extends RepairPart$itemArgs<ExtArgs> = {}>(args?: Subset<T, RepairPart$itemArgs<ExtArgs>>): Prisma__ItemClient<$Result.GetResult<Prisma.$ItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     warehouse<T extends RepairPart$warehouseArgs<ExtArgs> = {}>(args?: Subset<T, RepairPart$warehouseArgs<ExtArgs>>): Prisma__WarehouseClient<$Result.GetResult<Prisma.$WarehousePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
@@ -108303,6 +108369,7 @@ export namespace Prisma {
   interface RepairPartFieldRefs {
     readonly id: FieldRef<"RepairPart", 'String'>
     readonly repairOrderId: FieldRef<"RepairPart", 'String'>
+    readonly estimateItemId: FieldRef<"RepairPart", 'String'>
     readonly itemId: FieldRef<"RepairPart", 'String'>
     readonly description: FieldRef<"RepairPart", 'String'>
     readonly warehouseId: FieldRef<"RepairPart", 'String'>
@@ -108708,6 +108775,25 @@ export namespace Prisma {
      * Limit how many RepairParts to delete.
      */
     limit?: number
+  }
+
+  /**
+   * RepairPart.estimateItem
+   */
+  export type RepairPart$estimateItemArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairEstimateItem
+     */
+    select?: RepairEstimateItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairEstimateItem
+     */
+    omit?: RepairEstimateItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairEstimateItemInclude<ExtArgs> | null
+    where?: RepairEstimateItemWhereInput
   }
 
   /**
@@ -109838,6 +109924,7 @@ export namespace Prisma {
   export type RepairLaborMinAggregateOutputType = {
     id: string | null
     repairOrderId: string | null
+    estimateItemId: string | null
     servicePackageId: string | null
     serviceName: string | null
     technicianId: string | null
@@ -109856,6 +109943,7 @@ export namespace Prisma {
   export type RepairLaborMaxAggregateOutputType = {
     id: string | null
     repairOrderId: string | null
+    estimateItemId: string | null
     servicePackageId: string | null
     serviceName: string | null
     technicianId: string | null
@@ -109874,6 +109962,7 @@ export namespace Prisma {
   export type RepairLaborCountAggregateOutputType = {
     id: number
     repairOrderId: number
+    estimateItemId: number
     servicePackageId: number
     serviceName: number
     technicianId: number
@@ -109912,6 +110001,7 @@ export namespace Prisma {
   export type RepairLaborMinAggregateInputType = {
     id?: true
     repairOrderId?: true
+    estimateItemId?: true
     servicePackageId?: true
     serviceName?: true
     technicianId?: true
@@ -109930,6 +110020,7 @@ export namespace Prisma {
   export type RepairLaborMaxAggregateInputType = {
     id?: true
     repairOrderId?: true
+    estimateItemId?: true
     servicePackageId?: true
     serviceName?: true
     technicianId?: true
@@ -109948,6 +110039,7 @@ export namespace Prisma {
   export type RepairLaborCountAggregateInputType = {
     id?: true
     repairOrderId?: true
+    estimateItemId?: true
     servicePackageId?: true
     serviceName?: true
     technicianId?: true
@@ -110053,6 +110145,7 @@ export namespace Prisma {
   export type RepairLaborGroupByOutputType = {
     id: string
     repairOrderId: string
+    estimateItemId: string | null
     servicePackageId: string | null
     serviceName: string
     technicianId: string | null
@@ -110090,6 +110183,7 @@ export namespace Prisma {
   export type RepairLaborSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     repairOrderId?: boolean
+    estimateItemId?: boolean
     servicePackageId?: boolean
     serviceName?: boolean
     technicianId?: boolean
@@ -110104,6 +110198,7 @@ export namespace Prisma {
     timerStartedAt?: boolean
     createdAt?: boolean
     repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+    estimateItem?: boolean | RepairLabor$estimateItemArgs<ExtArgs>
     servicePackage?: boolean | RepairLabor$servicePackageArgs<ExtArgs>
     technician?: boolean | RepairLabor$technicianArgs<ExtArgs>
   }, ExtArgs["result"]["repairLabor"]>
@@ -110111,6 +110206,7 @@ export namespace Prisma {
   export type RepairLaborSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     repairOrderId?: boolean
+    estimateItemId?: boolean
     servicePackageId?: boolean
     serviceName?: boolean
     technicianId?: boolean
@@ -110125,6 +110221,7 @@ export namespace Prisma {
     timerStartedAt?: boolean
     createdAt?: boolean
     repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+    estimateItem?: boolean | RepairLabor$estimateItemArgs<ExtArgs>
     servicePackage?: boolean | RepairLabor$servicePackageArgs<ExtArgs>
     technician?: boolean | RepairLabor$technicianArgs<ExtArgs>
   }, ExtArgs["result"]["repairLabor"]>
@@ -110132,6 +110229,7 @@ export namespace Prisma {
   export type RepairLaborSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     repairOrderId?: boolean
+    estimateItemId?: boolean
     servicePackageId?: boolean
     serviceName?: boolean
     technicianId?: boolean
@@ -110146,6 +110244,7 @@ export namespace Prisma {
     timerStartedAt?: boolean
     createdAt?: boolean
     repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+    estimateItem?: boolean | RepairLabor$estimateItemArgs<ExtArgs>
     servicePackage?: boolean | RepairLabor$servicePackageArgs<ExtArgs>
     technician?: boolean | RepairLabor$technicianArgs<ExtArgs>
   }, ExtArgs["result"]["repairLabor"]>
@@ -110153,6 +110252,7 @@ export namespace Prisma {
   export type RepairLaborSelectScalar = {
     id?: boolean
     repairOrderId?: boolean
+    estimateItemId?: boolean
     servicePackageId?: boolean
     serviceName?: boolean
     technicianId?: boolean
@@ -110168,19 +110268,22 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
-  export type RepairLaborOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "repairOrderId" | "servicePackageId" | "serviceName" | "technicianId" | "hours" | "rate" | "total" | "commissionRate" | "commissionAmount" | "status" | "completedAt" | "trackedMinutes" | "timerStartedAt" | "createdAt", ExtArgs["result"]["repairLabor"]>
+  export type RepairLaborOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "repairOrderId" | "estimateItemId" | "servicePackageId" | "serviceName" | "technicianId" | "hours" | "rate" | "total" | "commissionRate" | "commissionAmount" | "status" | "completedAt" | "trackedMinutes" | "timerStartedAt" | "createdAt", ExtArgs["result"]["repairLabor"]>
   export type RepairLaborInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+    estimateItem?: boolean | RepairLabor$estimateItemArgs<ExtArgs>
     servicePackage?: boolean | RepairLabor$servicePackageArgs<ExtArgs>
     technician?: boolean | RepairLabor$technicianArgs<ExtArgs>
   }
   export type RepairLaborIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+    estimateItem?: boolean | RepairLabor$estimateItemArgs<ExtArgs>
     servicePackage?: boolean | RepairLabor$servicePackageArgs<ExtArgs>
     technician?: boolean | RepairLabor$technicianArgs<ExtArgs>
   }
   export type RepairLaborIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     repairOrder?: boolean | RepairOrderDefaultArgs<ExtArgs>
+    estimateItem?: boolean | RepairLabor$estimateItemArgs<ExtArgs>
     servicePackage?: boolean | RepairLabor$servicePackageArgs<ExtArgs>
     technician?: boolean | RepairLabor$technicianArgs<ExtArgs>
   }
@@ -110189,12 +110292,14 @@ export namespace Prisma {
     name: "RepairLabor"
     objects: {
       repairOrder: Prisma.$RepairOrderPayload<ExtArgs>
+      estimateItem: Prisma.$RepairEstimateItemPayload<ExtArgs> | null
       servicePackage: Prisma.$WorkshopServicePackagePayload<ExtArgs> | null
       technician: Prisma.$EmployeePayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       repairOrderId: string
+      estimateItemId: string | null
       servicePackageId: string | null
       serviceName: string
       technicianId: string | null
@@ -110603,6 +110708,7 @@ export namespace Prisma {
   export interface Prisma__RepairLaborClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     repairOrder<T extends RepairOrderDefaultArgs<ExtArgs> = {}>(args?: Subset<T, RepairOrderDefaultArgs<ExtArgs>>): Prisma__RepairOrderClient<$Result.GetResult<Prisma.$RepairOrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    estimateItem<T extends RepairLabor$estimateItemArgs<ExtArgs> = {}>(args?: Subset<T, RepairLabor$estimateItemArgs<ExtArgs>>): Prisma__RepairEstimateItemClient<$Result.GetResult<Prisma.$RepairEstimateItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     servicePackage<T extends RepairLabor$servicePackageArgs<ExtArgs> = {}>(args?: Subset<T, RepairLabor$servicePackageArgs<ExtArgs>>): Prisma__WorkshopServicePackageClient<$Result.GetResult<Prisma.$WorkshopServicePackagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     technician<T extends RepairLabor$technicianArgs<ExtArgs> = {}>(args?: Subset<T, RepairLabor$technicianArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
@@ -110636,6 +110742,7 @@ export namespace Prisma {
   interface RepairLaborFieldRefs {
     readonly id: FieldRef<"RepairLabor", 'String'>
     readonly repairOrderId: FieldRef<"RepairLabor", 'String'>
+    readonly estimateItemId: FieldRef<"RepairLabor", 'String'>
     readonly servicePackageId: FieldRef<"RepairLabor", 'String'>
     readonly serviceName: FieldRef<"RepairLabor", 'String'>
     readonly technicianId: FieldRef<"RepairLabor", 'String'>
@@ -111040,6 +111147,25 @@ export namespace Prisma {
      * Limit how many RepairLabors to delete.
      */
     limit?: number
+  }
+
+  /**
+   * RepairLabor.estimateItem
+   */
+  export type RepairLabor$estimateItemArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RepairEstimateItem
+     */
+    select?: RepairEstimateItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RepairEstimateItem
+     */
+    omit?: RepairEstimateItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RepairEstimateItemInclude<ExtArgs> | null
+    where?: RepairEstimateItemWhereInput
   }
 
   /**
@@ -146079,6 +146205,7 @@ export namespace Prisma {
   export const RepairPartScalarFieldEnum: {
     id: 'id',
     repairOrderId: 'repairOrderId',
+    estimateItemId: 'estimateItemId',
     itemId: 'itemId',
     description: 'description',
     warehouseId: 'warehouseId',
@@ -146110,6 +146237,7 @@ export namespace Prisma {
   export const RepairLaborScalarFieldEnum: {
     id: 'id',
     repairOrderId: 'repairOrderId',
+    estimateItemId: 'estimateItemId',
     servicePackageId: 'servicePackageId',
     serviceName: 'serviceName',
     technicianId: 'technicianId',
@@ -153791,6 +153919,8 @@ export namespace Prisma {
     total?: FloatFilter<"RepairEstimateItem"> | number
     estimate?: XOR<RepairEstimateScalarRelationFilter, RepairEstimateWhereInput>
     item?: XOR<ItemNullableScalarRelationFilter, ItemWhereInput> | null
+    repairPart?: XOR<RepairPartNullableScalarRelationFilter, RepairPartWhereInput> | null
+    repairLabor?: XOR<RepairLaborNullableScalarRelationFilter, RepairLaborWhereInput> | null
   }
 
   export type RepairEstimateItemOrderByWithRelationInput = {
@@ -153804,6 +153934,8 @@ export namespace Prisma {
     total?: SortOrder
     estimate?: RepairEstimateOrderByWithRelationInput
     item?: ItemOrderByWithRelationInput
+    repairPart?: RepairPartOrderByWithRelationInput
+    repairLabor?: RepairLaborOrderByWithRelationInput
   }
 
   export type RepairEstimateItemWhereUniqueInput = Prisma.AtLeast<{
@@ -153820,6 +153952,8 @@ export namespace Prisma {
     total?: FloatFilter<"RepairEstimateItem"> | number
     estimate?: XOR<RepairEstimateScalarRelationFilter, RepairEstimateWhereInput>
     item?: XOR<ItemNullableScalarRelationFilter, ItemWhereInput> | null
+    repairPart?: XOR<RepairPartNullableScalarRelationFilter, RepairPartWhereInput> | null
+    repairLabor?: XOR<RepairLaborNullableScalarRelationFilter, RepairLaborWhereInput> | null
   }, "id">
 
   export type RepairEstimateItemOrderByWithAggregationInput = {
@@ -153858,6 +153992,7 @@ export namespace Prisma {
     NOT?: RepairPartWhereInput | RepairPartWhereInput[]
     id?: StringFilter<"RepairPart"> | string
     repairOrderId?: StringFilter<"RepairPart"> | string
+    estimateItemId?: StringNullableFilter<"RepairPart"> | string | null
     itemId?: StringNullableFilter<"RepairPart"> | string | null
     description?: StringNullableFilter<"RepairPart"> | string | null
     warehouseId?: StringNullableFilter<"RepairPart"> | string | null
@@ -153873,6 +154008,7 @@ export namespace Prisma {
     issuedAt?: DateTimeNullableFilter<"RepairPart"> | Date | string | null
     createdAt?: DateTimeFilter<"RepairPart"> | Date | string
     repairOrder?: XOR<RepairOrderScalarRelationFilter, RepairOrderWhereInput>
+    estimateItem?: XOR<RepairEstimateItemNullableScalarRelationFilter, RepairEstimateItemWhereInput> | null
     item?: XOR<ItemNullableScalarRelationFilter, ItemWhereInput> | null
     warehouse?: XOR<WarehouseNullableScalarRelationFilter, WarehouseWhereInput> | null
   }
@@ -153880,6 +154016,7 @@ export namespace Prisma {
   export type RepairPartOrderByWithRelationInput = {
     id?: SortOrder
     repairOrderId?: SortOrder
+    estimateItemId?: SortOrderInput | SortOrder
     itemId?: SortOrderInput | SortOrder
     description?: SortOrderInput | SortOrder
     warehouseId?: SortOrderInput | SortOrder
@@ -153895,12 +154032,14 @@ export namespace Prisma {
     issuedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     repairOrder?: RepairOrderOrderByWithRelationInput
+    estimateItem?: RepairEstimateItemOrderByWithRelationInput
     item?: ItemOrderByWithRelationInput
     warehouse?: WarehouseOrderByWithRelationInput
   }
 
   export type RepairPartWhereUniqueInput = Prisma.AtLeast<{
     id?: string
+    estimateItemId?: string
     AND?: RepairPartWhereInput | RepairPartWhereInput[]
     OR?: RepairPartWhereInput[]
     NOT?: RepairPartWhereInput | RepairPartWhereInput[]
@@ -153920,13 +154059,15 @@ export namespace Prisma {
     issuedAt?: DateTimeNullableFilter<"RepairPart"> | Date | string | null
     createdAt?: DateTimeFilter<"RepairPart"> | Date | string
     repairOrder?: XOR<RepairOrderScalarRelationFilter, RepairOrderWhereInput>
+    estimateItem?: XOR<RepairEstimateItemNullableScalarRelationFilter, RepairEstimateItemWhereInput> | null
     item?: XOR<ItemNullableScalarRelationFilter, ItemWhereInput> | null
     warehouse?: XOR<WarehouseNullableScalarRelationFilter, WarehouseWhereInput> | null
-  }, "id">
+  }, "id" | "estimateItemId">
 
   export type RepairPartOrderByWithAggregationInput = {
     id?: SortOrder
     repairOrderId?: SortOrder
+    estimateItemId?: SortOrderInput | SortOrder
     itemId?: SortOrderInput | SortOrder
     description?: SortOrderInput | SortOrder
     warehouseId?: SortOrderInput | SortOrder
@@ -153954,6 +154095,7 @@ export namespace Prisma {
     NOT?: RepairPartScalarWhereWithAggregatesInput | RepairPartScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"RepairPart"> | string
     repairOrderId?: StringWithAggregatesFilter<"RepairPart"> | string
+    estimateItemId?: StringNullableWithAggregatesFilter<"RepairPart"> | string | null
     itemId?: StringNullableWithAggregatesFilter<"RepairPart"> | string | null
     description?: StringNullableWithAggregatesFilter<"RepairPart"> | string | null
     warehouseId?: StringNullableWithAggregatesFilter<"RepairPart"> | string | null
@@ -154025,6 +154167,7 @@ export namespace Prisma {
     NOT?: RepairLaborWhereInput | RepairLaborWhereInput[]
     id?: StringFilter<"RepairLabor"> | string
     repairOrderId?: StringFilter<"RepairLabor"> | string
+    estimateItemId?: StringNullableFilter<"RepairLabor"> | string | null
     servicePackageId?: StringNullableFilter<"RepairLabor"> | string | null
     serviceName?: StringFilter<"RepairLabor"> | string
     technicianId?: StringNullableFilter<"RepairLabor"> | string | null
@@ -154039,6 +154182,7 @@ export namespace Prisma {
     timerStartedAt?: DateTimeNullableFilter<"RepairLabor"> | Date | string | null
     createdAt?: DateTimeFilter<"RepairLabor"> | Date | string
     repairOrder?: XOR<RepairOrderScalarRelationFilter, RepairOrderWhereInput>
+    estimateItem?: XOR<RepairEstimateItemNullableScalarRelationFilter, RepairEstimateItemWhereInput> | null
     servicePackage?: XOR<WorkshopServicePackageNullableScalarRelationFilter, WorkshopServicePackageWhereInput> | null
     technician?: XOR<EmployeeNullableScalarRelationFilter, EmployeeWhereInput> | null
   }
@@ -154046,6 +154190,7 @@ export namespace Prisma {
   export type RepairLaborOrderByWithRelationInput = {
     id?: SortOrder
     repairOrderId?: SortOrder
+    estimateItemId?: SortOrderInput | SortOrder
     servicePackageId?: SortOrderInput | SortOrder
     serviceName?: SortOrder
     technicianId?: SortOrderInput | SortOrder
@@ -154060,12 +154205,14 @@ export namespace Prisma {
     timerStartedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     repairOrder?: RepairOrderOrderByWithRelationInput
+    estimateItem?: RepairEstimateItemOrderByWithRelationInput
     servicePackage?: WorkshopServicePackageOrderByWithRelationInput
     technician?: EmployeeOrderByWithRelationInput
   }
 
   export type RepairLaborWhereUniqueInput = Prisma.AtLeast<{
     id?: string
+    estimateItemId?: string
     AND?: RepairLaborWhereInput | RepairLaborWhereInput[]
     OR?: RepairLaborWhereInput[]
     NOT?: RepairLaborWhereInput | RepairLaborWhereInput[]
@@ -154084,13 +154231,15 @@ export namespace Prisma {
     timerStartedAt?: DateTimeNullableFilter<"RepairLabor"> | Date | string | null
     createdAt?: DateTimeFilter<"RepairLabor"> | Date | string
     repairOrder?: XOR<RepairOrderScalarRelationFilter, RepairOrderWhereInput>
+    estimateItem?: XOR<RepairEstimateItemNullableScalarRelationFilter, RepairEstimateItemWhereInput> | null
     servicePackage?: XOR<WorkshopServicePackageNullableScalarRelationFilter, WorkshopServicePackageWhereInput> | null
     technician?: XOR<EmployeeNullableScalarRelationFilter, EmployeeWhereInput> | null
-  }, "id">
+  }, "id" | "estimateItemId">
 
   export type RepairLaborOrderByWithAggregationInput = {
     id?: SortOrder
     repairOrderId?: SortOrder
+    estimateItemId?: SortOrderInput | SortOrder
     servicePackageId?: SortOrderInput | SortOrder
     serviceName?: SortOrder
     technicianId?: SortOrderInput | SortOrder
@@ -154117,6 +154266,7 @@ export namespace Prisma {
     NOT?: RepairLaborScalarWhereWithAggregatesInput | RepairLaborScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"RepairLabor"> | string
     repairOrderId?: StringWithAggregatesFilter<"RepairLabor"> | string
+    estimateItemId?: StringNullableWithAggregatesFilter<"RepairLabor"> | string | null
     servicePackageId?: StringNullableWithAggregatesFilter<"RepairLabor"> | string | null
     serviceName?: StringWithAggregatesFilter<"RepairLabor"> | string
     technicianId?: StringNullableWithAggregatesFilter<"RepairLabor"> | string | null
@@ -164545,6 +164695,8 @@ export namespace Prisma {
     total?: number
     estimate: RepairEstimateCreateNestedOneWithoutItemsInput
     item?: ItemCreateNestedOneWithoutRepairEstimateItemsInput
+    repairPart?: RepairPartCreateNestedOneWithoutEstimateItemInput
+    repairLabor?: RepairLaborCreateNestedOneWithoutEstimateItemInput
   }
 
   export type RepairEstimateItemUncheckedCreateInput = {
@@ -164556,6 +164708,8 @@ export namespace Prisma {
     quantity?: number
     unitPrice?: number
     total?: number
+    repairPart?: RepairPartUncheckedCreateNestedOneWithoutEstimateItemInput
+    repairLabor?: RepairLaborUncheckedCreateNestedOneWithoutEstimateItemInput
   }
 
   export type RepairEstimateItemUpdateInput = {
@@ -164567,6 +164721,8 @@ export namespace Prisma {
     total?: FloatFieldUpdateOperationsInput | number
     estimate?: RepairEstimateUpdateOneRequiredWithoutItemsNestedInput
     item?: ItemUpdateOneWithoutRepairEstimateItemsNestedInput
+    repairPart?: RepairPartUpdateOneWithoutEstimateItemNestedInput
+    repairLabor?: RepairLaborUpdateOneWithoutEstimateItemNestedInput
   }
 
   export type RepairEstimateItemUncheckedUpdateInput = {
@@ -164578,6 +164734,8 @@ export namespace Prisma {
     quantity?: IntFieldUpdateOperationsInput | number
     unitPrice?: FloatFieldUpdateOperationsInput | number
     total?: FloatFieldUpdateOperationsInput | number
+    repairPart?: RepairPartUncheckedUpdateOneWithoutEstimateItemNestedInput
+    repairLabor?: RepairLaborUncheckedUpdateOneWithoutEstimateItemNestedInput
   }
 
   export type RepairEstimateItemCreateManyInput = {
@@ -164626,6 +164784,7 @@ export namespace Prisma {
     issuedAt?: Date | string | null
     createdAt?: Date | string
     repairOrder: RepairOrderCreateNestedOneWithoutPartsInput
+    estimateItem?: RepairEstimateItemCreateNestedOneWithoutRepairPartInput
     item?: ItemCreateNestedOneWithoutRepairPartsInput
     warehouse?: WarehouseCreateNestedOneWithoutRepairPartsInput
   }
@@ -164633,6 +164792,7 @@ export namespace Prisma {
   export type RepairPartUncheckedCreateInput = {
     id?: string
     repairOrderId: string
+    estimateItemId?: string | null
     itemId?: string | null
     description?: string | null
     warehouseId?: string | null
@@ -164664,6 +164824,7 @@ export namespace Prisma {
     issuedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     repairOrder?: RepairOrderUpdateOneRequiredWithoutPartsNestedInput
+    estimateItem?: RepairEstimateItemUpdateOneWithoutRepairPartNestedInput
     item?: ItemUpdateOneWithoutRepairPartsNestedInput
     warehouse?: WarehouseUpdateOneWithoutRepairPartsNestedInput
   }
@@ -164671,6 +164832,7 @@ export namespace Prisma {
   export type RepairPartUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     repairOrderId?: StringFieldUpdateOperationsInput | string
+    estimateItemId?: NullableStringFieldUpdateOperationsInput | string | null
     itemId?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     warehouseId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -164690,6 +164852,7 @@ export namespace Prisma {
   export type RepairPartCreateManyInput = {
     id?: string
     repairOrderId: string
+    estimateItemId?: string | null
     itemId?: string | null
     description?: string | null
     warehouseId?: string | null
@@ -164725,6 +164888,7 @@ export namespace Prisma {
   export type RepairPartUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     repairOrderId?: StringFieldUpdateOperationsInput | string
+    estimateItemId?: NullableStringFieldUpdateOperationsInput | string | null
     itemId?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     warehouseId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -164795,6 +164959,7 @@ export namespace Prisma {
     timerStartedAt?: Date | string | null
     createdAt?: Date | string
     repairOrder: RepairOrderCreateNestedOneWithoutLaborsInput
+    estimateItem?: RepairEstimateItemCreateNestedOneWithoutRepairLaborInput
     servicePackage?: WorkshopServicePackageCreateNestedOneWithoutLaborsInput
     technician?: EmployeeCreateNestedOneWithoutPerformedLaborInput
   }
@@ -164802,6 +164967,7 @@ export namespace Prisma {
   export type RepairLaborUncheckedCreateInput = {
     id?: string
     repairOrderId: string
+    estimateItemId?: string | null
     servicePackageId?: string | null
     serviceName: string
     technicianId?: string | null
@@ -164831,6 +164997,7 @@ export namespace Prisma {
     timerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     repairOrder?: RepairOrderUpdateOneRequiredWithoutLaborsNestedInput
+    estimateItem?: RepairEstimateItemUpdateOneWithoutRepairLaborNestedInput
     servicePackage?: WorkshopServicePackageUpdateOneWithoutLaborsNestedInput
     technician?: EmployeeUpdateOneWithoutPerformedLaborNestedInput
   }
@@ -164838,6 +165005,7 @@ export namespace Prisma {
   export type RepairLaborUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     repairOrderId?: StringFieldUpdateOperationsInput | string
+    estimateItemId?: NullableStringFieldUpdateOperationsInput | string | null
     servicePackageId?: NullableStringFieldUpdateOperationsInput | string | null
     serviceName?: StringFieldUpdateOperationsInput | string
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -164856,6 +165024,7 @@ export namespace Prisma {
   export type RepairLaborCreateManyInput = {
     id?: string
     repairOrderId: string
+    estimateItemId?: string | null
     servicePackageId?: string | null
     serviceName: string
     technicianId?: string | null
@@ -164889,6 +165058,7 @@ export namespace Prisma {
   export type RepairLaborUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     repairOrderId?: StringFieldUpdateOperationsInput | string
+    estimateItemId?: NullableStringFieldUpdateOperationsInput | string | null
     servicePackageId?: NullableStringFieldUpdateOperationsInput | string | null
     serviceName?: StringFieldUpdateOperationsInput | string
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -172691,6 +172861,16 @@ export namespace Prisma {
     isNot?: RepairEstimateWhereInput
   }
 
+  export type RepairPartNullableScalarRelationFilter = {
+    is?: RepairPartWhereInput | null
+    isNot?: RepairPartWhereInput | null
+  }
+
+  export type RepairLaborNullableScalarRelationFilter = {
+    is?: RepairLaborWhereInput | null
+    isNot?: RepairLaborWhereInput | null
+  }
+
   export type RepairEstimateItemCountOrderByAggregateInput = {
     id?: SortOrder
     estimateId?: SortOrder
@@ -172736,9 +172916,15 @@ export namespace Prisma {
     total?: SortOrder
   }
 
+  export type RepairEstimateItemNullableScalarRelationFilter = {
+    is?: RepairEstimateItemWhereInput | null
+    isNot?: RepairEstimateItemWhereInput | null
+  }
+
   export type RepairPartCountOrderByAggregateInput = {
     id?: SortOrder
     repairOrderId?: SortOrder
+    estimateItemId?: SortOrder
     itemId?: SortOrder
     description?: SortOrder
     warehouseId?: SortOrder
@@ -172768,6 +172954,7 @@ export namespace Prisma {
   export type RepairPartMaxOrderByAggregateInput = {
     id?: SortOrder
     repairOrderId?: SortOrder
+    estimateItemId?: SortOrder
     itemId?: SortOrder
     description?: SortOrder
     warehouseId?: SortOrder
@@ -172787,6 +172974,7 @@ export namespace Prisma {
   export type RepairPartMinOrderByAggregateInput = {
     id?: SortOrder
     repairOrderId?: SortOrder
+    estimateItemId?: SortOrder
     itemId?: SortOrder
     description?: SortOrder
     warehouseId?: SortOrder
@@ -172844,6 +173032,7 @@ export namespace Prisma {
   export type RepairLaborCountOrderByAggregateInput = {
     id?: SortOrder
     repairOrderId?: SortOrder
+    estimateItemId?: SortOrder
     servicePackageId?: SortOrder
     serviceName?: SortOrder
     technicianId?: SortOrder
@@ -172871,6 +173060,7 @@ export namespace Prisma {
   export type RepairLaborMaxOrderByAggregateInput = {
     id?: SortOrder
     repairOrderId?: SortOrder
+    estimateItemId?: SortOrder
     servicePackageId?: SortOrder
     serviceName?: SortOrder
     technicianId?: SortOrder
@@ -172889,6 +173079,7 @@ export namespace Prisma {
   export type RepairLaborMinOrderByAggregateInput = {
     id?: SortOrder
     repairOrderId?: SortOrder
+    estimateItemId?: SortOrder
     servicePackageId?: SortOrder
     serviceName?: SortOrder
     technicianId?: SortOrder
@@ -181631,6 +181822,30 @@ export namespace Prisma {
     connect?: ItemWhereUniqueInput
   }
 
+  export type RepairPartCreateNestedOneWithoutEstimateItemInput = {
+    create?: XOR<RepairPartCreateWithoutEstimateItemInput, RepairPartUncheckedCreateWithoutEstimateItemInput>
+    connectOrCreate?: RepairPartCreateOrConnectWithoutEstimateItemInput
+    connect?: RepairPartWhereUniqueInput
+  }
+
+  export type RepairLaborCreateNestedOneWithoutEstimateItemInput = {
+    create?: XOR<RepairLaborCreateWithoutEstimateItemInput, RepairLaborUncheckedCreateWithoutEstimateItemInput>
+    connectOrCreate?: RepairLaborCreateOrConnectWithoutEstimateItemInput
+    connect?: RepairLaborWhereUniqueInput
+  }
+
+  export type RepairPartUncheckedCreateNestedOneWithoutEstimateItemInput = {
+    create?: XOR<RepairPartCreateWithoutEstimateItemInput, RepairPartUncheckedCreateWithoutEstimateItemInput>
+    connectOrCreate?: RepairPartCreateOrConnectWithoutEstimateItemInput
+    connect?: RepairPartWhereUniqueInput
+  }
+
+  export type RepairLaborUncheckedCreateNestedOneWithoutEstimateItemInput = {
+    create?: XOR<RepairLaborCreateWithoutEstimateItemInput, RepairLaborUncheckedCreateWithoutEstimateItemInput>
+    connectOrCreate?: RepairLaborCreateOrConnectWithoutEstimateItemInput
+    connect?: RepairLaborWhereUniqueInput
+  }
+
   export type RepairEstimateUpdateOneRequiredWithoutItemsNestedInput = {
     create?: XOR<RepairEstimateCreateWithoutItemsInput, RepairEstimateUncheckedCreateWithoutItemsInput>
     connectOrCreate?: RepairEstimateCreateOrConnectWithoutItemsInput
@@ -181649,10 +181864,56 @@ export namespace Prisma {
     update?: XOR<XOR<ItemUpdateToOneWithWhereWithoutRepairEstimateItemsInput, ItemUpdateWithoutRepairEstimateItemsInput>, ItemUncheckedUpdateWithoutRepairEstimateItemsInput>
   }
 
+  export type RepairPartUpdateOneWithoutEstimateItemNestedInput = {
+    create?: XOR<RepairPartCreateWithoutEstimateItemInput, RepairPartUncheckedCreateWithoutEstimateItemInput>
+    connectOrCreate?: RepairPartCreateOrConnectWithoutEstimateItemInput
+    upsert?: RepairPartUpsertWithoutEstimateItemInput
+    disconnect?: RepairPartWhereInput | boolean
+    delete?: RepairPartWhereInput | boolean
+    connect?: RepairPartWhereUniqueInput
+    update?: XOR<XOR<RepairPartUpdateToOneWithWhereWithoutEstimateItemInput, RepairPartUpdateWithoutEstimateItemInput>, RepairPartUncheckedUpdateWithoutEstimateItemInput>
+  }
+
+  export type RepairLaborUpdateOneWithoutEstimateItemNestedInput = {
+    create?: XOR<RepairLaborCreateWithoutEstimateItemInput, RepairLaborUncheckedCreateWithoutEstimateItemInput>
+    connectOrCreate?: RepairLaborCreateOrConnectWithoutEstimateItemInput
+    upsert?: RepairLaborUpsertWithoutEstimateItemInput
+    disconnect?: RepairLaborWhereInput | boolean
+    delete?: RepairLaborWhereInput | boolean
+    connect?: RepairLaborWhereUniqueInput
+    update?: XOR<XOR<RepairLaborUpdateToOneWithWhereWithoutEstimateItemInput, RepairLaborUpdateWithoutEstimateItemInput>, RepairLaborUncheckedUpdateWithoutEstimateItemInput>
+  }
+
+  export type RepairPartUncheckedUpdateOneWithoutEstimateItemNestedInput = {
+    create?: XOR<RepairPartCreateWithoutEstimateItemInput, RepairPartUncheckedCreateWithoutEstimateItemInput>
+    connectOrCreate?: RepairPartCreateOrConnectWithoutEstimateItemInput
+    upsert?: RepairPartUpsertWithoutEstimateItemInput
+    disconnect?: RepairPartWhereInput | boolean
+    delete?: RepairPartWhereInput | boolean
+    connect?: RepairPartWhereUniqueInput
+    update?: XOR<XOR<RepairPartUpdateToOneWithWhereWithoutEstimateItemInput, RepairPartUpdateWithoutEstimateItemInput>, RepairPartUncheckedUpdateWithoutEstimateItemInput>
+  }
+
+  export type RepairLaborUncheckedUpdateOneWithoutEstimateItemNestedInput = {
+    create?: XOR<RepairLaborCreateWithoutEstimateItemInput, RepairLaborUncheckedCreateWithoutEstimateItemInput>
+    connectOrCreate?: RepairLaborCreateOrConnectWithoutEstimateItemInput
+    upsert?: RepairLaborUpsertWithoutEstimateItemInput
+    disconnect?: RepairLaborWhereInput | boolean
+    delete?: RepairLaborWhereInput | boolean
+    connect?: RepairLaborWhereUniqueInput
+    update?: XOR<XOR<RepairLaborUpdateToOneWithWhereWithoutEstimateItemInput, RepairLaborUpdateWithoutEstimateItemInput>, RepairLaborUncheckedUpdateWithoutEstimateItemInput>
+  }
+
   export type RepairOrderCreateNestedOneWithoutPartsInput = {
     create?: XOR<RepairOrderCreateWithoutPartsInput, RepairOrderUncheckedCreateWithoutPartsInput>
     connectOrCreate?: RepairOrderCreateOrConnectWithoutPartsInput
     connect?: RepairOrderWhereUniqueInput
+  }
+
+  export type RepairEstimateItemCreateNestedOneWithoutRepairPartInput = {
+    create?: XOR<RepairEstimateItemCreateWithoutRepairPartInput, RepairEstimateItemUncheckedCreateWithoutRepairPartInput>
+    connectOrCreate?: RepairEstimateItemCreateOrConnectWithoutRepairPartInput
+    connect?: RepairEstimateItemWhereUniqueInput
   }
 
   export type ItemCreateNestedOneWithoutRepairPartsInput = {
@@ -181673,6 +181934,16 @@ export namespace Prisma {
     upsert?: RepairOrderUpsertWithoutPartsInput
     connect?: RepairOrderWhereUniqueInput
     update?: XOR<XOR<RepairOrderUpdateToOneWithWhereWithoutPartsInput, RepairOrderUpdateWithoutPartsInput>, RepairOrderUncheckedUpdateWithoutPartsInput>
+  }
+
+  export type RepairEstimateItemUpdateOneWithoutRepairPartNestedInput = {
+    create?: XOR<RepairEstimateItemCreateWithoutRepairPartInput, RepairEstimateItemUncheckedCreateWithoutRepairPartInput>
+    connectOrCreate?: RepairEstimateItemCreateOrConnectWithoutRepairPartInput
+    upsert?: RepairEstimateItemUpsertWithoutRepairPartInput
+    disconnect?: RepairEstimateItemWhereInput | boolean
+    delete?: RepairEstimateItemWhereInput | boolean
+    connect?: RepairEstimateItemWhereUniqueInput
+    update?: XOR<XOR<RepairEstimateItemUpdateToOneWithWhereWithoutRepairPartInput, RepairEstimateItemUpdateWithoutRepairPartInput>, RepairEstimateItemUncheckedUpdateWithoutRepairPartInput>
   }
 
   export type ItemUpdateOneWithoutRepairPartsNestedInput = {
@@ -181729,6 +182000,12 @@ export namespace Prisma {
     connect?: RepairOrderWhereUniqueInput
   }
 
+  export type RepairEstimateItemCreateNestedOneWithoutRepairLaborInput = {
+    create?: XOR<RepairEstimateItemCreateWithoutRepairLaborInput, RepairEstimateItemUncheckedCreateWithoutRepairLaborInput>
+    connectOrCreate?: RepairEstimateItemCreateOrConnectWithoutRepairLaborInput
+    connect?: RepairEstimateItemWhereUniqueInput
+  }
+
   export type WorkshopServicePackageCreateNestedOneWithoutLaborsInput = {
     create?: XOR<WorkshopServicePackageCreateWithoutLaborsInput, WorkshopServicePackageUncheckedCreateWithoutLaborsInput>
     connectOrCreate?: WorkshopServicePackageCreateOrConnectWithoutLaborsInput
@@ -181747,6 +182024,16 @@ export namespace Prisma {
     upsert?: RepairOrderUpsertWithoutLaborsInput
     connect?: RepairOrderWhereUniqueInput
     update?: XOR<XOR<RepairOrderUpdateToOneWithWhereWithoutLaborsInput, RepairOrderUpdateWithoutLaborsInput>, RepairOrderUncheckedUpdateWithoutLaborsInput>
+  }
+
+  export type RepairEstimateItemUpdateOneWithoutRepairLaborNestedInput = {
+    create?: XOR<RepairEstimateItemCreateWithoutRepairLaborInput, RepairEstimateItemUncheckedCreateWithoutRepairLaborInput>
+    connectOrCreate?: RepairEstimateItemCreateOrConnectWithoutRepairLaborInput
+    upsert?: RepairEstimateItemUpsertWithoutRepairLaborInput
+    disconnect?: RepairEstimateItemWhereInput | boolean
+    delete?: RepairEstimateItemWhereInput | boolean
+    connect?: RepairEstimateItemWhereUniqueInput
+    update?: XOR<XOR<RepairEstimateItemUpdateToOneWithWhereWithoutRepairLaborInput, RepairEstimateItemUpdateWithoutRepairLaborInput>, RepairEstimateItemUncheckedUpdateWithoutRepairLaborInput>
   }
 
   export type WorkshopServicePackageUpdateOneWithoutLaborsNestedInput = {
@@ -187039,12 +187326,14 @@ export namespace Prisma {
     timerStartedAt?: Date | string | null
     createdAt?: Date | string
     repairOrder: RepairOrderCreateNestedOneWithoutLaborsInput
+    estimateItem?: RepairEstimateItemCreateNestedOneWithoutRepairLaborInput
     servicePackage?: WorkshopServicePackageCreateNestedOneWithoutLaborsInput
   }
 
   export type RepairLaborUncheckedCreateWithoutTechnicianInput = {
     id?: string
     repairOrderId: string
+    estimateItemId?: string | null
     servicePackageId?: string | null
     serviceName: string
     hours?: number
@@ -187620,6 +187909,7 @@ export namespace Prisma {
     NOT?: RepairLaborScalarWhereInput | RepairLaborScalarWhereInput[]
     id?: StringFilter<"RepairLabor"> | string
     repairOrderId?: StringFilter<"RepairLabor"> | string
+    estimateItemId?: StringNullableFilter<"RepairLabor"> | string | null
     servicePackageId?: StringNullableFilter<"RepairLabor"> | string | null
     serviceName?: StringFilter<"RepairLabor"> | string
     technicianId?: StringNullableFilter<"RepairLabor"> | string | null
@@ -193386,12 +193676,14 @@ export namespace Prisma {
     issuedAt?: Date | string | null
     createdAt?: Date | string
     repairOrder: RepairOrderCreateNestedOneWithoutPartsInput
+    estimateItem?: RepairEstimateItemCreateNestedOneWithoutRepairPartInput
     item?: ItemCreateNestedOneWithoutRepairPartsInput
   }
 
   export type RepairPartUncheckedCreateWithoutWarehouseInput = {
     id?: string
     repairOrderId: string
+    estimateItemId?: string | null
     itemId?: string | null
     description?: string | null
     requestedQty?: number
@@ -194057,6 +194349,7 @@ export namespace Prisma {
     NOT?: RepairPartScalarWhereInput | RepairPartScalarWhereInput[]
     id?: StringFilter<"RepairPart"> | string
     repairOrderId?: StringFilter<"RepairPart"> | string
+    estimateItemId?: StringNullableFilter<"RepairPart"> | string | null
     itemId?: StringNullableFilter<"RepairPart"> | string | null
     description?: StringNullableFilter<"RepairPart"> | string | null
     warehouseId?: StringNullableFilter<"RepairPart"> | string | null
@@ -195246,12 +195539,14 @@ export namespace Prisma {
     issuedAt?: Date | string | null
     createdAt?: Date | string
     repairOrder: RepairOrderCreateNestedOneWithoutPartsInput
+    estimateItem?: RepairEstimateItemCreateNestedOneWithoutRepairPartInput
     warehouse?: WarehouseCreateNestedOneWithoutRepairPartsInput
   }
 
   export type RepairPartUncheckedCreateWithoutItemInput = {
     id?: string
     repairOrderId: string
+    estimateItemId?: string | null
     description?: string | null
     warehouseId?: string | null
     requestedQty?: number
@@ -195284,6 +195579,8 @@ export namespace Prisma {
     unitPrice?: number
     total?: number
     estimate: RepairEstimateCreateNestedOneWithoutItemsInput
+    repairPart?: RepairPartCreateNestedOneWithoutEstimateItemInput
+    repairLabor?: RepairLaborCreateNestedOneWithoutEstimateItemInput
   }
 
   export type RepairEstimateItemUncheckedCreateWithoutItemInput = {
@@ -195294,6 +195591,8 @@ export namespace Prisma {
     quantity?: number
     unitPrice?: number
     total?: number
+    repairPart?: RepairPartUncheckedCreateNestedOneWithoutEstimateItemInput
+    repairLabor?: RepairLaborUncheckedCreateNestedOneWithoutEstimateItemInput
   }
 
   export type RepairEstimateItemCreateOrConnectWithoutItemInput = {
@@ -205812,12 +206111,14 @@ export namespace Prisma {
     requestedById?: string | null
     issuedAt?: Date | string | null
     createdAt?: Date | string
+    estimateItem?: RepairEstimateItemCreateNestedOneWithoutRepairPartInput
     item?: ItemCreateNestedOneWithoutRepairPartsInput
     warehouse?: WarehouseCreateNestedOneWithoutRepairPartsInput
   }
 
   export type RepairPartUncheckedCreateWithoutRepairOrderInput = {
     id?: string
+    estimateItemId?: string | null
     itemId?: string | null
     description?: string | null
     warehouseId?: string | null
@@ -205875,12 +206176,14 @@ export namespace Prisma {
     trackedMinutes?: number
     timerStartedAt?: Date | string | null
     createdAt?: Date | string
+    estimateItem?: RepairEstimateItemCreateNestedOneWithoutRepairLaborInput
     servicePackage?: WorkshopServicePackageCreateNestedOneWithoutLaborsInput
     technician?: EmployeeCreateNestedOneWithoutPerformedLaborInput
   }
 
   export type RepairLaborUncheckedCreateWithoutRepairOrderInput = {
     id?: string
+    estimateItemId?: string | null
     servicePackageId?: string | null
     serviceName: string
     technicianId?: string | null
@@ -207405,6 +207708,8 @@ export namespace Prisma {
     unitPrice?: number
     total?: number
     item?: ItemCreateNestedOneWithoutRepairEstimateItemsInput
+    repairPart?: RepairPartCreateNestedOneWithoutEstimateItemInput
+    repairLabor?: RepairLaborCreateNestedOneWithoutEstimateItemInput
   }
 
   export type RepairEstimateItemUncheckedCreateWithoutEstimateInput = {
@@ -207415,6 +207720,8 @@ export namespace Prisma {
     quantity?: number
     unitPrice?: number
     total?: number
+    repairPart?: RepairPartUncheckedCreateNestedOneWithoutEstimateItemInput
+    repairLabor?: RepairLaborUncheckedCreateNestedOneWithoutEstimateItemInput
   }
 
   export type RepairEstimateItemCreateOrConnectWithoutEstimateInput = {
@@ -207717,6 +208024,90 @@ export namespace Prisma {
     create: XOR<ItemCreateWithoutRepairEstimateItemsInput, ItemUncheckedCreateWithoutRepairEstimateItemsInput>
   }
 
+  export type RepairPartCreateWithoutEstimateItemInput = {
+    id?: string
+    description?: string | null
+    requestedQty?: number
+    issuedQty?: number
+    usedQty?: number
+    returnedQty?: number
+    unitPrice?: number
+    costPrice?: number
+    total?: number
+    status?: string
+    requestedById?: string | null
+    issuedAt?: Date | string | null
+    createdAt?: Date | string
+    repairOrder: RepairOrderCreateNestedOneWithoutPartsInput
+    item?: ItemCreateNestedOneWithoutRepairPartsInput
+    warehouse?: WarehouseCreateNestedOneWithoutRepairPartsInput
+  }
+
+  export type RepairPartUncheckedCreateWithoutEstimateItemInput = {
+    id?: string
+    repairOrderId: string
+    itemId?: string | null
+    description?: string | null
+    warehouseId?: string | null
+    requestedQty?: number
+    issuedQty?: number
+    usedQty?: number
+    returnedQty?: number
+    unitPrice?: number
+    costPrice?: number
+    total?: number
+    status?: string
+    requestedById?: string | null
+    issuedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type RepairPartCreateOrConnectWithoutEstimateItemInput = {
+    where: RepairPartWhereUniqueInput
+    create: XOR<RepairPartCreateWithoutEstimateItemInput, RepairPartUncheckedCreateWithoutEstimateItemInput>
+  }
+
+  export type RepairLaborCreateWithoutEstimateItemInput = {
+    id?: string
+    serviceName: string
+    hours?: number
+    rate?: number
+    total?: number
+    commissionRate?: number
+    commissionAmount?: number
+    status?: string
+    completedAt?: Date | string | null
+    trackedMinutes?: number
+    timerStartedAt?: Date | string | null
+    createdAt?: Date | string
+    repairOrder: RepairOrderCreateNestedOneWithoutLaborsInput
+    servicePackage?: WorkshopServicePackageCreateNestedOneWithoutLaborsInput
+    technician?: EmployeeCreateNestedOneWithoutPerformedLaborInput
+  }
+
+  export type RepairLaborUncheckedCreateWithoutEstimateItemInput = {
+    id?: string
+    repairOrderId: string
+    servicePackageId?: string | null
+    serviceName: string
+    technicianId?: string | null
+    hours?: number
+    rate?: number
+    total?: number
+    commissionRate?: number
+    commissionAmount?: number
+    status?: string
+    completedAt?: Date | string | null
+    trackedMinutes?: number
+    timerStartedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type RepairLaborCreateOrConnectWithoutEstimateItemInput = {
+    where: RepairLaborWhereUniqueInput
+    create: XOR<RepairLaborCreateWithoutEstimateItemInput, RepairLaborUncheckedCreateWithoutEstimateItemInput>
+  }
+
   export type RepairEstimateUpsertWithoutItemsInput = {
     update: XOR<RepairEstimateUpdateWithoutItemsInput, RepairEstimateUncheckedUpdateWithoutItemsInput>
     create: XOR<RepairEstimateCreateWithoutItemsInput, RepairEstimateUncheckedCreateWithoutItemsInput>
@@ -207893,6 +208284,102 @@ export namespace Prisma {
     alternativeOf?: ItemAlternativeUncheckedUpdateManyWithoutAlternativeItemNestedInput
   }
 
+  export type RepairPartUpsertWithoutEstimateItemInput = {
+    update: XOR<RepairPartUpdateWithoutEstimateItemInput, RepairPartUncheckedUpdateWithoutEstimateItemInput>
+    create: XOR<RepairPartCreateWithoutEstimateItemInput, RepairPartUncheckedCreateWithoutEstimateItemInput>
+    where?: RepairPartWhereInput
+  }
+
+  export type RepairPartUpdateToOneWithWhereWithoutEstimateItemInput = {
+    where?: RepairPartWhereInput
+    data: XOR<RepairPartUpdateWithoutEstimateItemInput, RepairPartUncheckedUpdateWithoutEstimateItemInput>
+  }
+
+  export type RepairPartUpdateWithoutEstimateItemInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    requestedQty?: IntFieldUpdateOperationsInput | number
+    issuedQty?: IntFieldUpdateOperationsInput | number
+    usedQty?: IntFieldUpdateOperationsInput | number
+    returnedQty?: IntFieldUpdateOperationsInput | number
+    unitPrice?: FloatFieldUpdateOperationsInput | number
+    costPrice?: FloatFieldUpdateOperationsInput | number
+    total?: FloatFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    requestedById?: NullableStringFieldUpdateOperationsInput | string | null
+    issuedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    repairOrder?: RepairOrderUpdateOneRequiredWithoutPartsNestedInput
+    item?: ItemUpdateOneWithoutRepairPartsNestedInput
+    warehouse?: WarehouseUpdateOneWithoutRepairPartsNestedInput
+  }
+
+  export type RepairPartUncheckedUpdateWithoutEstimateItemInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    repairOrderId?: StringFieldUpdateOperationsInput | string
+    itemId?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    warehouseId?: NullableStringFieldUpdateOperationsInput | string | null
+    requestedQty?: IntFieldUpdateOperationsInput | number
+    issuedQty?: IntFieldUpdateOperationsInput | number
+    usedQty?: IntFieldUpdateOperationsInput | number
+    returnedQty?: IntFieldUpdateOperationsInput | number
+    unitPrice?: FloatFieldUpdateOperationsInput | number
+    costPrice?: FloatFieldUpdateOperationsInput | number
+    total?: FloatFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    requestedById?: NullableStringFieldUpdateOperationsInput | string | null
+    issuedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RepairLaborUpsertWithoutEstimateItemInput = {
+    update: XOR<RepairLaborUpdateWithoutEstimateItemInput, RepairLaborUncheckedUpdateWithoutEstimateItemInput>
+    create: XOR<RepairLaborCreateWithoutEstimateItemInput, RepairLaborUncheckedCreateWithoutEstimateItemInput>
+    where?: RepairLaborWhereInput
+  }
+
+  export type RepairLaborUpdateToOneWithWhereWithoutEstimateItemInput = {
+    where?: RepairLaborWhereInput
+    data: XOR<RepairLaborUpdateWithoutEstimateItemInput, RepairLaborUncheckedUpdateWithoutEstimateItemInput>
+  }
+
+  export type RepairLaborUpdateWithoutEstimateItemInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    serviceName?: StringFieldUpdateOperationsInput | string
+    hours?: FloatFieldUpdateOperationsInput | number
+    rate?: FloatFieldUpdateOperationsInput | number
+    total?: FloatFieldUpdateOperationsInput | number
+    commissionRate?: FloatFieldUpdateOperationsInput | number
+    commissionAmount?: FloatFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trackedMinutes?: IntFieldUpdateOperationsInput | number
+    timerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    repairOrder?: RepairOrderUpdateOneRequiredWithoutLaborsNestedInput
+    servicePackage?: WorkshopServicePackageUpdateOneWithoutLaborsNestedInput
+    technician?: EmployeeUpdateOneWithoutPerformedLaborNestedInput
+  }
+
+  export type RepairLaborUncheckedUpdateWithoutEstimateItemInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    repairOrderId?: StringFieldUpdateOperationsInput | string
+    servicePackageId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceName?: StringFieldUpdateOperationsInput | string
+    technicianId?: NullableStringFieldUpdateOperationsInput | string | null
+    hours?: FloatFieldUpdateOperationsInput | number
+    rate?: FloatFieldUpdateOperationsInput | number
+    total?: FloatFieldUpdateOperationsInput | number
+    commissionRate?: FloatFieldUpdateOperationsInput | number
+    commissionAmount?: FloatFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trackedMinutes?: IntFieldUpdateOperationsInput | number
+    timerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type RepairOrderCreateWithoutPartsInput = {
     id?: string
     orderNumber: string
@@ -207996,6 +208483,35 @@ export namespace Prisma {
   export type RepairOrderCreateOrConnectWithoutPartsInput = {
     where: RepairOrderWhereUniqueInput
     create: XOR<RepairOrderCreateWithoutPartsInput, RepairOrderUncheckedCreateWithoutPartsInput>
+  }
+
+  export type RepairEstimateItemCreateWithoutRepairPartInput = {
+    id?: string
+    type?: string
+    description: string
+    quantity?: number
+    unitPrice?: number
+    total?: number
+    estimate: RepairEstimateCreateNestedOneWithoutItemsInput
+    item?: ItemCreateNestedOneWithoutRepairEstimateItemsInput
+    repairLabor?: RepairLaborCreateNestedOneWithoutEstimateItemInput
+  }
+
+  export type RepairEstimateItemUncheckedCreateWithoutRepairPartInput = {
+    id?: string
+    estimateId: string
+    type?: string
+    itemId?: string | null
+    description: string
+    quantity?: number
+    unitPrice?: number
+    total?: number
+    repairLabor?: RepairLaborUncheckedCreateNestedOneWithoutEstimateItemInput
+  }
+
+  export type RepairEstimateItemCreateOrConnectWithoutRepairPartInput = {
+    where: RepairEstimateItemWhereUniqueInput
+    create: XOR<RepairEstimateItemCreateWithoutRepairPartInput, RepairEstimateItemUncheckedCreateWithoutRepairPartInput>
   }
 
   export type ItemCreateWithoutRepairPartsInput = {
@@ -208283,6 +208799,41 @@ export namespace Prisma {
     subletWorks?: RepairSubletUncheckedUpdateManyWithoutRepairOrderNestedInput
     warrantyClaims?: RepairWarrantyClaimUncheckedUpdateManyWithoutRepairOrderNestedInput
     customerFeedback?: RepairFeedbackUncheckedUpdateOneWithoutRepairOrderNestedInput
+  }
+
+  export type RepairEstimateItemUpsertWithoutRepairPartInput = {
+    update: XOR<RepairEstimateItemUpdateWithoutRepairPartInput, RepairEstimateItemUncheckedUpdateWithoutRepairPartInput>
+    create: XOR<RepairEstimateItemCreateWithoutRepairPartInput, RepairEstimateItemUncheckedCreateWithoutRepairPartInput>
+    where?: RepairEstimateItemWhereInput
+  }
+
+  export type RepairEstimateItemUpdateToOneWithWhereWithoutRepairPartInput = {
+    where?: RepairEstimateItemWhereInput
+    data: XOR<RepairEstimateItemUpdateWithoutRepairPartInput, RepairEstimateItemUncheckedUpdateWithoutRepairPartInput>
+  }
+
+  export type RepairEstimateItemUpdateWithoutRepairPartInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    quantity?: IntFieldUpdateOperationsInput | number
+    unitPrice?: FloatFieldUpdateOperationsInput | number
+    total?: FloatFieldUpdateOperationsInput | number
+    estimate?: RepairEstimateUpdateOneRequiredWithoutItemsNestedInput
+    item?: ItemUpdateOneWithoutRepairEstimateItemsNestedInput
+    repairLabor?: RepairLaborUpdateOneWithoutEstimateItemNestedInput
+  }
+
+  export type RepairEstimateItemUncheckedUpdateWithoutRepairPartInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    estimateId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    itemId?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: StringFieldUpdateOperationsInput | string
+    quantity?: IntFieldUpdateOperationsInput | number
+    unitPrice?: FloatFieldUpdateOperationsInput | number
+    total?: FloatFieldUpdateOperationsInput | number
+    repairLabor?: RepairLaborUncheckedUpdateOneWithoutEstimateItemNestedInput
   }
 
   export type ItemUpsertWithoutRepairPartsInput = {
@@ -208938,6 +209489,35 @@ export namespace Prisma {
     create: XOR<RepairOrderCreateWithoutLaborsInput, RepairOrderUncheckedCreateWithoutLaborsInput>
   }
 
+  export type RepairEstimateItemCreateWithoutRepairLaborInput = {
+    id?: string
+    type?: string
+    description: string
+    quantity?: number
+    unitPrice?: number
+    total?: number
+    estimate: RepairEstimateCreateNestedOneWithoutItemsInput
+    item?: ItemCreateNestedOneWithoutRepairEstimateItemsInput
+    repairPart?: RepairPartCreateNestedOneWithoutEstimateItemInput
+  }
+
+  export type RepairEstimateItemUncheckedCreateWithoutRepairLaborInput = {
+    id?: string
+    estimateId: string
+    type?: string
+    itemId?: string | null
+    description: string
+    quantity?: number
+    unitPrice?: number
+    total?: number
+    repairPart?: RepairPartUncheckedCreateNestedOneWithoutEstimateItemInput
+  }
+
+  export type RepairEstimateItemCreateOrConnectWithoutRepairLaborInput = {
+    where: RepairEstimateItemWhereUniqueInput
+    create: XOR<RepairEstimateItemCreateWithoutRepairLaborInput, RepairEstimateItemUncheckedCreateWithoutRepairLaborInput>
+  }
+
   export type WorkshopServicePackageCreateWithoutLaborsInput = {
     id?: string
     name: string
@@ -209145,6 +209725,41 @@ export namespace Prisma {
     customerFeedback?: RepairFeedbackUncheckedUpdateOneWithoutRepairOrderNestedInput
   }
 
+  export type RepairEstimateItemUpsertWithoutRepairLaborInput = {
+    update: XOR<RepairEstimateItemUpdateWithoutRepairLaborInput, RepairEstimateItemUncheckedUpdateWithoutRepairLaborInput>
+    create: XOR<RepairEstimateItemCreateWithoutRepairLaborInput, RepairEstimateItemUncheckedCreateWithoutRepairLaborInput>
+    where?: RepairEstimateItemWhereInput
+  }
+
+  export type RepairEstimateItemUpdateToOneWithWhereWithoutRepairLaborInput = {
+    where?: RepairEstimateItemWhereInput
+    data: XOR<RepairEstimateItemUpdateWithoutRepairLaborInput, RepairEstimateItemUncheckedUpdateWithoutRepairLaborInput>
+  }
+
+  export type RepairEstimateItemUpdateWithoutRepairLaborInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    quantity?: IntFieldUpdateOperationsInput | number
+    unitPrice?: FloatFieldUpdateOperationsInput | number
+    total?: FloatFieldUpdateOperationsInput | number
+    estimate?: RepairEstimateUpdateOneRequiredWithoutItemsNestedInput
+    item?: ItemUpdateOneWithoutRepairEstimateItemsNestedInput
+    repairPart?: RepairPartUpdateOneWithoutEstimateItemNestedInput
+  }
+
+  export type RepairEstimateItemUncheckedUpdateWithoutRepairLaborInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    estimateId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    itemId?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: StringFieldUpdateOperationsInput | string
+    quantity?: IntFieldUpdateOperationsInput | number
+    unitPrice?: FloatFieldUpdateOperationsInput | number
+    total?: FloatFieldUpdateOperationsInput | number
+    repairPart?: RepairPartUncheckedUpdateOneWithoutEstimateItemNestedInput
+  }
+
   export type WorkshopServicePackageUpsertWithoutLaborsInput = {
     update: XOR<WorkshopServicePackageUpdateWithoutLaborsInput, WorkshopServicePackageUncheckedUpdateWithoutLaborsInput>
     create: XOR<WorkshopServicePackageCreateWithoutLaborsInput, WorkshopServicePackageUncheckedCreateWithoutLaborsInput>
@@ -209267,12 +209882,14 @@ export namespace Prisma {
     timerStartedAt?: Date | string | null
     createdAt?: Date | string
     repairOrder: RepairOrderCreateNestedOneWithoutLaborsInput
+    estimateItem?: RepairEstimateItemCreateNestedOneWithoutRepairLaborInput
     technician?: EmployeeCreateNestedOneWithoutPerformedLaborInput
   }
 
   export type RepairLaborUncheckedCreateWithoutServicePackageInput = {
     id?: string
     repairOrderId: string
+    estimateItemId?: string | null
     serviceName: string
     technicianId?: string | null
     hours?: number
@@ -217613,6 +218230,7 @@ export namespace Prisma {
   export type RepairLaborCreateManyTechnicianInput = {
     id?: string
     repairOrderId: string
+    estimateItemId?: string | null
     servicePackageId?: string | null
     serviceName: string
     hours?: number
@@ -218240,12 +218858,14 @@ export namespace Prisma {
     timerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     repairOrder?: RepairOrderUpdateOneRequiredWithoutLaborsNestedInput
+    estimateItem?: RepairEstimateItemUpdateOneWithoutRepairLaborNestedInput
     servicePackage?: WorkshopServicePackageUpdateOneWithoutLaborsNestedInput
   }
 
   export type RepairLaborUncheckedUpdateWithoutTechnicianInput = {
     id?: StringFieldUpdateOperationsInput | string
     repairOrderId?: StringFieldUpdateOperationsInput | string
+    estimateItemId?: NullableStringFieldUpdateOperationsInput | string | null
     servicePackageId?: NullableStringFieldUpdateOperationsInput | string | null
     serviceName?: StringFieldUpdateOperationsInput | string
     hours?: FloatFieldUpdateOperationsInput | number
@@ -218263,6 +218883,7 @@ export namespace Prisma {
   export type RepairLaborUncheckedUpdateManyWithoutTechnicianInput = {
     id?: StringFieldUpdateOperationsInput | string
     repairOrderId?: StringFieldUpdateOperationsInput | string
+    estimateItemId?: NullableStringFieldUpdateOperationsInput | string | null
     servicePackageId?: NullableStringFieldUpdateOperationsInput | string | null
     serviceName?: StringFieldUpdateOperationsInput | string
     hours?: FloatFieldUpdateOperationsInput | number
@@ -220764,6 +221385,7 @@ export namespace Prisma {
   export type RepairPartCreateManyWarehouseInput = {
     id?: string
     repairOrderId: string
+    estimateItemId?: string | null
     itemId?: string | null
     description?: string | null
     requestedQty?: number
@@ -221357,12 +221979,14 @@ export namespace Prisma {
     issuedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     repairOrder?: RepairOrderUpdateOneRequiredWithoutPartsNestedInput
+    estimateItem?: RepairEstimateItemUpdateOneWithoutRepairPartNestedInput
     item?: ItemUpdateOneWithoutRepairPartsNestedInput
   }
 
   export type RepairPartUncheckedUpdateWithoutWarehouseInput = {
     id?: StringFieldUpdateOperationsInput | string
     repairOrderId?: StringFieldUpdateOperationsInput | string
+    estimateItemId?: NullableStringFieldUpdateOperationsInput | string | null
     itemId?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     requestedQty?: IntFieldUpdateOperationsInput | number
@@ -221381,6 +222005,7 @@ export namespace Prisma {
   export type RepairPartUncheckedUpdateManyWithoutWarehouseInput = {
     id?: StringFieldUpdateOperationsInput | string
     repairOrderId?: StringFieldUpdateOperationsInput | string
+    estimateItemId?: NullableStringFieldUpdateOperationsInput | string | null
     itemId?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     requestedQty?: IntFieldUpdateOperationsInput | number
@@ -221789,6 +222414,7 @@ export namespace Prisma {
   export type RepairPartCreateManyItemInput = {
     id?: string
     repairOrderId: string
+    estimateItemId?: string | null
     description?: string | null
     warehouseId?: string | null
     requestedQty?: number
@@ -222196,12 +222822,14 @@ export namespace Prisma {
     issuedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     repairOrder?: RepairOrderUpdateOneRequiredWithoutPartsNestedInput
+    estimateItem?: RepairEstimateItemUpdateOneWithoutRepairPartNestedInput
     warehouse?: WarehouseUpdateOneWithoutRepairPartsNestedInput
   }
 
   export type RepairPartUncheckedUpdateWithoutItemInput = {
     id?: StringFieldUpdateOperationsInput | string
     repairOrderId?: StringFieldUpdateOperationsInput | string
+    estimateItemId?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     warehouseId?: NullableStringFieldUpdateOperationsInput | string | null
     requestedQty?: IntFieldUpdateOperationsInput | number
@@ -222220,6 +222848,7 @@ export namespace Prisma {
   export type RepairPartUncheckedUpdateManyWithoutItemInput = {
     id?: StringFieldUpdateOperationsInput | string
     repairOrderId?: StringFieldUpdateOperationsInput | string
+    estimateItemId?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     warehouseId?: NullableStringFieldUpdateOperationsInput | string | null
     requestedQty?: IntFieldUpdateOperationsInput | number
@@ -222243,6 +222872,8 @@ export namespace Prisma {
     unitPrice?: FloatFieldUpdateOperationsInput | number
     total?: FloatFieldUpdateOperationsInput | number
     estimate?: RepairEstimateUpdateOneRequiredWithoutItemsNestedInput
+    repairPart?: RepairPartUpdateOneWithoutEstimateItemNestedInput
+    repairLabor?: RepairLaborUpdateOneWithoutEstimateItemNestedInput
   }
 
   export type RepairEstimateItemUncheckedUpdateWithoutItemInput = {
@@ -222253,6 +222884,8 @@ export namespace Prisma {
     quantity?: IntFieldUpdateOperationsInput | number
     unitPrice?: FloatFieldUpdateOperationsInput | number
     total?: FloatFieldUpdateOperationsInput | number
+    repairPart?: RepairPartUncheckedUpdateOneWithoutEstimateItemNestedInput
+    repairLabor?: RepairLaborUncheckedUpdateOneWithoutEstimateItemNestedInput
   }
 
   export type RepairEstimateItemUncheckedUpdateManyWithoutItemInput = {
@@ -223268,6 +223901,7 @@ export namespace Prisma {
 
   export type RepairPartCreateManyRepairOrderInput = {
     id?: string
+    estimateItemId?: string | null
     itemId?: string | null
     description?: string | null
     warehouseId?: string | null
@@ -223291,6 +223925,7 @@ export namespace Prisma {
 
   export type RepairLaborCreateManyRepairOrderInput = {
     id?: string
+    estimateItemId?: string | null
     servicePackageId?: string | null
     serviceName: string
     technicianId?: string | null
@@ -223506,12 +224141,14 @@ export namespace Prisma {
     requestedById?: NullableStringFieldUpdateOperationsInput | string | null
     issuedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    estimateItem?: RepairEstimateItemUpdateOneWithoutRepairPartNestedInput
     item?: ItemUpdateOneWithoutRepairPartsNestedInput
     warehouse?: WarehouseUpdateOneWithoutRepairPartsNestedInput
   }
 
   export type RepairPartUncheckedUpdateWithoutRepairOrderInput = {
     id?: StringFieldUpdateOperationsInput | string
+    estimateItemId?: NullableStringFieldUpdateOperationsInput | string | null
     itemId?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     warehouseId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -223530,6 +224167,7 @@ export namespace Prisma {
 
   export type RepairPartUncheckedUpdateManyWithoutRepairOrderInput = {
     id?: StringFieldUpdateOperationsInput | string
+    estimateItemId?: NullableStringFieldUpdateOperationsInput | string | null
     itemId?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     warehouseId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -223574,12 +224212,14 @@ export namespace Prisma {
     trackedMinutes?: IntFieldUpdateOperationsInput | number
     timerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    estimateItem?: RepairEstimateItemUpdateOneWithoutRepairLaborNestedInput
     servicePackage?: WorkshopServicePackageUpdateOneWithoutLaborsNestedInput
     technician?: EmployeeUpdateOneWithoutPerformedLaborNestedInput
   }
 
   export type RepairLaborUncheckedUpdateWithoutRepairOrderInput = {
     id?: StringFieldUpdateOperationsInput | string
+    estimateItemId?: NullableStringFieldUpdateOperationsInput | string | null
     servicePackageId?: NullableStringFieldUpdateOperationsInput | string | null
     serviceName?: StringFieldUpdateOperationsInput | string
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -223597,6 +224237,7 @@ export namespace Prisma {
 
   export type RepairLaborUncheckedUpdateManyWithoutRepairOrderInput = {
     id?: StringFieldUpdateOperationsInput | string
+    estimateItemId?: NullableStringFieldUpdateOperationsInput | string | null
     servicePackageId?: NullableStringFieldUpdateOperationsInput | string | null
     serviceName?: StringFieldUpdateOperationsInput | string
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -223831,6 +224472,8 @@ export namespace Prisma {
     unitPrice?: FloatFieldUpdateOperationsInput | number
     total?: FloatFieldUpdateOperationsInput | number
     item?: ItemUpdateOneWithoutRepairEstimateItemsNestedInput
+    repairPart?: RepairPartUpdateOneWithoutEstimateItemNestedInput
+    repairLabor?: RepairLaborUpdateOneWithoutEstimateItemNestedInput
   }
 
   export type RepairEstimateItemUncheckedUpdateWithoutEstimateInput = {
@@ -223841,6 +224484,8 @@ export namespace Prisma {
     quantity?: IntFieldUpdateOperationsInput | number
     unitPrice?: FloatFieldUpdateOperationsInput | number
     total?: FloatFieldUpdateOperationsInput | number
+    repairPart?: RepairPartUncheckedUpdateOneWithoutEstimateItemNestedInput
+    repairLabor?: RepairLaborUncheckedUpdateOneWithoutEstimateItemNestedInput
   }
 
   export type RepairEstimateItemUncheckedUpdateManyWithoutEstimateInput = {
@@ -223856,6 +224501,7 @@ export namespace Prisma {
   export type RepairLaborCreateManyServicePackageInput = {
     id?: string
     repairOrderId: string
+    estimateItemId?: string | null
     serviceName: string
     technicianId?: string | null
     hours?: number
@@ -223884,12 +224530,14 @@ export namespace Prisma {
     timerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     repairOrder?: RepairOrderUpdateOneRequiredWithoutLaborsNestedInput
+    estimateItem?: RepairEstimateItemUpdateOneWithoutRepairLaborNestedInput
     technician?: EmployeeUpdateOneWithoutPerformedLaborNestedInput
   }
 
   export type RepairLaborUncheckedUpdateWithoutServicePackageInput = {
     id?: StringFieldUpdateOperationsInput | string
     repairOrderId?: StringFieldUpdateOperationsInput | string
+    estimateItemId?: NullableStringFieldUpdateOperationsInput | string | null
     serviceName?: StringFieldUpdateOperationsInput | string
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
     hours?: FloatFieldUpdateOperationsInput | number
@@ -223907,6 +224555,7 @@ export namespace Prisma {
   export type RepairLaborUncheckedUpdateManyWithoutServicePackageInput = {
     id?: StringFieldUpdateOperationsInput | string
     repairOrderId?: StringFieldUpdateOperationsInput | string
+    estimateItemId?: NullableStringFieldUpdateOperationsInput | string | null
     serviceName?: StringFieldUpdateOperationsInput | string
     technicianId?: NullableStringFieldUpdateOperationsInput | string | null
     hours?: FloatFieldUpdateOperationsInput | number

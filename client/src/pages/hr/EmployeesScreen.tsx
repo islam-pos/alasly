@@ -28,6 +28,9 @@ export const EmployeesScreen: React.FC = () => {
   const [branches, setBranches] = useState<any[]>([]);
   const [attendances, setAttendances] = useState<any[]>([]);
   const [commissions, setCommissions] = useState<any[]>([]);
+  const [editingCommissionId, setEditingCommissionId] = useState<string | null>(null);
+  const [commissionForm, setCommissionForm] = useState({ calculatedOn: '', rate: '', amount: '' });
+  const [savingCommission, setSavingCommission] = useState(false);
   const [payrolls, setPayrolls] = useState<any[]>([]);
   const [payrollEmployees, setPayrollEmployees] = useState<any[]>([]);
   const [salaryAdjustments, setSalaryAdjustments] = useState<any[]>([]);
@@ -182,6 +185,29 @@ export const EmployeesScreen: React.FC = () => {
     else if (canManageEmployees) setActiveTab('employees');
     else if (canManagePayroll) setActiveTab('payroll');
   }, [searchParams, canManageEmployees, canManagePayroll]);
+
+  const handleSaveCommission = async (commissionId: string) => {
+    const calculatedOn = Number(commissionForm.calculatedOn);
+    const rate = Number(commissionForm.rate);
+    const amount = Number(commissionForm.amount);
+    if (![calculatedOn, rate, amount].every(Number.isFinite)
+      || calculatedOn < 0 || rate < 0 || rate > 100 || amount < 0) {
+      showToast('تحقق من مبلغ المصنعية ونسبة العمولة ومبلغها', 'error');
+      return;
+    }
+
+    setSavingCommission(true);
+    try {
+      await api.hr.updateCommission(commissionId, { calculatedOn, rate, amount });
+      setEditingCommissionId(null);
+      showToast('تم تعديل بيانات العمولة', 'success');
+      await loadData();
+    } catch (err: any) {
+      showToast(err.response?.data?.error || 'تعذر تعديل بيانات العمولة', 'error');
+    } finally {
+      setSavingCommission(false);
+    }
+  };
 
   const getJobTitleName = (job: any) => job?.nameAr || job?.name || '';
 
@@ -973,12 +999,13 @@ export const EmployeesScreen: React.FC = () => {
                   <th className="py-3 px-4 text-center">نسبة العمولة</th>
                   <th className="py-3 px-4 text-left">مبلغ العمولة المستحق</th>
                   <th className="py-3 px-4 text-center">حالة الصرف</th>
+                  <th className="py-3 px-4 text-center">إجراء</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {commissions.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="text-center py-8 text-slate-400">لا توجد عمولات مسجلة حالياً</td>
+                    <td colSpan={8} className="text-center py-8 text-slate-400">لا توجد عمولات مسجلة حالياً</td>
                   </tr>
                 ) : (
                   commissions.map(com => (
@@ -991,15 +1018,85 @@ export const EmployeesScreen: React.FC = () => {
                         </div>
                         <div className="text-slate-400">{com.repairOrder?.customer?.name}</div>
                       </td>
-                      <td className="py-3 px-4 text-left font-mono">{com.laborTotal?.toLocaleString()} ج.م</td>
-                      <td className="py-3 px-4 text-center font-mono font-bold text-xs">{com.rate}%</td>
-                      <td className="py-3 px-4 text-left font-mono font-black text-emerald-600">{com.amount?.toLocaleString()} ج.م</td>
+                      <td className="py-3 px-4 text-left font-mono">
+                        {editingCommissionId === com.id ? (
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            aria-label={`مبلغ المصنعية ${com.employee?.name || ''}`}
+                            value={commissionForm.calculatedOn}
+                            onChange={(event) => setCommissionForm((current) => ({ ...current, calculatedOn: event.target.value }))}
+                            className="w-28 rounded border p-1 text-left"
+                          />
+                        ) : `${com.calculatedOn?.toLocaleString()} ج.م`}
+                      </td>
+                      <td className="py-3 px-4 text-center font-mono font-bold text-xs">
+                        {editingCommissionId === com.id ? (
+                          <input
+                            type="number"
+                            min="0"
+                            max="100"
+                            step="0.01"
+                            aria-label={`نسبة العمولة ${com.employee?.name || ''}`}
+                            value={commissionForm.rate}
+                            onChange={(event) => setCommissionForm((current) => ({ ...current, rate: event.target.value }))}
+                            className="w-20 rounded border p-1 text-center"
+                          />
+                        ) : `${com.rate}%`}
+                      </td>
+                      <td className="py-3 px-4 text-left font-mono font-black text-emerald-600">
+                        {editingCommissionId === com.id ? (
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            aria-label={`مبلغ العمولة ${com.employee?.name || ''}`}
+                            value={commissionForm.amount}
+                            onChange={(event) => setCommissionForm((current) => ({ ...current, amount: event.target.value }))}
+                            className="w-28 rounded border p-1 text-left"
+                          />
+                        ) : `${com.amount?.toLocaleString()} ج.م`}
+                      </td>
                       <td className="py-3 px-4 text-center">
                         <span className={`text-xs px-2.5 py-1 rounded-full font-bold ${
                           com.status === 'PAID' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
                         }`}>
                           {com.status === 'PAID' ? 'تم الصرف' : 'معلقة بالمسير'}
                         </span>
+                      </td>
+                      <td className="py-3 px-4 text-center">
+                        {com.status === 'PENDING' && (editingCommissionId === com.id ? (
+                          <div className="flex justify-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => void handleSaveCommission(com.id)}
+                              disabled={savingCommission}
+                              className="rounded bg-brand-600 px-2 py-1 text-xs font-bold text-white disabled:opacity-50"
+                            >
+                              حفظ
+                            </button>
+                            <button type="button" onClick={() => setEditingCommissionId(null)} className="rounded border px-2 py-1 text-xs">
+                              إلغاء
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingCommissionId(com.id);
+                              setCommissionForm({
+                                calculatedOn: String(com.calculatedOn ?? 0),
+                                rate: String(com.rate ?? 0),
+                                amount: String(com.amount ?? 0),
+                              });
+                            }}
+                            className="rounded border border-blue-200 p-2 text-blue-700 hover:bg-blue-50"
+                            title="تعديل المصنعية والعمولة"
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </button>
+                        ))}
                       </td>
                     </tr>
                   ))

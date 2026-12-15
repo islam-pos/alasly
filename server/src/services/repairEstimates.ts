@@ -9,7 +9,7 @@ export const approveRepairEstimate = async (
 ) => {
   const estimate = await tx.repairEstimate.findFirst({
     where: { id: estimateId, repairOrderId },
-    include: { items: true },
+    include: { items: { include: { repairPart: true, repairLabor: true } } },
   });
   if (!estimate) throw new Error('عرض السعر غير موجود في أمر الإصلاح المحدد');
   if (estimate.status !== 'PENDING') throw new Error('تم الرد على عرض السعر مسبقًا');
@@ -30,29 +30,52 @@ export const approveRepairEstimate = async (
   if (approved) {
     for (const item of estimate.items) {
       if (item.type === 'PART' && item.itemId) {
-        const catalogItem = await tx.item.findUnique({ where: { id: item.itemId } });
-        await tx.repairPart.create({
-          data: {
-            repairOrderId,
-            itemId: item.itemId,
-            requestedQty: item.quantity,
-            unitPrice: item.unitPrice,
-            costPrice: catalogItem?.avgCost || 0,
-            total: item.total,
-          },
-        });
+        if (item.repairPart) {
+          await tx.repairPart.update({
+            where: { id: item.repairPart.id },
+            data: {
+              requestedQty: item.quantity,
+              unitPrice: item.unitPrice,
+              total: item.total,
+            },
+          });
+        } else {
+          const catalogItem = await tx.item.findUnique({ where: { id: item.itemId } });
+          await tx.repairPart.create({
+            data: {
+              repairOrderId,
+              estimateItemId: item.id,
+              itemId: item.itemId,
+              requestedQty: item.quantity,
+              unitPrice: item.unitPrice,
+              costPrice: catalogItem?.avgCost || 0,
+              total: item.total,
+            },
+          });
+        }
       } else if (item.type === 'LABOR') {
-        await tx.repairLabor.create({
-          data: {
-            repairOrderId,
-            serviceName: item.description,
-            hours: 1,
-            rate: item.unitPrice,
-            total: item.total,
-            commissionRate: 10,
-            commissionAmount: (item.total * 10) / 100,
-          },
-        });
+        const laborData = {
+          serviceName: item.description,
+          hours: 1,
+          rate: item.unitPrice,
+          total: item.total,
+          commissionAmount: (item.total * (item.repairLabor?.commissionRate ?? 10)) / 100,
+        };
+        if (item.repairLabor) {
+          await tx.repairLabor.update({
+            where: { id: item.repairLabor.id },
+            data: laborData,
+          });
+        } else {
+          await tx.repairLabor.create({
+            data: {
+              repairOrderId,
+              estimateItemId: item.id,
+              ...laborData,
+              commissionRate: 10,
+            },
+          });
+        }
       }
     }
 

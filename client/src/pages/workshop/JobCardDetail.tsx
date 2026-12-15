@@ -267,6 +267,12 @@ export const JobCardDetail: React.FC = () => {
   const [savingPayment, setSavingPayment] = useState(false);
   const [partActionQuantities, setPartActionQuantities] = useState<Record<string, number>>({});
   const [deletingPartId, setDeletingPartId] = useState<string | null>(null);
+  const [editingPartPriceId, setEditingPartPriceId] = useState<string | null>(null);
+  const [partPriceDraft, setPartPriceDraft] = useState('');
+  const [savingPartPrice, setSavingPartPrice] = useState(false);
+  const [editingLaborId, setEditingLaborId] = useState<string | null>(null);
+  const [laborValuesDraft, setLaborValuesDraft] = useState({ total: '', commissionRate: '', commissionAmount: '' });
+  const [savingLaborValues, setSavingLaborValues] = useState(false);
   const [uploadingAttachments, setUploadingAttachments] = useState(false);
   const [attachmentPreviews, setAttachmentPreviews] = useState<Record<string, string>>({});
   const [handoverCustomerName, setHandoverCustomerName] = useState('');
@@ -888,6 +894,47 @@ export const JobCardDetail: React.FC = () => {
       error(err.message || 'تعذر حذف القطعة من أمر الإصلاح');
     } finally {
       setDeletingPartId(null);
+    }
+  };
+
+  const handleSavePartPrice = async (partId: string) => {
+    const unitPrice = Number(partPriceDraft);
+    if (!Number.isFinite(unitPrice) || unitPrice < 0) {
+      error('أدخل سعرًا صحيحًا غير سالب');
+      return;
+    }
+    setSavingPartPrice(true);
+    try {
+      await api.updateWorkshopPartPrice(jobCard.id, partId, unitPrice);
+      setEditingPartPriceId(null);
+      success('تم تعديل سعر القطعة في أمر الإصلاح');
+      await loadDetails();
+    } catch (err: any) {
+      error(err.message || 'تعذر تعديل سعر القطعة');
+    } finally {
+      setSavingPartPrice(false);
+    }
+  };
+
+  const handleSaveLaborValues = async (laborId: string) => {
+    const total = Number(laborValuesDraft.total);
+    const commissionRate = Number(laborValuesDraft.commissionRate);
+    const commissionAmount = Number(laborValuesDraft.commissionAmount);
+    if (![total, commissionRate, commissionAmount].every(Number.isFinite)
+      || total < 0 || commissionRate < 0 || commissionRate > 100 || commissionAmount < 0) {
+      error('تحقق من قيمة المصنعية ونسبة العمولة ومبلغها');
+      return;
+    }
+    setSavingLaborValues(true);
+    try {
+      await api.updateWorkshopLaborValues(jobCard.id, laborId, { total, commissionRate, commissionAmount });
+      setEditingLaborId(null);
+      success('تم تعديل المصنعية وبيانات العمولة');
+      await loadDetails();
+    } catch (err: any) {
+      error(err.message || 'تعذر تعديل المصنعية والعمولة');
+    } finally {
+      setSavingLaborValues(false);
     }
   };
 
@@ -1693,12 +1740,15 @@ export const JobCardDetail: React.FC = () => {
                         <button onClick={() => exportEstimate(est, 'pdf')} className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-bold text-white">
                           تنزيل PDF
                         </button>
-                        {est.status === 'PENDING' && editingEstimateId !== est.id && (
+                        {(est.status === 'PENDING'
+                          || (est.status === 'APPROVED' && est.isApprovedByCustomer
+                            && jobCard.status === 'APPROVED' && !jobCard.salesInvoice))
+                          && editingEstimateId !== est.id && (
                           <button
                             onClick={() => startEditingEstimate(est)}
                             className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700"
                           >
-                            تعديل عرض السعر
+                            {est.status === 'APPROVED' ? 'تعديل السعر وإعادة طلب الموافقة' : 'تعديل عرض السعر'}
                           </button>
                         )}
                       {/* Approval Actions */}
@@ -1773,6 +1823,7 @@ export const JobCardDetail: React.FC = () => {
                                 <td className="py-2">
                                   <select
                                     value={item.type}
+                                    disabled={est.status === 'APPROVED' || est.items?.some((row: any) => row.repairPart || row.repairLabor)}
                                     onChange={(event) => setEditingEstimateItems((current) =>
                                       current.map((row, rowIndex) => rowIndex === index
                                         ? { ...row, type: event.target.value }
@@ -1786,6 +1837,7 @@ export const JobCardDetail: React.FC = () => {
                                 <td className="py-2">
                                   <input
                                     value={item.description}
+                                    disabled={est.status === 'APPROVED' || est.items?.some((row: any) => row.repairPart || row.repairLabor)}
                                     onChange={(event) => setEditingEstimateItems((current) =>
                                       current.map((row, rowIndex) => rowIndex === index
                                         ? { ...row, description: event.target.value }
@@ -1798,6 +1850,7 @@ export const JobCardDetail: React.FC = () => {
                                     type="number"
                                     min="1"
                                     value={item.quantity}
+                                    disabled={est.status === 'APPROVED' || est.items?.some((row: any) => row.repairPart || row.repairLabor)}
                                     onChange={(event) => setEditingEstimateItems((current) =>
                                       current.map((row, rowIndex) => rowIndex === index
                                         ? { ...row, quantity: parseInt(event.target.value) || 1 }
@@ -1821,14 +1874,16 @@ export const JobCardDetail: React.FC = () => {
                                 <td className="py-2">
                                   <div className="flex items-center justify-between gap-2">
                                     <span className="font-bold">{(Number(item.quantity) * Number(item.unitPrice)).toFixed(2)} ج.م</span>
-                                    <button
-                                      type="button"
-                                      onClick={() => setEditingEstimateItems((current) => current.filter((_, rowIndex) => rowIndex !== index))}
-                                      className="text-rose-500"
-                                      aria-label="حذف البند"
-                                    >
-                                      <X className="h-4 w-4" />
-                                    </button>
+                                    {est.status !== 'APPROVED' && !est.items?.some((row: any) => row.repairPart || row.repairLabor) && (
+                                      <button
+                                        type="button"
+                                        onClick={() => setEditingEstimateItems((current) => current.filter((_, rowIndex) => rowIndex !== index))}
+                                        className="text-rose-500"
+                                        aria-label="حذف البند"
+                                      >
+                                        <X className="h-4 w-4" />
+                                      </button>
+                                    )}
                                   </div>
                                 </td>
                               </tr>
@@ -1852,8 +1907,13 @@ export const JobCardDetail: React.FC = () => {
 
                     {editingEstimateId === est.id && (
                       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50 p-3">
+                        {(est.status === 'APPROVED' || est.items?.some((row: any) => row.repairPart || row.repairLabor)) && (
+                          <p className="w-full text-[11px] text-amber-800">
+                            يمكن تعديل الأسعار والخصم فقط؛ بعد الحفظ يجب أن يوافق العميل على العرض المحدّث.
+                          </p>
+                        )}
                         <div className="flex items-center gap-2">
-                          <button
+                          {est.status !== 'APPROVED' && !est.items?.some((row: any) => row.repairPart || row.repairLabor) && <button
                             type="button"
                             onClick={() => setEditingEstimateItems((current) => [
                               ...current,
@@ -1862,7 +1922,7 @@ export const JobCardDetail: React.FC = () => {
                             className="rounded-lg bg-white px-3 py-2 font-bold text-brand-700"
                           >
                             <Plus className="ml-1 inline h-4 w-4" /> إضافة قطعة أو خدمة
-                          </button>
+                          </button>}
                           <label className="text-slate-600">
                             الخصم
                             <input
@@ -1885,7 +1945,7 @@ export const JobCardDetail: React.FC = () => {
                             disabled={savingEditedEstimate}
                             className="rounded-lg bg-brand-600 px-4 py-2 font-bold text-white"
                           >
-                            {savingEditedEstimate ? 'جاري الحفظ...' : 'حفظ تعديل عرض السعر'}
+                            {savingEditedEstimate ? 'جاري الحفظ...' : est.status === 'APPROVED' ? 'حفظ وإعادة طلب الموافقة' : 'حفظ تعديل عرض السعر'}
                           </button>
                         </div>
                       </div>
@@ -2212,7 +2272,44 @@ export const JobCardDetail: React.FC = () => {
                           <td className="p-3 text-emerald-700 font-bold">{p.usedQty}</td>
                           <td className="p-3 text-amber-700 font-bold">{p.returnedQty}</td>
                           <td className="p-3 font-bold">
-                            {p.itemId ? `${p.unitPrice} ج.م` : 'يحدد عند ربطه بصنف مخزني'}
+                            {editingPartPriceId === p.id ? (
+                              <div className="flex items-center gap-1">
+                                <input
+                                  type="number"
+                                  min="0"
+                                  step="0.01"
+                                  aria-label={`سعر ${p.item?.nameAr || p.description || 'القطعة'}`}
+                                  value={partPriceDraft}
+                                  onChange={(event) => setPartPriceDraft(event.target.value)}
+                                  className="w-24 rounded border p-1 text-center"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => void handleSavePartPrice(p.id)}
+                                  disabled={savingPartPrice}
+                                  className="rounded bg-brand-600 px-2 py-1 text-white disabled:opacity-50"
+                                >
+                                  حفظ
+                                </button>
+                                <button type="button" onClick={() => setEditingPartPriceId(null)} className="rounded border px-2 py-1">إلغاء</button>
+                              </div>
+                            ) : (
+                              <div className="flex items-center gap-2">
+                                <span>{p.unitPrice} ج.م</span>
+                                {canManageWorkshop && !p.estimateItemId && !['CLOSED', 'CANCELLED'].includes(jobCard.status) && !jobCard.salesInvoice && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setEditingPartPriceId(p.id);
+                                      setPartPriceDraft(String(p.unitPrice));
+                                    }}
+                                    className="rounded border border-blue-200 px-2 py-1 text-[10px] font-bold text-blue-700"
+                                  >
+                                    تعديل
+                                  </button>
+                                )}
+                              </div>
+                            )}
                           </td>
                           <td className="p-3">
                             <span
@@ -2355,6 +2452,7 @@ export const JobCardDetail: React.FC = () => {
                       <th className="p-3">مبلغ العمولة</th>
                       <th className="p-3">الحالة</th>
                       <th className="p-3">المؤقت</th>
+                      <th className="p-3">إجراء</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200/60 font-medium">
@@ -2371,9 +2469,47 @@ export const JobCardDetail: React.FC = () => {
                             {' '}
                             {(l.trackedMinutes + (l.timerStartedAt ? Math.max(0, Math.ceil((clockNow - new Date(l.timerStartedAt).getTime()) / 60000)) : 0)) % 60} د
                           </td>
-                          <td className="p-3 font-bold text-slate-900">{l.total} ج.م</td>
-                          <td className="p-3 font-mono">{l.commissionRate}%</td>
-                          <td className="p-3 font-bold text-emerald-600">{l.commissionAmount} ج.م</td>
+                          <td className="p-3 font-bold text-slate-900">
+                            {editingLaborId === l.id ? (
+                              <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                aria-label={`قيمة المصنعية ${l.serviceName}`}
+                                value={laborValuesDraft.total}
+                                disabled={Boolean(l.estimateItemId) || l.status !== 'PENDING' || l.trackedMinutes > 0 || Boolean(l.timerStartedAt)}
+                                onChange={(event) => setLaborValuesDraft((current) => ({ ...current, total: event.target.value }))}
+                                className="w-24 rounded border p-1 text-center disabled:bg-slate-100"
+                              />
+                            ) : `${l.total} ج.م`}
+                          </td>
+                          <td className="p-3 font-mono">
+                            {editingLaborId === l.id ? (
+                              <input
+                                type="number"
+                                min="0"
+                                max="100"
+                                step="0.01"
+                                aria-label={`نسبة العمولة ${l.serviceName}`}
+                                value={laborValuesDraft.commissionRate}
+                                onChange={(event) => setLaborValuesDraft((current) => ({ ...current, commissionRate: event.target.value }))}
+                                className="w-20 rounded border p-1 text-center"
+                              />
+                            ) : `${l.commissionRate}%`}
+                          </td>
+                          <td className="p-3 font-bold text-emerald-600">
+                            {editingLaborId === l.id ? (
+                              <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                aria-label={`مبلغ العمولة ${l.serviceName}`}
+                                value={laborValuesDraft.commissionAmount}
+                                onChange={(event) => setLaborValuesDraft((current) => ({ ...current, commissionAmount: event.target.value }))}
+                                className="w-24 rounded border p-1 text-center"
+                              />
+                            ) : `${l.commissionAmount} ج.م`}
+                          </td>
                           <td className="p-3">
                             <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-700">
                               {l.status}
@@ -2391,11 +2527,43 @@ export const JobCardDetail: React.FC = () => {
                               </button>
                             ) : '—'}
                           </td>
+                          <td className="p-3">
+                            {canManageWorkshop && !['CLOSED', 'CANCELLED'].includes(jobCard.status) && !jobCard.salesInvoice && (
+                              editingLaborId === l.id ? (
+                                <div className="flex gap-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => void handleSaveLaborValues(l.id)}
+                                    disabled={savingLaborValues}
+                                    className="rounded bg-brand-600 px-2 py-1 font-bold text-white disabled:opacity-50"
+                                  >
+                                    حفظ
+                                  </button>
+                                  <button type="button" onClick={() => setEditingLaborId(null)} className="rounded border px-2 py-1">إلغاء</button>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingLaborId(l.id);
+                                    setLaborValuesDraft({
+                                      total: String(l.total),
+                                      commissionRate: String(l.commissionRate),
+                                      commissionAmount: String(l.commissionAmount),
+                                    });
+                                  }}
+                                  className="rounded border border-blue-200 px-2 py-1 font-bold text-blue-700"
+                                >
+                                  تعديل القيم
+                                </button>
+                              )
+                            )}
+                          </td>
                         </tr>
                       ))
                     ) : (
                       <tr>
-                        <td colSpan={9} className="p-6 text-center text-slate-400">
+                        <td colSpan={10} className="p-6 text-center text-slate-400">
                           لا توجد خدمات مضافة حتى الآن.
                         </td>
                       </tr>
