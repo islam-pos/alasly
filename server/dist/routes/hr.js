@@ -395,6 +395,95 @@ router.get('/commissions', async (req, res) => {
         res.status(500).json({ error: err.message });
     }
 });
+router.put('/commissions/:id', async (req, res) => {
+    const calculatedOn = Number(req.body?.calculatedOn);
+    const rate = Number(req.body?.rate);
+    const amount = Number(req.body?.amount);
+    if (![calculatedOn, rate, amount].every(Number.isFinite)
+        || calculatedOn < 0 || rate < 0 || rate > 100 || amount < 0) {
+        return res.status(400).json({ error: 'قيمة المصنعية أو نسبة العمولة أو مبلغها غير صالح' });
+    }
+    const roundedCalculatedOn = roundMoney(calculatedOn);
+    const roundedRate = Math.round((rate + Number.EPSILON) * 100) / 100;
+    const roundedAmount = roundMoney(amount);
+    try {
+        const updatedCommission = await prisma_1.prisma.$transaction(async (transaction) => {
+            const commission = await transaction.commission.findUnique({ where: { id: req.params.id } });
+            if (!commission)
+                throw Object.assign(new Error('العمولة غير موجودة'), { statusCode: 404 });
+            if (commission.status !== 'PENDING') {
+                throw Object.assign(new Error('لا يمكن تعديل عمولة تم صرفها'), { statusCode: 409 });
+            }
+            const { year, month } = cairoParts(commission.createdAt);
+            const [paidPayroll, draftPayroll] = await Promise.all([
+                transaction.payroll.findFirst({
+                    where: { employeeId: commission.employeeId, year, month, status: 'PAID' },
+                    select: { id: true },
+                }),
+                transaction.payroll.findFirst({
+                    where: { employeeId: commission.employeeId, year, month, status: 'DRAFT' },
+                }),
+            ]);
+            if (paidPayroll) {
+                throw Object.assign(new Error('لا يمكن تعديل العمولة بعد صرف مسير الرواتب المرتبط بها'), { statusCode: 409 });
+            }
+            const updated = await transaction.commission.updateMany({
+                where: { id: commission.id, status: 'PENDING', amount: commission.amount },
+                data: { calculatedOn: roundedCalculatedOn, rate: roundedRate, amount: roundedAmount },
+            });
+            if (updated.count !== 1) {
+                throw Object.assign(new Error('تغيرت بيانات العمولة؛ حدّث الصفحة ثم حاول مجددًا'), { statusCode: 409 });
+            }
+            if (draftPayroll) {
+                const { start, end } = monthRangeUtc(year, month);
+                const pendingCommissions = await transaction.commission.aggregate({
+                    where: {
+                        employeeId: commission.employeeId,
+                        status: 'PENDING',
+                        createdAt: { gte: start, lt: end },
+                    },
+                    _sum: { amount: true },
+                });
+                const nextCommissions = roundMoney(pendingCommissions._sum.amount || 0);
+                const nextNetSalary = roundMoney(draftPayroll.netSalary + nextCommissions - draftPayroll.commissions);
+                const payrollUpdated = await transaction.payroll.updateMany({
+                    where: {
+                        id: draftPayroll.id,
+                        status: 'DRAFT',
+                        commissions: draftPayroll.commissions,
+                        netSalary: draftPayroll.netSalary,
+                    },
+                    data: { commissions: nextCommissions, netSalary: nextNetSalary },
+                });
+                if (payrollUpdated.count !== 1) {
+                    throw Object.assign(new Error('تغير مسير الرواتب أثناء تعديل العمولة؛ أعد المحاولة'), { statusCode: 409 });
+                }
+            }
+            return transaction.commission.findUniqueOrThrow({
+                where: { id: commission.id },
+                include: {
+                    employee: { include: { job: true } },
+                    repairOrder: { include: { vehicle: true, customer: true } },
+                },
+            });
+        });
+        await (0, audit_1.logAudit)({
+            userId: req.user?.id,
+            action: 'UPDATE_COMMISSION',
+            entity: 'Commission',
+            entityId: updatedCommission.id,
+            details: `تعديل عمولة ${updatedCommission.employee.name}: مصنعية ${roundedCalculatedOn} ج.م، نسبة ${roundedRate}%، مبلغ ${roundedAmount} ج.م`,
+            ipAddress: req.ip,
+        });
+        return res.json(updatedCommission);
+    }
+    catch (error) {
+        if (typeof error?.statusCode === 'number')
+            return res.status(error.statusCode).json({ error: error.message });
+        console.error('Commission update failed:', error);
+        return res.status(500).json({ error: 'تعذر تعديل العمولة' });
+    }
+});
 // --- Payroll Management ---
 router.get('/payroll/employees', async (_req, res) => {
     try {

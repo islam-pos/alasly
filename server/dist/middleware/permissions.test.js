@@ -45,3 +45,10 @@ const permissions_1 = require("./permissions");
     strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/settings/integrations/documents/purchaseReturn/return-id/send', 'POST'), ['manage_purchases']);
     strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/settings/integrations/documents/queue', 'GET'), ['manage_settings']);
 });
+(0, node_test_1.default)('repair part deletion requires workshop management access', () => {
+    strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/workshop/job-cards/order-id/parts/part-id', 'DELETE'), ['manage_workshop', 'manage_jobcards']);
+});
+(0, node_test_1.default)('commission management requires payroll access', () => {
+    strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/hr/commissions', 'GET'), ['manage_payroll']);
+    strict_1.default.deepEqual((0, permissions_1.getRequiredPermissions)('/hr/commissions/commission-id', 'PUT'), ['manage_payroll']);
+});

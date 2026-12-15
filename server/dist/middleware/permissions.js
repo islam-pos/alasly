@@ -35,6 +35,8 @@ const getRequiredPermissions = (path, method) => {
         return ['view_reports'];
     if (path.startsWith('/profits'))
         return ['view_profits'];
+    if (path.startsWith('/hr/commissions'))
+        return ['manage_payroll'];
     if (path.startsWith('/hr/payroll') || path.startsWith('/hr/settings') || path.startsWith('/hr/salary-adjustments') || path.startsWith('/hr/advances'))
         return ['manage_payroll'];
     if (path.startsWith('/hr/commissions'))
