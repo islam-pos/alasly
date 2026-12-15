@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { 
   Users, UserCheck, Award, FileSpreadsheet, Plus, 
-  Clock, CheckCircle2, DollarSign, Calendar, Search, 
+  Clock, LogOut, CheckCircle2, DollarSign, Calendar, Search,
   Briefcase, Phone, Mail, ShieldAlert, Pencil, UserX, Camera
 } from 'lucide-react';
 import { api } from '../../services/api';
@@ -64,6 +64,7 @@ export const EmployeesScreen: React.FC = () => {
   const [newJobTitle, setNewJobTitle] = useState('');
   const [savingJobTitle, setSavingJobTitle] = useState(false);
   const [isCheckInModalOpen, setIsCheckInModalOpen] = useState(false);
+  const [isCheckOutPickerOpen, setIsCheckOutPickerOpen] = useState(false);
   const [isGeneratePayrollModalOpen, setIsGeneratePayrollModalOpen] = useState(false);
 
   // Forms
@@ -347,22 +348,6 @@ export const EmployeesScreen: React.FC = () => {
     context.drawImage(video, 0, 0, canvas.width, canvas.height);
     const faceImage = canvas.toDataURL('image/jpeg', 0.72);
     setCapturedFace(faceImage);
-    if (pendingCheckOutId) {
-      void api.hr.checkOut({
-        attendanceId: pendingCheckOutId,
-        faceImage,
-        deviceName: navigator.userAgent,
-      }).then(() => {
-        showToast('تم تسجيل الانصراف وحساب ساعات العمل', 'success');
-        setPendingCheckOutId('');
-        stopCamera();
-        setCapturedFace('');
-        setCameraOpen(false);
-        loadData();
-      }).catch((error: any) => {
-        showToast(error.response?.data?.error || 'فشل تسجيل الانصراف', 'error');
-      });
-    }
   };
 
   // Handle Check-in
@@ -399,12 +384,31 @@ export const EmployeesScreen: React.FC = () => {
         deviceName: navigator.userAgent,
       });
       showToast('تم تسجيل الانصراف وحساب ساعات العمل', 'success');
+      setPendingCheckOutId('');
+      setIsCheckInModalOpen(false);
+      setCameraOpen(false);
       stopCamera();
       setCapturedFace('');
       loadData();
     } catch (err: any) {
       showToast(err.response?.data?.error || 'فشل تسجيل الانصراف', 'error');
     }
+  };
+
+  const beginCheckOut = (attendanceId: string) => {
+    setIsCheckOutPickerOpen(false);
+    setPendingCheckOutId(attendanceId);
+    setCapturedFace('');
+    setCameraOpen(false);
+    setIsCheckInModalOpen(true);
+  };
+
+  const openCheckOutPicker = () => {
+    if (!attendances.some((attendance) => attendance.checkIn && !attendance.checkOut)) {
+      showToast('لا توجد ورديات مفتوحة لتسجيل الانصراف', 'error');
+      return;
+    }
+    setIsCheckOutPickerOpen(true);
   };
 
   // Handle Generate Payroll
@@ -686,6 +690,14 @@ export const EmployeesScreen: React.FC = () => {
             <Clock className="w-4 h-4" />
             تسجيل حضور اليوم
           </button>}
+          {canManageEmployees && <button
+            type="button"
+            onClick={openCheckOutPicker}
+            className="flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 rounded-xl font-bold text-sm shadow-sm transition"
+          >
+            <LogOut className="w-4 h-4" />
+            تسجيل الانصراف
+          </button>}
           {canManagePayroll && <button
             onClick={() => setIsGeneratePayrollModalOpen(true)}
             className="flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white px-4 py-2.5 rounded-xl font-bold text-sm shadow-sm transition"
@@ -956,12 +968,7 @@ export const EmployeesScreen: React.FC = () => {
                     <td className="py-3 px-4 text-center">
                       {!att.checkOut ? (
                         <button
-                          onClick={() => {
-                            setCapturedFace('');
-                            setCameraOpen(true);
-                            setPendingCheckOutId(att.id);
-                            void openCamera();
-                          }}
+                          onClick={() => beginCheckOut(att.id)}
                           className="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-3 py-1 rounded-lg transition"
                         >
                           تسجيل انصراف
@@ -1802,44 +1809,104 @@ export const EmployeesScreen: React.FC = () => {
         </div>
       )}
 
+      {isCheckOutPickerOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+            <h3 className="mb-2 flex items-center gap-2 text-lg font-bold text-slate-900">
+              <LogOut className="h-5 w-5 text-rose-600" />
+              اختر الموظف لتسجيل الانصراف
+            </h3>
+            <p className="mb-4 text-xs text-slate-500">تظهر هنا الورديات المفتوحة فقط.</p>
+            <div className="max-h-72 space-y-2 overflow-y-auto">
+              {attendances.filter((attendance) => attendance.checkIn && !attendance.checkOut).map((attendance) => (
+                <button
+                  key={attendance.id}
+                  type="button"
+                  onClick={() => beginCheckOut(attendance.id)}
+                  className="flex w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-right hover:border-rose-300 hover:bg-rose-50"
+                >
+                  <span>
+                    <span className="block font-bold text-slate-800">{attendance.employee?.name}</span>
+                    <span className="mt-1 block text-xs text-slate-500">
+                      الحضور {new Date(attendance.checkIn).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </span>
+                  <span className="text-sm font-bold text-rose-700">تسجيل الانصراف</span>
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsCheckOutPickerOpen(false)}
+              className="mt-4 w-full rounded-xl border px-4 py-2 text-sm font-semibold hover:bg-slate-50"
+            >
+              إلغاء
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Check In Modal */}
       {isCheckInModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
           <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200">
             <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-              <Clock className="w-5 h-5 text-emerald-600" />
-              تسجيل حضور موظف اليوم
+              {pendingCheckOutId
+                ? <LogOut className="w-5 h-5 text-rose-600" />
+                : <Clock className="w-5 h-5 text-emerald-600" />}
+              {pendingCheckOutId ? 'تسجيل انصراف الموظف' : 'تسجيل حضور موظف اليوم'}
             </h3>
-            <form onSubmit={handleCheckIn} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">اختر الموظف:</label>
-                <select
-                  required
-                  value={checkInForm.employeeId}
-                  onChange={(e) => setCheckInForm({ ...checkInForm, employeeId: e.target.value })}
-                  className="w-full border rounded-xl px-3 py-2 text-sm bg-white outline-none"
-                >
-                  <option value="">اختر من القائمة</option>
-                  {employees.filter((employee) => employee.active).map(e => (
-                    <option key={e.id} value={e.id}>{e.name} - ({getJobTitleName(e.job)})</option>
-                  ))}
-                </select>
-              </div>
+            <form
+              onSubmit={pendingCheckOutId
+                ? (event) => {
+                  event.preventDefault();
+                  void handleCheckOut(pendingCheckOutId);
+                }
+                : handleCheckIn}
+              className="space-y-4"
+            >
+              {pendingCheckOutId ? (
+                <div className="rounded-xl border border-rose-100 bg-rose-50 p-3 text-sm">
+                  <div className="font-bold text-slate-800">
+                    {attendances.find((attendance) => attendance.id === pendingCheckOutId)?.employee?.name || 'الموظف'}
+                  </div>
+                  <div className="mt-1 text-xs text-slate-600">التقط صورة الوجه لتسجيل الانصراف وحساب ساعات العمل.</div>
+                </div>
+              ) : (
+                <>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">اختر الموظف:</label>
+                    <select
+                      required
+                      value={checkInForm.employeeId}
+                      onChange={(e) => setCheckInForm({ ...checkInForm, employeeId: e.target.value })}
+                      className="w-full border rounded-xl px-3 py-2 text-sm bg-white outline-none"
+                    >
+                      <option value="">اختر من القائمة</option>
+                      {employees.filter((employee) => employee.active).map(e => (
+                        <option key={e.id} value={e.id}>{e.name} - ({getJobTitleName(e.job)})</option>
+                      ))}
+                    </select>
+                  </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">ملاحظات (اختياري):</label>
-                <input
-                  type="text"
-                  value={checkInForm.notes}
-                  onChange={(e) => setCheckInForm({ ...checkInForm, notes: e.target.value })}
-                  placeholder="ملاحظات الحضور..."
-                  className="w-full border rounded-xl px-3 py-2 text-sm outline-none"
-                />
-              </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">ملاحظات (اختياري):</label>
+                    <input
+                      type="text"
+                      value={checkInForm.notes}
+                      onChange={(e) => setCheckInForm({ ...checkInForm, notes: e.target.value })}
+                      placeholder="ملاحظات الحضور..."
+                      className="w-full border rounded-xl px-3 py-2 text-sm outline-none"
+                    />
+                  </div>
+                </>
+              )}
 
               <div className="rounded-xl border border-slate-200 p-3 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-700">صورة الوجه لبدء الوردية (اختياري)</span>
+                  <span className="text-xs font-bold text-slate-700">
+                    صورة الوجه {pendingCheckOutId ? 'لإنهاء الوردية (مطلوبة)' : 'لبدء الوردية (اختياري)'}
+                  </span>
                   <button type="button" onClick={openCamera} className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-xs font-bold text-white">
                     <Camera className="h-4 w-4" /> فتح الكاميرا
                   </button>
@@ -1853,7 +1920,7 @@ export const EmployeesScreen: React.FC = () => {
                 )}
                 {capturedFace && (
                   <div className="flex items-center gap-3">
-                    <img src={capturedFace} alt="صورة حضور الوردية" className="h-16 w-16 rounded-xl object-cover" />
+                    <img src={capturedFace} alt={pendingCheckOutId ? 'صورة انصراف الوردية' : 'صورة حضور الوردية'} className="h-16 w-16 rounded-xl object-cover" />
                     <span className="text-xs font-bold text-emerald-700">تم الالتقاط وجاهز للتسجيل</span>
                   </div>
                 )}
@@ -1866,6 +1933,7 @@ export const EmployeesScreen: React.FC = () => {
                     setIsCheckInModalOpen(false);
                     setCameraOpen(false);
                     setCapturedFace('');
+                    setPendingCheckOutId('');
                     stopCamera();
                   }}
                   className="px-4 py-2 border rounded-xl text-sm font-semibold hover:bg-slate-100"
@@ -1874,9 +1942,9 @@ export const EmployeesScreen: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold shadow-md"
+                  className={`px-5 py-2 ${pendingCheckOutId ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'} text-white rounded-xl text-sm font-bold shadow-md`}
                 >
-                  تأكيد الحضور
+                  {pendingCheckOutId ? 'تسجيل الانصراف' : 'تأكيد الحضور'}
                 </button>
               </div>
             </form>
