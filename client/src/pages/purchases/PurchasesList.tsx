@@ -1328,23 +1328,24 @@ export const PurchasesList: React.FC = () => {
               </div>
               {purchaseRequestEditItems.map((row, index) => (
                 <div key={`${row.itemId || 'new'}-${index}`} className="grid gap-2 rounded-xl border border-slate-200 p-3 sm:grid-cols-[minmax(0,1fr)_110px_130px_auto]">
-                  <select
+                  <SearchableSelect
                     value={row.itemId}
-                    onChange={(event) => {
-                      const selectedItem = items.find((item) => item.id === event.target.value);
+                    options={items.filter((item) => item.active !== false).map((item) => ({
+                      value: item.id,
+                      label: `${item.nameAr} (${item.sku || 'بدون SKU'})`,
+                      searchText: `${item.nameEn || ''} ${item.sku || ''} ${item.barcode || ''} ${item.partNumber || ''}`,
+                    }))}
+                    onChange={(itemId) => {
+                      const selectedItem = items.find((item) => item.id === itemId);
                       updatePurchaseRequestItem(index, {
-                        itemId: event.target.value,
-                        estimatedPrice: Number(selectedItem?.purchasePrice) || 0,
+                        itemId,
+                        estimatedPrice: selectedItem ? Number(selectedItem.purchasePrice) || 0 : 0,
                       });
                     }}
-                    aria-label={`الصنف ${index + 1}`}
-                    className="min-w-0 rounded-lg border border-slate-200 bg-white p-2 text-xs"
-                  >
-                    <option value="">اختر صنفًا</option>
-                    {items.filter((item) => item.active !== false).map((item) => (
-                      <option key={item.id} value={item.id}>{item.nameAr} ({item.sku})</option>
-                    ))}
-                  </select>
+                    ariaLabel={`الصنف ${index + 1}`}
+                    placeholder="اكتب للبحث ثم اختر الصنف"
+                    allowClear
+                  />
                   <input
                     type="number"
                     min="1"

@@ -12,6 +12,7 @@ type SearchableSelectProps = {
   value: string;
   onChange: (value: string) => void;
   placeholder: string;
+  ariaLabel?: string;
   disabled?: boolean;
   allowClear?: boolean;
   allowCustom?: boolean;
@@ -26,6 +27,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   value,
   onChange,
   placeholder,
+  ariaLabel,
   disabled = false,
   allowClear = false,
   allowCustom = false,
@@ -93,6 +95,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
           }}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
+          aria-label={ariaLabel}
           disabled={disabled}
           className="w-full rounded-xl border border-slate-200 bg-white p-2.5 pr-9 font-bold text-slate-800 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:bg-slate-100"
         />

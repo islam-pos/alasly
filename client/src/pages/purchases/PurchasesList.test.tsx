@@ -181,7 +181,10 @@ describe('PurchasesList invoice entry', () => {
     await renderPurchaseForm([request], [], [
       { id: 'supplier-1', name: 'المورد الأول' },
       { id: 'supplier-2', name: 'المورد الثاني' },
-    ], [{ id: 'item-1', nameAr: 'فلتر', sku: 'FLT-1', purchasePrice: 40 }]);
+    ], [
+      { id: 'item-1', nameAr: 'فلتر', sku: 'FLT-1', purchasePrice: 40 },
+      { id: 'item-2', nameAr: 'زيت', sku: 'OIL-1', purchasePrice: 65 },
+    ]);
 
     fireEvent.click(await screen.findByRole('button', { name: 'تعديل الطلب' }));
     expect(await screen.findByRole('heading', { name: /تعديل طلب النواقص PR-EDIT/ })).toBeTruthy();
@@ -190,13 +193,17 @@ describe('PurchasesList invoice entry', () => {
     );
     expect(supplierSelect).toBeTruthy();
     fireEvent.change(supplierSelect!, { target: { value: 'supplier-2' } });
+    const itemInput = screen.getByRole('combobox', { name: 'الصنف 1' });
+    fireEvent.focus(itemInput);
+    fireEvent.change(itemInput, { target: { value: 'زيت' } });
+    fireEvent.click(screen.getByRole('option', { name: 'زيت (OIL-1)' }));
     fireEvent.change(screen.getByRole('spinbutton', { name: 'الكمية 1' }), { target: { value: '5' } });
     fireEvent.click(screen.getByRole('button', { name: 'حفظ وإرسال للمورد' }));
 
     await waitFor(() => {
       expect(api.updatePurchaseRequest).toHaveBeenCalledWith('request-edit', expect.objectContaining({
         supplierId: 'supplier-2',
-        items: [expect.objectContaining({ itemId: 'item-1', quantity: 5 })],
+        items: [expect.objectContaining({ itemId: 'item-2', quantity: 5, estimatedPrice: 65 })],
       }));
     });
   });
