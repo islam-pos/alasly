@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { BrowserMultiFormatReader } from '@zxing/browser';
 import {
   Search,
@@ -134,11 +134,7 @@ export const PosScreen: React.FC = () => {
   const scannerControlsRef = useRef<{ stop: () => void } | null>(null);
   const barcodeReadRef = useRef(false);
 
-  useEffect(() => {
-    loadData();
-  }, []);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       const [itemsRes, catRes, cusRes, companyRes, vehiclesRes] = await Promise.all([
         api.getItems(),
@@ -189,7 +185,11 @@ export const PosScreen: React.FC = () => {
       console.error('Could not load active part kits:', err);
       error(err.message || 'تعذر تحميل الأطقم المتاحة للبيع');
     }
-  };
+  }, [canRegisterInventoryItem, error]);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
 
   const openTrialIssues = async () => {
     setTrialIssuesOpen(true);
@@ -275,7 +275,7 @@ export const PosScreen: React.FC = () => {
   };
 
   // Add item to cart
-  const addToCart = async (item: any) => {
+  const addToCart = useCallback(async (item: any) => {
     if (item.availableQuantity <= 0) {
       error(`الصنف (${item.nameAr}) غير متوفر في المخزن حالياً!`);
       try {
@@ -316,7 +316,7 @@ export const PosScreen: React.FC = () => {
         },
       ];
     });
-  };
+  }, [error, success]);
 
   const addKitToCart = (kit: any) => {
     if (trialIssueInvoiceId) {
@@ -380,7 +380,7 @@ export const PosScreen: React.FC = () => {
     await handleBarcodeValue(barcodeInput);
   };
 
-  const handleBarcodeValue = async (value: string) => {
+  const handleBarcodeValue = useCallback(async (value: string) => {
     if (!value.trim()) return;
     try {
       const item = await api.lookupItemByBarcode(value.trim());
@@ -392,7 +392,7 @@ export const PosScreen: React.FC = () => {
     } catch (err: any) {
       error(err.message || 'لم يتم العثور على صنف بهذا الباركود أو كود SKU');
     }
-  };
+  }, [addToCart, error, success]);
 
   useEffect(() => {
     if (!cameraScannerOpen || !videoRef.current) return;
@@ -434,7 +434,7 @@ export const PosScreen: React.FC = () => {
       scannerControlsRef.current?.stop();
       scannerControlsRef.current = null;
     };
-  }, [cameraScannerOpen]);
+  }, [cameraScannerOpen, handleBarcodeValue]);
 
   const closeCameraScanner = () => {
     scannerControlsRef.current?.stop();

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { 
   BarChart3, TrendingUp, Boxes, Wrench, Download, 
   Printer, Calendar, Filter, FileText, CheckCircle2, 
@@ -42,14 +42,14 @@ export const ReportsCenter: React.FC = () => {
   const [workshopReport, setWorkshopReport] = useState<any>({ jobCards: [], summary: {} });
   const [warehouses, setWarehouses] = useState<any[]>([]);
 
-  const loadWarehouses = async () => {
+  const loadWarehouses = useCallback(async () => {
     try {
       const res = await api.master.getWarehouses();
       setWarehouses(res.data);
     } catch (err) {}
-  };
+  }, []);
 
-  const fetchActiveReport = async () => {
+  const fetchActiveReport = useCallback(async () => {
     setLoading(true);
     try {
       if (activeReport === 'sales') {
@@ -67,15 +67,15 @@ export const ReportsCenter: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [activeReport, fromDate, selectedWarehouse, showToast, toDate]);
 
   useEffect(() => {
-    loadWarehouses();
-  }, []);
+    void loadWarehouses();
+  }, [loadWarehouses]);
 
   useEffect(() => {
-    fetchActiveReport();
-  }, [activeReport, fromDate, toDate, selectedWarehouse]);
+    void fetchActiveReport();
+  }, [fetchActiveReport]);
 
   const getReportExport = () => {
     if (activeReport === 'sales') {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Plus, RotateCcw, X } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../../services/api';
@@ -84,7 +84,7 @@ export const SalesReturnsList: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const { success, error } = useToast();
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     try {
       const [returnsResponse, invoicesResponse] = await Promise.all([
@@ -99,11 +99,11 @@ export const SalesReturnsList: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [error]);
 
   useEffect(() => {
     void loadData();
-  }, []);
+  }, [loadData]);
 
   const eligibleInvoices = invoices.filter((invoice) =>
     invoice.invoiceType !== 'QUOTATION' && !['DRAFT', 'CANCELLED', 'RETURNED'].includes(invoice.status),
@@ -275,7 +275,7 @@ export const PurchaseReturnsList: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const { success, error } = useToast();
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     try {
       const [returnsResponse, invoicesResponse] = await Promise.all([
@@ -290,11 +290,11 @@ export const PurchaseReturnsList: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [error]);
 
   useEffect(() => {
     void loadData();
-  }, []);
+  }, [loadData]);
 
   const eligibleInvoices = invoices.filter((invoice) =>
     !['DRAFT', 'CANCELLED'].includes(invoice.status),

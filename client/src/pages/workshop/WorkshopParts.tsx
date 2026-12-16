@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, ClipboardList, Package, Plus, Search, Send, Wrench } from 'lucide-react';
 import { api } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -44,7 +44,7 @@ export const WorkshopParts: React.FC = () => {
   const [issueQuantities, setIssueQuantities] = useState<Record<string, number>>({});
   const [issuingId, setIssuingId] = useState<string | null>(null);
 
-  const loadPage = async () => {
+  const loadPage = useCallback(async () => {
     setLoading(true);
     try {
       const [requestsResult, jobsResult, warehousesResult] = await Promise.all([
@@ -70,11 +70,11 @@ export const WorkshopParts: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [canIssue, error, user?.allowedWarehouseId]);
 
   useEffect(() => {
     void loadPage();
-  }, []);
+  }, [loadPage]);
 
   useEffect(() => {
     if (itemSearch.trim().length < 2) {
@@ -94,7 +94,7 @@ export const WorkshopParts: React.FC = () => {
       active = false;
       window.clearTimeout(timeout);
     };
-  }, [itemSearch]);
+  }, [error, itemSearch]);
 
   const visibleRequests = useMemo(() => {
     const query = requestSearch.trim().toLocaleLowerCase();

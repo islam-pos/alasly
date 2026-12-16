@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import {
   Receipt,
@@ -70,29 +70,29 @@ export const SalesList: React.FC = () => {
   const { hasPermission } = useAuth();
   const canCreateQuotationItem = hasPermission('manage_items') && hasPermission('manage_item_prices');
 
+  const loadInvoices = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await api.getSalesInvoices();
+      setInvoices(res.data);
+    } catch (err: any) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     const typeParam = searchParams.get('type');
     if (typeParam) setTypeFilter(typeParam);
-    if (searchParams.get('tab') !== 'returns') loadInvoices();
-  }, [searchParams]);
+    if (searchParams.get('tab') !== 'returns') void loadInvoices();
+  }, [loadInvoices, searchParams]);
 
   useEffect(() => {
     api.master.getCompany()
       .then((response) => setCompany(response.data))
       .catch((err: any) => error(err.message || 'تعذر تحميل إعدادات الطباعة'));
-  }, []);
-
-  const loadInvoices = async () => {
-    setLoading(true);
-    try {
-      const res = await api.getSalesInvoices();
-      setInvoices(res.data);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  }, [error]);
 
   const openPaymentDialog = async (invoice: any) => {
     setPaymentInvoice(invoice);

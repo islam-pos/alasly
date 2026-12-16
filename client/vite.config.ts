@@ -54,6 +54,30 @@ export default defineConfig(({ mode }) => {
     define: apiBaseUrl
       ? { 'import.meta.env.VITE_API_BASE_URL': JSON.stringify(apiBaseUrl) }
       : {},
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('/node_modules/recharts/') || id.includes('/node_modules/d3-')) {
+              return 'charts';
+            }
+            if (id.includes('/node_modules/pdfjs-dist/')) {
+              return 'pdf';
+            }
+            if (id.includes('/node_modules/react/') || id.includes('/node_modules/react-dom/') || id.includes('/node_modules/react-router')) {
+              return 'react-vendor';
+            }
+            if (id.includes('/node_modules/lucide-react/')) {
+              return 'icons';
+            }
+            if (id.includes('/node_modules/@zxing/') || id.includes('/node_modules/jsbarcode/')) {
+              return 'barcode';
+            }
+            return undefined;
+          },
+        },
+      },
+    },
     server: {
       port: 5173,
       proxy: {

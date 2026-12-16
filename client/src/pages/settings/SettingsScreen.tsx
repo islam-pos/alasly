@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { 
   Settings, Building, ShieldCheck, History, 
@@ -140,7 +140,7 @@ export const SettingsScreen: React.FC = () => {
     }
   };
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       const empty = { data: {} as any };
@@ -170,11 +170,11 @@ export const SettingsScreen: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [auditFilterAction, canManageSettings, canViewAuditLogs, showToast]);
 
   useEffect(() => {
-    loadData();
-  }, [auditFilterAction, canManageSettings, canViewAuditLogs]);
+    void loadData();
+  }, [loadData]);
 
   useEffect(() => {
     switch (searchParams.get('tab')) {
@@ -214,7 +214,7 @@ export const SettingsScreen: React.FC = () => {
     api.getPermissionReview()
       .then((response) => setPermissionReview(response.data))
       .catch((err: any) => showToast(err.message || 'تعذر تحميل تاريخ مراجعة الصلاحيات', 'error'));
-  }, [activeTab]);
+  }, [activeTab, showToast]);
 
   const handleMarkPermissionsReviewed = async () => {
     setSavingPermissionReview(true);
@@ -229,7 +229,7 @@ export const SettingsScreen: React.FC = () => {
     }
   };
 
-  const loadBackups = async () => {
+  const loadBackups = useCallback(async () => {
     setLoadingBackups(true);
     try {
       const [backupResult, healthResult] = await Promise.allSettled([
@@ -251,11 +251,11 @@ export const SettingsScreen: React.FC = () => {
     } finally {
       setLoadingBackups(false);
     }
-  };
+  }, [showToast]);
 
   useEffect(() => {
     if (activeTab === 'backups' && user?.role === 'admin') void loadBackups();
-  }, [activeTab, user?.role]);
+  }, [activeTab, loadBackups, user?.role]);
 
   const handleCreateBackup = async () => {
     setBackupBusy(true);

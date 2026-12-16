@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   Car,
@@ -31,13 +31,7 @@ export const VehicleProfile: React.FC = () => {
   const [savingOilSticker, setSavingOilSticker] = useState(false);
   const { error, success } = useToast();
 
-  useEffect(() => {
-    if (id) {
-      loadVehicle();
-    }
-  }, [id]);
-
-  const loadVehicle = async () => {
+  const loadVehicle = useCallback(async () => {
     setLoading(true);
     try {
       const res = await api.getVehicleProfile(id!);
@@ -49,7 +43,13 @@ export const VehicleProfile: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [error, id]);
+
+  useEffect(() => {
+    if (id) {
+      void loadVehicle();
+    }
+  }, [id, loadVehicle]);
 
   if (loading) {
     return (

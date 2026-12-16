@@ -57,6 +57,14 @@
     "vite": "^6.1.0",
     "vitest": "^2.1.9"
   },
+  "overrides": {
+    "vite-plugin-pwa": {
+      "workbox-build": {
+        "glob": "15.0.5",
+        "minimatch": "11.0.13"
+      }
+    }
+  },
   "build": {
     "appId": "com.alasly.autocare",
     "productName": "الأصلي AutoCare",

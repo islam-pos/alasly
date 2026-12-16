@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { 
   TrendingUp, DollarSign, Percent, PieChart, 
   ArrowUpRight, ArrowDownRight, Layers, Building2, 
@@ -13,7 +13,7 @@ export const ProfitsDashboard: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState<any>(null);
 
-  const loadProfits = async () => {
+  const loadProfits = useCallback(async () => {
     try {
       setLoading(true);
       const res = await api.profits.getSummary({ period });
@@ -23,11 +23,11 @@ export const ProfitsDashboard: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [period, showToast]);
 
   useEffect(() => {
-    loadProfits();
-  }, [period]);
+    void loadProfits();
+  }, [loadProfits]);
 
   return (
     <div className="space-y-6">

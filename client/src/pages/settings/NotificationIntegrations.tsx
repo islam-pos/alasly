@@ -72,7 +72,7 @@ export const NotificationIntegrations: React.FC = () => {
         const message = error.response?.data?.error || 'تعذر بدء ربط WhatsApp';
         setStatus((current) => current ? { ...current, whatsapp: { ...current.whatsapp, connecting: false, error: message } } : current);
       });
-  }, [status?.whatsapp.connected, status?.whatsapp.connecting, status?.whatsapp.qrCode]);
+  }, [status]);
 
   useEffect(() => {
     if (!status || status.telegram.connected || status.telegram.connecting || status.telegram.qrCode
@@ -84,7 +84,7 @@ export const NotificationIntegrations: React.FC = () => {
         const message = error.response?.data?.error || 'تعذر بدء ربط Telegram';
         setStatus((current) => current ? { ...current, telegram: { ...current.telegram, connecting: false, error: message } } : current);
       });
-  }, [status?.telegram.connected, status?.telegram.connecting, status?.telegram.qrCode]);
+  }, [status]);
 
   useEffect(() => {
     if (!status?.whatsapp.connecting && !status?.whatsapp.qrCode) return;

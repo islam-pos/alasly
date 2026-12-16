@@ -613,7 +613,7 @@ router.post('/parts/requests', async (req, res) => {
 router.get('/job-cards', async (req, res) => {
     try {
         const { status, customerId, vehicleId, technicianId, q } = req.query;
-        let whereClause = (0, branchScope_1.branchWhere)(req);
+        const whereClause = (0, branchScope_1.branchWhere)(req);
         if (status) {
             whereClause.status = String(status);
         }

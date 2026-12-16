@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDownWideNarrow, FileSpreadsheet, History, LoaderCircle, Search, Upload, X } from 'lucide-react';
 import { api } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -55,7 +55,7 @@ export const SupplierPriceComparison: React.FC = () => {
   const [processing, setProcessing] = useState(false);
   const [search, setSearch] = useState('');
 
-  const loadHistory = async () => {
+  const loadHistory = useCallback(async () => {
     setLoadingHistory(true);
     try {
       const response = await api.getSupplierPriceComparisons();
@@ -66,11 +66,11 @@ export const SupplierPriceComparison: React.FC = () => {
     } finally {
       setLoadingHistory(false);
     }
-  };
+  }, [error]);
 
   useEffect(() => {
     void loadHistory();
-  }, []);
+  }, [loadHistory]);
 
   const visibleComparisons = useMemo(() => comparison.filter((item) =>
     `${item.itemName} ${item.offers.map((offer) => `${offer.supplierName} ${offer.partNumber || ''}`).join(' ')}`

@@ -174,7 +174,7 @@ router.get('/', authenticate, loadUserPermissions, async (req, res) => {
     const authenticatedReq = req as AuthenticatedRequest;
     const { q, categoryId, warehouseId, lowStock } = req.query;
 
-    let whereClause: any = { active: true };
+    const whereClause: any = { active: true };
 
     if (q) {
       const searchStr = String(q).trim();

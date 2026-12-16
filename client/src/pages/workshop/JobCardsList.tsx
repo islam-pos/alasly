@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Wrench,
@@ -58,15 +58,7 @@ export const JobCardsList: React.FC = () => {
   const navigate = useNavigate();
   const { success, error } = useToast();
 
-  useEffect(() => {
-    loadJobCards();
-    loadLookups();
-    if (searchParams.get('action') === 'new') {
-      setNewModalOpen(true);
-    }
-  }, [searchParams]);
-
-  const loadJobCards = async () => {
+  const loadJobCards = useCallback(async () => {
     setLoading(true);
     const [cardsResult, baysResult] = await Promise.allSettled([
       api.getJobCards(),
@@ -83,7 +75,15 @@ export const JobCardsList: React.FC = () => {
       error(baysResult.reason?.message || 'تعذر تحميل باكيات الورشة');
     }
     setLoading(false);
-  };
+  }, [error]);
+
+  useEffect(() => {
+    void loadJobCards();
+    void loadLookups();
+    if (searchParams.get('action') === 'new') {
+      setNewModalOpen(true);
+    }
+  }, [loadJobCards, searchParams]);
 
   const handleCreateBay = async (event: React.FormEvent) => {
     event.preventDefault();

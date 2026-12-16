@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { 
   Wallet, DollarSign, ArrowUpRight, ArrowDownLeft, 
@@ -115,7 +115,7 @@ export const FinancialsScreen: React.FC = () => {
     notes: ''
   });
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       const empty = { data: [] };
@@ -157,11 +157,11 @@ export const FinancialsScreen: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [canManageAccounting, canManageBanks, canManageCashbox, canManageExpenses, showToast]);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    void loadData();
+  }, [loadData]);
 
   const openBankReconciliation = async (reconciliationId: string) => {
     try {

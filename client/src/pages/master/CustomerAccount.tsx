@@ -75,7 +75,10 @@ export const CustomerAccount = () => {
     };
   }, [id, canViewSales, canViewPurchases]);
 
-  const purchaseInvoices: AccountInvoice[] = supplierStatement?.purchaseInvoices || [];
+  const purchaseInvoices = useMemo<AccountInvoice[]>(
+    () => supplierStatement?.purchaseInvoices || [],
+    [supplierStatement],
+  );
   const invoiceEntries = useMemo<InvoiceEntry[]>(() => [
     ...salesInvoices.map((invoice) => ({ kind: 'sale' as const, invoice })),
     ...purchaseInvoices.map((invoice) => ({ kind: 'purchase' as const, invoice })),

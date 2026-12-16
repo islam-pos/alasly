@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Fragment } from 'react';
+import React, { useCallback, useEffect, Fragment, useState } from 'react';
 import { 
   Boxes, ArrowLeftRight, ClipboardCheck, AlertTriangle, 
   Search, Plus, Filter, Warehouse, CheckCircle2, 
@@ -87,7 +87,7 @@ export const InventoryManagement: React.FC = () => {
   const [countSearchQuery, setCountSearchQuery] = useState('');
   const [countNotes, setCountNotes] = useState('');
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       const [bRes, wRes, cRes, tRes, cntRes, expiryRes, dismantlingRes, supplierRes] = await Promise.all([
@@ -113,7 +113,7 @@ export const InventoryManagement: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [showToast]);
 
   const handleCreateDismantling = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -137,8 +137,8 @@ export const InventoryManagement: React.FC = () => {
   };
 
   useEffect(() => {
-    loadData();
-  }, []);
+    void loadData();
+  }, [loadData]);
 
   const handleSaveLocation = async (itemId: string) => {
     try {

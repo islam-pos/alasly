@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import {
   Users,
@@ -73,18 +73,7 @@ export const CustomersVehicles: React.FC = () => {
   const canManageCustomers = canViewVehicles || hasPermission('manage_purchases');
   const canViewCustomerAccount = hasPermission('manage_sales') || hasPermission('manage_purchases');
 
-  useEffect(() => {
-    setActiveTab(location.pathname === '/vehicles' ? 'vehicles' : 'customers');
-    loadData();
-  }, [location.pathname]);
-
-  useEffect(() => {
-    if (searchParams.get('action') === 'new') {
-      setCustomerModalOpen(true);
-    }
-  }, [searchParams]);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     try {
       const [cusRes, vehRes] = await Promise.all([
@@ -100,7 +89,19 @@ export const CustomersVehicles: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [canViewVehicles, error, location.pathname]);
+
+  useEffect(() => {
+    setActiveTab(location.pathname === '/vehicles' ? 'vehicles' : 'customers');
+    void loadData();
+  }, [loadData, location.pathname]);
+
+  useEffect(() => {
+    if (searchParams.get('action') === 'new') {
+      setCustomerModalOpen(true);
+    }
+  }, [searchParams]);
+
 
   const handleSaveCustomer = async (e: React.FormEvent) => {
     e.preventDefault();

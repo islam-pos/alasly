@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   Wrench,
@@ -326,9 +326,37 @@ export const JobCardDetail: React.FC = () => {
   const canManageWorkshop = hasPermission('manage_workshop') || hasPermission('manage_jobcards');
   const canManageItems = hasPermission('manage_items');
 
+  const loadDetails = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await api.getJobCardById(id!);
+      setData(res);
+      try {
+        const companyResult = await api.master.getCompany();
+        setCompany(companyResult.data || companyResult);
+      } catch (companyError) {
+        console.error('Could not load company details for printing:', companyError);
+      }
+      if (res.jobCard.inspections && res.jobCard.inspections.length > 0) {
+        const latestInspection = res.jobCard.inspections[0];
+        setInspectionData({
+          ...latestInspection,
+          inspectionResults: parseInspectionResults(latestInspection.inspectionResults),
+        });
+        setBodyDamage(parseBodyDamage(latestInspection.inspectionResults));
+      } else {
+        setBodyDamage(defaultBodyDamage());
+      }
+    } catch (err: any) {
+      error(err.message || 'فشل تحميل بيانات أمر الإصلاح');
+    } finally {
+      setLoading(false);
+    }
+  }, [error, id]);
+
   useEffect(() => {
     if (id) {
-      loadDetails();
+      void loadDetails();
       api.getItems().then((res) => setAvailableItems(res.data)).catch(console.error);
       if (canManageItems) {
         api.getCategories().then((res) => setAvailableCategories(res.data || [])).catch((err) => error(err.message || 'تعذر تحميل تصنيفات الأصناف'));
@@ -357,7 +385,7 @@ export const JobCardDetail: React.FC = () => {
         .then((res) => setAvailableEmployees(res.data || []))
         .catch((err) => error(err.message || 'تعذر تحميل الفنيين'));
     }
-  }, [id, user?.allowedWarehouseId, canIssueParts, canManageItems]);
+  }, [id, user?.allowedWarehouseId, canIssueParts, canManageItems, error, loadDetails]);
 
   useEffect(() => {
     const interval = window.setInterval(() => setClockNow(Date.now()), 60_000);
@@ -370,7 +398,7 @@ export const JobCardDetail: React.FC = () => {
     setHandoverOdometer(data.jobCard.currentOdometer || 0);
     setWarrantyMonths(data.jobCard.warrantyMonths ?? 1);
     setWarrantyTerms(data.jobCard.warrantyTerms || '');
-  }, [data?.jobCard?.id, data?.jobCard?.currentOdometer]);
+  }, [data?.jobCard]);
 
   useEffect(() => {
     const jobCard = data?.jobCard;
@@ -381,7 +409,7 @@ export const JobCardDetail: React.FC = () => {
       .map((assignment: any) => assignment.employee?.id)
       .filter((employeeId: unknown): employeeId is string => typeof employeeId === 'string');
     setAdditionalTechnicianIds(assignedIds.filter((employeeId: string) => employeeId !== jobCard.technicianId));
-  }, [data?.jobCard?.id, data?.jobCard?.technicianId, data?.jobCard?.technicianName, data?.jobCard?.serviceAdvisorId, data?.jobCard?.serviceAdvisorName, data?.jobCard?.assignedTechnicians]);
+  }, [data?.jobCard]);
 
   useEffect(() => {
     const attachments = data?.jobCard?.attachments || [];
@@ -402,35 +430,7 @@ export const JobCardDetail: React.FC = () => {
       active = false;
       urls.forEach((url) => URL.revokeObjectURL(url));
     };
-  }, [data?.jobCard?.id, data?.jobCard?.attachments]);
-
-  const loadDetails = async () => {
-    setLoading(true);
-    try {
-      const res = await api.getJobCardById(id!);
-      setData(res);
-      try {
-        const companyResult = await api.master.getCompany();
-        setCompany(companyResult.data || companyResult);
-      } catch (companyError) {
-        console.error('Could not load company details for printing:', companyError);
-      }
-      if (res.jobCard.inspections && res.jobCard.inspections.length > 0) {
-        const latestInspection = res.jobCard.inspections[0];
-        setInspectionData({
-          ...latestInspection,
-          inspectionResults: parseInspectionResults(latestInspection.inspectionResults),
-        });
-        setBodyDamage(parseBodyDamage(latestInspection.inspectionResults));
-      } else {
-        setBodyDamage(defaultBodyDamage());
-      }
-    } catch (err: any) {
-      error(err.message || 'فشل تحميل بيانات أمر الإصلاح');
-    } finally {
-      setLoading(false);
-    }
-  };
+  }, [data?.jobCard]);
 
   const printJobCardDocument = (includePrices: boolean) => {
     const jobCard = data?.jobCard;

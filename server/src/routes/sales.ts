@@ -238,7 +238,7 @@ router.post('/invoices/:id/payments', async (req: AuthenticatedRequest, res) => 
 router.get('/invoices', async (req: AuthenticatedRequest, res) => {
   try {
     const { type, customerId } = req.query;
-    let whereClause: any = branchWhere(req);
+    const whereClause: any = branchWhere(req);
     if (type) whereClause.invoiceType = String(type);
     if (customerId) whereClause.customerId = String(customerId);
 

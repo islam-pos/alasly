@@ -609,7 +609,7 @@ router.post('/parts/requests', async (req: AuthenticatedRequest, res) => {
 router.get('/job-cards', async (req: AuthenticatedRequest, res) => {
   try {
     const { status, customerId, vehicleId, technicianId, q } = req.query;
-    let whereClause: any = branchWhere(req);
+    const whereClause: any = branchWhere(req);
 
     if (status) {
       whereClause.status = String(status);

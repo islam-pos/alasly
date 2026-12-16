@@ -9,7 +9,7 @@ const router = (0, express_1.Router)();
 router.get('/sales', async (req, res) => {
     try {
         const { fromDate, toDate, customerId, paymentMethod, type } = req.query;
-        let whereClause = {
+        const whereClause = {
             ...(0, branchScope_1.branchWhere)(req),
             status: { not: 'CANCELLED' },
             invoiceType: { not: 'QUOTATION' },
@@ -78,7 +78,7 @@ router.get('/inventory', async (req, res) => {
             },
             orderBy: { nameAr: 'asc' },
         });
-        let totalItemsCount = items.length;
+        const totalItemsCount = items.length;
         let totalStockQty = 0;
         let totalValuationCost = 0;
         let totalValuationSell = 0;
@@ -131,7 +131,7 @@ router.get('/inventory', async (req, res) => {
 router.get('/workshop', async (req, res) => {
     try {
         const { fromDate, toDate } = req.query;
-        let whereClause = (0, branchScope_1.branchWhere)(req);
+        const whereClause = (0, branchScope_1.branchWhere)(req);
         if (fromDate || toDate) {
             whereClause.createdAt = {};
             if (fromDate)

@@ -10,7 +10,7 @@ const router = Router();
 router.get('/sales', async (req: AuthenticatedRequest, res) => {
   try {
     const { fromDate, toDate, customerId, paymentMethod, type } = req.query;
-    let whereClause: any = {
+    const whereClause: any = {
       ...branchWhere(req),
       status: { not: 'CANCELLED' },
       invoiceType: { not: 'QUOTATION' },
@@ -81,7 +81,7 @@ router.get('/inventory', async (req: AuthenticatedRequest, res) => {
       orderBy: { nameAr: 'asc' },
     });
 
-    let totalItemsCount = items.length;
+    const totalItemsCount = items.length;
     let totalStockQty = 0;
     let totalValuationCost = 0;
     let totalValuationSell = 0;
@@ -136,7 +136,7 @@ router.get('/inventory', async (req: AuthenticatedRequest, res) => {
 router.get('/workshop', async (req: AuthenticatedRequest, res) => {
   try {
     const { fromDate, toDate } = req.query;
-    let whereClause: any = branchWhere(req);
+    const whereClause: any = branchWhere(req);
     if (fromDate || toDate) {
       whereClause.createdAt = {};
       if (fromDate) whereClause.createdAt.gte = new Date(String(fromDate));

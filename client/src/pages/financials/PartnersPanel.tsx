@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Building2, Plus, Percent } from 'lucide-react';
 import { api } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -54,7 +54,7 @@ export const PartnersPanel: React.FC = () => {
     date: localDate(),
   });
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       const response = await api.accounting.getPartners();
       setPartners(response.data.partners);
@@ -65,11 +65,11 @@ export const PartnersPanel: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [showToast]);
 
   useEffect(() => {
     void loadData();
-  }, []);
+  }, [loadData]);
 
   const activeShareTotal = partners
     .filter((partner) => partner.active)

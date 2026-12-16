@@ -230,7 +230,7 @@ router.post('/invoices/:id/payments', async (req, res) => {
 router.get('/invoices', async (req, res) => {
     try {
         const { type, customerId } = req.query;
-        let whereClause = (0, branchScope_1.branchWhere)(req);
+        const whereClause = (0, branchScope_1.branchWhere)(req);
         if (type)
             whereClause.invoiceType = String(type);
         if (customerId)

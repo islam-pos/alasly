@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { BrowserMultiFormatReader } from '@zxing/browser';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -189,20 +189,7 @@ export const PurchasesList: React.FC = () => {
   const { success, error } = useToast();
   const { user } = useAuth();
 
-  useEffect(() => {
-    if (searchParams.get('tab') !== 'returns') loadData();
-    if (searchParams.get('action') === 'new') {
-      setModalOpen(true);
-    }
-  }, [searchParams]);
-
-  useEffect(() => {
-    if (!loading && searchParams.get('tab') === 'shortages') {
-      document.getElementById('purchase-shortage-requests')?.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, [loading, searchParams]);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     try {
       const [invRes, supRes, whRes, itRes, requestRes, catRes, unitRes] = await Promise.all([
@@ -232,7 +219,20 @@ export const PurchasesList: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [error]);
+
+  useEffect(() => {
+    if (searchParams.get('tab') !== 'returns') void loadData();
+    if (searchParams.get('action') === 'new') {
+      setModalOpen(true);
+    }
+  }, [loadData, searchParams]);
+
+  useEffect(() => {
+    if (!loading && searchParams.get('tab') === 'shortages') {
+      document.getElementById('purchase-shortage-requests')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [loading, searchParams]);
 
   const startEditingPurchaseRequest = (request: any) => {
     if (request.status !== 'PENDING' || request.supplierResponse) {
@@ -512,7 +512,7 @@ export const PurchasesList: React.FC = () => {
     });
   };
 
-  const handleBarcodeValue = async (value: string) => {
+  const handleBarcodeValue = useCallback(async (value: string) => {
     const code = value.trim();
     if (!code) return;
 
@@ -547,7 +547,7 @@ export const PurchasesList: React.FC = () => {
     } catch (err: any) {
       error(err.message || 'لم يتم العثور على صنف بهذا الباركود أو كود SKU');
     }
-  };
+  }, [error, success]);
 
   useEffect(() => {
     if (!cameraScannerOpen || !videoRef.current) return;
@@ -589,7 +589,7 @@ export const PurchasesList: React.FC = () => {
       scannerControlsRef.current?.stop();
       scannerControlsRef.current = null;
     };
-  }, [cameraScannerOpen]);
+  }, [cameraScannerOpen, handleBarcodeValue]);
 
   const closeCameraScanner = () => {
     scannerControlsRef.current?.stop();

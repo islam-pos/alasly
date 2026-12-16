@@ -299,7 +299,7 @@ router.get('/balances', authenticate, loadUserPermissions, requirePermission('ma
     const canViewPrices = authenticatedReq.authenticatedRole === 'admin'
       || authenticatedReq.rolePermissions?.includes('manage_item_prices') === true;
     const { warehouseId, categoryId, q } = req.query;
-    let whereClause: any = { active: true };
+    const whereClause: any = { active: true };
 
     if (categoryId) whereClause.categoryId = String(categoryId);
     if (q) {

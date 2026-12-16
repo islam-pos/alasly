@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Car, Clock, RefreshCw, Users } from 'lucide-react';
 import { api } from '../../services/api';
@@ -29,7 +29,7 @@ export const WorkshopWaitingRoom: React.FC = () => {
   const [now, setNow] = useState(Date.now());
   const { error } = useToast();
 
-  const load = async () => {
+  const load = useCallback(async () => {
     try {
       const response = await api.getJobCards();
       const cards = Array.isArray(response.data) ? response.data : [];
@@ -41,7 +41,7 @@ export const WorkshopWaitingRoom: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [error]);
 
   useEffect(() => {
     void load();
@@ -50,7 +50,7 @@ export const WorkshopWaitingRoom: React.FC = () => {
       void load();
     }, 60_000);
     return () => window.clearInterval(refresh);
-  }, []);
+  }, [load]);
 
   return (
     <div className="space-y-5">

@@ -261,7 +261,7 @@ router.post('/integrations/test/:channel', async (req, res) => {
 router.get('/audit-logs', async (req, res) => {
     try {
         const { action, entity, limit = 50 } = req.query;
-        let whereClause = {};
+        const whereClause = {};
         if (action)
             whereClause.action = String(action);
         if (entity)

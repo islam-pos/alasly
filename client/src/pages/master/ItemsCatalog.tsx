@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   Package,
@@ -138,14 +138,7 @@ export const ItemsCatalog: React.FC = () => {
   const [searchParams] = useSearchParams();
   const { success, error } = useToast();
 
-  useEffect(() => {
-    loadData();
-    if (searchParams.get('action') === 'new') {
-      setModalOpen(true);
-    }
-  }, [searchParams]);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     try {
       const [itemsRes, catRes, unitRes, whRes] = await Promise.all([
@@ -175,7 +168,14 @@ export const ItemsCatalog: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [canManagePrices, error]);
+
+  useEffect(() => {
+    void loadData();
+    if (searchParams.get('action') === 'new') {
+      setModalOpen(true);
+    }
+  }, [loadData, searchParams]);
 
   const handleSaveItem = async (e: React.FormEvent) => {
     e.preventDefault();
