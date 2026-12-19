@@ -368,24 +368,53 @@ router.post('/ai/test', async (req, res) => {
             : decryptAiKey(setting?.encryptedKey || null);
         if (!apiKey)
             return res.status(400).json({ error: 'أدخل مفتاح Gemini أولاً' });
-        const model = typeof req.body?.model === 'string' && req.body.model.trim()
+        const requestedModel = typeof req.body?.model === 'string' && req.body.model.trim()
             ? req.body.model.trim()
             : setting?.model || 'gemini-2.5-flash';
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-            method: 'POST',
-            headers: { 'x-goog-api-key': apiKey, 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                systemInstruction: { parts: [{ text: 'أجب بكلمة واحدة فقط: جاهز.' }] },
-                contents: [{ role: 'user', parts: [{ text: 'اختبار الاتصال' }] }],
-                generationConfig: { temperature: 0, maxOutputTokens: 20 },
-            }),
-            signal: AbortSignal.timeout(20_000),
-        });
-        if (!response.ok) {
-            const details = await response.text();
-            return res.status(502).json({ error: 'فشل اختبار Gemini', details: details.slice(0, 500) });
+        const models = [...new Set([requestedModel, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'])];
+        let lastResponseText = '';
+        for (const model of models) {
+            for (const apiVersion of ['v1beta', 'v1']) {
+                try {
+                    const response = await fetch(`https://generativelanguage.googleapis.com/${apiVersion}/models/${model}:generateContent`, {
+                        method: 'POST',
+                        headers: { 'x-goog-api-key': apiKey, 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            systemInstruction: { parts: [{ text: 'أجب بكلمة واحدة فقط: جاهز.' }] },
+                            contents: [{ role: 'user', parts: [{ text: 'اختبار الاتصال' }] }],
+                            generationConfig: { temperature: 0, maxOutputTokens: 20 },
+                        }),
+                        signal: AbortSignal.timeout(20_000),
+                    });
+                    if (response.ok)
+                        return res.json({ connected: true, model, apiVersion });
+                    lastResponseText = await response.text();
+                    if (response.status === 400 || response.status === 401 || response.status === 403) {
+                        let details = lastResponseText.slice(0, 500);
+                        try {
+                            const parsed = JSON.parse(lastResponseText);
+                            if (parsed.error?.message)
+                                details = parsed.error.message.slice(0, 500);
+                        }
+                        catch { }
+                        return res.status(502).json({
+                            error: response.status === 403
+                                ? 'رفض Google المفتاح أو API غير مفعل للمفتاح'
+                                : 'مفتاح Gemini أو إعداد النموذج غير صالح',
+                            details,
+                            status: response.status,
+                        });
+                    }
+                }
+                catch {
+                    lastResponseText = 'تعذر الوصول إلى Google Gemini من الخادم';
+                }
+            }
         }
-        res.json({ connected: true, model });
+        return res.status(502).json({
+            error: 'تعذر الاتصال أو لا يتوفر موديل Gemini متاح للمفتاح',
+            details: lastResponseText.slice(0, 500),
+        });
     }
     catch (error) {
         console.error('Gemini connection test failed:', error);
