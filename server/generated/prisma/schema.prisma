@@ -777,7 +777,7 @@ model DeliveryNote {
 model AiSetting {
   id           Int      @id @default(1)
   encryptedKey String?
-  model        String   @default("gemini-2.5-flash")
+  model        String   @default("gemini-3.5-flash-lite")
   enableSearch Boolean  @default(false)
   updatedAt    DateTime @updatedAt
 }

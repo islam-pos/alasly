@@ -64,7 +64,8 @@ router.post('/chat', async (req: AuthenticatedRequest, res) => {
     return res.json(result);
   } catch (error) {
     console.error('Assistant request failed:', error);
-    return res.status(500).json({ error: 'تعذر إعداد إجابة المساعد.' });
+    const message = error instanceof Error ? error.message : 'تعذر إعداد إجابة المساعد.';
+    return res.status(502).json({ error: message });
   }
 });
 

@@ -56,7 +56,7 @@ export const SettingsScreen: React.FC = () => {
   const [loadingBackups, setLoadingBackups] = useState(false);
   const [backupBusy, setBackupBusy] = useState(false);
   const [aiApiKey, setAiApiKey] = useState('');
-  const [aiModel, setAiModel] = useState('gemini-2.5-flash');
+  const [aiModel, setAiModel] = useState('gemini-3.5-flash-lite');
   const [aiEnableSearch, setAiEnableSearch] = useState(false);
   const [aiConfigured, setAiConfigured] = useState(false);
   const [savingAi, setSavingAi] = useState(false);
@@ -230,7 +230,7 @@ export const SettingsScreen: React.FC = () => {
     api.settings.getAiSettings()
       .then((response) => {
         setAiConfigured(Boolean(response.data.configured));
-        setAiModel(response.data.model || 'gemini-2.5-flash');
+        setAiModel(response.data.model || 'gemini-3.5-flash-lite');
         setAiEnableSearch(Boolean(response.data.enableSearch));
       })
       .catch((err: any) => showToast(err.message || 'تعذر تحميل إعدادات الذكاء الاصطناعي', 'error'));
@@ -1407,13 +1407,12 @@ export const SettingsScreen: React.FC = () => {
                 value={aiModel}
                 list="gemini-model-options"
                 onChange={(event) => setAiModel(event.target.value)}
-                placeholder="gemini-2.5-flash"
+                placeholder="gemini-3.5-flash-lite"
                 className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
               />
               <datalist id="gemini-model-options">
-                <option value="gemini-2.5-flash" />
-                <option value="gemini-2.0-flash" />
-                <option value="gemini-2.5-flash-lite" />
+                <option value="gemini-3.5-flash-lite" />
+                <option value="gemini-3.5-flash" />
               </datalist>
             </label>
           </div>

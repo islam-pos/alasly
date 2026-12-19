@@ -134,7 +134,7 @@ export const createAssistantReply = async (
     provider: process.env.GEMINI_API_KEY ? 'gemini' : process.env.AI_API_KEY ? 'openai-compatible' : undefined,
     apiKey: process.env.GEMINI_API_KEY || process.env.AI_API_KEY,
     model: process.env.GEMINI_API_KEY
-      ? process.env.GEMINI_MODEL || 'gemini-4-hydrogen'
+      ? process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite'
       : process.env.AI_MODEL,
     endpoint: process.env.AI_API_BASE_URL,
     enableSearch: process.env.GEMINI_SEARCH_ENABLED === 'true',
@@ -143,7 +143,7 @@ export const createAssistantReply = async (
 ): Promise<AssistantReply> => {
   const latestQuestion = messages[messages.length - 1]?.content || '';
   const provider = config.provider || (config.endpoint ? 'openai-compatible' : 'gemini');
-  const model = config.model || (provider === 'gemini' ? 'gemini-4-hydrogen' : undefined);
+  const model = config.model?.trim() || (provider === 'gemini' ? 'gemini-3.5-flash-lite' : undefined);
   if (!config.apiKey || !model) {
     return { reply: answerLocalHelp(latestQuestion), mode: 'local' };
   }

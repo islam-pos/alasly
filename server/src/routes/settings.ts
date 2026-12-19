@@ -311,7 +311,7 @@ router.get('/ai', async (req, res) => {
     const setting = await prisma.aiSetting.findUnique({ where: { id: 1 } });
     res.json({
       configured: Boolean(setting?.encryptedKey),
-      model: setting?.model || 'gemini-2.5-flash',
+      model: setting?.model?.trim() || 'gemini-3.5-flash-lite',
       enableSearch: setting?.enableSearch || false,
     });
   } catch (error) {
@@ -323,7 +323,7 @@ router.get('/ai', async (req, res) => {
 router.put('/ai', async (req, res) => {
   if (!await requireAdmin(req as AuthenticatedRequest, res)) return;
   const apiKey = typeof req.body?.apiKey === 'string' ? req.body.apiKey.trim() : '';
-  const model = typeof req.body?.model === 'string' ? req.body.model.trim() : 'gemini-2.5-flash';
+  const model = typeof req.body?.model === 'string' ? req.body.model.trim() : 'gemini-3.5-flash-lite';
   const enableSearch = req.body?.enableSearch === true;
   if (!/^gemini-[a-z0-9._-]+$/i.test(model) || apiKey.length > 500) {
     return res.status(400).json({ error: 'إعدادات Gemini غير صالحة' });
@@ -365,7 +365,7 @@ router.post('/ai/test', async (req, res) => {
     if (!apiKey) return res.status(400).json({ error: 'أدخل مفتاح Gemini أولاً' });
     const requestedModel = typeof req.body?.model === 'string' && req.body.model.trim()
       ? req.body.model.trim()
-      : setting?.model || 'gemini-2.5-flash';
+      : setting?.model?.trim() || 'gemini-3.5-flash-lite';
     if (!/^gemini-[a-z0-9._-]+$/i.test(requestedModel)) {
       return res.status(400).json({ error: 'اسم موديل Gemini غير صالح' });
     }

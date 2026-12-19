@@ -19,7 +19,7 @@ export const getGeminiConfig = async () => {
   const setting = await prisma.aiSetting.findUnique({ where: { id: 1 } });
   return {
     apiKey: decryptKey(setting?.encryptedKey || null) || process.env.GEMINI_API_KEY,
-    model: setting?.model || process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+    model: setting?.model?.trim() || process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite',
     enableSearch: setting?.enableSearch || process.env.GEMINI_SEARCH_ENABLED === 'true',
   };
 };

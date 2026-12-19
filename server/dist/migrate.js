@@ -1514,14 +1514,32 @@ const migrations = [
         CREATE TABLE IF NOT EXISTS "AiSetting" (
           "id" INTEGER NOT NULL PRIMARY KEY DEFAULT 1,
           "encryptedKey" TEXT,
-          "model" TEXT NOT NULL DEFAULT 'gemini-2.5-flash',
+          "model" TEXT NOT NULL DEFAULT 'gemini-3.5-flash-lite',
           "enableSearch" BOOLEAN NOT NULL DEFAULT false,
           "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
         )
       `;
             await prisma_1.prisma.$executeRaw `
         INSERT OR IGNORE INTO "AiSetting" ("id", "model", "enableSearch", "updatedAt")
-        VALUES (1, 'gemini-2.5-flash', false, CURRENT_TIMESTAMP)
+        VALUES (1, 'gemini-3.5-flash-lite', false, CURRENT_TIMESTAMP)
+      `;
+        },
+    },
+    {
+        id: '0034-gemini-default-model',
+        apply: async () => {
+            await ensureColumn('AiSetting', 'model', "TEXT NOT NULL DEFAULT 'gemini-3.5-flash-lite'");
+            await prisma_1.prisma.$executeRaw `
+        UPDATE "AiSetting"
+        SET "model" = 'gemini-3.5-flash-lite',
+            "updatedAt" = CURRENT_TIMESTAMP
+        WHERE "id" = 1
+          AND (TRIM(COALESCE("model", '')) = ''
+            OR "model" IN ('gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite', 'gemini-4-hydrogen'))
+      `;
+            await prisma_1.prisma.$executeRaw `
+        INSERT OR IGNORE INTO "AiSetting" ("id", "model", "enableSearch", "updatedAt")
+        VALUES (1, 'gemini-3.5-flash-lite', false, CURRENT_TIMESTAMP)
       `;
         },
     },
