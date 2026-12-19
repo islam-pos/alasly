@@ -371,7 +371,50 @@ router.post('/ai/test', async (req, res) => {
         const requestedModel = typeof req.body?.model === 'string' && req.body.model.trim()
             ? req.body.model.trim()
             : setting?.model || 'gemini-2.5-flash';
-        const models = [...new Set([requestedModel, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'])];
+        let availableModels = [];
+        try {
+            const listResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, {
+                method: 'GET',
+                headers: { 'x-goog-api-key': apiKey, 'Accept': 'application/json' },
+                signal: AbortSignal.timeout(20_000),
+            });
+            if (listResponse.ok) {
+                const listPayload = await listResponse.json();
+                availableModels = (listPayload.models || [])
+                    .filter((model) => model.supportedGenerationMethods?.includes('generateContent'))
+                    .map((model) => model.name?.replace(/^models\//, '') || '')
+                    .filter((model) => model.length > 0);
+            }
+            else if ([400, 401, 403].includes(listResponse.status)) {
+                const responseText = await listResponse.text();
+                let details = responseText.slice(0, 500);
+                try {
+                    const parsed = JSON.parse(responseText);
+                    if (parsed.error?.message)
+                        details = parsed.error.message.slice(0, 500);
+                }
+                catch { }
+                return res.status(502).json({
+                    error: listResponse.status === 403
+                        ? 'رفض Google المفتاح أو API غير مفعل للمفتاح'
+                        : 'مفتاح Gemini غير صالح',
+                    details,
+                    status: listResponse.status,
+                });
+            }
+        }
+        catch {
+            availableModels = [];
+        }
+        const models = [
+            ...new Set([
+                requestedModel,
+                ...availableModels.filter((model) => model.includes('gemini')),
+                'gemini-2.5-flash',
+                'gemini-2.5-flash-lite',
+                'gemini-2.0-flash',
+            ]),
+        ];
         let lastResponseText = '';
         for (const model of models) {
             for (const apiVersion of ['v1beta', 'v1']) {
@@ -389,7 +432,7 @@ router.post('/ai/test', async (req, res) => {
                     if (response.ok)
                         return res.json({ connected: true, model, apiVersion });
                     lastResponseText = await response.text();
-                    if (response.status === 400 || response.status === 401 || response.status === 403) {
+                    if ([400, 401, 403, 404, 429].includes(response.status)) {
                         let details = lastResponseText.slice(0, 500);
                         try {
                             const parsed = JSON.parse(lastResponseText);
@@ -400,7 +443,11 @@ router.post('/ai/test', async (req, res) => {
                         return res.status(502).json({
                             error: response.status === 403
                                 ? 'رفض Google المفتاح أو API غير مفعل للمفتاح'
-                                : 'مفتاح Gemini أو إعداد النموذج غير صالح',
+                                : response.status === 429
+                                    ? 'تم تجاوز حصة أو حد Gemini للمفتاح'
+                                    : response.status === 404
+                                        ? 'الموديل أو عنوان Gemini API غير متاح في حسابك'
+                                        : 'مفتاح Gemini أو إعداد النموذج غير صالح',
                             details,
                             status: response.status,
                         });
