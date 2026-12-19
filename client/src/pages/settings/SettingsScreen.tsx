@@ -622,6 +622,16 @@ export const SettingsScreen: React.FC = () => {
             ملف المنشأة الضريبي، الفروع، صلاحيات المستخدمين، وسجل العمليات والرقابة (Audit Log)
           </p>
         </div>
+        {user?.role === 'admin' && (
+          <button
+            type="button"
+            onClick={() => setActiveTab('ai')}
+            className="flex items-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-4 py-2.5 text-sm font-black text-violet-800 shadow-sm transition hover:border-violet-300 hover:bg-violet-100"
+          >
+            <Sparkles className="h-4 w-4" />
+            إعدادات الذكاء الاصطناعي
+          </button>
+        )}
         {activeTab === 'branches' && canManageSettings && (
           <div className="flex flex-wrap gap-2">
             <button
