@@ -510,6 +510,8 @@ model Customer {
   openingBalance   Float                      @default(0)
   currentBalance   Float                      @default(0)
   creditLimit      Float                      @default(0)
+  isTechnician     Boolean                    @default(false)
+  loyaltyPoints    Float                      @default(0)
   notes            String?
   active           Boolean                    @default(true)
   createdAt        DateTime                   @default(now())
@@ -523,6 +525,8 @@ model Customer {
   portalLinks      CustomerPortalLink[]
   shortageRequests CustomerShortageRequest[]
   clearings        CustomerSupplierClearing[]
+  technicianInvoices SalesInvoice[]          @relation("InvoiceTechnician")
+  loyaltyPointLogs  LoyaltyPointsLog[]
 }
 
 model CustomerSupplierClearing {
@@ -729,6 +733,55 @@ model Unit {
   items     Item[]
 }
 
+model ItemUnit {
+  id               String             @id @default(uuid())
+  itemId           String
+  item             Item               @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  unitName         String
+  conversionFactor Float              @default(1)
+  barcode          String?
+  retailPrice      Float              @default(0)
+  wholesalePrice   Float              @default(0)
+  fleetPrice       Float              @default(0)
+  salesInvoiceItems SalesInvoiceItem[]
+
+  @@unique([itemId, unitName])
+  @@index([barcode])
+}
+
+model LoyaltyPointsLog {
+  id           String   @id @default(uuid())
+  technicianId String
+  technician   Customer @relation(fields: [technicianId], references: [id], onDelete: Restrict)
+  invoiceId    String?
+  invoice      SalesInvoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  points       Float
+  notes        String?
+  createdAt    DateTime @default(now())
+
+  @@index([technicianId, createdAt])
+  @@index([invoiceId])
+}
+
+model DeliveryNote {
+  id           String       @id @default(uuid())
+  invoiceId    String
+  invoice      SalesInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  deliveryDate DateTime     @default(now())
+  notes        String?
+  createdAt    DateTime     @default(now())
+
+  @@index([invoiceId, deliveryDate])
+}
+
+model AiSetting {
+  id            Int      @id @default(1)
+  encryptedKey  String?
+  model         String   @default("gemini-2.5-flash")
+  enableSearch  Boolean  @default(false)
+  updatedAt     DateTime @updatedAt
+}
+
 model Warehouse {
   id                       String                    @id @default(uuid())
   code                     String                    @unique
@@ -821,6 +874,7 @@ model Item {
   purchasePrice            Float                     @default(0)
   avgCost                  Float                     @default(0)
   sellPrice                Float                     @default(0)
+  listPrice                Float                     @default(0)
   currency                 String                    @default("EGP")
   foreignPrice             Float                     @default(0)
   profitMarginPct          Float                     @default(25)
@@ -850,6 +904,7 @@ model Item {
   kitComponents            PartKitComponent[]        @relation("KitComponentItems")
   alternatives             ItemAlternative[]         @relation("ItemAlternativeSource")
   alternativeOf            ItemAlternative[]         @relation("ItemAlternativeTarget")
+  units                    ItemUnit[]
 }
 
 model ExchangeRate {
@@ -1115,6 +1170,10 @@ model SalesInvoice {
   customer         Customer?          @relation(fields: [customerId], references: [id])
   vehicleId        String?
   vehicle          Vehicle?           @relation(fields: [vehicleId], references: [id])
+  technicianId     String?
+  technician       Customer?          @relation("InvoiceTechnician", fields: [technicianId], references: [id])
+  vehiclePlate     String?
+  isQuotation      Boolean            @default(false)
   repairOrderId    String?            @unique
   repairOrder      RepairOrder?       @relation(fields: [repairOrderId], references: [id])
   warehouseId      String?
@@ -1144,6 +1203,8 @@ model SalesInvoice {
   returns          SalesReturn[]
   payments         InvoicePayment[]
   trialIssue       TrialIssue?
+  loyaltyPointLogs LoyaltyPointsLog[]
+  deliveryNotes    DeliveryNote[]
 }
 
 model InvoicePayment {
@@ -1187,6 +1248,9 @@ model SalesInvoiceItem {
   kitId        String?
   kit          PartKit?     @relation(fields: [kitId], references: [id], onDelete: SetNull)
   technicianId String?
+  unitId       String?
+  unit         ItemUnit?    @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  isFree       Boolean      @default(false)
   createdAt    DateTime     @default(now())
 
   @@index([warehouseId])

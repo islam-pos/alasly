@@ -134,6 +134,15 @@ export const ItemsCatalog: React.FC = () => {
     initialStock: 0,
   });
   const [submitting, setSubmitting] = useState(false);
+  const [itemUnits, setItemUnits] = useState<any[]>([]);
+  const [itemUnitForm, setItemUnitForm] = useState({
+    unitName: '',
+    conversionFactor: 1,
+    barcode: '',
+    retailPrice: 0,
+    wholesalePrice: 0,
+    fleetPrice: 0,
+  });
 
   const [searchParams] = useSearchParams();
   const { success, error } = useToast();
@@ -325,6 +334,10 @@ export const ItemsCatalog: React.FC = () => {
 
   const handleEditItem = (item: any) => {
     setEditingItemId(item.id);
+    setItemUnits([]);
+    void api.getItemUnits(item.id)
+      .then((response) => setItemUnits(response.data))
+      .catch((err: any) => error(err.message || 'تعذر تحميل وحدات الصنف'));
     setFormData({
       nameAr: item.nameAr || '',
       nameEn: item.nameEn || '',
@@ -392,6 +405,31 @@ export const ItemsCatalog: React.FC = () => {
       error(err.response?.data?.error || err.message || 'تعذر تحديث حد الطلب');
     } finally {
       setSavingMinStockItemId(null);
+    }
+  };
+
+  const handleAddItemUnit = async () => {
+    if (!editingItemId || !itemUnitForm.unitName.trim() || itemUnitForm.conversionFactor <= 0) {
+      error('أدخل اسم الوحدة ومعامل تحويل موجب');
+      return;
+    }
+    try {
+      const response = await api.createItemUnit(editingItemId, itemUnitForm);
+      setItemUnits((current) => [...current.filter((unit) => unit.id !== response.data.id), response.data]);
+      setItemUnitForm({ unitName: '', conversionFactor: 1, barcode: '', retailPrice: 0, wholesalePrice: 0, fleetPrice: 0 });
+      success('تمت إضافة وحدة الصنف');
+    } catch (err: any) {
+      error(err.response?.data?.error || err.message || 'تعذر إضافة وحدة الصنف');
+    }
+  };
+
+  const handleDeleteItemUnit = async (unitId: string) => {
+    try {
+      await api.deleteItemUnit(unitId);
+      setItemUnits((current) => current.filter((unit) => unit.id !== unitId));
+      success('تم حذف وحدة الصنف');
+    } catch (err: any) {
+      error(err.response?.data?.error || err.message || 'تعذر حذف وحدة الصنف');
     }
   };
 
@@ -1229,6 +1267,38 @@ export const ItemsCatalog: React.FC = () => {
                   />
                 </div>}
               </div>
+
+              {editingItemId && (
+                <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-black text-amber-950">الوحدات الفرعية للصنف</h4>
+                    <span className="text-[10px] text-amber-800">المعامل يحول الوحدة إلى الوحدة الأساسية بالمخزون</span>
+                  </div>
+                  {itemUnits.length > 0 && (
+                    <div className="space-y-2">
+                      {itemUnits.map((unit) => (
+                        <div key={unit.id} className="grid grid-cols-12 items-center gap-2 rounded-lg bg-white p-2 text-[11px]">
+                          <span className="col-span-3 font-bold">{unit.unitName}</span>
+                          <span className="col-span-2">× {unit.conversionFactor}</span>
+                          <span className="col-span-2">{unit.retailPrice} ج.م</span>
+                          <span className="col-span-2">{unit.wholesalePrice} ج.م</span>
+                          <span className="col-span-2">{unit.fleetPrice} ج.م</span>
+                          <button type="button" onClick={() => void handleDeleteItemUnit(unit.id)} className="col-span-1 text-rose-600">حذف</button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
+                    <input aria-label="اسم الوحدة" value={itemUnitForm.unitName} onChange={(e) => setItemUnitForm({ ...itemUnitForm, unitName: e.target.value })} placeholder="كرتونة / لفة / جركن" className="rounded-lg border border-slate-200 px-2 py-2" />
+                    <input aria-label="معامل التحويل" type="number" min="0.001" step="0.001" value={itemUnitForm.conversionFactor} onChange={(e) => setItemUnitForm({ ...itemUnitForm, conversionFactor: Number(e.target.value) || 0 })} className="rounded-lg border border-slate-200 px-2 py-2" />
+                    <input aria-label="باركود الوحدة" value={itemUnitForm.barcode} onChange={(e) => setItemUnitForm({ ...itemUnitForm, barcode: e.target.value })} placeholder="باركود الوحدة" className="rounded-lg border border-slate-200 px-2 py-2" />
+                    <input aria-label="سعر المستهلك" type="number" min="0" step="0.01" value={itemUnitForm.retailPrice} onChange={(e) => setItemUnitForm({ ...itemUnitForm, retailPrice: Number(e.target.value) || 0 })} placeholder="سعر المستهلك" className="rounded-lg border border-slate-200 px-2 py-2" />
+                    <input aria-label="سعر الجملة" type="number" min="0" step="0.01" value={itemUnitForm.wholesalePrice} onChange={(e) => setItemUnitForm({ ...itemUnitForm, wholesalePrice: Number(e.target.value) || 0 })} placeholder="سعر الجملة" className="rounded-lg border border-slate-200 px-2 py-2" />
+                    <input aria-label="سعر الأساطيل" type="number" min="0" step="0.01" value={itemUnitForm.fleetPrice} onChange={(e) => setItemUnitForm({ ...itemUnitForm, fleetPrice: Number(e.target.value) || 0 })} placeholder="سعر الأساطيل" className="rounded-lg border border-slate-200 px-2 py-2" />
+                  </div>
+                  <button type="button" onClick={() => void handleAddItemUnit()} className="rounded-lg bg-amber-600 px-3 py-2 text-xs font-bold text-white">إضافة وحدة</button>
+                </div>
+              )}
 
               <div className="flex gap-2 pt-3">
                 <button

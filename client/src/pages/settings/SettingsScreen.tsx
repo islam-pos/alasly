@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { 
   Settings, Building, ShieldCheck, History, 
   Save, Plus, MapPin, Phone, Mail, CheckCircle2, Printer,
-  Users, Key, FileText, Search, MessageCircle, Database, Download, RotateCcw, Warehouse, Upload
+  Users, Key, FileText, Search, MessageCircle, Database, Download, RotateCcw, Warehouse, Upload, Sparkles
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -47,7 +47,7 @@ export const SettingsScreen: React.FC = () => {
   const canManageSettings = user?.role === 'admin' || user?.permissions?.includes('manage_settings') === true;
   const canManageRoles = canManageSettings;
   const canViewAuditLogs = user?.role === 'admin' || user?.permissions?.includes('view_audit_logs') === true;
-  const [activeTab, setActiveTab] = useState<'company' | 'branches' | 'rbac' | 'users' | 'audit' | 'integrations' | 'backups'>('company');
+  const [activeTab, setActiveTab] = useState<'company' | 'branches' | 'rbac' | 'users' | 'audit' | 'integrations' | 'ai' | 'backups'>('company');
   const [loading, setLoading] = useState(true);
   const [backups, setBackups] = useState<{ id: string; type: 'daily' | 'manual'; date: string; sizeBytes: number; offsiteStatus: string }[]>([]);
   const [restorePending, setRestorePending] = useState(false);
@@ -55,6 +55,12 @@ export const SettingsScreen: React.FC = () => {
   const [operationsHealth, setOperationsHealth] = useState<any>(null);
   const [loadingBackups, setLoadingBackups] = useState(false);
   const [backupBusy, setBackupBusy] = useState(false);
+  const [aiApiKey, setAiApiKey] = useState('');
+  const [aiModel, setAiModel] = useState('gemini-2.5-flash');
+  const [aiEnableSearch, setAiEnableSearch] = useState(false);
+  const [aiConfigured, setAiConfigured] = useState(false);
+  const [savingAi, setSavingAi] = useState(false);
+  const [testingAi, setTestingAi] = useState(false);
 
   // Data states
   const [company, setCompany] = useState<any>({});
@@ -196,6 +202,9 @@ export const SettingsScreen: React.FC = () => {
       case 'integrations':
         if (user?.role === 'admin') setActiveTab('integrations');
         break;
+      case 'ai':
+        if (user?.role === 'admin') setActiveTab('ai');
+        break;
       case 'backups':
         if (user?.role === 'admin') setActiveTab('backups');
         break;
@@ -215,6 +224,17 @@ export const SettingsScreen: React.FC = () => {
       .then((response) => setPermissionReview(response.data))
       .catch((err: any) => showToast(err.message || 'تعذر تحميل تاريخ مراجعة الصلاحيات', 'error'));
   }, [activeTab, showToast]);
+
+  useEffect(() => {
+    if (activeTab !== 'ai' || user?.role !== 'admin') return;
+    api.settings.getAiSettings()
+      .then((response) => {
+        setAiConfigured(Boolean(response.data.configured));
+        setAiModel(response.data.model || 'gemini-2.5-flash');
+        setAiEnableSearch(Boolean(response.data.enableSearch));
+      })
+      .catch((err: any) => showToast(err.message || 'تعذر تحميل إعدادات الذكاء الاصطناعي', 'error'));
+  }, [activeTab, showToast, user?.role]);
 
   const handleMarkPermissionsReviewed = async () => {
     setSavingPermissionReview(true);
@@ -559,6 +579,36 @@ export const SettingsScreen: React.FC = () => {
     });
   };
 
+  const handleSaveAiSettings = async () => {
+    setSavingAi(true);
+    try {
+      const response = await api.settings.saveAiSettings({
+        ...(aiApiKey ? { apiKey: aiApiKey } : {}),
+        model: aiModel,
+        enableSearch: aiEnableSearch,
+      });
+      setAiConfigured(Boolean(response.data?.configured));
+      setAiApiKey('');
+      showToast('تم حفظ إعدادات الذكاء الاصطناعي بنجاح', 'success');
+    } catch (err: any) {
+      showToast(err.message || 'تعذر حفظ إعدادات الذكاء الاصطناعي', 'error');
+    } finally {
+      setSavingAi(false);
+    }
+  };
+
+  const handleTestAiSettings = async () => {
+    setTestingAi(true);
+    try {
+      await api.settings.testAiSettings({ ...(aiApiKey ? { apiKey: aiApiKey } : {}), model: aiModel });
+      showToast('تم الاتصال بـ Google Gemini بنجاح', 'success');
+    } catch (err: any) {
+      showToast(err.response?.data?.error || err.message || 'فشل اختبار اتصال Gemini', 'error');
+    } finally {
+      setTestingAi(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -661,6 +711,17 @@ export const SettingsScreen: React.FC = () => {
           >
             <MessageCircle className="w-4 h-4" />
             ربط التنبيهات
+          </button>
+        )}
+        {user?.role === 'admin' && (
+          <button
+            onClick={() => setActiveTab('ai')}
+            className={`pb-4 px-4 font-bold text-sm border-b-2 flex items-center gap-2 whitespace-nowrap transition ${
+              activeTab === 'ai' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <Sparkles className="w-4 h-4" />
+            الذكاء الاصطناعي
           </button>
         )}
         {user?.role === 'admin' && (
@@ -1292,6 +1353,67 @@ export const SettingsScreen: React.FC = () => {
             </table>
           </div>
         </div>
+      )}
+
+      {activeTab === 'ai' && user?.role === 'admin' && (
+        <section className="space-y-5 rounded-b-2xl border border-slate-200 border-t-0 bg-white p-6">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-black text-slate-900">إعدادات Google AI Studio</h2>
+              <p className="mt-1 text-sm text-slate-500">حفظ مفتاح Gemini وتشغيل المساعد الذكي داخل النظام.</p>
+            </div>
+            <span className={`rounded-full px-3 py-1 text-xs font-bold ${aiConfigured ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
+              {aiConfigured ? 'المفتاح محفوظ' : 'غير مهيأ'}
+            </span>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <label className="space-y-2 text-sm font-bold text-slate-700">
+              <span>GEMINI_API_KEY</span>
+              <input
+                type="password"
+                value={aiApiKey}
+                onChange={(event) => setAiApiKey(event.target.value)}
+                placeholder={aiConfigured ? 'اتركه فارغاً للاحتفاظ بالمفتاح الحالي' : 'الصق مفتاح Google AI Studio'}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
+              />
+            </label>
+            <label className="space-y-2 text-sm font-bold text-slate-700">
+              <span>الموديل</span>
+              <input
+                value={aiModel}
+                readOnly
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-600"
+              />
+            </label>
+          </div>
+          <label className="flex items-center gap-2 text-sm font-bold text-slate-700">
+            <input
+              type="checkbox"
+              checked={aiEnableSearch}
+              onChange={(event) => setAiEnableSearch(event.target.checked)}
+              className="h-4 w-4 accent-blue-600"
+            />
+            تفعيل البحث عبر Google عند احتياج المساعد لمعلومات حديثة
+          </label>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={handleTestAiSettings}
+              disabled={testingAi || (!aiApiKey && !aiConfigured)}
+              className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-bold text-blue-700 disabled:opacity-50"
+            >
+              {testingAi ? 'جارٍ الاختبار...' : 'اختبار الاتصال'}
+            </button>
+            <button
+              type="button"
+              onClick={handleSaveAiSettings}
+              disabled={savingAi}
+              className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+            >
+              {savingAi ? 'جارٍ الحفظ...' : 'حفظ إعدادات Gemini'}
+            </button>
+          </div>
+        </section>
       )}
 
       {activeTab === 'integrations' && user?.role === 'admin' && <NotificationIntegrations />}

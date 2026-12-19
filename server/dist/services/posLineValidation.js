@@ -17,6 +17,14 @@ const isValidPosLine = (line) => {
     if ((candidate.kitId !== undefined || candidate.kitGroupId !== undefined)
         && (!Number.isSafeInteger(Number(candidate.kitQuantity)) || Number(candidate.kitQuantity) < 1))
         return false;
+    if (candidate.unitId !== undefined && candidate.unitId !== null
+        && (typeof candidate.unitId !== 'string' || !candidate.unitId.trim()))
+        return false;
+    if (candidate.conversionFactor !== undefined
+        && (!Number.isFinite(Number(candidate.conversionFactor)) || Number(candidate.conversionFactor) <= 0))
+        return false;
+    if (candidate.isFree !== undefined && typeof candidate.isFree !== 'boolean')
+        return false;
     if (typeof candidate.itemId === 'string')
         return candidate.itemId.trim().length > 0;
     return candidate.itemId === null

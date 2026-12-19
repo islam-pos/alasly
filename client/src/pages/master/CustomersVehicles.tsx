@@ -50,6 +50,8 @@ export const CustomersVehicles: React.FC = () => {
     taxNumber: '',
     customerType: 'INDIVIDUAL',
     creditLimit: 5000,
+    isTechnician: false,
+    loyaltyPoints: 0,
     alsoSupplier: false,
   });
 
@@ -135,6 +137,8 @@ export const CustomersVehicles: React.FC = () => {
         taxNumber: '',
         customerType: 'INDIVIDUAL',
         creditLimit: 5000,
+        isTechnician: false,
+        loyaltyPoints: 0,
         alsoSupplier: false,
       });
       if (!editingCustomerId) await loadData();
@@ -158,6 +162,8 @@ export const CustomersVehicles: React.FC = () => {
       taxNumber: customer.taxNumber || '',
       customerType: customer.customerType || 'INDIVIDUAL',
       creditLimit: Number(customer.creditLimit) || 0,
+      isTechnician: Boolean(customer.isTechnician),
+      loyaltyPoints: Number(customer.loyaltyPoints) || 0,
       alsoSupplier: false,
     } : {
       name: '',
@@ -170,6 +176,8 @@ export const CustomersVehicles: React.FC = () => {
       taxNumber: '',
       customerType: 'INDIVIDUAL',
       creditLimit: 5000,
+      isTechnician: false,
+      loyaltyPoints: 0,
       alsoSupplier: false,
     });
     setCustomerModalOpen(true);
@@ -677,6 +685,23 @@ export const CustomersVehicles: React.FC = () => {
                 <input type="checkbox" checked={customerForm.whatsappOptIn} onChange={(e) => setCustomerForm({ ...customerForm, whatsappOptIn: e.target.checked })} className="h-4 w-4" />
                 وافق العميل على استلام الفواتير عبر واتساب
               </label>
+              <label className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-bold text-amber-900">
+                <input type="checkbox" checked={customerForm.isTechnician} onChange={(e) => setCustomerForm({ ...customerForm, isTechnician: e.target.checked })} className="h-4 w-4 accent-amber-600" />
+                حساب فني / ميكانيكي يستحق نقاط ولاء
+              </label>
+              {customerForm.isTechnician && (
+                <div className="rounded-xl border border-amber-200 bg-white p-3">
+                  <label className="block text-xs font-bold text-slate-700">رصيد النقاط الحالي</label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={customerForm.loyaltyPoints}
+                    onChange={(e) => setCustomerForm({ ...customerForm, loyaltyPoints: Math.max(0, Number(e.target.value) || 0) })}
+                    className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 font-mono"
+                  />
+                </div>
+              )}
 
               <div>
                 <label className="block font-bold text-slate-700 mb-1">الحد الائتماني (ج.م)</label>

@@ -50,6 +50,9 @@ export const PosScreen: React.FC = () => {
   const [categories, setCategories] = useState<any[]>([]);
   const [units, setUnits] = useState<any[]>([]);
   const [vehicles, setVehicles] = useState<any[]>([]);
+  const [technicians, setTechnicians] = useState<any[]>([]);
+  const [selectedTechnicianId, setSelectedTechnicianId] = useState('');
+  const [vehiclePlate, setVehiclePlate] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [barcodeInput, setBarcodeInput] = useState('');
@@ -88,6 +91,7 @@ export const PosScreen: React.FC = () => {
   const [freeLineUnitId, setFreeLineUnitId] = useState('');
   const [freeLineInitialStock, setFreeLineInitialStock] = useState(1);
   const [freeLineCostPrice, setFreeLineCostPrice] = useState(0);
+  const [freeLineIsFree, setFreeLineIsFree] = useState(false);
   const [savingFreeLine, setSavingFreeLine] = useState(false);
   const [quickPurchaseOpen, setQuickPurchaseOpen] = useState(false);
   const [quickPurchaseItemQuery, setQuickPurchaseItemQuery] = useState('');
@@ -150,6 +154,12 @@ export const PosScreen: React.FC = () => {
       setVehicles(vehiclesRes.data);
     } catch (err) {
       console.error(err);
+    }
+    try {
+      const techniciansRes = await api.getTechnicians();
+      setTechnicians(techniciansRes.data);
+    } catch (err) {
+      console.error('Could not load technicians:', err);
     }
     if (canRegisterInventoryItem) {
       try {
@@ -290,6 +300,12 @@ export const PosScreen: React.FC = () => {
     }
 
     setSuggestedAlternatives([]);
+    let itemUnits: any[] = [];
+    try {
+      itemUnits = (await api.getItemUnits(item.id)).data || [];
+    } catch (err) {
+      console.error('Could not load item units:', err);
+    }
     setCart((prev) => {
       const existing = prev.find((i) => i.itemId === item.id && i.itemType === 'PART');
       if (existing) {
@@ -313,6 +329,9 @@ export const PosScreen: React.FC = () => {
           quantity: 1,
           maxAvailable: item.availableQuantity,
           itemType: 'PART',
+          unitId: null,
+          conversionFactor: 1,
+          itemUnits,
         },
       ];
     });
@@ -371,6 +390,9 @@ export const PosScreen: React.FC = () => {
       ...(line.itemId ? {} : { description: line.name, itemType: 'LABOR' }),
       quantity: line.quantity,
       unitPrice: line.unitPrice,
+      unitId: line.unitId || null,
+      conversionFactor: line.conversionFactor || 1,
+      isFree: line.isFree === true,
     }];
   });
 
@@ -454,7 +476,8 @@ export const PosScreen: React.FC = () => {
             error(`لا يمكن خفض كمية القطعة المركبة عن ${i.trialRequiredQuantity}؛ امسح المرتجع الصحيح من إذن التجربة`);
             return i;
           }
-          if (i.itemId && newQty > i.maxAvailable) {
+          const requiredBaseQuantity = newQty * (Number(i.conversionFactor) > 0 ? Number(i.conversionFactor) : 1);
+          if (i.itemId && requiredBaseQuantity > i.maxAvailable) {
             error(`الكمية المطلوبة تتجاوز المتاح بالمخزن (${i.maxAvailable})`);
             return i;
           }
@@ -470,6 +493,23 @@ export const PosScreen: React.FC = () => {
     setCart((prev) => prev.map((item) =>
       item.cartId === cartId && item.itemType !== 'KIT' ? { ...item, unitPrice } : item,
     ));
+  };
+
+  const updateItemUnit = (cartId: string, unitId: string) => {
+    setCart((prev) => prev.map((item) => {
+      if (item.cartId !== cartId) return item;
+      if (!unitId) return { ...item, unitId: null, conversionFactor: 1, unitPrice: item.baseUnitPrice ?? item.unitPrice, baseUnitPrice: item.baseUnitPrice ?? item.unitPrice };
+      const unit = item.itemUnits?.find((candidate: any) => candidate.id === unitId);
+      if (!unit) return item;
+      const baseUnitPrice = item.baseUnitPrice ?? item.unitPrice;
+      return {
+        ...item,
+        unitId,
+        conversionFactor: Number(unit.conversionFactor) || 1,
+        baseUnitPrice,
+        unitPrice: Number(unit.retailPrice) > 0 ? Number(unit.retailPrice) : baseUnitPrice,
+      };
+    }));
   };
 
   const removeFromCart = (cartId: string) => {
@@ -505,6 +545,8 @@ export const PosScreen: React.FC = () => {
         customerId: selectedCustomerId || null,
         customerName: selectedCustomerId ? null : selectedCustomerName.trim() || null,
         vehicleId: selectedVehicleId || null,
+        technicianId: selectedTechnicianId || null,
+        vehiclePlate: vehiclePlate.trim() || null,
         discount,
         items: serializeCartLines(cart),
       });
@@ -904,8 +946,10 @@ export const PosScreen: React.FC = () => {
         quantity: freeLineQuantity,
         maxAvailable: null,
         itemType: 'LABOR',
+        isFree: freeLineIsFree,
       }]);
       setFreeLineModalOpen(false);
+      setFreeLineIsFree(false);
       success('تمت إضافة البند الحر إلى الفاتورة');
       return;
     }
@@ -964,6 +1008,9 @@ export const PosScreen: React.FC = () => {
         quantity: freeLineQuantity,
         maxAvailable: product.availableQuantity ?? freeLineInitialStock,
         itemType: 'PART',
+        unitId: freeLineUnitId,
+        conversionFactor: 1,
+        isFree: freeLineIsFree,
       }]);
       setFreeLineModalOpen(false);
       success(`تم تسجيل ${product.nameAr} بالمخزون وإضافته إلى الفاتورة`);
@@ -975,7 +1022,7 @@ export const PosScreen: React.FC = () => {
   };
 
   // Calculation
-  const subtotal = cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+  const subtotal = cart.reduce((sum, item) => sum + (item.isFree ? 0 : item.unitPrice * item.quantity), 0);
   const taxable = Math.max(0, subtotal - discount);
   const grandTotal = Math.round((taxable + Number.EPSILON) * 100) / 100;
   const splitTotalPaid = cashPaid + cardPaid + bankPaid;
@@ -1022,6 +1069,8 @@ export const PosScreen: React.FC = () => {
         customerId: selectedCustomerId || null,
         customerName: selectedCustomerId ? null : selectedCustomerName.trim() || null,
         vehicleId: selectedVehicleId || null,
+        technicianId: selectedTechnicianId || null,
+        vehiclePlate: vehiclePlate.trim() || null,
         items: serializeCartLines(cart),
         discount,
         paymentMethod,
@@ -1640,6 +1689,27 @@ export const PosScreen: React.FC = () => {
               ))}
             </select>
           )}
+          <select
+            value={selectedTechnicianId}
+            onChange={(event) => setSelectedTechnicianId(event.target.value)}
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700"
+          >
+            <option value="">بدون فني / ميكانيكي</option>
+            {technicians.map((technician) => (
+              <option key={technician.id} value={technician.id}>
+                {technician.name}{typeof technician.loyaltyPoints === 'number' ? ` • ${technician.loyaltyPoints} نقطة` : ''}
+              </option>
+            ))}
+          </select>
+          <input
+            type="text"
+            value={vehiclePlate}
+            onChange={(event) => setVehiclePlate(event.target.value)}
+            maxLength={50}
+            placeholder="لوحة السيارة (اختياري)"
+            aria-label="لوحة السيارة"
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700"
+          />
           <label className={`flex items-center gap-2 text-xs font-semibold ${selectedVehicleId ? 'text-slate-700' : 'text-slate-400'}`}>
             <input
               type="checkbox"
@@ -1668,6 +1738,19 @@ export const PosScreen: React.FC = () => {
               >
                 <div className="flex-1 min-w-0">
                   <div className="text-xs font-bold text-slate-800 truncate">{it.name}</div>
+                  {it.itemType === 'PART' && it.itemUnits?.length > 0 && (
+                    <select
+                      value={it.unitId || ''}
+                      onChange={(event) => updateItemUnit(it.cartId, event.target.value)}
+                      aria-label={`وحدة ${it.name}`}
+                      className="mt-1 max-w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10px] font-bold"
+                    >
+                      <option value="">الوحدة الأساسية</option>
+                      {it.itemUnits.map((unit: any) => (
+                        <option key={unit.id} value={unit.id}>{unit.unitName} × {unit.conversionFactor}</option>
+                      ))}
+                    </select>
+                  )}
                   <div className="text-[11px] text-brand-600 font-bold mt-0.5">
                     <label className="inline-flex items-center gap-1">
                       <span>السعر:</span>
@@ -1685,6 +1768,11 @@ export const PosScreen: React.FC = () => {
                     {' '}ج.م × {it.quantity} ={' '}
                     <span className="text-slate-900 font-black">{it.unitPrice * it.quantity} ج.م</span>
                   </div>
+                  {it.itemType === 'PART' && !it.isFree && Number(it.costPrice) > 0 && it.unitPrice < Number(it.costPrice) && (
+                    <div className="mt-1 text-[10px] font-black text-rose-700">
+                      ⚠️ سعر البيع أقل من تكلفة الوحدة
+                    </div>
+                  )}
                 </div>
 
                 {/* Qty controls */}
@@ -2273,6 +2361,16 @@ export const PosScreen: React.FC = () => {
                 />
               </label>
             </div>
+
+            <label className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-bold text-emerald-900">
+              <input
+                type="checkbox"
+                checked={freeLineIsFree}
+                onChange={(event) => setFreeLineIsFree(event.target.checked)}
+                className="h-4 w-4 accent-emerald-700"
+              />
+              تسجيل البند مجانياً بقيمة صفر في الفاتورة
+            </label>
 
             <label className={`flex items-start gap-2 rounded-xl border p-3 text-xs ${canRegisterInventoryItem ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-slate-200 bg-slate-50 text-slate-500'}`}>
               <input

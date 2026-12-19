@@ -95,6 +95,92 @@ router.get('/receivables/aging', async (req: AuthenticatedRequest, res) => {
   }
 });
 
+router.get('/technicians', async (req: AuthenticatedRequest, res) => {
+  try {
+    const technicians = await prisma.customer.findMany({
+      where: { isTechnician: true, active: true },
+      select: { id: true, name: true, phone: true, loyaltyPoints: true },
+      orderBy: { name: 'asc' },
+    });
+    res.json({ data: technicians });
+  } catch (error) {
+    console.error('Failed to load technicians:', error);
+    res.status(500).json({ error: 'تعذر تحميل الفنيين' });
+  }
+});
+
+router.post('/technicians/:id/loyalty', async (req: AuthenticatedRequest, res) => {
+  const points = Number(req.body?.points);
+  if (!Number.isFinite(points) || points === 0) {
+    return res.status(400).json({ error: 'قيمة نقاط الولاء غير صالحة' });
+  }
+  try {
+    const technician = await prisma.customer.findFirst({
+      where: { id: req.params.id, isTechnician: true, active: true },
+      select: { id: true, loyaltyPoints: true },
+    });
+    if (!technician) return res.status(404).json({ error: 'الفني غير موجود' });
+    if (technician.loyaltyPoints + points < 0) {
+      return res.status(400).json({ error: 'رصيد نقاط الولاء غير كافٍ' });
+    }
+    await prisma.$transaction(async (tx) => {
+      await tx.customer.update({
+        where: { id: technician.id },
+        data: { loyaltyPoints: { increment: points } },
+      });
+      await tx.loyaltyPointsLog.create({
+        data: {
+          technicianId: technician.id,
+          points,
+          notes: typeof req.body?.notes === 'string' ? req.body.notes.trim().slice(0, 500) || null : null,
+        },
+      });
+    });
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Failed to adjust technician loyalty points:', error);
+    res.status(500).json({ error: 'تعذر تحديث نقاط الولاء' });
+  }
+});
+
+router.get('/invoices/:id/delivery-notes', async (req: AuthenticatedRequest, res) => {
+  try {
+    const invoice = await prisma.salesInvoice.findFirst({
+      where: { id: req.params.id, ...branchWhere(req) },
+      include: { deliveryNotes: { orderBy: { deliveryDate: 'desc' } } },
+    });
+    if (!invoice) return res.status(404).json({ error: 'الفاتورة غير موجودة' });
+    res.json({ data: invoice.deliveryNotes });
+  } catch (error) {
+    console.error('Failed to load delivery notes:', error);
+    res.status(500).json({ error: 'تعذر تحميل إذونات التسليم' });
+  }
+});
+
+router.post('/invoices/:id/delivery-notes', async (req: AuthenticatedRequest, res) => {
+  try {
+    const invoice = await prisma.salesInvoice.findFirst({
+      where: { id: req.params.id, ...branchWhere(req) },
+      select: { id: true },
+    });
+    if (!invoice) return res.status(404).json({ error: 'الفاتورة غير موجودة' });
+    const deliveryDate = typeof req.body?.deliveryDate === 'string' && req.body.deliveryDate
+      ? new Date(req.body.deliveryDate)
+      : new Date();
+    if (Number.isNaN(deliveryDate.getTime())) {
+      return res.status(400).json({ error: 'تاريخ التسليم غير صالح' });
+    }
+    const notes = typeof req.body?.notes === 'string' ? req.body.notes.trim().slice(0, 1000) || null : null;
+    const deliveryNote = await prisma.deliveryNote.create({
+      data: { invoiceId: invoice.id, deliveryDate, notes },
+    });
+    res.status(201).json({ data: deliveryNote });
+  } catch (error) {
+    console.error('Failed to create delivery note:', error);
+    res.status(500).json({ error: 'تعذر إنشاء إذن التسليم' });
+  }
+});
+
 router.post('/invoices/:id/payments', async (req: AuthenticatedRequest, res) => {
   const requestedAmount = Number(req.body?.amount);
   const amount = Number.isFinite(requestedAmount) ? Math.round(requestedAmount * 100) / 100 : Number.NaN;
@@ -1316,6 +1402,8 @@ router.post('/pos', async (req: AuthenticatedRequest, res) => {
       bankId,
       notes,
       trialIssueId,
+      technicianId,
+      vehiclePlate,
     } = req.body;
     const enteredCustomerName = typeof req.body?.customerName === 'string' ? req.body.customerName.trim() : '';
     let resolvedCustomerId = typeof customerId === 'string' && customerId.trim() ? customerId.trim() : null;
@@ -1415,17 +1503,20 @@ router.post('/pos', async (req: AuthenticatedRequest, res) => {
         },
       });
 
+      const conversionFactor = Number((it as any).conversionFactor || 1);
+      const deductQuantity = Number(it.quantity) * (Number.isFinite(conversionFactor) && conversionFactor > 0 ? conversionFactor : 1);
       const availableQuantity = (balance?.quantity || 0) - (balance?.reservedQty || 0);
       const availableForSale = availableQuantity + (trialReservedQuantities.get(it.itemId) || 0);
-      if (!balance || availableForSale < Number(it.quantity)) {
+      if (!balance || availableForSale < deductQuantity) {
         const itemObj = await prisma.item.findUnique({ where: { id: it.itemId } });
         return res.status(400).json({
-          error: `الكمية المتوفرة من الصنف (${itemObj?.nameAr || it.itemId}) غير كافية! المتوفر: ${availableForSale}، المطلوب: ${it.quantity}`,
+          error: `الكمية المتوفرة من الصنف (${itemObj?.nameAr || it.itemId}) غير كافية! المتوفر: ${availableForSale}، المطلوب: ${deductQuantity}`,
         });
       }
     }
 
-    const subtotal = items.reduce((sum: number, it: any) => sum + (parseFloat(it.unitPrice) * parseInt(it.quantity)), 0);
+    const subtotal = items.reduce((sum: number, it: any) =>
+      sum + (it.isFree ? 0 : (parseFloat(it.unitPrice) * parseInt(it.quantity))), 0);
     const disc = parseFloat(discount) || 0;
     const taxable = Math.max(0, subtotal - disc);
     const taxAmount = 0;
@@ -1533,6 +1624,9 @@ router.post('/pos', async (req: AuthenticatedRequest, res) => {
           invoiceNumber,
           customerId: resolvedCustomerId,
           vehicleId: vehicleId || null,
+          technicianId: typeof technicianId === 'string' && technicianId.trim() ? technicianId.trim() : null,
+          vehiclePlate: typeof vehiclePlate === 'string' && vehiclePlate.trim() ? vehiclePlate.trim().slice(0, 50) : null,
+          isQuotation: false,
           warehouseId: defaultWarehouse,
           branchId: saleBranchId,
           invoiceType: 'POS',
@@ -1561,8 +1655,9 @@ router.post('/pos', async (req: AuthenticatedRequest, res) => {
                     discount: 0,
                     taxRate: 0,
                     taxAmount: 0,
-                    total: Number(it.unitPrice) * Number(it.quantity),
+                    total: it.isFree ? 0 : Number(it.unitPrice) * Number(it.quantity),
                     itemType: 'LABOR',
+                    isFree: it.isFree === true,
                   };
                 }
                 const itemObj = await tx.item.findUnique({ where: { id: it.itemId } });
@@ -1579,8 +1674,10 @@ router.post('/pos', async (req: AuthenticatedRequest, res) => {
                   discount: parseFloat(it.discount) || 0,
                   taxRate: 0,
                   taxAmount: 0,
-                  total: itemTotal,
+                  total: it.isFree ? 0 : itemTotal,
                   itemType: 'PART',
+                  unitId: typeof it.unitId === 'string' && it.unitId.trim() ? it.unitId.trim() : null,
+                  isFree: it.isFree === true,
                 };
               })
             ),
@@ -1593,7 +1690,8 @@ router.post('/pos', async (req: AuthenticatedRequest, res) => {
       let costOfGoods = 0;
       for (const it of items) {
         if (it.itemId === null) continue;
-        const qty = Number(it.quantity);
+        const conversionFactor = Number((it as any).conversionFactor || 1);
+        const qty = Number(it.quantity) * (Number.isFinite(conversionFactor) && conversionFactor > 0 ? conversionFactor : 1);
         const itemObj = await tx.item.findUnique({ where: { id: it.itemId } });
 
         const reservedTrialQuantity = trialReservedQuantities.get(it.itemId) || 0;
@@ -1675,6 +1773,29 @@ router.post('/pos', async (req: AuthenticatedRequest, res) => {
         });
         if (inv.customer) {
           inv.customer = { ...inv.customer, currentBalance: updatedCustomer.currentBalance };
+        }
+      }
+
+      if (typeof technicianId === 'string' && technicianId.trim()) {
+        const technician = await tx.customer.findFirst({
+          where: { id: technicianId.trim(), active: true, isTechnician: true },
+          select: { id: true },
+        });
+        if (!technician) throw new Error('الفني المحدد غير موجود أو غير مصنف كفني');
+        const points = Math.floor(grandTotal / 50);
+        if (points > 0) {
+          await tx.customer.update({
+            where: { id: technician.id },
+            data: { loyaltyPoints: { increment: points } },
+          });
+          await tx.loyaltyPointsLog.create({
+            data: {
+              technicianId: technician.id,
+              invoiceId: inv.id,
+              points,
+              notes: `نقاط فاتورة رقم ${invoiceNumber}`,
+            },
+          });
         }
       }
 
@@ -1776,6 +1897,8 @@ router.post('/quotations', async (req: AuthenticatedRequest, res) => {
       items,
       discount = 0,
       notes,
+      technicianId,
+      vehiclePlate,
     } = req.body || {};
     const hasPermission = (permission: string) =>
       req.authenticatedRole === 'admin' || req.rolePermissions?.includes(permission) === true;
@@ -1811,7 +1934,8 @@ router.post('/quotations', async (req: AuthenticatedRequest, res) => {
       : await prisma.warehouse.findFirst({ where: { code: 'WH-MAIN' } });
     if (!warehouse) return res.status(400).json({ error: 'اختر مخزناً صالحاً لعرض السعر' });
 
-    const subtotal = items.reduce((sum: number, item: any) => sum + Number(item.unitPrice) * Number(item.quantity), 0);
+    const subtotal = items.reduce((sum: number, item: any) =>
+      sum + (item.isFree === true ? 0 : Number(item.unitPrice) * Number(item.quantity)), 0);
     const taxable = Math.max(0, subtotal - Number(discount));
     const taxAmount = 0;
     const grandTotal = taxable;
@@ -1819,7 +1943,7 @@ router.post('/quotations', async (req: AuthenticatedRequest, res) => {
 
     const { quotation, createdItems } = await withInvoiceTransaction(prisma, async (tx) => {
       const invoiceNumber = await nextInvoiceNumber(tx, 'QUO');
-      const resolvedItems: { product: any; quantity: number; unitPrice: number }[] = [];
+      const resolvedItems: { product: any; quantity: number; unitPrice: number; unitId: string | null; isFree: boolean }[] = [];
       const created: { id: string; nameAr: string }[] = [];
       for (const line of items) {
         let product;
@@ -1862,6 +1986,8 @@ router.post('/quotations', async (req: AuthenticatedRequest, res) => {
           product,
           quantity: Number(line.quantity),
           unitPrice: Number(line.unitPrice),
+          unitId: typeof line.unitId === 'string' && line.unitId.trim() ? line.unitId.trim() : null,
+          isFree: line.isFree === true,
         });
       }
 
@@ -1869,6 +1995,9 @@ router.post('/quotations', async (req: AuthenticatedRequest, res) => {
         data: {
           invoiceNumber,
           customerId: customerId || null,
+          technicianId: typeof technicianId === 'string' && technicianId.trim() ? technicianId.trim() : null,
+          vehiclePlate: typeof vehiclePlate === 'string' && vehiclePlate.trim() ? vehiclePlate.trim().slice(0, 50) : null,
+          isQuotation: true,
           warehouseId: warehouse.id,
           branchId: branchId || null,
           invoiceType: 'QUOTATION',
@@ -1883,10 +2012,12 @@ router.post('/quotations', async (req: AuthenticatedRequest, res) => {
           notes: typeof notes === 'string' ? notes.trim() || null : null,
           createdById: req.user?.id || null,
           items: {
-            create: resolvedItems.map(({ product, quantity, unitPrice }) => {
+            create: resolvedItems.map(({ product, quantity, unitPrice, unitId, isFree }) => {
               const lineSubtotal = unitPrice * quantity;
               return {
                 itemId: product.id,
+                unitId,
+                isFree,
                 description: product.nameAr,
                 quantity,
                 unitPrice,
@@ -1894,7 +2025,7 @@ router.post('/quotations', async (req: AuthenticatedRequest, res) => {
                 discount: 0,
                 taxRate: 0,
                 taxAmount: 0,
-                total: lineSubtotal,
+                total: isFree ? 0 : lineSubtotal,
                 itemType: 'PART',
               };
             }),
@@ -2008,6 +2139,9 @@ router.post('/invoices/:id/convert-quotation', async (req: AuthenticatedRequest,
           invoiceNumber,
           quotationId: quotation.id,
           customerId: quotation.customerId,
+          technicianId: quotation.technicianId,
+          vehiclePlate: quotation.vehiclePlate,
+          isQuotation: false,
           warehouseId: quotation.warehouseId,
           branchId: quotation.branchId,
           invoiceType: 'POS',
@@ -2030,6 +2164,8 @@ router.post('/invoices/:id/convert-quotation', async (req: AuthenticatedRequest,
               description: line.description,
               quantity: line.quantity,
               unitPrice: line.unitPrice,
+              unitId: line.unitId,
+              isFree: line.isFree,
               costPrice: products.get(line.itemId!)?.avgCost || 0,
               discount: line.discount,
               taxRate: line.taxRate,

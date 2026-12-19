@@ -707,6 +707,45 @@ const apiClient = {
     fetch(`${BASE_URL}/sales/pos/payment-banks`, { headers: getHeaders() })
       .then((res) => handleResponse<{ data: { id: string; bankName: string }[] }>(res)),
 
+  getTechnicians: () =>
+    fetch(`${BASE_URL}/sales/technicians`, { headers: getHeaders() })
+      .then((res) => handleResponse<{ data: any[] }>(res)),
+
+  adjustTechnicianLoyalty: (id: string, data: { points: number; notes?: string }) =>
+    fetch(`${BASE_URL}/sales/technicians/${encodeURIComponent(id)}/loyalty`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  getDeliveryNotes: (invoiceId: string) =>
+    fetch(`${BASE_URL}/sales/invoices/${encodeURIComponent(invoiceId)}/delivery-notes`, { headers: getHeaders() })
+      .then((res) => handleResponse<{ data: any[] }>(res)),
+
+  createDeliveryNote: (invoiceId: string, data: { deliveryDate?: string; notes?: string }) =>
+    fetch(`${BASE_URL}/sales/invoices/${encodeURIComponent(invoiceId)}/delivery-notes`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  getItemUnits: (itemId: string) =>
+    fetch(`${BASE_URL}/items/${encodeURIComponent(itemId)}/units`, { headers: getHeaders() })
+      .then((res) => handleResponse<{ data: any[] }>(res)),
+
+  createItemUnit: (itemId: string, data: any) =>
+    fetch(`${BASE_URL}/items/${encodeURIComponent(itemId)}/units`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  deleteItemUnit: (unitId: string) =>
+    fetch(`${BASE_URL}/items/units/${encodeURIComponent(unitId)}`, {
+      method: 'DELETE',
+      headers: getHeaders(),
+    }).then((res) => handleResponse<any>(res)),
+
   createPosInventoryItem: (data: any) =>
     fetch(`${BASE_URL}/sales/pos/items`, {
       method: 'POST',
@@ -1654,6 +1693,23 @@ const apiClient = {
   getOperationsHealth: () =>
     fetch(`${BASE_URL}/settings/operations/health`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
 
+  getAiSettings: () =>
+    fetch(`${BASE_URL}/settings/ai`, { headers: getHeaders() }).then((res) => handleResponse<any>(res)),
+
+  saveAiSettings: (data: { apiKey?: string; model: string; enableSearch: boolean }) =>
+    fetch(`${BASE_URL}/settings/ai`, {
+      method: 'PUT',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
+  testAiSettings: (data: { apiKey?: string; model: string }) =>
+    fetch(`${BASE_URL}/settings/ai/test`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    }).then((res) => handleResponse<any>(res)),
+
   testOffsiteBackups: () =>
     fetch(`${BASE_URL}/backups/offsite/test`, {
       method: 'POST',
@@ -1922,6 +1978,9 @@ export const api = Object.assign(apiClient, {
     getWhatsappDocumentQueue: apiClient.getWhatsappDocumentQueue,
     getBackups: apiClient.getBackups,
     getOperationsHealth: apiClient.getOperationsHealth,
+    getAiSettings: apiClient.getAiSettings,
+    saveAiSettings: apiClient.saveAiSettings,
+    testAiSettings: apiClient.testAiSettings,
     testOffsiteBackups: apiClient.testOffsiteBackups,
     createManualBackup: apiClient.createManualBackup,
     downloadBackup: apiClient.downloadBackup,

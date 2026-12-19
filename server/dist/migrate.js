@@ -1449,6 +1449,82 @@ const migrations = [
       `;
         },
     },
+    {
+        id: '0032-pos-units-loyalty-delivery-fields',
+        apply: async () => {
+            await ensureColumn('Item', 'listPrice', 'REAL NOT NULL DEFAULT 0');
+            await ensureColumn('Customer', 'isTechnician', 'BOOLEAN NOT NULL DEFAULT false');
+            await ensureColumn('Customer', 'loyaltyPoints', 'REAL NOT NULL DEFAULT 0');
+            await ensureColumn('SalesInvoice', 'isQuotation', 'BOOLEAN NOT NULL DEFAULT false');
+            await ensureColumn('SalesInvoice', 'technicianId', 'TEXT');
+            await ensureColumn('SalesInvoice', 'vehiclePlate', 'TEXT');
+            await ensureColumn('SalesInvoiceItem', 'unitId', 'TEXT');
+            await ensureColumn('SalesInvoiceItem', 'isFree', 'BOOLEAN NOT NULL DEFAULT false');
+            await prisma_1.prisma.$executeRaw `
+        CREATE TABLE IF NOT EXISTS "ItemUnit" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "itemId" TEXT NOT NULL,
+          "unitName" TEXT NOT NULL,
+          "conversionFactor" REAL NOT NULL DEFAULT 1,
+          "barcode" TEXT,
+          "retailPrice" REAL NOT NULL DEFAULT 0,
+          "wholesalePrice" REAL NOT NULL DEFAULT 0,
+          "fleetPrice" REAL NOT NULL DEFAULT 0,
+          CONSTRAINT "ItemUnit_itemId_fkey"
+            FOREIGN KEY ("itemId") REFERENCES "Item"("id") ON DELETE CASCADE ON UPDATE CASCADE
+        )
+      `;
+            await prisma_1.prisma.$executeRaw `CREATE UNIQUE INDEX IF NOT EXISTS "ItemUnit_itemId_unitName_key" ON "ItemUnit"("itemId", "unitName")`;
+            await prisma_1.prisma.$executeRaw `CREATE INDEX IF NOT EXISTS "ItemUnit_barcode_idx" ON "ItemUnit"("barcode")`;
+            await prisma_1.prisma.$executeRaw `
+        CREATE TABLE IF NOT EXISTS "LoyaltyPointsLog" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "technicianId" TEXT NOT NULL,
+          "invoiceId" TEXT,
+          "points" REAL NOT NULL,
+          "notes" TEXT,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "LoyaltyPointsLog_technicianId_fkey"
+            FOREIGN KEY ("technicianId") REFERENCES "Customer"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+          CONSTRAINT "LoyaltyPointsLog_invoiceId_fkey"
+            FOREIGN KEY ("invoiceId") REFERENCES "SalesInvoice"("id") ON DELETE SET NULL ON UPDATE CASCADE
+        )
+      `;
+            await prisma_1.prisma.$executeRaw `CREATE INDEX IF NOT EXISTS "LoyaltyPointsLog_technicianId_createdAt_idx" ON "LoyaltyPointsLog"("technicianId", "createdAt")`;
+            await prisma_1.prisma.$executeRaw `CREATE INDEX IF NOT EXISTS "LoyaltyPointsLog_invoiceId_idx" ON "LoyaltyPointsLog"("invoiceId")`;
+            await prisma_1.prisma.$executeRaw `
+        CREATE TABLE IF NOT EXISTS "DeliveryNote" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "invoiceId" TEXT NOT NULL,
+          "deliveryDate" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "notes" TEXT,
+          "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "DeliveryNote_invoiceId_fkey"
+            FOREIGN KEY ("invoiceId") REFERENCES "SalesInvoice"("id") ON DELETE CASCADE ON UPDATE CASCADE
+        )
+      `;
+            await prisma_1.prisma.$executeRaw `CREATE INDEX IF NOT EXISTS "DeliveryNote_invoiceId_deliveryDate_idx" ON "DeliveryNote"("invoiceId", "deliveryDate")`;
+            await prisma_1.prisma.$executeRaw `CREATE INDEX IF NOT EXISTS "SalesInvoiceItem_unitId_idx" ON "SalesInvoiceItem"("unitId")`;
+        },
+    },
+    {
+        id: '0033-ai-settings',
+        apply: async () => {
+            await prisma_1.prisma.$executeRaw `
+        CREATE TABLE IF NOT EXISTS "AiSetting" (
+          "id" INTEGER NOT NULL PRIMARY KEY DEFAULT 1,
+          "encryptedKey" TEXT,
+          "model" TEXT NOT NULL DEFAULT 'gemini-2.5-flash',
+          "enableSearch" BOOLEAN NOT NULL DEFAULT false,
+          "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+      `;
+            await prisma_1.prisma.$executeRaw `
+        INSERT OR IGNORE INTO "AiSetting" ("id", "model", "enableSearch", "updatedAt")
+        VALUES (1, 'gemini-2.5-flash', false, CURRENT_TIMESTAMP)
+      `;
+        },
+    },
 ];
 const runMigrations = async () => {
     await prisma_1.prisma.$executeRaw `

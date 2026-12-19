@@ -9,6 +9,7 @@ import {
   executeConfirmedAssistantAction,
   type AssistantAgentAction,
 } from '../services/assistantAgent';
+import { getGeminiConfig } from '../services/aiConfig';
 
 const router = Router();
 const RATE_WINDOW_MS = 60_000;
@@ -49,12 +50,17 @@ router.post('/chat', async (req: AuthenticatedRequest, res) => {
       return res.status(429).json({ error: 'تم تجاوز عدد الأسئلة المسموح به مؤقتًا. حاول بعد دقيقة.' });
     }
 
-    const result = await createAssistantAgentReply(messages, {
-      userId,
-      userRole: req.authenticatedRole || req.user?.role || 'staff',
-      permissions: req.rolePermissions || [],
-      branchId: req.user?.branchId,
-    });
+    const aiConfig = await getGeminiConfig();
+    const result = await createAssistantAgentReply(
+      messages,
+      {
+        userId,
+        userRole: req.authenticatedRole || req.user?.role || 'staff',
+        permissions: req.rolePermissions || [],
+        branchId: req.user?.branchId,
+      },
+      aiConfig,
+    );
     return res.json(result);
   } catch (error) {
     console.error('Assistant request failed:', error);

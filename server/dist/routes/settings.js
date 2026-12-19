@@ -8,6 +8,7 @@ const whatsappQr_1 = require("../services/whatsappQr");
 const telegramQr_1 = require("../services/telegramQr");
 const offsiteBackups_1 = require("../services/offsiteBackups");
 const whatsappDocuments_1 = require("../services/whatsappDocuments");
+const node_crypto_1 = require("node:crypto");
 const router = (0, express_1.Router)();
 const requireAdmin = async (req, res) => {
     if (!req.user) {
@@ -280,5 +281,115 @@ router.get('/audit-logs', async (req, res) => {
 });
 router.get('/permissions', (req, res) => {
     res.json(permissions_1.PERMISSIONS);
+});
+const encryptAiKey = (apiKey) => {
+    const secret = (0, node_crypto_1.createHash)('sha256').update(process.env.JWT_SECRET || 'alasly-ai-settings').digest();
+    const iv = (0, node_crypto_1.randomBytes)(12);
+    const cipher = (0, node_crypto_1.createCipheriv)('aes-256-gcm', secret, iv);
+    const encrypted = Buffer.concat([cipher.update(apiKey, 'utf8'), cipher.final()]);
+    const tag = cipher.getAuthTag();
+    return `${iv.toString('base64')}.${tag.toString('base64')}.${encrypted.toString('base64')}`;
+};
+const decryptAiKey = (encryptedKey) => {
+    if (!encryptedKey)
+        return null;
+    try {
+        const [ivValue, tagValue, encryptedValue] = encryptedKey.split('.');
+        if (!ivValue || !tagValue || !encryptedValue)
+            return null;
+        const secret = (0, node_crypto_1.createHash)('sha256').update(process.env.JWT_SECRET || 'alasly-ai-settings').digest();
+        const decipher = (0, node_crypto_1.createDecipheriv)('aes-256-gcm', secret, Buffer.from(ivValue, 'base64'));
+        decipher.setAuthTag(Buffer.from(tagValue, 'base64'));
+        return Buffer.concat([decipher.update(Buffer.from(encryptedValue, 'base64')), decipher.final()]).toString('utf8');
+    }
+    catch {
+        return null;
+    }
+};
+router.get('/ai', async (req, res) => {
+    if (!await requireAdmin(req, res))
+        return;
+    try {
+        const setting = await prisma_1.prisma.aiSetting.findUnique({ where: { id: 1 } });
+        res.json({
+            configured: Boolean(setting?.encryptedKey),
+            model: setting?.model || 'gemini-2.5-flash',
+            enableSearch: setting?.enableSearch || false,
+        });
+    }
+    catch (error) {
+        console.error('Failed to load AI settings:', error);
+        res.status(500).json({ error: 'تعذر تحميل إعدادات الذكاء الاصطناعي' });
+    }
+});
+router.put('/ai', async (req, res) => {
+    if (!await requireAdmin(req, res))
+        return;
+    const apiKey = typeof req.body?.apiKey === 'string' ? req.body.apiKey.trim() : '';
+    const model = typeof req.body?.model === 'string' ? req.body.model.trim() : 'gemini-2.5-flash';
+    const enableSearch = req.body?.enableSearch === true;
+    if (model !== 'gemini-2.5-flash' || apiKey.length > 500) {
+        return res.status(400).json({ error: 'إعدادات Gemini غير صالحة' });
+    }
+    try {
+        const current = await prisma_1.prisma.aiSetting.findUnique({ where: { id: 1 } });
+        await prisma_1.prisma.aiSetting.upsert({
+            where: { id: 1 },
+            create: {
+                id: 1,
+                encryptedKey: apiKey ? encryptAiKey(apiKey) : null,
+                model,
+                enableSearch,
+            },
+            update: {
+                ...(apiKey ? { encryptedKey: encryptAiKey(apiKey) } : {}),
+                model,
+                enableSearch,
+            },
+        });
+        res.json({
+            configured: Boolean(apiKey || current?.encryptedKey),
+            model,
+            enableSearch,
+        });
+    }
+    catch (error) {
+        console.error('Failed to save AI settings:', error);
+        res.status(500).json({ error: 'تعذر حفظ إعدادات الذكاء الاصطناعي' });
+    }
+});
+router.post('/ai/test', async (req, res) => {
+    if (!await requireAdmin(req, res))
+        return;
+    try {
+        const setting = await prisma_1.prisma.aiSetting.findUnique({ where: { id: 1 } });
+        const apiKey = typeof req.body?.apiKey === 'string' && req.body.apiKey.trim()
+            ? req.body.apiKey.trim()
+            : decryptAiKey(setting?.encryptedKey || null);
+        if (!apiKey)
+            return res.status(400).json({ error: 'أدخل مفتاح Gemini أولاً' });
+        const model = typeof req.body?.model === 'string' && req.body.model.trim()
+            ? req.body.model.trim()
+            : setting?.model || 'gemini-2.5-flash';
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+            method: 'POST',
+            headers: { 'x-goog-api-key': apiKey, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                systemInstruction: { parts: [{ text: 'أجب بكلمة واحدة فقط: جاهز.' }] },
+                contents: [{ role: 'user', parts: [{ text: 'اختبار الاتصال' }] }],
+                generationConfig: { temperature: 0, maxOutputTokens: 20 },
+            }),
+            signal: AbortSignal.timeout(20_000),
+        });
+        if (!response.ok) {
+            const details = await response.text();
+            return res.status(502).json({ error: 'فشل اختبار Gemini', details: details.slice(0, 500) });
+        }
+        res.json({ connected: true, model });
+    }
+    catch (error) {
+        console.error('Gemini connection test failed:', error);
+        res.status(502).json({ error: 'تعذر الاتصال بخدمة Gemini' });
+    }
 });
 exports.default = router;

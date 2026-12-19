@@ -6,6 +6,7 @@ const auth_1 = require("../middleware/auth");
 const branchScope_1 = require("../services/branchScope");
 const assistant_1 = require("../services/assistant");
 const assistantAgent_1 = require("../services/assistantAgent");
+const aiConfig_1 = require("../services/aiConfig");
 const router = (0, express_1.Router)();
 const RATE_WINDOW_MS = 60_000;
 const RATE_LIMIT = 30;
@@ -43,12 +44,13 @@ router.post('/chat', async (req, res) => {
         if (!consumeRateLimit(userId)) {
             return res.status(429).json({ error: 'تم تجاوز عدد الأسئلة المسموح به مؤقتًا. حاول بعد دقيقة.' });
         }
+        const aiConfig = await (0, aiConfig_1.getGeminiConfig)();
         const result = await (0, assistantAgent_1.createAssistantAgentReply)(messages, {
             userId,
             userRole: req.authenticatedRole || req.user?.role || 'staff',
             permissions: req.rolePermissions || [],
             branchId: req.user?.branchId,
-        });
+        }, aiConfig);
         return res.json(result);
     }
     catch (error) {

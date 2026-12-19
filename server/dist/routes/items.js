@@ -1180,6 +1180,68 @@ router.delete('/alternatives/:itemId/:alternativeItemId', auth_1.authenticate, a
     }
 });
 // Single item details with movement history
+router.get('/:id/units', auth_1.authenticate, auth_1.loadUserPermissions, async (req, res) => {
+    try {
+        const units = await prisma_1.prisma.itemUnit.findMany({
+            where: { itemId: req.params.id },
+            orderBy: { unitName: 'asc' },
+        });
+        res.json({ data: units });
+    }
+    catch (error) {
+        console.error('Failed to load item units:', error);
+        res.status(500).json({ error: 'تعذر تحميل وحدات الصنف' });
+    }
+});
+router.post('/:id/units', auth_1.authenticate, auth_1.loadUserPermissions, (0, auth_1.requirePermission)('manage_items'), async (req, res) => {
+    try {
+        const item = await prisma_1.prisma.item.findUnique({ where: { id: req.params.id }, select: { id: true } });
+        if (!item)
+            return res.status(404).json({ error: 'الصنف غير موجود' });
+        const unitName = typeof req.body?.unitName === 'string' ? req.body.unitName.trim() : '';
+        const conversionFactor = Number(req.body?.conversionFactor);
+        if (!unitName || unitName.length > 50 || !Number.isFinite(conversionFactor) || conversionFactor <= 0) {
+            return res.status(400).json({ error: 'بيانات وحدة الصنف غير صالحة' });
+        }
+        const barcode = typeof req.body?.barcode === 'string' && req.body.barcode.trim() ? req.body.barcode.trim().slice(0, 100) : null;
+        const retailPrice = Number(req.body?.retailPrice ?? 0);
+        const wholesalePrice = Number(req.body?.wholesalePrice ?? 0);
+        const fleetPrice = Number(req.body?.fleetPrice ?? 0);
+        if ([retailPrice, wholesalePrice, fleetPrice].some((value) => !Number.isFinite(value) || value < 0)) {
+            return res.status(400).json({ error: 'أسعار الوحدة غير صالحة' });
+        }
+        const unit = await prisma_1.prisma.itemUnit.create({
+            data: {
+                itemId: item.id,
+                unitName,
+                conversionFactor,
+                barcode,
+                retailPrice,
+                wholesalePrice,
+                fleetPrice,
+            },
+        });
+        res.status(201).json({ data: unit });
+    }
+    catch (error) {
+        if (error?.code === 'P2002')
+            return res.status(409).json({ error: 'يوجد وحدة بهذا الاسم للصنف نفسه' });
+        console.error('Failed to create item unit:', error);
+        res.status(500).json({ error: 'تعذر إضافة وحدة الصنف' });
+    }
+});
+router.delete('/units/:id', auth_1.authenticate, auth_1.loadUserPermissions, (0, auth_1.requirePermission)('manage_items'), async (req, res) => {
+    try {
+        await prisma_1.prisma.itemUnit.delete({ where: { id: req.params.id } });
+        res.json({ success: true });
+    }
+    catch (error) {
+        if (error?.code === 'P2025')
+            return res.status(404).json({ error: 'وحدة الصنف غير موجودة' });
+        console.error('Failed to delete item unit:', error);
+        res.status(500).json({ error: 'تعذر حذف وحدة الصنف' });
+    }
+});
 router.get('/:id', auth_1.authenticate, auth_1.loadUserPermissions, async (req, res) => {
     try {
         const authenticatedReq = req;
