@@ -591,7 +591,10 @@ export const SettingsScreen: React.FC = () => {
       setAiApiKey('');
       showToast('تم حفظ إعدادات الذكاء الاصطناعي بنجاح', 'success');
     } catch (err: any) {
-      showToast(err.message || 'تعذر حفظ إعدادات الذكاء الاصطناعي', 'error');
+      const details = typeof err.response?.data?.details === 'string'
+        ? ` - ${err.response.data.details.slice(0, 180)}`
+        : '';
+      showToast((err.response?.data?.error || err.message || 'تعذر حفظ إعدادات الذكاء الاصطناعي') + details, 'error');
     } finally {
       setSavingAi(false);
     }
@@ -600,10 +603,21 @@ export const SettingsScreen: React.FC = () => {
   const handleTestAiSettings = async () => {
     setTestingAi(true);
     try {
+      if (aiApiKey) {
+        await api.settings.saveAiSettings({
+          apiKey: aiApiKey,
+          model: aiModel,
+          enableSearch: aiEnableSearch,
+        });
+      }
       await api.settings.testAiSettings({ ...(aiApiKey ? { apiKey: aiApiKey } : {}), model: aiModel });
+      setAiConfigured(true);
+      setAiApiKey('');
       showToast('تم الاتصال بـ Google Gemini بنجاح', 'success');
     } catch (err: any) {
-      showToast(err.response?.data?.error || err.message || 'فشل اختبار اتصال Gemini', 'error');
+      const responseError = err.response?.data;
+      const details = typeof responseError?.details === 'string' ? ` - ${responseError.details.slice(0, 180)}` : '';
+      showToast((responseError?.error || err.message || 'فشل اختبار اتصال Gemini') + details, 'error');
     } finally {
       setTestingAi(false);
     }
