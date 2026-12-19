@@ -1405,9 +1405,16 @@ export const SettingsScreen: React.FC = () => {
               <span>الموديل</span>
               <input
                 value={aiModel}
-                readOnly
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-600"
+                list="gemini-model-options"
+                onChange={(event) => setAiModel(event.target.value)}
+                placeholder="gemini-2.5-flash"
+                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
               />
+              <datalist id="gemini-model-options">
+                <option value="gemini-2.5-flash" />
+                <option value="gemini-2.0-flash" />
+                <option value="gemini-2.5-flash-lite" />
+              </datalist>
             </label>
           </div>
           <label className="flex items-center gap-2 text-sm font-bold text-slate-700">

@@ -325,7 +325,7 @@ router.put('/ai', async (req, res) => {
   const apiKey = typeof req.body?.apiKey === 'string' ? req.body.apiKey.trim() : '';
   const model = typeof req.body?.model === 'string' ? req.body.model.trim() : 'gemini-2.5-flash';
   const enableSearch = req.body?.enableSearch === true;
-  if (model !== 'gemini-2.5-flash' || apiKey.length > 500) {
+  if (!/^gemini-[a-z0-9._-]+$/i.test(model) || apiKey.length > 500) {
     return res.status(400).json({ error: 'إعدادات Gemini غير صالحة' });
   }
   try {
@@ -366,91 +366,45 @@ router.post('/ai/test', async (req, res) => {
     const requestedModel = typeof req.body?.model === 'string' && req.body.model.trim()
       ? req.body.model.trim()
       : setting?.model || 'gemini-2.5-flash';
-    let availableModels: string[] = [];
+    if (!/^gemini-[a-z0-9._-]+$/i.test(requestedModel)) {
+      return res.status(400).json({ error: 'اسم موديل Gemini غير صالح' });
+    }
+
     try {
-      const listResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, {
-        method: 'GET',
-        headers: { 'x-goog-api-key': apiKey, 'Accept': 'application/json' },
-        signal: AbortSignal.timeout(20_000),
-      });
-      if (listResponse.ok) {
-        const listPayload = await listResponse.json() as {
-          models?: Array<{ name?: string; supportedGenerationMethods?: string[] }>;
-        };
-        availableModels = (listPayload.models || [])
-          .filter((model) => model.supportedGenerationMethods?.includes('generateContent'))
-          .map((model) => model.name?.replace(/^models\//, '') || '')
-          .filter((model) => model.length > 0);
-      } else if ([400, 401, 403].includes(listResponse.status)) {
-        const responseText = await listResponse.text();
-        let details = responseText.slice(0, 500);
-        try {
-          const parsed = JSON.parse(responseText) as { error?: { message?: string } };
-          if (parsed.error?.message) details = parsed.error.message.slice(0, 500);
-        } catch {}
-        return res.status(502).json({
-          error: listResponse.status === 403
-            ? 'رفض Google المفتاح أو API غير مفعل للمفتاح'
-            : 'مفتاح Gemini غير صالح',
-          details,
-          status: listResponse.status,
-        });
-      }
-    } catch {
-      availableModels = [];
-    }
-    const models = [
-      ...new Set([
-        requestedModel,
-        ...availableModels.filter((model) => model.includes('gemini')),
-        'gemini-2.5-flash',
-        'gemini-2.5-flash-lite',
-        'gemini-2.0-flash',
-      ]),
-    ];
-    let lastResponseText = '';
-    for (const model of models) {
-      for (const apiVersion of ['v1beta', 'v1']) {
-        try {
-          const response = await fetch(`https://generativelanguage.googleapis.com/${apiVersion}/models/${model}:generateContent`, {
-            method: 'POST',
-            headers: { 'x-goog-api-key': apiKey, 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: 'أجب بكلمة واحدة فقط: جاهز.' }] },
-              contents: [{ role: 'user', parts: [{ text: 'اختبار الاتصال' }] }],
-              generationConfig: { temperature: 0, maxOutputTokens: 20 },
-            }),
-            signal: AbortSignal.timeout(20_000),
-          });
-          if (response.ok) return res.json({ connected: true, model, apiVersion });
-          lastResponseText = await response.text();
-          if ([400, 401, 403, 404, 429].includes(response.status)) {
-            let details = lastResponseText.slice(0, 500);
-            try {
-              const parsed = JSON.parse(lastResponseText) as { error?: { message?: string } };
-              if (parsed.error?.message) details = parsed.error.message.slice(0, 500);
-            } catch {}
-            return res.status(502).json({
-              error: response.status === 403
-                ? 'رفض Google المفتاح أو API غير مفعل للمفتاح'
-                : response.status === 429
-                  ? 'تم تجاوز حصة أو حد Gemini للمفتاح'
-                  : response.status === 404
-                    ? 'الموديل أو عنوان Gemini API غير متاح في حسابك'
-                    : 'مفتاح Gemini أو إعداد النموذج غير صالح',
-              details,
-              status: response.status,
-            });
-          }
-        } catch {
-          lastResponseText = 'تعذر الوصول إلى Google Gemini من الخادم';
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(requestedModel)}:generateContent`,
+        {
+          method: 'POST',
+          headers: { 'x-goog-api-key': apiKey, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: 'أجب بكلمة واحدة فقط: جاهز.' }] },
+            contents: [{ role: 'user', parts: [{ text: 'اختبار الاتصال' }] }],
+            generationConfig: { temperature: 0, maxOutputTokens: 20 },
+          }),
+          signal: AbortSignal.timeout(20_000),
+        },
+      );
+      const responseText = await response.text();
+      if (response.ok) return res.json({ connected: true, model: requestedModel, apiVersion: 'v1beta' });
+
+      let googleMessage = responseText.slice(0, 1000);
+      try {
+        const parsed = JSON.parse(responseText) as { error?: { message?: unknown } };
+        if (typeof parsed.error?.message === 'string' && parsed.error.message.trim()) {
+          googleMessage = parsed.error.message.trim();
         }
-      }
+      } catch {}
+      return res.status(502).json({
+        error: googleMessage,
+        details: googleMessage,
+        status: response.status,
+      });
+    } catch (error) {
+      return res.status(502).json({
+        error: error instanceof Error ? error.message : 'تعذر الاتصال بخدمة Gemini',
+        details: 'تعذر الوصول إلى Google Gemini من الخادم',
+      });
     }
-    return res.status(502).json({
-      error: 'تعذر الاتصال أو لا يتوفر موديل Gemini متاح للمفتاح',
-      details: lastResponseText.slice(0, 500),
-    });
   } catch (error) {
     console.error('Gemini connection test failed:', error);
     res.status(502).json({ error: 'تعذر الاتصال بخدمة Gemini' });
