@@ -146,6 +146,15 @@ export const NotificationIntegrations: React.FC = () => {
   const testConnection = async (channel: 'whatsapp' | 'telegram') => {
     setTesting(channel);
     try {
+      if (channel === 'whatsapp') {
+        await api.settings.saveNotificationIntegrations({
+          whatsappPhone,
+          options: status?.options as NotificationOptions,
+          documents: status?.documents as NotificationIntegrationStatus['documents'],
+          shiftEndTime: status?.shiftEndTime || '23:00',
+          timeZone: 'Africa/Cairo',
+        });
+      }
       const response = await api.settings.testNotificationIntegration(
         channel,
         channel === 'whatsapp' ? { phoneNumber: whatsappPhone } : {},
@@ -284,6 +293,14 @@ export const NotificationIntegrations: React.FC = () => {
             رقم WhatsApp الذي يستقبل التنبيهات، بالصيغة الدولية
             <input value={whatsappPhone} onChange={(event) => setWhatsappPhone(event.target.value)} placeholder="2010xxxxxxxx" className={inputClass} dir="ltr" />
           </label>
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs leading-5 text-emerald-900">
+            <strong>خطوات الربط:</strong>
+            <ol className="mt-1 list-decimal pr-5">
+              <li>احفظ الرقم الدولي دون علامة + أو مسافات.</li>
+              <li>اضغط «إنشاء رمز QR للربط» وافتح WhatsApp على الهاتف.</li>
+              <li>من WhatsApp: الإعدادات أو القائمة ← الأجهزة المرتبطة ← ربط جهاز، ثم امسح الرمز.</li>
+            </ol>
+          </div>
           {status.whatsapp.qrCode && (
             <div className="flex flex-col items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
               <img src={status.whatsapp.qrCode} alt="رمز QR لربط WhatsApp" className="h-64 w-64 max-w-full" />
@@ -324,6 +341,16 @@ export const NotificationIntegrations: React.FC = () => {
           </div>
           {status.telegram.error && (
             <div role="alert" className="rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{status.telegram.error}</div>
+          )}
+          {!status.telegram.configured && (
+            <div className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-xs leading-5 text-sky-900">
+              <strong>خطوات ربط Telegram:</strong>
+              <ol className="mt-1 list-decimal pr-5">
+                <li>افتح <a className="font-bold underline" href="https://my.telegram.org/apps" target="_blank" rel="noreferrer">my.telegram.org/apps</a> وأنشئ تطبيقًا للحصول على API ID وAPI Hash.</li>
+                <li>أضف القيمتين إلى متغيرات خادم النظام، ثم أعد تشغيل الخادم.</li>
+                <li>عد إلى هذه الشاشة واضغط «إنشاء رمز QR للربط»، ثم امسح الرمز من Telegram على الهاتف.</li>
+              </ol>
+            </div>
           )}
           {status.telegram.qrCode && (
             <div className="flex flex-col items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">

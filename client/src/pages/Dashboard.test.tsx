@@ -52,17 +52,18 @@ describe('Dashboard stat cards', () => {
       'فتح أوامر الإصلاح - إيرادات الصيانة': '/workshop/job-cards',
       'فتح الأرباح - تكلفة قطع الغيار': '/profits',
       'فتح المصروفات الشهرية': '/financials?tab=expenses',
-      'فتح لوحة الأرباح - صافي الأرباح': '/profits',
       'فتح أوامر الإصلاح - السيارات داخل الورشة': '/workshop/job-cards',
       'فتح أوامر الإصلاح المفتوحة': '/workshop/job-cards',
       'فتح فواتير اليوم': '/sales',
       'فتح العملاء - المستحقات': '/customers',
       'فتح الموردين - المستحقات': '/suppliers',
-      'فتح المخزون الحالي': '/warehouses',
     };
 
     for (const [label, route] of Object.entries(expectedRoutes)) {
       expect((await screen.findByRole('link', { name: label })).getAttribute('href')).toBe(route);
     }
+
+    expect(screen.queryByText('صافي الأرباح')).toBeNull();
+    expect(screen.queryByText('قيمة المخزون الحالي')).toBeNull();
   });
 });

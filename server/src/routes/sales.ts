@@ -33,6 +33,7 @@ import { consumeInventoryLots, receiveInventoryLot, restoreInventoryLots } from 
 import { assertCustomerCreditAvailable } from '../services/customerCreditLimit';
 import { normalizeKitSaleLines, type KitDefinition } from '../services/partKits';
 import { findItemByNormalizedName } from '../services/itemNames';
+import { notifyEvent } from '../services/notifications';
 
 const router = Router();
 
@@ -901,6 +902,10 @@ router.post('/pos/shortage-requests', async (req: AuthenticatedRequest, res) => 
       details: `تسجيل طلب نقص ${shortageRequest.itemName} للعميل ${shortageRequest.customerName}`,
       ipAddress: req.ip,
     });
+    await notifyEvent(
+      'shortages',
+      `تنبيه نواقص من نظام Alasly: سجل المستخدم نقص الصنف ${shortageRequest.itemName}${shortageRequest.partNumber ? ` (${shortageRequest.partNumber})` : ''} للعميل ${shortageRequest.customerName}. الكمية المطلوبة: ${shortageRequest.requestedQuantity}.`,
+    );
 
     const weeklyRequests = await prisma.customerShortageRequest.findMany({
       where: {

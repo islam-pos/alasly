@@ -76,4 +76,6 @@ export type NotificationTelegramQrStatus = {
   passwordRequired: boolean;
   passwordHint: string;
   error: string | null;
+  configured: boolean;
+  setupHint: string;
 };

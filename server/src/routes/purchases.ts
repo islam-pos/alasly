@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma';
 import { logAudit } from '../middleware/audit';
-import { getWhatsappQrStatus, sendWhatsappQrMessage } from '../services/whatsappQr';
 import { enqueueWhatsappDocument } from '../services/whatsappDocuments';
 import { nextInvoiceNumber, withInvoiceTransaction } from '../services/documentNumbers';
 import { postJournalEntry } from '../services/accounting';
@@ -16,6 +15,7 @@ import { buildPurchaseReturnSnapshot } from '../services/purchaseReturns';
 import { ensureDefaultPurchaseWarehouse } from '../services/purchaseInvoiceDefaults';
 import { consumeInventoryLots, parseLotExpiryDate, receiveInventoryLot, restoreInventoryLots } from '../services/inventoryLots';
 import { normalizePurchaseRequestEditItems } from '../services/purchaseRequestEdits';
+import { notifyEvent } from '../services/notifications';
 
 const router = Router();
 
@@ -353,18 +353,10 @@ router.post('/requests', async (req, res) => {
 
     await logAudit({ action: 'CREATE', entity: 'PurchaseRequest', entityId: request.id, details: `إنشاء طلب شراء ${requestNumber}` });
 
-    try {
-      const integration = await prisma.notificationIntegration.findUnique({ where: { id: 1 } });
-      const whatsapp = await getWhatsappQrStatus();
-      if (integration?.whatsappPhone && whatsapp.connected) {
-        await sendWhatsappQrMessage(
-          integration.whatsappPhone,
-          `تنبيه من نظام Alasly: تم إنشاء ${requestType === 'PURCHASE' ? 'طلب شراء' : 'طلب نواقص'} ${request.requestNumber} بواسطة المستخدم الحالي. عدد الأصناف: ${request.items.length}. افتح قسم المشتريات للمراجعة.`,
-        );
-      }
-    } catch (notificationError: any) {
-      console.error('Manager purchase request WhatsApp notification failed:', notificationError);
-    }
+    await notifyEvent(
+      'shortages',
+      `تنبيه نواقص من نظام Alasly: تم إنشاء ${requestType === 'PURCHASE' ? 'طلب شراء' : 'طلب نواقص'} ${request.requestNumber}. عدد الأصناف: ${request.items.length}. افتح قسم المشتريات للمراجعة.`,
+    );
 
     let whatsappNotification: { sent: false; queued: boolean; reason?: string; error?: string } = {
       sent: false, queued: false, reason: 'automatic_delivery_disabled',

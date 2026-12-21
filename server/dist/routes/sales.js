@@ -21,6 +21,7 @@ const inventoryLots_1 = require("../services/inventoryLots");
 const customerCreditLimit_1 = require("../services/customerCreditLimit");
 const partKits_1 = require("../services/partKits");
 const itemNames_1 = require("../services/itemNames");
+const notifications_1 = require("../services/notifications");
 const router = (0, express_1.Router)();
 const presentSalesInvoice = (invoice, req) => (0, costDataAccess_1.canViewCostData)(req) ? invoice : (0, costDataAccess_1.hideSalesInvoiceCostFields)(invoice);
 class PosQuickPurchaseError extends Error {
@@ -882,6 +883,7 @@ router.post('/pos/shortage-requests', async (req, res) => {
             details: `تسجيل طلب نقص ${shortageRequest.itemName} للعميل ${shortageRequest.customerName}`,
             ipAddress: req.ip,
         });
+        await (0, notifications_1.notifyEvent)('shortages', `تنبيه نواقص من نظام Alasly: سجل المستخدم نقص الصنف ${shortageRequest.itemName}${shortageRequest.partNumber ? ` (${shortageRequest.partNumber})` : ''} للعميل ${shortageRequest.customerName}. الكمية المطلوبة: ${shortageRequest.requestedQuantity}.`);
         const weeklyRequests = await prisma_1.prisma.customerShortageRequest.findMany({
             where: {
                 ...(0, branchScope_1.branchWhere)(req),

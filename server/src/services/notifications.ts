@@ -185,7 +185,7 @@ const sendToChannel = async (
   const settings = state || await getIntegrationState();
   if (channel === 'whatsapp') {
     const phoneNumber = recipient || settings.whatsappPhone;
-    if (!phoneNumber) throw new Error('Set the WhatsApp recipient phone number in integration settings');
+    if (!phoneNumber) throw new Error('لم يتم تعيين رقم WhatsApp المستلم في إعدادات التنبيهات');
     await sendWhatsappQrMessage(phoneNumber, text);
     return;
   }
@@ -270,15 +270,16 @@ export const testIntegration = async (
   const { state } = await readIntegrationState();
   if (channel === 'telegram') {
     const telegram = await getTelegramQrStatus();
-    if (!telegram.connected) throw new Error('Connect Telegram by scanning the QR code first');
+    if (!telegram.configured) throw new Error(telegram.setupHint || 'أضف إعدادات Telegram API على الخادم أولاً');
+    if (!telegram.connected) throw new Error('اربط حساب Telegram أولاً بإنشاء ومسح رمز QR');
     await sendTelegramQrMessage('تم اختبار اتصال Alasly بنجاح.');
     return { success: true, account: telegram.account };
   }
   const whatsapp = await getWhatsappQrStatus();
   const phoneNumber = typeof input.phoneNumber === 'string' && input.phoneNumber.trim()
     ? input.phoneNumber.trim() : state.whatsappPhone;
-  if (!whatsapp.connected) throw new Error('Connect WhatsApp by scanning the QR code first');
-  if (!phoneNumber) throw new Error('WhatsApp recipient phone is required');
+  if (!whatsapp.connected) throw new Error('اربط حساب WhatsApp أولاً بإنشاء ومسح رمز QR');
+  if (!phoneNumber) throw new Error('يرجى إدخال رقم WhatsApp المستلم بالصيغة الدولية');
   await sendWhatsappQrMessage(phoneNumber, 'تم اختبار اتصال Alasly بنجاح.');
   return { success: true, account: phoneNumber };
 };

@@ -238,23 +238,6 @@ export const Dashboard: React.FC = () => {
         </div>
         </Link>
 
-        {canViewCostData && (
-          <Link to="/profits" aria-label="فتح لوحة الأرباح - صافي الأرباح" className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
-          <div className="h-full bg-white p-4 rounded-2xl border border-slate-200 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
-            <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-xs font-bold text-slate-500">صافي الأرباح</span>
-              <div className="p-2 rounded-xl bg-teal-50 text-teal-600">
-                <TrendingUp className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="text-xl font-black text-emerald-600">
-              {stats?.netProfit?.toLocaleString() || 0} <span className="text-xs font-normal text-slate-500">ج.م</span>
-            </div>
-            <div className="text-[11px] text-teal-600 font-semibold mt-1">صافي بعد التكاليف والمصروفات</div>
-          </div>
-          </Link>
-        )}
-
         {/* Card 7: Vehicles in Workshop */}
         <Link to="/workshop/job-cards" aria-label="فتح أوامر الإصلاح - السيارات داخل الورشة" className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
         <div className="h-full bg-white p-4 rounded-2xl border border-slate-200 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
@@ -335,22 +318,6 @@ export const Dashboard: React.FC = () => {
         </div>
         </Link>
 
-        {canViewCostData && (
-          <Link to="/warehouses" aria-label="فتح المخزون الحالي" className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
-          <div className="h-full bg-white p-4 rounded-2xl border border-slate-200 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
-            <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-xs font-bold text-slate-500">قيمة المخزون الحالي</span>
-              <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600">
-                <Package className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="text-xl font-black text-slate-900">
-              {Math.round(stats?.inventoryValue || 0).toLocaleString()} <span className="text-xs font-normal text-slate-500">ج.م</span>
-            </div>
-            <div className="text-[11px] text-slate-400 mt-1">بالتكلفة في الـ 3 مستودعات</div>
-          </div>
-          </Link>
-        )}
       </div>
 
       {/* 4. Interactive Charts Section (Section 3) */}

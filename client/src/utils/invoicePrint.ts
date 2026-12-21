@@ -88,43 +88,49 @@ export const printSalesInvoice = (
         <style>
           @page { size: ${paperSize}; margin: ${thermal ? '4mm' : '12mm'}; }
           * { box-sizing: border-box; }
-          body { color: #111827; font: ${thermal ? '11px' : '13px'} Arial, sans-serif; margin: 0 auto; max-width: ${settings.documents.paperSize === 'THERMAL_58' ? '52mm' : settings.documents.paperSize === 'THERMAL_80' ? '74mm' : '100%'}; }
-          header { border-bottom: 1px solid #9ca3af; margin-bottom: 12px; padding-bottom: 10px; }
-          .company-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+          body { color: #111827; font: ${thermal ? '11px' : '13px'} Arial, sans-serif; margin: ${thermal ? '0 auto' : '20px auto'}; max-width: ${settings.documents.paperSize === 'THERMAL_58' ? '52mm' : settings.documents.paperSize === 'THERMAL_80' ? '74mm' : '210mm'}; }
+          header { text-align: center; border-bottom: 2px solid #111827; margin-bottom: ${thermal ? '8px' : '18px'}; padding-bottom: ${thermal ? '8px' : '12px'}; }
+          .company-header { display: flex; align-items: center; justify-content: center; gap: 12px; }
           .company-logo { max-width: 90px; max-height: 70px; object-fit: contain; }
           h1 { font-size: ${thermal ? '16px' : '21px'}; margin: 0 0 6px; }
-          .meta, .details { display: grid; gap: 4px; margin-bottom: 12px; }
-          .details { border: 1px solid #d1d5db; padding: 8px; }
+          h2 { font-size: ${thermal ? '14px' : '17px'}; margin: 6px 0; }
+          .meta { display: grid; grid-template-columns: 1fr 1fr; gap: ${thermal ? '4px' : '12px'}; margin: ${thermal ? '8px 0' : '18px 0'}; }
+          .meta div { border: 1px solid #d1d5db; border-radius: 8px; padding: ${thermal ? '5px' : '10px'}; text-align: right; }
           table { border-collapse: collapse; width: 100%; }
-          th, td { border-bottom: 1px solid #d1d5db; padding: ${thermal ? '5px 2px' : '8px 5px'}; text-align: right; }
+          th, td { border: 1px solid #d1d5db; padding: ${thermal ? '5px 2px' : '8px'}; text-align: right; }
           th { background: #f3f4f6; }
-          .totals { margin: 12px 0 0 auto; max-width: 100%; }
-          .totals div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
-          .grand-total { border-top: 1px solid #374151; font-size: 1.15em; font-weight: bold; margin-top: 5px; padding-top: 7px !important; }
+          .totals { margin: ${thermal ? '8px 0 0' : '18px 0 0 auto'}; max-width: ${thermal ? '100%' : '48%'}; border: 1px solid #d1d5db; border-radius: 8px; padding: ${thermal ? '4px' : '8px'}; }
+          .totals div { display: flex; justify-content: space-between; gap: 8px; padding: ${thermal ? '3px 2px' : '5px'}; }
+          .grand-total { border-top: 2px solid #374151; font-size: 1.15em; font-weight: bold; margin-top: 5px; padding-top: 7px !important; }
+          .signatures { display: grid; grid-template-columns: 1fr 1fr; gap: ${thermal ? '16px' : '40px'}; margin-top: ${thermal ? '16px' : '28px'}; }
+          .sign { border-top: 1px solid #374151; text-align: center; padding-top: 8px; }
           footer { border-top: 1px solid #d1d5db; margin-top: 18px; padding-top: 8px; text-align: center; }
-          @media print { body { max-width: ${settings.documents.paperSize === 'THERMAL_58' ? '52mm' : settings.documents.paperSize === 'THERMAL_80' ? '74mm' : '100%'}; } }
+          @media print { body { margin: 8mm auto; } }
         </style>
       </head>
       <body>
         <header>
           <div class="company-header">
-            <div>
-              ${settings.showCompanyName && company?.name ? `<h1>${escapeHtml(company.name)}</h1>` : ''}
-              ${company?.invoiceHeader ? `<div>${escapeHtml(company.invoiceHeader)}</div>` : ''}
-              ${companyDetails}
-            </div>
             ${logoUrl ? `<img class="company-logo" src="${escapeHtml(logoUrl)}" alt="شعار المنشأة">` : ''}
+            ${settings.showCompanyName && company?.name ? `<h1>${escapeHtml(company.name)}</h1>` : ''}
           </div>
-          <div class="meta"><strong>${documentLabel} رقم: ${escapeHtml(invoice.invoiceNumber)}</strong>
-            ${fields.invoiceDate ? `<span>التاريخ: ${escapeHtml(new Date(invoice.date || invoice.createdAt || Date.now()).toLocaleString('ar-EG'))}</span>` : ''}
-          </div>
+          <h2>${documentLabel}</h2>
+          ${company?.invoiceHeader ? `<div>${escapeHtml(company.invoiceHeader)}</div>` : ''}
+          ${companyDetails}
         </header>
-        ${customerDetails ? `<section class="details">${customerDetails}</section>` : ''}
+        <section class="meta">
+          <div><strong>بيانات الفاتورة:</strong><br>
+            رقم ${documentLabel}: ${escapeHtml(invoice.invoiceNumber)}
+            ${fields.invoiceDate ? `<br>التاريخ: ${escapeHtml(new Date(invoice.date || invoice.createdAt || Date.now()).toLocaleString('ar-EG'))}` : ''}
+          </div>
+          ${customerDetails ? `<div>${customerDetails}</div>` : '<div><strong>العميل:</strong> عميل نقدي</div>'}
+        </section>
         <table>
           <thead><tr><th>الصنف / البيان</th>${columns.map((column) => `<th>${column.title}</th>`).join('')}</tr></thead>
           <tbody>${itemRows}</tbody>
         </table>
         <section class="totals">${totals}</section>
+        ${thermal ? '' : '<section class="signatures"><div class="sign">توقيع المستلم</div><div class="sign">توقيع الموظف</div></section>'}
         ${fields.footer && company?.invoiceFooter ? `<footer>${escapeHtml(company.invoiceFooter)}</footer>` : ''}
         ${company?.termsAndConditions ? `<footer>${escapeHtml(company.termsAndConditions)}</footer>` : ''}
         <script>window.addEventListener('load', () => setTimeout(() => window.print(), 200));</script>

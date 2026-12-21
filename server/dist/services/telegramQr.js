@@ -17,6 +17,8 @@ const status = {
     passwordRequired: false,
     passwordHint: '',
     error: null,
+    configured: false,
+    setupHint: '',
 };
 let client = null;
 let generation = 0;
@@ -54,6 +56,17 @@ const apiCredentials = () => {
         throw new Error('أضف TELEGRAM_API_ID و TELEGRAM_API_HASH من my.telegram.org/apps إلى متغيرات الخادم ثم أعد المحاولة');
     }
     return { apiId, apiHash };
+};
+const telegramSetupStatus = () => {
+    const apiId = Number(process.env.TELEGRAM_API_ID);
+    const apiHash = process.env.TELEGRAM_API_HASH?.trim();
+    const configured = Number.isInteger(apiId) && apiId > 0 && Boolean(apiHash);
+    return {
+        configured,
+        setupHint: configured
+            ? ''
+            : 'أضف TELEGRAM_API_ID و TELEGRAM_API_HASH من my.telegram.org/apps إلى إعدادات خادم النظام ثم أعد تشغيل الخادم.',
+    };
 };
 const saveSession = async (session) => {
     await prisma_1.prisma.telegramAuthSession.upsert({
@@ -139,7 +152,7 @@ const handleLogin = async (telegramClient, currentGeneration) => {
         });
     }
 };
-const getTelegramQrStatus = async () => ({ ...status });
+const getTelegramQrStatus = async () => ({ ...status, ...telegramSetupStatus() });
 exports.getTelegramQrStatus = getTelegramQrStatus;
 const startTelegramQrPairing = async () => {
     if (status.connected)

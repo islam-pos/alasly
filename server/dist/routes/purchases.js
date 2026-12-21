@@ -3,7 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
 const prisma_1 = require("../lib/prisma");
 const audit_1 = require("../middleware/audit");
-const whatsappQr_1 = require("../services/whatsappQr");
 const whatsappDocuments_1 = require("../services/whatsappDocuments");
 const documentNumbers_1 = require("../services/documentNumbers");
 const accounting_1 = require("../services/accounting");
@@ -14,6 +13,7 @@ const purchaseReturns_1 = require("../services/purchaseReturns");
 const purchaseInvoiceDefaults_1 = require("../services/purchaseInvoiceDefaults");
 const inventoryLots_1 = require("../services/inventoryLots");
 const purchaseRequestEdits_1 = require("../services/purchaseRequestEdits");
+const notifications_1 = require("../services/notifications");
 const router = (0, express_1.Router)();
 router.get('/supplier-price-comparisons', async (_req, res) => {
     try {
@@ -340,16 +340,7 @@ router.post('/requests', async (req, res) => {
             include: { items: { include: { item: true } }, supplier: true, warehouse: true },
         });
         await (0, audit_1.logAudit)({ action: 'CREATE', entity: 'PurchaseRequest', entityId: request.id, details: `إنشاء طلب شراء ${requestNumber}` });
-        try {
-            const integration = await prisma_1.prisma.notificationIntegration.findUnique({ where: { id: 1 } });
-            const whatsapp = await (0, whatsappQr_1.getWhatsappQrStatus)();
-            if (integration?.whatsappPhone && whatsapp.connected) {
-                await (0, whatsappQr_1.sendWhatsappQrMessage)(integration.whatsappPhone, `تنبيه من نظام Alasly: تم إنشاء ${requestType === 'PURCHASE' ? 'طلب شراء' : 'طلب نواقص'} ${request.requestNumber} بواسطة المستخدم الحالي. عدد الأصناف: ${request.items.length}. افتح قسم المشتريات للمراجعة.`);
-            }
-        }
-        catch (notificationError) {
-            console.error('Manager purchase request WhatsApp notification failed:', notificationError);
-        }
+        await (0, notifications_1.notifyEvent)('shortages', `تنبيه نواقص من نظام Alasly: تم إنشاء ${requestType === 'PURCHASE' ? 'طلب شراء' : 'طلب نواقص'} ${request.requestNumber}. عدد الأصناف: ${request.items.length}. افتح قسم المشتريات للمراجعة.`);
         let whatsappNotification = {
             sent: false, queued: false, reason: 'automatic_delivery_disabled',
         };

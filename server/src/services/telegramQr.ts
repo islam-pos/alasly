@@ -12,6 +12,8 @@ type TelegramQrStatus = {
   passwordRequired: boolean;
   passwordHint: string;
   error: string | null;
+  configured: boolean;
+  setupHint: string;
 };
 
 const status: TelegramQrStatus = {
@@ -22,6 +24,8 @@ const status: TelegramQrStatus = {
   passwordRequired: false,
   passwordHint: '',
   error: null,
+  configured: false,
+  setupHint: '',
 };
 let client: TelegramClient | null = null;
 let generation = 0;
@@ -62,6 +66,18 @@ const apiCredentials = () => {
     throw new Error('أضف TELEGRAM_API_ID و TELEGRAM_API_HASH من my.telegram.org/apps إلى متغيرات الخادم ثم أعد المحاولة');
   }
   return { apiId, apiHash };
+};
+
+const telegramSetupStatus = () => {
+  const apiId = Number(process.env.TELEGRAM_API_ID);
+  const apiHash = process.env.TELEGRAM_API_HASH?.trim();
+  const configured = Number.isInteger(apiId) && apiId > 0 && Boolean(apiHash);
+  return {
+    configured,
+    setupHint: configured
+      ? ''
+      : 'أضف TELEGRAM_API_ID و TELEGRAM_API_HASH من my.telegram.org/apps إلى إعدادات خادم النظام ثم أعد تشغيل الخادم.',
+  };
 };
 
 const saveSession = async (session: string | undefined) => {
@@ -147,7 +163,7 @@ const handleLogin = async (telegramClient: TelegramClient, currentGeneration: nu
   }
 };
 
-export const getTelegramQrStatus = async () => ({ ...status });
+export const getTelegramQrStatus = async () => ({ ...status, ...telegramSetupStatus() });
 
 export const startTelegramQrPairing = async () => {
   if (status.connected) return getTelegramQrStatus();
