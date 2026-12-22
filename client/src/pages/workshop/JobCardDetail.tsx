@@ -2095,6 +2095,13 @@ export const JobCardDetail: React.FC = () => {
                         className="w-24 p-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-center"
                       />
 
+                      <div className="w-28 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-2 text-center">
+                        <span className="block text-[10px] text-emerald-700">إجمالي الصنف</span>
+                        <span className="font-black text-emerald-800">
+                          {(Number(item.quantity) * Number(item.unitPrice)).toLocaleString('ar-EG')} ج.م
+                        </span>
+                      </div>
+
                       <button
                         type="button"
                         onClick={() => setEstimateItems((prev) => prev.filter((_, i) => i !== idx))}
@@ -2104,6 +2111,18 @@ export const JobCardDetail: React.FC = () => {
                       </button>
                     </div>
                   ))}
+
+                  <div className="flex items-center justify-end border-t border-slate-200 pt-3">
+                    <div className="min-w-52 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-left">
+                      <span className="ml-2 text-xs font-bold text-slate-600">إجمالي السعر الشامل للعرض:</span>
+                      <span className="text-base font-black text-brand-700">
+                        {estimateItems.reduce(
+                          (total, item) => total + (Number(item.quantity) || 0) * (Number(item.unitPrice) || 0),
+                          0,
+                        ).toLocaleString('ar-EG')} ج.م
+                      </span>
+                    </div>
+                  </div>
 
                   <div className="flex items-center justify-between pt-2">
                     <button
